@@ -1,0 +1,726 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      athlete_race_scores: {
+        Row: {
+          athlete_id: number
+          base: number
+          bonus: number
+          breakdown: Json
+          computed_at: string
+          malus: number
+          race_id: number
+          total: number
+        }
+        Insert: {
+          athlete_id: number
+          base?: number
+          bonus?: number
+          breakdown?: Json
+          computed_at?: string
+          malus?: number
+          race_id: number
+          total?: number
+        }
+        Update: {
+          athlete_id?: number
+          base?: number
+          bonus?: number
+          breakdown?: Json
+          computed_at?: string
+          malus?: number
+          race_id?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_race_scores_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "athlete_race_scores_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athletes: {
+        Row: {
+          active: boolean
+          disciplines: string[]
+          first_name: string
+          fis_code: string | null
+          gender: string
+          id: number
+          last_name: string
+          nation: string
+          popularity: number
+          prev_season_points: number
+          price: number
+          price_note: string | null
+        }
+        Insert: {
+          active?: boolean
+          disciplines?: string[]
+          first_name: string
+          fis_code?: string | null
+          gender: string
+          id?: never
+          last_name: string
+          nation: string
+          popularity?: number
+          prev_season_points?: number
+          price: number
+          price_note?: string | null
+        }
+        Update: {
+          active?: boolean
+          disciplines?: string[]
+          first_name?: string
+          fis_code?: string | null
+          gender?: string
+          id?: never
+          last_name?: string
+          nation?: string
+          popularity?: number
+          prev_season_points?: number
+          price?: number
+          price_note?: string | null
+        }
+        Relationships: []
+      }
+      jury_bonus_types: {
+        Row: {
+          active: boolean
+          code: string
+          description: string
+          label: string
+          points: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          description?: string
+          label: string
+          points: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          description?: string
+          label?: string
+          points?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      jury_bonuses: {
+        Row: {
+          athlete_id: number
+          code: string
+          created_at: string
+          created_by: string | null
+          evidence_url: string
+          id: number
+          points: number
+          race_id: number
+          source: string
+        }
+        Insert: {
+          athlete_id: number
+          code: string
+          created_at?: string
+          created_by?: string | null
+          evidence_url: string
+          id?: never
+          points: number
+          race_id: number
+          source?: string
+        }
+        Update: {
+          athlete_id?: number
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          evidence_url?: string
+          id?: never
+          points?: number
+          race_id?: number
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jury_bonuses_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jury_bonuses_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "jury_bonus_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "jury_bonuses_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      league_members: {
+        Row: {
+          joined_at: string
+          league_id: number
+          team_id: number
+        }
+        Insert: {
+          joined_at?: string
+          league_id: number
+          team_id: number
+        }
+        Update: {
+          joined_at?: string
+          league_id?: number
+          team_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_members_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leagues: {
+        Row: {
+          closed: boolean
+          created_at: string
+          id: number
+          invite_code: string
+          name: string
+          owner_team_id: number
+          start_round_id: number
+        }
+        Insert: {
+          closed?: boolean
+          created_at?: string
+          id?: never
+          invite_code: string
+          name: string
+          owner_team_id: number
+          start_round_id: number
+        }
+        Update: {
+          closed?: boolean
+          created_at?: string
+          id?: never
+          invite_code?: string
+          name?: string
+          owner_team_id?: number
+          start_round_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leagues_owner_team_id_fkey"
+            columns: ["owner_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leagues_start_round_id_fkey"
+            columns: ["start_round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      race_results: {
+        Row: {
+          athlete_id: number
+          bib: number | null
+          career_first_points: boolean
+          gap_to_winner_ms: number | null
+          injury_dnf: boolean
+          race_id: number
+          rank: number | null
+          run1_rank: number | null
+          run2_rank: number | null
+          status: string
+        }
+        Insert: {
+          athlete_id: number
+          bib?: number | null
+          career_first_points?: boolean
+          gap_to_winner_ms?: number | null
+          injury_dnf?: boolean
+          race_id: number
+          rank?: number | null
+          run1_rank?: number | null
+          run2_rank?: number | null
+          status: string
+        }
+        Update: {
+          athlete_id?: number
+          bib?: number | null
+          career_first_points?: boolean
+          gap_to_winner_ms?: number | null
+          injury_dnf?: boolean
+          race_id?: number
+          rank?: number | null
+          run1_rank?: number | null
+          run2_rank?: number | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "race_results_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "race_results_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      races: {
+        Row: {
+          country: string
+          discipline: string
+          gender: string
+          id: number
+          is_finals: boolean
+          is_world_champs: boolean
+          location: string
+          race_date: string
+          round_id: number
+          start_time: string | null
+          status: string
+        }
+        Insert: {
+          country: string
+          discipline: string
+          gender: string
+          id?: never
+          is_finals?: boolean
+          is_world_champs?: boolean
+          location: string
+          race_date: string
+          round_id: number
+          start_time?: string | null
+          status?: string
+        }
+        Update: {
+          country?: string
+          discipline?: string
+          gender?: string
+          id?: never
+          is_finals?: boolean
+          is_world_champs?: boolean
+          location?: string
+          race_date?: string
+          round_id?: number
+          start_time?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "races_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rounds: {
+        Row: {
+          end_date: string
+          id: number
+          lock_at: string | null
+          number: number
+          season: string
+          start_date: string
+          status: string
+        }
+        Insert: {
+          end_date: string
+          id?: never
+          lock_at?: string | null
+          number: number
+          season: string
+          start_date: string
+          status?: string
+        }
+        Update: {
+          end_date?: string
+          id?: never
+          lock_at?: string | null
+          number?: number
+          season?: string
+          start_date?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      team_members: {
+        Row: {
+          athlete_id: number
+          from_round: number
+          id: number
+          purchase_price: number
+          team_id: number
+          to_round: number | null
+        }
+        Insert: {
+          athlete_id: number
+          from_round: number
+          id?: never
+          purchase_price: number
+          team_id: number
+          to_round?: number | null
+        }
+        Update: {
+          athlete_id?: number
+          from_round?: number
+          id?: never
+          purchase_price?: number
+          team_id?: number
+          to_round?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_from_round_fkey"
+            columns: ["from_round"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_to_round_fkey"
+            columns: ["to_round"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_rounds: {
+        Row: {
+          captain_id: number | null
+          penalty: number
+          points: number
+          round_id: number
+          team_id: number
+          transfers_used: number
+          vice_id: number | null
+        }
+        Insert: {
+          captain_id?: number | null
+          penalty?: number
+          points?: number
+          round_id: number
+          team_id: number
+          transfers_used?: number
+          vice_id?: number | null
+        }
+        Update: {
+          captain_id?: number | null
+          penalty?: number
+          points?: number
+          round_id?: number
+          team_id?: number
+          transfers_used?: number
+          vice_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_rounds_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_rounds_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_rounds_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_rounds_vice_id_fkey"
+            columns: ["vice_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          first_round_id: number | null
+          free_transfers: number
+          id: number
+          joker_used: boolean
+          name: string
+          season: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          first_round_id?: number | null
+          free_transfers?: number
+          id?: never
+          joker_used?: boolean
+          name: string
+          season: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          first_round_id?: number | null
+          free_transfers?: number
+          id?: never
+          joker_used?: boolean
+          name?: string
+          season?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_first_round_id_fkey"
+            columns: ["first_round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      is_admin: { Args: never; Returns: boolean }
+      is_league_member: { Args: { p_league_id: number }; Returns: boolean }
+      owns_team: { Args: { p_team_id: number }; Returns: boolean }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

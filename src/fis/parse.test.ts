@@ -1,0 +1,125 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+import {
+  hasResults,
+  parseCalendar,
+  parseCupPoints,
+  parseEvent,
+  parseRaceTable,
+  parseTime,
+  splitFisName,
+} from './parse';
+
+// Real FIS pages saved on 24/10/2026 (trimmed): Sölden opening weekend.
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+
+describe('parseTime', () => {
+  it('reads minutes and seconds', () => {
+    expect(parseTime('1:07.86')).toBe(67_860);
+    expect(parseTime('54.32')).toBe(54_320);
+    expect(parseTime('')).toBeNull();
+    expect(parseTime('+0.01')).toBeNull();
+  });
+});
+
+describe('splitFisName', () => {
+  it('splits capitalised surnames from first names', () => {
+    expect(splitFisName('MOLTZAN Paula')).toEqual({ lastName: 'MOLTZAN', firstName: 'Paula' });
+    expect(splitFisName('PINHEIRO BRAATHEN Lucas')).toEqual({ lastName: 'PINHEIRO BRAATHEN', firstName: 'Lucas' });
+    expect(splitFisName('MCGRATH Atle Lie')).toEqual({ lastName: 'MCGRATH', firstName: 'Atle Lie' });
+  });
+});
+
+describe('parseCalendar', () => {
+  it('lists the World Cup events of the season', () => {
+    const ids = parseCalendar(fixture('wc-calendar.html'));
+    expect(ids[0]).toBe('62771');
+    expect(ids.length).toBe(36);
+  });
+});
+
+describe('parseEvent', () => {
+  it('reads the Sölden races with start time, discipline, gender and status', () => {
+    const races = parseEvent(fixture('soelden-event.html'));
+    expect(races).toEqual([
+      {
+        raceId: '131577',
+        start: '2026-10-24T10:30:00+02:00',
+        discipline: 'GS',
+        gender: 'F',
+        category: 'WC',
+        cancelled: false,
+        official: true,
+      },
+      {
+        raceId: '131578',
+        start: '2026-10-25T10:00:00+01:00',
+        discipline: 'GS',
+        gender: 'M',
+        category: 'WC',
+        cancelled: false,
+        official: false,
+      },
+    ]);
+  });
+});
+
+describe('parseRaceTable', () => {
+  it('reads the women giant slalom results', () => {
+    const entries = parseRaceTable(fixture('soelden-w-gs-results.html'));
+    expect(hasResults(entries)).toBe(true);
+    expect(entries[0]).toEqual({
+      competitorId: '155859',
+      fisCode: '539909',
+      bib: 6,
+      rank: 1,
+      status: 'OK',
+      lastName: 'MOLTZAN',
+      firstName: 'Paula',
+      nation: 'USA',
+      birthYear: 1994,
+      run1Ms: 67_860,
+      run2Ms: 66_960,
+      totalMs: 134_820,
+    });
+    expect(entries[1]).toMatchObject({ lastName: 'COLTURI', rank: 2, totalMs: 134_830 });
+  });
+
+  it('marks athletes below the result table with their status', () => {
+    const entries = parseRaceTable(fixture('soelden-w-gs-results.html'));
+    expect(entries.find((e) => e.lastName === 'OLIVIER')).toMatchObject({
+      status: 'DNQ_RUN2',
+      rank: null,
+      run1Ms: 70_540,
+      run2Ms: null,
+    });
+    expect(entries.find((e) => e.lastName === 'OEHLUND')).toMatchObject({ status: 'DNF', rank: null, run1Ms: null });
+    const statuses = new Set(entries.map((e) => e.status));
+    expect([...statuses].sort()).toEqual(['DNF', 'DNQ_RUN2', 'OK']);
+  });
+
+  it('reads a start list before the race', () => {
+    const entries = parseRaceTable(fixture('soelden-m-gs-startlist.html'));
+    expect(hasResults(entries)).toBe(false);
+    expect(entries[0]).toMatchObject({
+      fisCode: '422732',
+      bib: 1,
+      lastName: 'MCGRATH',
+      firstName: 'Atle Lie',
+      nation: 'NOR',
+      status: 'OK',
+      totalMs: null,
+    });
+    expect(entries.length).toBeGreaterThan(60);
+  });
+});
+
+describe('parseCupPoints', () => {
+  it('reads World Cup overall points per season', () => {
+    const points = parseCupPoints(fixture('moltzan-cups.html'));
+    expect(points.get(2026)).toBe(784);
+    expect(points.get(2025)).toBe(549);
+    expect(points.has(2018)).toBe(false);
+  });
+});

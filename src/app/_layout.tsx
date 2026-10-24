@@ -2,18 +2,22 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
 import { strings } from '@/constants/strings';
+import { TeamProvider } from '@/features/team/team-context';
 import { AuthProvider } from '@/lib/auth';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
     <AuthProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack screenOptions={{ title: strings.appName }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
-          <Stack.Screen name="login" options={{ title: strings.login.title, presentation: 'modal' }} />
-        </Stack>
-      </ThemeProvider>
+      <TeamProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <Stack screenOptions={{ title: strings.appName }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
+            <Stack.Screen name="login" options={{ title: strings.login.title, presentation: 'modal' }} />
+            <Stack.Screen name="pick" options={{ title: strings.team.pick.title, presentation: 'modal' }} />
+          </Stack>
+        </ThemeProvider>
+      </TeamProvider>
     </AuthProvider>
   );
 }

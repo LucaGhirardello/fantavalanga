@@ -106,6 +106,15 @@ Chiarimenti confermati da Luca (24/10/2026):
 - Prima della propria prima giornata (anche per chi entra a stagione iniziata): cambi illimitati.
 - Un cambio è valido solo se la squadra resta entro 100 crediti e con 3 uomini + 3 donne.
 
+Come è stato implementato (fase 5, da confermare con Luca):
+- Orario di blocco: 30 minuti prima della prima gara; se l'orario di partenza non è ancora noto si stima una partenza alle 10:00 italiane (blocco alle 9:30), poi sostituita dall'orario FIS.
+- Sblocco: a mezzanotte (ora italiana) dopo il giorno dell'ultima gara della settimana.
+- Cambi: si contano gli atleti presenti nella nuova formazione che non c'erano nella giornata precedente; se uno torna indietro sulle proprie scelte prima del blocco, il cambio non conta.
+- La penalità dei cambi extra va sulla giornata a cui si riferiscono i cambi (la "giornata successiva" a quella appena giocata).
+- Il jolly non consuma i cambi gratuiti: chi lo usa li ritrova nella settimana dopo.
+- La prima giornata di una squadra è quella del suo primo salvataggio; una squadra che non ha ancora giocato può modificare la formazione anche mentre è in corso una giornata.
+- Se capitano e vice non vengono cambiati, valgono quelli della giornata precedente.
+
 ### 3.7 Entrare a stagione iniziata
 Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza penalità.
 - La squadra parte dalla prima giornata non ancora bloccata.

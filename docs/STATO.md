@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 24/10/2026, fine Fase 4 (accesso e listino).
+Aggiornato: 24/10/2026, Fase 5 (squadra) costruita, da provare da Luca.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -9,6 +9,7 @@ Aggiornato: 24/10/2026, fine Fase 4 (accesso e listino).
 - **Fase 4 (accesso e listino):** app con tre schede (Listino, Squadra, Account). Listino visibile anche senza accesso, ordinato per popolarità, con ricerca e filtri (uomini/donne, disciplina, fascia di prezzo, nazione); provato nel browser, anche a larghezza telefono. Accesso senza password con il link nell'email (il campo per il codice a 6 cifre è già pronto, ma si attiva solo con un servizio email esterno). 38 test.
 - **Accesso provato da Luca** con il link (24/10 alle 20:28): funziona; il link apre l'app nel browser dove si legge l'email (Chrome). Campo del codice nascosto finché non c'è il servizio email esterno.
 - **Luca è admin** (ruolo assegnato il 24/10 con il suo via libera).
+- **Fase 5 (squadra):** creazione squadra (nome), formazione da 6 atleti con budget 100 e 3+3, capitano/vice, cambi gratuiti (1 a settimana, fino a 2), penalità −10 per cambio extra, jolly, blocco durante la giornata. Le regole sono controllate sul server (funzioni `create_team`, `save_lineup`, `my_team_state`) e verificate da test sul database (`npm run db:test`, che annulla tutto alla fine) e da test dell'app (`npm test`, 46 test). Tutte le giornate hanno un orario di blocco (stimato alle 9:30 dove manca l'orario di partenza). Nel browser provati listino, scheda Squadra senza accesso e scelta atleti; il salvataggio vero lo prova Luca in Chrome.
 
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
@@ -19,6 +20,8 @@ Aggiornato: 24/10/2026, fine Fase 4 (accesso e listino).
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Obiettivo: proposta automatica dalle foto Instagram FIS.
 
 ## Domande aperte
+- Da confermare: le scelte della fase 5 dove il regolamento non era esplicito (SPEC §3.6, "Come è stato implementato").
+- Ora, sabato 24/10, è in corso la giornata 1 (Sölden): le squadre nuove partono dalla giornata 2 (Levi, blocco sab 14/11 alle 9:30).
 - Ritirati: Luca deve dire se qualcuno nel listino ha smesso (possibili da verificare: Gut-Behrami, Pinturault, Innerhofer).
 - Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Narvik da confermare, Finali di Sun Valley senza date.
 - Orari di partenza delle gare di Coppa (servono per il blocco squadre): arriveranno dai dati FIS.
@@ -27,4 +30,4 @@ Aggiornato: 24/10/2026, fine Fase 4 (accesso e listino).
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Fase 5: creazione e gestione squadra (nome, 6 atleti con budget 100 e 3+3, capitano/vice, cambi, blocco prima della giornata), con le regole controllate sul server.
+Luca prova in Chrome a creare la squadra e salvare la formazione; poi Fase 6 (admin: risultati automatici dalla FIS, bonus giuria, calcolo punti).

@@ -1,7 +1,7 @@
 # Listino 2026/27 (bozza generata, da verificare)
 
 Generato da `scripts/build-seed.mjs`. Prezzo = 5 + punti ÷ 55, arrotondato, tra 5 e 35 (SPEC 3.2).
-Atleti: 301. Giornate: 19. Gare: 83.
+Atleti: 300. Giornate: 19. Gare: 83.
 Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottobre 2025 a settembre 2026.
 
 ## Uomini
@@ -176,7 +176,6 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Mikaela Shiffrin | USA | SG GS SL | 1410 | **31** | 35.422 |
 | Federica Brignone | ITA | DH SG GS | 101 | **20** | 21.556 | Eccezione listino iniziale (scelta di Luca). Prezzo: media 2024/25 (1594) e 2025/26 (101)
 | Sofia Goggia | ITA | DH SG GS | 982 | **23** | 12.158 |
-| Lara Gut-Behrami | SUI | GS | 60 | **6** | 8162 |
 | Emma Aicher | GER | DH SG GS SL | 1323 | **29** | 6203 |
 | Ester Ledecká | CZE | DH SG | 493 | **14** | 4070 |
 | Julia Scheib | AUT | SG GS | 732 | **18** | 3346 |

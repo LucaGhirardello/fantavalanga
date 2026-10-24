@@ -43,7 +43,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-seed.mjs"
   },
   "private": true
 }

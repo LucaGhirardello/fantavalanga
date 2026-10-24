@@ -1,7 +1,7 @@
 # Listino 2026/27 (bozza generata, da verificare)
 
 Generato da `scripts/build-seed.mjs`. Prezzo = 5 + punti ÷ 55, arrotondato, tra 5 e 35 (SPEC 3.2).
-Atleti: 300. Giornate: 19. Gare: 83.
+Atleti: 283. Giornate: 19. Gare: 83.
 Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottobre 2025 a settembre 2026.
 
 ## Uomini
@@ -18,13 +18,11 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Loïc Meillard | SUI | SG GS SL | 923 | **22** | 4388 |
 | Giovanni Franzoni | ITA | DH SG | 663 | **17** | 4350 |
 | Manuel Feller | AUT | SL | 247 | **9** | 3355 |
-| Alexis Pinturault | FRA | GS | 148 | **8** | 2774 |
 | Marco Schwarz | AUT | DH SG GS SL | 613 | **16** | 2672 |
 | Henrik Kristoffersen | NOR | GS SL | 821 | **20** | 2589 |
 | Vincent Kriechmayr | AUT | DH SG GS | 731 | **18** | 1781 |
 | Christof Innerhofer | ITA | DH SG | 170 | **8** | 1475 |
 | Joan Verdú | AND | GS | 60 | **6** | 1463 |
-| Dave Ryding | GBR | SL | 89 | **7** | 1423 |
 | Raphaël Lessard | CAN | SG | 11 | **5** | 1356 |
 | Clément Noël | FRA | SL | 520 | **14** | 1298 |
 | Atle Lie McGrath | NOR | SG GS SL | 936 | **22** | 1281 |
@@ -35,19 +33,15 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Raphael Haaser | AUT | DH SG GS | 531 | **15** | 1111 |
 | Sebastian Holzmann | GER | SL | 14 | **5** | 940 |
 | Timon Haugan | NOR | GS SL | 776 | **19** | 901 |
-| Marc Rochat | SUI | SL | 7 | **5** | 863 |
 | Alexis Monney | SUI | DH SG | 448 | **13** | 845 |
 | Linus Straßer | GER | SL | 238 | **9** | 834 |
 | Johannes Strolz | AUT | SL | 55 | **6** | 818 |
 | Fabio Gstrein | AUT | SL | 201 | **9** | 752 |
 | Michael Matt | AUT | SL | 224 | **9** | 673 |
 | Alex Vinatzer | ITA | GS SL | 385 | **12** | 623 |
-| Romed Baumann | GER | DH SG | 35 | **6** | 604 |
 | Thomas Tumler | SUI | GS | 125 | **7** | 600 |
 | Daniel Yule | SUI | SL | 126 | **7** | 562 |
 | Lenz Hächler | SUI | GS | 12 | **5** | 554 |
-| Niels Hintermann | SUI | DH | 123 | **7** | 535 |
-| Adrien Théaux | FRA | DH | 35 | **6** | 521 |
 | Luca Aerni | SUI | GS | 177 | **8** | 515 |
 | River Radamus | USA | SG GS | 261 | **10** | 506 |
 | Stefan Brennsteiner | AUT | GS | 431 | **13** | 498 |
@@ -78,9 +72,7 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Mattia Casse | ITA | DH SG | 302 | **10** | 343 |
 | Patrick Feurstein | AUT | GS | 90 | **7** | 337 |
 | Stefan Rogentin | SUI | DH SG | 447 | **13** | 334 |
-| Henrik von Appen | CHI | DH | 21 | **5** | 331 |
 | Bryce Bennett | USA | DH SG | 37 | **6** | 297 |
-| Jared Goldberg | USA | SG | 6 | **5** | 294 |
 | Fadri Janutin | SUI | GS | 7 | **5** | 286 |
 | Marco Kohler | SUI | DH SG | 88 | **7** | 283 |
 | Sam Morse | USA | DH SG | 37 | **6** | 270 |
@@ -144,7 +136,6 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Juan del Campo | ESP | SL | 4 | **5** | 82 |
 | Ryder Sarchett | USA | GS | 37 | **6** | 81 |
 | Aleix Aubert Serracanta | ESP | GS | 7 | **5** | 77 |
-| Riley Seger | CAN | SG | 29 | **6** | 76 |
 | Hans Grahl-Madsen | NOR | SL | 72 | **6** | 75 |
 | Guerlain Favre | FRA | GS | 5 | **5** | 72 |
 | Corrado Barbera | ITA | SL | 3 | **5** | 72 |
@@ -186,10 +177,8 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Corinne Suter | SUI | DH SG | 482 | **14** | 2504 |
 | Laura Pirovano | ITA | DH SG GS | 745 | **19** | 2323 |
 | Wendy Holdener | SUI | GS SL | 580 | **16** | 2130 |
-| Mirjam Puchner | AUT | DH SG | 307 | **11** | 1713 |
 | Anna Trocker | ITA | GS SL | 61 | **6** | 1673 |
 | Katharina Liensberger | AUT | GS SL | 189 | **8** | 1535 |
-| Joana Hählen | SUI | DH SG | 50 | **6** | 1442 |
 | Sara Hector | SWE | GS SL | 692 | **18** | 1371 |
 | Alice Robinson | NZL | DH SG GS | 815 | **20** | 1336 |
 | Leonie Raich | AUT | SL | 2 | **5** | 1332 |
@@ -197,7 +186,6 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Lena Dürr | GER | GS SL | 403 | **12** | 1195 |
 | Thea Louise Stjernesund | NOR | GS SL | 297 | **10** | 1113 |
 | Franziska Gritsch | AUT | GS SL | 61 | **6** | 1029 |
-| Ilka Štuhec | SLO | DH SG | 293 | **10** | 1011 |
 | Roberta Melesi | ITA | DH SG | 174 | **8** | 1009 |
 | Paula Moltzan | USA | GS SL | 784 | **19** | 1008 |
 | Kira Weidle-Winkelmann | GER | DH SG | 640 | **17** | 966 |
@@ -234,18 +222,14 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Jacqueline Wiles | USA | DH SG | 236 | **9** | 391 |
 | Emilia Mondinelli | ITA | SL | 33 | **6** | 383 |
 | Martina Peterlini | ITA | SL | 72 | **6** | 377 |
-| Christina Ager | AUT | DH SG | 11 | **5** | 367 |
 | Vanessa Kasper | SUI | GS | 111 | **7** | 364 |
 | Stefanie Grob | SUI | DH SG GS | 74 | **6** | 361 |
 | Victoria Olivier | AUT | GS | 9 | **5** | 342 |
 | Keely Cashman | USA | DH SG | 219 | **9** | 341 |
 | Nadine Fest | AUT | DH SG | 89 | **7** | 333 |
-| Asa Ando | JPN | SL | 49 | **6** | 322 |
 | Dania Allenbach | SUI | GS | 20 | **5** | 312 |
 | Laurence St-Germain | CAN | SL | 91 | **7** | 301 |
-| Ana Bucik Jogan | SLO | GS SL | 86 | **7** | 299 |
 | Nina Astner | AUT | GS | 85 | **7** | 295 |
-| Clara Direz | FRA | GS | 74 | **6** | 294 |
 | Laura Gauché | FRA | DH SG | 186 | **8** | 293 |
 | Maryna Gąsienica-Daniel | POL | SG GS | 191 | **8** | 276 |
 | Viktoria Bürgler | AUT | GS | 6 | **5** | 269 |
@@ -268,7 +252,6 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | Jessica Hilzinger | GER | SL | 9 | **5** | 197 |
 | Martina Dubovská | CZE | SL | 34 | **6** | 194 |
 | Britt Richardson | CAN | GS | 163 | **8** | 191 |
-| Lena Wechner | AUT | DH | 16 | **5** | 189 |
 | Marion Chevrier | FRA | SL | 187 | **8** | 183 |
 | Janine Schmitt | SUI | DH SG | 89 | **7** | 176 |
 | Simone Wild | SUI | GS | 7 | **5** | 176 |

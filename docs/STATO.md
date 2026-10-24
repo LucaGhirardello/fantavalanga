@@ -15,7 +15,8 @@ Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
 - Listino automatico: nuovi atleti aggiunti leggendo le liste di partenza ufficiali FIS; prezzo = media delle ultime due stagioni, minimo 5, massimo 35 (SPEC §3.2).
 - Eccezioni nel listino iniziale, solo queste tre: Brignone (20), Vonn (13), Hirscher (5).
-- Ritirati tolti dal listino: Lara Gut-Behrami (25/10; cancellata dal database e dai file dati, non era in nessuna squadra). Listino: 300 atleti.
+- Ritirati tolti dal listino il 25/10 (cancellati da database e file dati; nessuno era in una squadra): Gut-Behrami, Pinturault, Théaux, Ryding, Hintermann, Baumann, Goldberg, Rochat, R. Seger, von Appen, Puchner, Štuhec, Bucik Jogan, Hählen, Direz, Ando, Wechner, Ager. Fonti: articoli di fine stagione di skiracing.com e TopSkiNews, più notizie singole. Listino: 283 atleti.
+- Restano nel listino: Kilde (infortunato tutta la stagione, non ritirato: SPEC 3.9), Curtoni e Hütter (ultima stagione), Brignone/Vonn/Hirscher (eccezioni).
 - Listino ordinato per popolarità: visite Wikipedia en/de/it/fr degli ultimi 60 giorni.
 - Tutto deve funzionare senza interventi manuali; Luca può sempre correggere a mano.
 - Squadra (25/10): niente cambi extra a pagamento, oltre i gratuiti solo con il jolly (1 a stagione, azzera i cambi accumulati); orari di blocco/sblocco, conteggio cambi, prima giornata e capitano confermati (SPEC §3.6).
@@ -23,7 +24,7 @@ Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 
 ## Domande aperte
 - Ora, sabato 24/10, è in corso la giornata 1 (Sölden): le squadre nuove partono dalla giornata 2 (Levi, blocco sab 14/11 alle 9:30).
-- Ritirati: Luca deve dire se qualcuno nel listino ha smesso (possibili da verificare: Pinturault, Innerhofer).
+- Ritirati: nessuna notizia certa (né ritiro né conferma) su Michael Matt, Straßer, Bailet, Nils Alphand, Vickhoff Lie; per ora restano. Con l'automazione FIS (fase 6) chi non compare mai nelle liste di partenza potrà essere segnalato.
 - Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Narvik da confermare, Finali di Sun Valley senza date.
 - Orari di partenza delle gare di Coppa (servono per il blocco squadre): arriveranno dai dati FIS.
 - Instagram: serve un account Instagram "business" di Luca collegato a una pagina Facebook (Fase 6).

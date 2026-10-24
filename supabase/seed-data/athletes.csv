@@ -50,14 +50,12 @@ M,Jan,Zabystřan,CZE,168,5,163,0,0
 M,Alban,Elezi Cannaferina,FRA,164,26,35,103,0
 M,Benjamin,Alliod,ITA,162,139,23,0,0
 M,Maxence,Muzaton,FRA,156,156,0,0,0
-M,Alexis,Pinturault,FRA,148,0,0,148,0
 M,Justin,Murisier,SUI,142,115,27,0,0
 M,Anton,Grammel,GER,139,0,0,139,0
 M,Tommaso,Sala,ITA,139,0,0,0,139
 M,Lukas,Feurstein,AUT,128,0,90,38,0
 M,Daniel,Yule,SUI,126,0,0,0,126
 M,Thomas,Tumler,SUI,125,0,0,125,0
-M,Niels,Hintermann,SUI,123,123,0,0,0
 M,Alessio,Miggiano,SUI,120,110,10,0,0
 M,Simon,Jocher,GER,118,38,80,0,0
 M,Nils,Alphand,FRA,115,95,20,0,0
@@ -72,7 +70,6 @@ M,Dominik,Raschner,AUT,94,0,0,0,94
 M,Samuel,Kolega,CRO,94,0,0,0,94
 M,Kyle,Negomir,USA,91,45,46,0,0
 M,Patrick,Feurstein,AUT,90,0,0,90,0
-M,Dave,Ryding,GBR,89,0,0,0,89
 M,Elian,Lehto,FIN,89,83,6,0,0
 M,Marco,Kohler,SUI,88,51,37,0,0
 M,Matthieu,Bailet,FRA,87,16,71,0,0
@@ -103,21 +100,17 @@ M,Sam,Morse,USA,37,7,30,0,0
 M,Bryce,Bennett,USA,37,32,5,0,0
 M,Filippo,Della Vite,ITA,36,0,0,36,0
 M,Loévan,Parand,FRA,36,0,0,36,0
-M,Adrien,Théaux,FRA,35,35,0,0,0
 M,Aleksander,Aamodt Kilde,NOR,35,24,11,0,0
-M,Romed,Baumann,GER,35,21,14,0,0
 M,Tobias,Kastlunger,ITA,32,0,0,6,26
 M,Luca,De Aliprandini,ITA,32,0,0,32,0
 M,Vincent,Wieser,AUT,32,12,20,0,0
 M,Antoine,Azzolin,FRA,30,0,0,0,30
 M,Wiley,Maple,USA,30,30,0,0,0
-M,Riley,Seger,CAN,29,0,29,0,0
 M,Jeffrey,Read,CAN,24,5,19,0,0
 M,Livio,Hiltbrand,SUI,23,23,0,0,0
 M,Stefan,Rieser,AUT,23,23,0,0,0
 M,Hugo,Desgrippes,FRA,22,0,0,0,22
 M,Simon,Rüland,SUI,22,0,0,0,22
-M,Henrik,von Appen,CHI,21,21,0,0,0
 M,Arnaud,Boisset,SUI,20,20,0,0,0
 M,Kristoffer,Jakobsen,SWE,20,0,0,0,20
 M,Joaquim,Salarich,ESP,20,0,0,0,20
@@ -143,8 +136,6 @@ M,William,Hansson,SWE,8,0,0,8,0
 M,Manuel,Tranninger,AUT,7,7,0,0,0
 M,Aleix,Aubert Serracanta,ESP,7,0,0,7,0
 M,Fadri,Janutin,SUI,7,0,0,7,0
-M,Marc,Rochat,SUI,7,0,0,0,7
-M,Jared,Goldberg,USA,6,0,6,0,0
 M,Shiro,Aihara,JPN,6,0,0,0,6
 M,Guerlain,Favre,FRA,5,0,0,5,0
 M,Cooper,Puckett,USA,5,0,0,0,5
@@ -184,10 +175,8 @@ F,Nina,Ortlieb,AUT,360,258,102,0,0
 F,Malorie,Blanc,SUI,347,85,262,0,0
 F,Zrinka,Ljutić,CRO,346,0,0,267,79
 F,Lara,Della Mea,ITA,335,0,0,196,139
-F,Mirjam,Puchner,AUT,307,193,114,0,0
 F,Anna,Swenn-Larsson,SWE,304,0,0,0,304
 F,Thea Louise,Stjernesund,NOR,297,0,0,272,25
-F,Ilka,Štuhec,SLO,293,207,86,0,0
 F,Nicol,Delago,ITA,287,272,15,0,0
 F,Nina,O'Brien,USA,252,0,0,215,37
 F,Jacqueline,Wiles,USA,236,210,26,0,0
@@ -220,11 +209,9 @@ F,Allison,Mollin,USA,104,92,12,0,0
 F,Laurence,St-Germain,CAN,91,0,0,0,91
 F,Janine,Schmitt,SUI,89,72,17,0,0
 F,Nadine,Fest,AUT,89,32,57,0,0
-F,Ana,Bucik Jogan,SLO,86,0,0,23,63
 F,Nina,Astner,AUT,85,0,0,85,0
 F,Mary,Bocock,USA,81,7,74,0,0
 F,Jasmine,Flury,SUI,80,71,9,0,0
-F,Clara,Direz,FRA,74,0,0,74,0
 F,Stefanie,Grob,SUI,74,21,39,14,0
 F,Sue,Piller,SUI,73,0,0,73,0
 F,Marie,Lamure,FRA,73,0,0,0,73
@@ -238,8 +225,6 @@ F,Madeleine,Sylvester-Davik,NOR,60,0,0,60,0
 F,Natalie,Falch,AUT,56,0,0,0,56
 F,Elisabeth,Bocock,USA,53,0,0,52,1
 F,Isabella,Wright,USA,53,48,5,0,0
-F,Joana,Hählen,SUI,50,8,42,0,0
-F,Asa,Ando,JPN,49,0,0,0,49
 F,Hilma,Lövblom,SWE,45,0,0,45,0
 F,Tricia,Mangan,USA,43,2,41,0,0
 F,Neja,Dvornik,SLO,41,0,0,5,36
@@ -265,11 +250,9 @@ F,Dania,Allenbach,SUI,20,0,0,20,0
 F,Sophie,Nyberg,SWE,18,0,0,18,0
 F,Giulia,Valleriani,ITA,18,0,0,0,18
 F,Sara,Thaler,ITA,18,14,4,0,0
-F,Lena,Wechner,AUT,16,16,0,0,0
 F,Elvedina,Muzaferija,BIH,16,0,16,0,0
 F,Carla,Mijares Ruf,AND,13,0,0,0,13
 F,Alice,Pazzaglia,ITA,12,0,0,12,0
-F,Christina,Ager,AUT,11,10,1,0,0
 F,Nicole,Good,SUI,10,0,0,0,10
 F,Ali,Nullmeyer,CAN,10,0,0,0,10
 F,Justine,Lamontagne,CAN,10,0,0,5,5

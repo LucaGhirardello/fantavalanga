@@ -1,15 +1,15 @@
 # Stato del progetto
 
-Aggiornato: 24/10/2026, Fase 5 (squadra) costruita, da provare da Luca.
+Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
 - **Fase 2 (punteggi):** modulo `src/scoring/` con calcolo per gara, settimana, capitano/vice, penalità cambi, formula prezzi. 32 test, incluso il caso SPEC da 598 punti (`npm test`).
 - **Fase 3 (database):** 15 tabelle su Supabase con GRANT e policy RLS esplicite. Caricati 301 atleti (con prezzo e popolarità), 19 giornate, 83 gare (8 dei Mondiali di Crans-Montana con orari) e il catalogo dei 9 bonus giuria. I dati si rigenerano dai CSV in `supabase/seed-data` (`npm run seed:build`) e si ricaricano senza doppioni.
-- **Fase 4 (accesso e listino):** app con tre schede (Listino, Squadra, Account). Listino visibile anche senza accesso, ordinato per popolarità, con ricerca e filtri (uomini/donne, disciplina, fascia di prezzo, nazione); provato nel browser, anche a larghezza telefono. Accesso senza password con il link nell'email (il campo per il codice a 6 cifre è già pronto, ma si attiva solo con un servizio email esterno). 38 test.
+- **Fase 4 (accesso e listino):** app con due schede, Squadra (prima schermata) e Account (25/10 Luca ha tolto la scheda Listino: il listino si apre dalla squadra con "Aggiungi"). Listino ordinato per popolarità, con ricerca e filtri (uomini/donne, disciplina, fascia di prezzo, nazione); provato nel browser, anche a larghezza telefono. Accesso senza password con il link nell'email (il campo per il codice a 6 cifre è già pronto, ma si attiva solo con un servizio email esterno). 38 test.
 - **Accesso provato da Luca** con il link (24/10 alle 20:28): funziona; il link apre l'app nel browser dove si legge l'email (Chrome). Campo del codice nascosto finché non c'è il servizio email esterno.
 - **Luca è admin** (ruolo assegnato il 24/10 con il suo via libera).
-- **Fase 5 (squadra):** creazione squadra (nome), formazione da 6 atleti con budget 100 e 3+3, capitano/vice, cambi gratuiti (1 a settimana, fino a 2; oltre non si può, se non con il jolly), jolly (1 a stagione, azzera i cambi accumulati), blocco durante la giornata. Le regole sono controllate sul server (funzioni `create_team`, `save_lineup`, `my_team_state`) e verificate da test sul database (`npm run db:test`, che annulla tutto alla fine) e da test dell'app (`npm test`, 45 test). Tutte le giornate hanno un orario di blocco (stimato alle 9:30 dove manca l'orario di partenza). Nel browser provati listino, scheda Squadra senza accesso e scelta atleti; il salvataggio vero lo prova Luca in Chrome.
+- **Fase 5 (squadra):** creazione squadra (nome), formazione da 6 atleti con budget 100 e 3+3, capitano/vice, cambi gratuiti (1 a settimana, fino a 2; oltre non si può, se non con il jolly), jolly (1 a stagione, azzera i cambi accumulati), blocco durante la giornata. Le regole sono controllate sul server (funzioni `create_team`, `save_lineup`, `my_team_state`) e verificate da test sul database (`npm run db:test`, che annulla tutto alla fine) e da test dell'app (`npm test`, 45 test). Tutte le giornate hanno un orario di blocco (stimato alle 9:30 dove manca l'orario di partenza). Provata da Luca in Chrome il 25/10: creazione squadra e scelta formazione funzionano.
 
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
@@ -30,4 +30,4 @@ Aggiornato: 24/10/2026, Fase 5 (squadra) costruita, da provare da Luca.
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Luca prova in Chrome a creare la squadra e salvare la formazione; poi Fase 6 (admin: risultati automatici dalla FIS, bonus giuria, calcolo punti).
+Fase 6: admin e punti (risultati e liste di partenza automatici dalla FIS, bonus giuria, calcolo dei punti di atleti e squadre).

@@ -9,12 +9,10 @@ export const strings = {
   appName: APP_NAME,
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
   tabs: {
-    athletes: 'Listino',
     team: 'Squadra',
     account: 'Account',
   },
   athletes: {
-    title: 'Listino atleti',
     searchPlaceholder: 'Cerca un atleta',
     all: 'Tutti',
     men: 'Uomini',

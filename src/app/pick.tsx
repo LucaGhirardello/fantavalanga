@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
@@ -32,19 +32,24 @@ export default function PickScreen() {
       }
       action={(athlete) => {
         const block = addBlock(lineup, athlete);
-        return block ? (
-          <ThemedText type="small" themeColor="textSecondary" style={styles.blocked}>
-            {strings.team.pick.blocked[block]}
-          </ThemedText>
-        ) : (
-          <Chip
-            label={strings.team.pick.add}
-            selected
-            onPress={() => {
-              add(athlete.id);
-              if (lineup.length + 1 >= TEAM_SIZE) router.back();
-            }}
-          />
+        // Fixed-width column, so prices line up whatever the button or label is.
+        return (
+          <View style={styles.action}>
+            {block ? (
+              <ThemedText type="small" themeColor="textSecondary" style={styles.blocked}>
+                {strings.team.pick.blocked[block]}
+              </ThemedText>
+            ) : (
+              <Chip
+                label={strings.team.pick.add}
+                selected
+                onPress={() => {
+                  add(athlete.id);
+                  if (lineup.length + 1 >= TEAM_SIZE) router.back();
+                }}
+              />
+            )}
+          </View>
         );
       }}
     />
@@ -52,8 +57,11 @@ export default function PickScreen() {
 }
 
 const styles = StyleSheet.create({
+  action: {
+    width: 96,
+    alignItems: 'center',
+  },
   blocked: {
-    minWidth: 72,
     textAlign: 'center',
   },
 });

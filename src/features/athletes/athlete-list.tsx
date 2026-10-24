@@ -210,8 +210,9 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
   },
+  // Fixed width so price boxes line up from row to row.
   price: {
-    minWidth: 64,
+    width: 64,
     alignItems: 'center',
     borderRadius: 10,
     paddingVertical: Spacing.one,

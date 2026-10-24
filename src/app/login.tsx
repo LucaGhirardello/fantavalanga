@@ -13,6 +13,10 @@ import { supabase } from '@/lib/supabase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Supabase's built-in email service sends only the link: the 6-digit code needs
+// a custom email template, which needs a custom SMTP service. Turn on after that.
+const EMAIL_CODE_ENABLED = false;
+
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /**
@@ -88,19 +92,28 @@ export default function LoginScreen() {
         ) : (
           <>
             <ThemedText>{strings.login.codeSent(email)}</ThemedText>
-            <ThemedText type="smallBold">{strings.login.codeLabel}</ThemedText>
-            <TextInput
-              value={code}
-              onChangeText={setCode}
-              onSubmitEditing={verifyCode}
-              placeholder="123456"
-              placeholderTextColor={theme.textSecondary}
-              autoComplete="one-time-code"
-              keyboardType="number-pad"
-              maxLength={6}
-              style={[inputStyle, styles.code]}
-            />
-            <Button label={strings.login.verify} onPress={verifyCode} loading={busy} disabled={code.trim().length < 6} />
+            {EMAIL_CODE_ENABLED && (
+              <>
+                <ThemedText type="smallBold">{strings.login.codeLabel}</ThemedText>
+                <TextInput
+                  value={code}
+                  onChangeText={setCode}
+                  onSubmitEditing={verifyCode}
+                  placeholder="123456"
+                  placeholderTextColor={theme.textSecondary}
+                  autoComplete="one-time-code"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  style={[inputStyle, styles.code]}
+                />
+                <Button
+                  label={strings.login.verify}
+                  onPress={verifyCode}
+                  loading={busy}
+                  disabled={code.trim().length < 6}
+                />
+              </>
+            )}
             <Button
               label={strings.login.changeEmail}
               variant="secondary"

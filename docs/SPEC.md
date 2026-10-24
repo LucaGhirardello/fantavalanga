@@ -25,7 +25,8 @@ Nessun premio in denaro e nessun pagamento in questa versione.
 - Prezzi fissi per tutta la stagione; vendendo un atleta torna il prezzo d'acquisto.
 
 Listino automatico (deciso da Luca il 24/10/2026):
-- Listino di partenza: tutti gli atleti con punti CdM 2025/26, tranne chi è notoriamente fermo (per il 2026/27: Brignone e Vonn).
+- Listino di partenza: tutti gli atleti con punti CdM 2025/26, più tre eccezioni scelte da Luca perché protagonisti che rendono più divertente la scelta iniziale: Brignone, Vonn e Hirscher (solo loro). Il loro prezzo segue la regola dei rientri (media delle ultime due stagioni): Brignone 20, Vonn 13, Hirscher 5.
+- Nel listino gli atleti sono mostrati dal più popolare, misurato con le visite alle pagine Wikipedia (en, de, it, fr) negli ultimi 60 giorni (limite dell'API di Wikipedia); il dato si può ricalcolare durante la stagione (`npm run seed:popularity`).
 - Durante la stagione il listino si aggiorna da solo leggendo le liste di partenza ufficiali FIS di ogni gara: chi compare e non è in listino viene aggiunto in automatico (esordienti, wild card, rientri da infortunio o dal ritiro, es. Brignone, Vonn, Hirscher). Nessun intervento manuale richiesto.
 - Prezzo di chi viene aggiunto: formula sulla media dei punti delle ultime due stagioni (stessa regola dei rientri da infortunio), sempre con minimo 5 e massimo 35. Un esordiente costa 5.
 - Il prezzo resta fisso dal momento dell'aggiunta. L'admin può correggerlo solo fino alla prima gara di quell'atleta.

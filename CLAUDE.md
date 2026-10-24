@@ -5,6 +5,7 @@ Proprietario del progetto: Luca Ghirardello (non è uno sviluppatore: spiega le 
 
 ## Documenti da leggere prima di lavorare
 - `docs/SPEC.md`: specifica completa (regolamento, dati, schermate, fasi). È la fonte di verità sulle regole del gioco.
+- `docs/STATO.md`: stato del progetto. Va aggiornato alla fine di ogni passo, in poche righe: cosa è fatto, decisioni prese con Luca, domande aperte, prossimo passo.
 
 ## Ambiente
 - Windows 10, PowerShell. Cartella del progetto: `D:\2.Progetti\fantavalanga`.

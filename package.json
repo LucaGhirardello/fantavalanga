@@ -44,7 +44,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "vitest run",
-    "seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-seed.mjs"
+    "seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-seed.mjs",
+    "seed:popularity": "node scripts/fetch-popularity.mjs"
   },
   "private": true
 }

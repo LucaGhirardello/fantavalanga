@@ -1,0 +1,161 @@
+# FantaValanga – Specifica MVP (v1.1, 24/10/2026)
+
+## 1. Obiettivo
+Fantasy game gratuito sulla Coppa del Mondo di sci alpino 2026/27. Ogni utente compra 6 atleti reali con un budget virtuale e guadagna punti in base ai loro risultati, più bonus e malus ironici. Si gioca in leghe private tra amici e nella classifica generale.
+Primo traguardo: versione web funzionante entro gennaio 2027, per una lega pilota di 30-50 amici sui Mondiali di Crans-Montana (febbraio 2027). App iOS/Android per la stagione 2027/28.
+Nessun premio in denaro e nessun pagamento in questa versione.
+
+## 2. Stack
+- App: React Native + Expo (TypeScript, Expo Router). Un solo codice per web, Android, iOS.
+- Backend: Supabase (Postgres, Auth con email/magic link, Row Level Security, edge functions o funzioni SQL per il calcolo punti).
+- Pannello admin: sezione protetta della stessa app (ruolo `admin`), usata da Luca per caricare risultati e bonus.
+- Hosting web: Expo (EAS Hosting) o equivalente gratuito.
+
+## 3. Regolamento (fonte di verità)
+
+### 3.1 Squadra
+- 6 atleti: esattamente 3 uomini e 3 donne.
+- Budget 100 crediti, non superabile (non serve spenderlo tutto).
+- Una squadra per account. Ci si può iscrivere in qualsiasi momento, anche a stagione iniziata (vedi 3.7).
+
+### 3.2 Prezzi
+- Prezzo = 5 + (punti classifica generale CdM 2025/26 ÷ 55), arrotondato all'intero, minimo 5, massimo 35.
+- Senza punti l'anno prima: 5 crediti.
+- Rientro da infortunio: se nella stagione precedente l'atleta ha disputato meno della metà delle gare nelle sue discipline per infortunio, si usa la media dei punti delle ultime due stagioni (es. Brignone: 1.594 e 101 → 20 crediti).
+- Wild card e ritorni dal ritiro: prezzo fissato dall'admin prima della prima gara.
+- Prezzi fissi per tutta la stagione; vendendo un atleta torna il prezzo d'acquisto.
+
+### 3.3 Punteggio base (scala Coppa del Mondo)
+| Pos | Punti | Pos | Punti | Pos | Punti |
+|---|---|---|---|---|---|
+| 1 | 100 | 11 | 24 | 21 | 10 |
+| 2 | 80 | 12 | 22 | 22 | 9 |
+| 3 | 60 | 13 | 20 | 23 | 8 |
+| 4 | 50 | 14 | 18 | 24 | 7 |
+| 5 | 45 | 15 | 16 | 25 | 6 |
+| 6 | 40 | 16 | 15 | 26 | 5 |
+| 7 | 36 | 17 | 14 | 27 | 4 |
+| 8 | 32 | 18 | 13 | 28 | 3 |
+| 9 | 29 | 19 | 12 | 29 | 2 |
+| 10 | 26 | 20 | 11 | 30 | 1 |
+- Ex aequo: entrambi prendono i punti della posizione.
+- Finali di stagione: punti solo ai primi 15.
+- Gare individuali dei Mondiali: valgono con la stessa scala.
+
+### 3.4 Capitano
+- Ogni settimana di gara: capitano (tutti i suoi punti ×2, compresi bonus e malus) e vicecapitano (prende il ×2 se il capitano non parte in nessuna gara della settimana).
+- Capitano e vice si cambiano gratis ogni settimana; se non scelti resta la scelta precedente.
+
+### 3.5 Bonus e malus
+Automatici (dai risultati ufficiali):
+| Codice | Evento | Punti |
+|---|---|---|
+| SURPRISE_WIN | Vince con pettorale ≥ 31 | +30 |
+| SURPRISE_PODIUM | 2° o 3° con pettorale ≥ 31 | +15 |
+| DOUBLE | Vince due gare nella stessa settimana | +15 |
+| DOMINATOR | Vince con più di 1,00 s sul secondo | +10 |
+| BEST_RUN2 | Miglior tempo di seconda manche (SL, GS) | +10 |
+| COMEBACK | Guadagna almeno 10 posizioni nella seconda manche | +10 |
+| HOME_HERO | Italiano sul podio in una gara in Italia | +10 |
+| FIRST_POINTS | Primi punti in carriera in CdM (entra nei 30) | +10 |
+| PHOTO_FINISH | 2° a 0,05 s o meno dal vincitore | +5 |
+| DSQ | Squalifica | −15 |
+| DNF | Non arriva (inforca, salta porta, cade) | −10 |
+| DNQ_RUN2 | Non si qualifica per la seconda manche | −5 |
+
+Della giuria (assegnati dall'admin entro 48 ore, con link al video/immagine):
+| Codice | Evento | Punti |
+|---|---|---|
+| SHOEY | Beve lo spumante dallo scarpone sul podio | +15 |
+| SAMBA | Balletto al traguardo o sul podio | +10 |
+| ITALIAN_INTERVIEW | Atleta straniero fa l'intervista in italiano | +10 |
+| NO_POLE | Arriva senza un bastoncino ed entra a punti | +10 |
+| SNOW_ANGEL | Si sdraia nella neve al traguardo | +5 |
+| PODIUM_JUMP | Sale sul podio con un salto | +5 |
+| SKIS_UP | Alza gli sci sopra la testa al traguardo | +5 |
+| FAN_GIFT | Lancia occhiali, guanti o pettorale al pubblico | +5 |
+| SPECIAL_HELMET | Casco con scritta/grafica dedicata | +5 |
+
+Regole:
+- SURPRISE_WIN e SURPRISE_PODIUM non si sommano: vale il più alto.
+- DNF per infortunio: 0 punti invece di −10 (flag impostato dall'admin).
+- DNS: 0 punti, nessun malus.
+- Bonus giuria: massimo 15 punti per atleta per gara, solo se l'atleta arriva al traguardo.
+- Dediche, lutti e momenti di commozione non danno mai punti.
+- Punti provvisori la sera della gara, definitivi dopo 48 ore.
+
+### 3.6 Mercato e scadenze
+- Settimana di gara: lunedì–domenica; tutte le gare della settimana formano una "giornata".
+- Formazione, capitano e vice si bloccano 30 minuti prima della prima gara della settimana e si sbloccano dopo l'ultima.
+- 1 cambio gratuito a settimana, accumulabile fino a 2. Ogni cambio extra: −10 punti sulla giornata successiva.
+- Jolly: una volta a stagione si rifà tutta la squadra senza penalità.
+- Prima della propria prima giornata (anche per chi entra a stagione iniziata): cambi illimitati.
+- Un cambio è valido solo se la squadra resta entro 100 crediti e con 3 uomini + 3 donne.
+
+### 3.7 Entrare a stagione iniziata
+Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza penalità.
+- La squadra parte dalla prima giornata non ancora bloccata.
+- Listino, prezzi e budget uguali per tutti, fissati a inizio stagione.
+- Fino al blocco della sua prima giornata la squadra ha cambi illimitati; poi regole normali, jolly ancora disponibile.
+- Classifica generale: contano i punti fatti (chi entra tardi parte indietro).
+- Classifica di giornata e classifica del mese: tutti alla pari.
+- Leghe private: chi crea la lega sceglie la giornata di partenza (default: la giornata corrente); la classifica della lega somma solo i punti da quella giornata. Si può entrare in una lega in qualsiasi momento.
+
+### 3.8 Leghe e classifiche
+- Classifica generale (tutte le squadre), classifica di giornata (badge "Re della giornata"), classifica del mese (badge "Re del mese"), speciale Mondiali (solo gare dei Mondiali).
+- Leghe private con codice invito, fino a 10 leghe per squadra. Chi crea la lega ne è l'admin (rinomina, rimuove squadre, chiude, sceglie la giornata di partenza).
+- Spareggi: più giornate vinte → più punti nell'ultima giornata disputata → squadra creata prima.
+
+### 3.9 Gare valide e casi particolari
+- Valgono le gare individuali di Coppa del Mondo (SL, GS, SG, DH) maschili e femminili e le gare individuali dei Mondiali. Escluse: gare a squadre, combinate a squadre, paralleli.
+- Gara annullata: nessun punto. Gara recuperata: conta nella settimana in cui si disputa. Gara interrotta: vale se la FIS pubblica una classifica ufficiale.
+- Atleta infortunato per la stagione: resta in squadra finché non viene cambiato, senza malus.
+
+### 3.10 Caso di test obbligatorio (dalla SPEC del regolamento)
+Squadra da 100 crediti: Odermatt (35, capitano), Franzoni (17), outsider (6), Goggia (23), Della Mea (11), Zenere (8).
+| Atleta | Settimana | Calcolo | Punti |
+|---|---|---|---|
+| Odermatt (C) | Discesa 2° a 0,30; superG 1° con 1,10 di vantaggio | (80 + 100 + 10 DOMINATOR) × 2 | 380 |
+| Franzoni | Vince la discesa di Bormio (Italia); esce nel superG | 100 + 10 HOME_HERO − 10 DNF | 100 |
+| Outsider | Discesa 18°; superG 25° | 13 + 6 | 19 |
+| Goggia | Gigante 12° | 22 | 22 |
+| Della Mea | Gigante fuori dalla 2a manche; slalom 8° risalendo dal 22° | −5 + 32 + 10 COMEBACK | 37 |
+| Zenere | Gigante 6° | 40 | 40 |
+| Totale | | | 598 |
+
+## 4. Dati (Supabase, bozza)
+- `athletes`: id, fis_code, first_name, last_name, gender (M/F), nation (ISO 3), price, prev_season_points, price_note, active.
+- `rounds` (giornate): id, season, number, start_date (lunedì), end_date, lock_at, status.
+- `races`: id, round_id, date, start_time, location, country, discipline (SL/GS/SG/DH), gender, is_world_champs, is_finals, status (scheduled/completed/cancelled).
+- `race_results`: race_id, athlete_id, bib, rank, status (OK/DNF/DNS/DSQ/DNQ_RUN2), run1_rank, run2_rank, gap_to_winner_ms, injury_dnf, career_first_points.
+- `jury_bonuses`: race_id, athlete_id, code, points, evidence_url, created_by.
+- `athlete_race_scores` (calcolata): race_id, athlete_id, base, bonus, malus, total, breakdown (json).
+- `profiles`: user_id, display_name, role (user/admin).
+- `teams`: id, user_id, name, season, first_round_id, free_transfers, joker_used, created_at.
+- `team_members`: team_id, athlete_id, purchase_price, from_round, to_round.
+- `team_rounds`: team_id, round_id, captain_id, vice_id, transfers_used, penalty, points.
+- `leagues`: id, name, invite_code, owner_team_id, start_round_id; `league_members`: league_id, team_id.
+- RLS: ogni utente modifica solo la propria squadra; solo gli admin scrivono atleti, gare, risultati e bonus; le classifiche sono leggibili da tutti.
+
+## 5. Schermate MVP
+1. Accesso (email + magic link) e scelta nome squadra.
+2. Regolamento in breve (onboarding).
+3. Crea squadra: listino con filtri (uomini/donne, disciplina, prezzo, nazione), barra del budget, controllo 3+3.
+4. La mia squadra: atleti, capitano/vice, cambi disponibili, conto alla rovescia al blocco.
+5. Calendario e risultati: gare della settimana, dettaglio gara con punti per atleta e bonus.
+6. Classifiche: generale, di giornata e del mese.
+7. Leghe: crea (con giornata di partenza), entra con codice in qualsiasi momento, classifica della lega, condivisione del codice (WhatsApp).
+8. Admin: carica risultati (incolla tabella/CSV), segna DNF per infortunio, assegna bonus giuria, ricalcola punti, gestisci atleti/prezzi/calendario.
+
+## 6. Fasi di sviluppo
+1. Setup: progetto Expo (TypeScript, Expo Router) in questa cartella, repository Git e GitHub, progetto Supabase collegato, `.env`.
+2. Modulo punteggi puro con test (incluso il caso da 598 punti).
+3. Database Supabase: tabelle, RLS, dati di prova (listino e calendario 2026/27).
+4. Accesso e listino atleti.
+5. Creazione e gestione squadra (budget, 3+3, capitano, cambi, blocco).
+6. Admin: risultati, bonus giuria, ricalcolo.
+7. Classifiche e leghe.
+8. Pubblicazione della versione web e test con la lega pilota.
+
+## 7. Fuori dall'MVP
+Premi da sponsor, pagamenti/premium, notifiche push avanzate, prezzi variabili, gare a squadre, altre discipline (fondo, biathlon), pubblicazione negli store.

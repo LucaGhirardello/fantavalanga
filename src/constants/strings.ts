@@ -51,12 +51,13 @@ export const strings = {
   },
   login: {
     title: 'Accedi',
-    intro: 'Inserisci la tua email: ti mandiamo un codice per entrare. Niente password.',
+    intro: 'Inserisci la tua email: ti mandiamo un link per entrare. Niente password.',
     emailLabel: 'Email',
     emailPlaceholder: 'nome@esempio.it',
-    sendCode: 'Mandami il codice',
-    codeSent: (email: string) => `Ti abbiamo scritto a ${email}. Inserisci il codice a 6 cifre dell’email, oppure apri il link che contiene.`,
-    codeLabel: 'Codice',
+    sendCode: 'Mandami il link',
+    codeSent: (email: string) =>
+      `Ti abbiamo scritto a ${email}. Apri l’email su questo dispositivo e tocca il link per entrare.`,
+    codeLabel: 'Hai ricevuto un codice a 6 cifre? Inseriscilo qui',
     verify: 'Entra',
     changeEmail: 'Usa un’altra email',
     invalidEmail: 'Controlla l’indirizzo email.',

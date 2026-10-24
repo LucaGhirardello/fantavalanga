@@ -6,8 +6,8 @@ Aggiornato: 24/10/2026, Fase 4 (accesso e listino) quasi finita.
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
 - **Fase 2 (punteggi):** modulo `src/scoring/` con calcolo per gara, settimana, capitano/vice, penalità cambi, formula prezzi. 32 test, incluso il caso SPEC da 598 punti (`npm test`).
 - **Fase 3 (database):** 15 tabelle su Supabase con GRANT e policy RLS esplicite. Caricati 301 atleti (con prezzo e popolarità), 19 giornate, 83 gare (8 dei Mondiali di Crans-Montana con orari) e il catalogo dei 9 bonus giuria. I dati si rigenerano dai CSV in `supabase/seed-data` (`npm run seed:build`) e si ricaricano senza doppioni.
-- **Fase 4 (accesso e listino):** app con tre schede (Listino, Squadra, Account). Listino visibile anche senza accesso, ordinato per popolarità, con ricerca e filtri (uomini/donne, disciplina, fascia di prezzo, nazione); provato nel browser, anche a larghezza telefono. Accesso senza password con codice a 6 cifre via email (sul web anche con il link). 38 test.
-- **Da completare nella Fase 4:** configurare l'accesso nel pannello Supabase (indirizzi consentiti e codice nell'email), prova di accesso di Luca, ruolo admin a Luca.
+- **Fase 4 (accesso e listino):** app con tre schede (Listino, Squadra, Account). Listino visibile anche senza accesso, ordinato per popolarità, con ricerca e filtri (uomini/donne, disciplina, fascia di prezzo, nazione); provato nel browser, anche a larghezza telefono. Accesso senza password con il link nell'email (il campo per il codice a 6 cifre è già pronto, ma si attiva solo con un servizio email esterno). 38 test.
+- **Da completare nella Fase 4:** prova di accesso di Luca con il link (indirizzi consentiti già impostati su Supabase), poi ruolo admin a Luca.
 
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
@@ -23,7 +23,7 @@ Aggiornato: 24/10/2026, Fase 4 (accesso e listino) quasi finita.
 - Orari di partenza delle gare di Coppa (servono per il blocco squadre): arriveranno dai dati FIS.
 - Instagram: serve un account Instagram "business" di Luca collegato a una pagina Facebook (Fase 6).
 - Dati FIS: nessuna API ufficiale, si leggono le pagine del sito (fragile; caricamento CSV come riserva).
-- Email di accesso: il servizio email incluso in Supabase manda poche email l'ora e solo agli indirizzi del team del progetto. Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi).
+- Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Luca configura l'accesso nel pannello Supabase e prova a entrare; poi ruolo admin e Fase 5 (creazione squadra).
+Luca prova a entrare con il link dell'email; poi ruolo admin e Fase 5 (creazione squadra).

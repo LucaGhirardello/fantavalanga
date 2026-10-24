@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -8,21 +8,30 @@ import { ThemedView } from '@/components/themed-view';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 /**
- * Passwordless sign-in: Supabase emails a 6-digit code (and a link).
- * The code works everywhere, including Expo Go; the link works on the web.
+ * Passwordless sign-in: Supabase emails a link (and, once a custom email
+ * service lets us edit the template, a 6-digit code that also works in Expo Go).
  */
 export default function LoginScreen() {
   const theme = useTheme();
+  const { session } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Signing in through the email link (even in another browser tab) closes this screen.
+  useEffect(() => {
+    if (session) leave();
+  }, [session]);
 
   const inputStyle = [styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }];
 
@@ -52,12 +61,8 @@ export default function LoginScreen() {
     setError(null);
     const { error: verifyError } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' });
     setBusy(false);
-    if (verifyError) {
-      setError(strings.login.invalidCode);
-      return;
-    }
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+    if (verifyError) setError(strings.login.invalidCode);
+    // On success the session effect above closes the screen.
   }
 
   return (

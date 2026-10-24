@@ -125,21 +125,33 @@ describe('scoreRace', () => {
   describe('jury bonuses', () => {
     it('are added for finishers, up to 15 points per race', () => {
       const s = scoreOne(makeResult('a', { rank: 30 }), makeRace(), [], [
-        { athleteId: 'a', code: 'SAMBA' },
-        { athleteId: 'a', code: 'SKIS_UP' },
-        { athleteId: 'a', code: 'FAN_GIFT' },
+        { athleteId: 'a', code: 'SAMBA', points: 10 },
+        { athleteId: 'a', code: 'SKIS_UP', points: 5 },
+        { athleteId: 'a', code: 'FAN_GIFT', points: 5 },
       ]);
       expect(s.bonus).toBe(15);
       expect(s.total).toBe(16);
     });
 
+    it('use the points stored with the bonus, including admin-defined ones', () => {
+      const s = scoreOne(makeResult('a', { rank: 30 }), makeRace(), [], [
+        { athleteId: 'a', code: 'NEW_CELEBRATION', points: 7 },
+      ]);
+      expect(s.breakdown).toContainEqual({ code: 'NEW_CELEBRATION', points: 7 });
+      expect(s.total).toBe(8);
+    });
+
     it('are ignored for athletes who do not finish', () => {
-      const s = scoreOne(makeResult('a', { status: 'DNF' }), makeRace(), [], [{ athleteId: 'a', code: 'SNOW_ANGEL' }]);
+      const s = scoreOne(makeResult('a', { status: 'DNF' }), makeRace(), [], [
+        { athleteId: 'a', code: 'SNOW_ANGEL', points: 5 },
+      ]);
       expect(s.total).toBe(-10);
     });
 
     it('only apply to the athlete they were given to', () => {
-      const s = scoreOne(makeResult('a', { rank: 30 }), makeRace(), [], [{ athleteId: 'b', code: 'SHOEY' }]);
+      const s = scoreOne(makeResult('a', { rank: 30 }), makeRace(), [], [
+        { athleteId: 'b', code: 'SHOEY', points: 15 },
+      ]);
       expect(s.total).toBe(1);
     });
   });

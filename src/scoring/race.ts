@@ -4,7 +4,6 @@ import {
   DOMINATOR_MIN_LEAD_MS,
   FINALS_MAX_SCORING_RANK,
   HOME_NATION,
-  JURY_BONUS_POINTS,
   JURY_CAP_PER_RACE,
   MALUS_POINTS,
   PHOTO_FINISH_MAX_GAP_MS,
@@ -71,10 +70,10 @@ function autoBonuses(race: Race, result: RaceResult, base: number, leadMs: numbe
 function juryItems(jury: JuryBonus[]): ScoreItem[] {
   const items: ScoreItem[] = [];
   let remaining = JURY_CAP_PER_RACE;
-  for (const { code } of jury) {
-    const points = Math.min(JURY_BONUS_POINTS[code], remaining);
+  for (const bonus of jury) {
+    const points = Math.min(bonus.points, remaining);
     if (points <= 0) break;
-    items.push({ code, points });
+    items.push({ code: bonus.code, points });
     remaining -= points;
   }
   return items;

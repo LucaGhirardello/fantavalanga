@@ -1,7 +1,7 @@
 # Listino 2026/27 (bozza generata, da verificare)
 
 Generato da `scripts/build-seed.mjs`. Prezzo = 5 + punti ÷ 55, arrotondato, tra 5 e 35 (SPEC 3.2).
-Atleti: 300. Giornate: 19. Gare: 83.
+Atleti: 298. Giornate: 19. Gare: 83.
 
 ## Uomini
 
@@ -175,14 +175,12 @@ Atleti: 300. Giornate: 19. Gare: 83.
 | Camille Rast | SUI | GS SL | 1049 | **24** |
 | Sofia Goggia | ITA | DH SG GS | 982 | **23** |
 | Alice Robinson | NZL | DH SG GS | 815 | **20** |
-| Federica Brignone | ITA | SG GS | 101 | **20** | Rientro da infortunio: media 2024/25 (1594) e 2025/26 (101)
 | Paula Moltzan | USA | GS SL | 784 | **19** |
 | Laura Pirovano | ITA | DH SG GS | 745 | **19** |
 | Julia Scheib | AUT | SG GS | 732 | **18** |
 | Sara Hector | SWE | GS SL | 692 | **18** |
 | Kira Weidle-Winkelmann | GER | DH SG | 640 | **17** |
 | Cornelia Hütter | AUT | DH SG | 620 | **16** |
-| Lindsey Vonn | USA | DH SG | 590 | **16** |
 | Wendy Holdener | SUI | GS SL | 580 | **16** |
 | Kajsa Vickhoff Lie | NOR | DH SG GS | 577 | **15** |
 | Lara Colturi | ALB | GS SL | 535 | **15** |

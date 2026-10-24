@@ -1,4 +1,4 @@
-import type { AutoBonusCode, Discipline, JuryBonusCode, MalusCode } from './types';
+import type { AutoBonusCode, Discipline, MalusCode } from './types';
 
 /** World Cup points by rank (index 0 = 1st place). See SPEC 3.3. */
 export const WORLD_CUP_POINTS = [
@@ -27,17 +27,8 @@ export const MALUS_POINTS: Record<MalusCode, number> = {
   DNQ_RUN2: -5,
 };
 
-export const JURY_BONUS_POINTS: Record<JuryBonusCode, number> = {
-  SHOEY: 15,
-  SAMBA: 10,
-  ITALIAN_INTERVIEW: 10,
-  NO_POLE: 10,
-  SNOW_ANGEL: 5,
-  PODIUM_JUMP: 5,
-  SKIS_UP: 5,
-  FAN_GIFT: 5,
-  SPECIAL_HELMET: 5,
-};
+// Jury bonus codes and points live in the database (jury_bonus_types),
+// so the admin can change them during the season.
 
 /** Max jury points per athlete per race. */
 export const JURY_CAP_PER_RACE = 15;

@@ -15,16 +15,8 @@ export type AutoBonusCode =
 
 export type MalusCode = 'DSQ' | 'DNF' | 'DNQ_RUN2';
 
-export type JuryBonusCode =
-  | 'SHOEY'
-  | 'SAMBA'
-  | 'ITALIAN_INTERVIEW'
-  | 'NO_POLE'
-  | 'SNOW_ANGEL'
-  | 'PODIUM_JUMP'
-  | 'SKIS_UP'
-  | 'FAN_GIFT'
-  | 'SPECIAL_HELMET';
+/** Jury bonus codes are defined by the admin in the database (jury_bonus_types). */
+export type JuryBonusCode = string;
 
 export type ScoreCode = 'BASE' | AutoBonusCode | MalusCode | JuryBonusCode;
 
@@ -59,6 +51,8 @@ export interface RaceResult {
 export interface JuryBonus {
   athleteId: string;
   code: JuryBonusCode;
+  /** Points stored when the bonus was awarded (the catalog may change later). */
+  points: number;
 }
 
 export interface ScoreItem {

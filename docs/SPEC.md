@@ -22,8 +22,14 @@ Nessun premio in denaro e nessun pagamento in questa versione.
 - Prezzo = 5 + (punti classifica generale CdM 2025/26 ÷ 55), arrotondato all'intero, minimo 5, massimo 35.
 - Senza punti l'anno prima: 5 crediti.
 - Rientro da infortunio: se nella stagione precedente l'atleta ha disputato meno della metà delle gare nelle sue discipline per infortunio, si usa la media dei punti delle ultime due stagioni (es. Brignone: 1.594 e 101 → 20 crediti).
-- Wild card e ritorni dal ritiro: prezzo fissato dall'admin prima della prima gara.
 - Prezzi fissi per tutta la stagione; vendendo un atleta torna il prezzo d'acquisto.
+
+Listino automatico (deciso da Luca il 24/10/2026):
+- Listino di partenza: tutti gli atleti con punti CdM 2025/26, tranne chi è notoriamente fermo (per il 2026/27: Brignone e Vonn).
+- Durante la stagione il listino si aggiorna da solo leggendo le liste di partenza ufficiali FIS di ogni gara: chi compare e non è in listino viene aggiunto in automatico (esordienti, wild card, rientri da infortunio o dal ritiro, es. Brignone, Vonn, Hirscher). Nessun intervento manuale richiesto.
+- Prezzo di chi viene aggiunto: formula sulla media dei punti delle ultime due stagioni (stessa regola dei rientri da infortunio), sempre con minimo 5 e massimo 35. Un esordiente costa 5.
+- Il prezzo resta fisso dal momento dell'aggiunta. L'admin può correggerlo solo fino alla prima gara di quell'atleta.
+- Un atleta aggiunto si può comprare dalla prima giornata non ancora bloccata.
 
 ### 3.3 Punteggio base (scala Coppa del Mondo)
 | Pos | Punti | Pos | Punti | Pos | Punti |
@@ -63,7 +69,7 @@ Automatici (dai risultati ufficiali):
 | DNF | Non arriva (inforca, salta porta, cade) | −10 |
 | DNQ_RUN2 | Non si qualifica per la seconda manche | −5 |
 
-Della giuria (assegnati dall'admin entro 48 ore, con link al video/immagine):
+Della giuria (assegnati entro 48 ore, con link al video/immagine). L'elenco qui sotto è quello di partenza: l'admin può cambiare punti e nomi, aggiungere o disattivare bonus durante la stagione (per tenerli divertenti). Il cambio vale per i bonus assegnati da quel momento; quelli già assegnati mantengono i loro punti. Obiettivo (fase 6): proposta automatica dalle foto dell'account Instagram FIS, con l'admin che può sempre aggiungere o togliere bonus a mano.
 | Codice | Evento | Punti |
 |---|---|---|
 | SHOEY | Beve lo spumante dallo scarpone sul podio | +15 |
@@ -152,7 +158,7 @@ Squadra da 100 crediti: Odermatt (35, capitano), Franzoni (17), outsider (6), Go
 5. Calendario e risultati: gare della settimana, dettaglio gara con punti per atleta e bonus.
 6. Classifiche: generale, di giornata e del mese.
 7. Leghe: crea (con giornata di partenza), entra con codice in qualsiasi momento, classifica della lega, condivisione del codice (WhatsApp).
-8. Admin: carica risultati (incolla tabella/CSV), segna DNF per infortunio, assegna bonus giuria, ricalcola punti, gestisci atleti/prezzi/calendario.
+8. Admin: tutto deve funzionare senza interventi manuali. Risultati e nuovi atleti arrivano in automatico dai dati ufficiali FIS (liste di partenza e classifiche), con il caricamento da tabella/CSV come riserva. L'admin può comunque: segnare DNF per infortunio, aggiungere/togliere bonus giuria, modificare il catalogo dei bonus giuria, correggere atleti/prezzi/calendario, ricalcolare i punti.
 
 ## 6. Fasi di sviluppo
 1. Setup: progetto Expo (TypeScript, Expo Router) in questa cartella, repository Git e GitHub, progetto Supabase collegato, `.env`.

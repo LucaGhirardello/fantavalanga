@@ -11,6 +11,8 @@ Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 - **Luca è admin** (ruolo assegnato il 24/10 con il suo via libera).
 - **Fase 5 (squadra):** creazione squadra (nome), formazione da 6 atleti con budget 100 e 3+3, capitano/vice, cambi gratuiti (1 a settimana, fino a 2; oltre non si può, se non con il jolly), jolly (1 a stagione, azzera i cambi accumulati), blocco durante la giornata. Le regole sono controllate sul server (funzioni `create_team`, `save_lineup`, `my_team_state`) e verificate da test sul database (`npm run db:test`, che annulla tutto alla fine) e da test dell'app (`npm test`, 45 test). Tutte le giornate hanno un orario di blocco (stimato alle 9:30 dove manca l'orario di partenza). Provata da Luca in Chrome il 25/10: creazione squadra e scelta formazione funzionano. Su richiesta di Luca, nella scelta atleti c'è un riepilogo fisso in alto: barra dei crediti (spesi/restanti) e 6 caselle (3 uomini, 3 donne) che si riempiono con iniziali e cognome; toccandole si toglie l'atleta. Le iniziali sono un segnaposto per future foto degli atleti.
 
+- **Fase 6 (in corso):** lettore delle pagine FIS (`src/fis/parse.ts`): calendario (36 tappe), gare di una tappa con orario di partenza esatto e stato (annullata, risultati ufficiali), liste di partenza, classifiche con stato (DNF, DNQ, DSQ, DNS) e tempi di manche, punti di Coppa per stagione di un atleta. Testato su pagine vere di Sölden (53 test in tutto). Il robots.txt FIS permette di leggere `/DB/`. Le gare veloci (una sola manche) non sono ancora state provate su una pagina vera: si verifica alla prima discesa/superG (Copper Mountain, 28/11).
+
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
 - Listino automatico: nuovi atleti aggiunti leggendo le liste di partenza ufficiali FIS; prezzo = media delle ultime due stagioni, minimo 5, massimo 35 (SPEC §3.2).
@@ -32,4 +34,4 @@ Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Fase 6: admin e punti (risultati e liste di partenza automatici dalla FIS, bonus giuria, calcolo dei punti di atleti e squadre).
+Fase 6: decidere dove gira l'automazione (proposta: GitHub Actions ogni ora) e ricevere da Luca la chiave segreta di Supabase nel `.env`; poi import nel database (orari, gare annullate, nuovi atleti con codice FIS, risultati), calcolo punti, pannello admin.

@@ -84,6 +84,13 @@ Regole:
 - Dediche, lutti e momenti di commozione non danno mai punti.
 - Punti provvisori la sera della gara, definitivi dopo 48 ore.
 
+Chiarimenti confermati da Luca (24/10/2026):
+- DOUBLE: +15 una sola volta a settimana, anche con 3 o più vittorie.
+- COMEBACK: si confronta la posizione dopo la 1ª manche con la posizione finale.
+- Chi non si qualifica per la 2ª manche (DNQ_RUN2) non è "arrivato al traguardo": niente bonus giuria.
+- Finali: oltre il 15° posto 0 punti base, ma i bonus automatici valgono; FIRST_POINTS solo se l'atleta prende punti base.
+- Tetto giuria di 15 punti: i bonus si contano nell'ordine di assegnazione fino a 15 (es. SAMBA 10 + SKIS_UP 5 + FAN_GIFT 5 = 15).
+
 ### 3.6 Mercato e scadenze
 - Settimana di gara: lunedì–domenica; tutte le gare della settimana formano una "giornata".
 - Formazione, capitano e vice si bloccano 30 minuti prima della prima gara della settimana e si sbloccano dopo l'ultima.

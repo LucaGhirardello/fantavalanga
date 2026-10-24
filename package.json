@@ -47,7 +47,8 @@
     "test": "vitest run",
     "seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-seed.mjs",
     "seed:popularity": "node scripts/fetch-popularity.mjs",
-    "db:types": "supabase gen types typescript --linked --schema public > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --linked --schema public > src/lib/database.types.ts",
+    "db:test": "node scripts/db-test.mjs"
   },
   "private": true
 }

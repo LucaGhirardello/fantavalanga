@@ -487,6 +487,7 @@ export type Database = {
       team_rounds: {
         Row: {
           captain_id: number | null
+          joker_used: boolean
           penalty: number
           points: number
           round_id: number
@@ -496,6 +497,7 @@ export type Database = {
         }
         Insert: {
           captain_id?: number | null
+          joker_used?: boolean
           penalty?: number
           points?: number
           round_id: number
@@ -505,6 +507,7 @@ export type Database = {
         }
         Update: {
           captain_id?: number | null
+          joker_used?: boolean
           penalty?: number
           points?: number
           round_id?: number
@@ -589,9 +592,87 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      app_now: { Args: never; Returns: string }
+      create_team: { Args: { p_name: string }; Returns: Json }
+      current_season: { Args: never; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       is_league_member: { Args: { p_league_id: number }; Returns: boolean }
+      lineup_at: {
+        Args: { p_round_number: number; p_team_id: number }
+        Returns: {
+          athlete_id: number
+          from_round: number
+          id: number
+          purchase_price: number
+          team_id: number
+          to_round: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "team_members"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      my_team_state: { Args: never; Returns: Json }
+      open_round: {
+        Args: { p_season: string }
+        Returns: {
+          end_date: string
+          id: number
+          lock_at: string | null
+          number: number
+          season: string
+          start_date: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rounds"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       owns_team: { Args: { p_team_id: number }; Returns: boolean }
+      round_in_progress: {
+        Args: { p_season: string }
+        Returns: {
+          end_date: string
+          id: number
+          lock_at: string | null
+          number: number
+          season: string
+          start_date: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rounds"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      round_lock_at: {
+        Args: { p_round: Database["public"]["Tables"]["rounds"]["Row"] }
+        Returns: string
+      }
+      round_unlock_at: {
+        Args: { p_round: Database["public"]["Tables"]["rounds"]["Row"] }
+        Returns: string
+      }
+      save_lineup: {
+        Args: {
+          p_athlete_ids: number[]
+          p_captain_id: number
+          p_use_joker?: boolean
+          p_vice_id: number
+        }
+        Returns: Json
+      }
+      team_free_transfers: {
+        Args: { p_round_number: number; p_team_id: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

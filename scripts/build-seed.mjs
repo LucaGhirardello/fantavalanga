@@ -73,14 +73,15 @@ for (const race of races) {
   round.races.push(race);
 }
 
-// Lock 30 minutes before the first race, when its start time is known;
-// otherwise the admin sets it later.
+// Lock 30 minutes before the first race. When its start time is not known yet,
+// assume a 10:00 Italian-time start (lock at 09:30); the FIS import (phase 6)
+// replaces it with the real time.
 for (const round of rounds) {
   const first = round.races[0];
-  round.lockAt =
+  round.lockSql =
     first.start_time_utc === ''
-      ? null
-      : new Date(Date.parse(first.start_time_utc) - LOCK_MINUTES_BEFORE_FIRST_RACE * 60_000).toISOString();
+      ? `((date ${sql(first.date)} + time '09:30') at time zone 'Europe/Rome')`
+      : sql(new Date(Date.parse(first.start_time_utc) - LOCK_MINUTES_BEFORE_FIRST_RACE * 60_000).toISOString());
 }
 
 // --- seed.sql ------------------------------------------------------------------
@@ -107,7 +108,7 @@ const out = [
   '',
   'insert into public.rounds (season, number, start_date, end_date, lock_at) values',
   rounds
-    .map((r) => `  (${sql(SEASON)}, ${r.number}, ${sql(r.start)}, ${sql(r.end)}, ${sql(r.lockAt)})`)
+    .map((r) => `  (${sql(SEASON)}, ${r.number}, ${sql(r.start)}, ${sql(r.end)}, ${r.lockSql})`)
     .join(',\n'),
   'on conflict (season, number) do update set',
   '  start_date = excluded.start_date, end_date = excluded.end_date, lock_at = excluded.lock_at;',

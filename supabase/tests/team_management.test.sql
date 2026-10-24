@@ -1,0 +1,150 @@
+-- Rule tests for team management (SPEC 3.1, 3.4, 3.6, 3.7).
+-- Run with: npm run db:test  (wraps this file in a transaction that is rolled back,
+-- so nothing is left in the database). A failed check raises an exception.
+
+-- A throwaway user, only visible inside the test transaction.
+insert into auth.users (id, email, aud, role)
+values ('00000000-0000-4000-8000-000000000001', 'rules-test@example.test', 'authenticated', 'authenticated');
+
+create temp table t_ids as
+select
+  (select id from public.athletes where last_name = 'Franzoni') as franzoni,
+  (select id from public.athletes where last_name = 'Paris' and first_name = 'Dominik') as paris,
+  (select id from public.athletes where last_name = 'Hirscher') as hirscher,
+  (select id from public.athletes where last_name = 'Pinturault') as pinturault,
+  (select id from public.athletes where last_name = 'Odermatt') as odermatt,
+  (select id from public.athletes where last_name = 'Braathen') as braathen,
+  (select id from public.athletes where last_name = 'Goggia') as goggia,
+  (select id from public.athletes where last_name = 'Della Mea') as dellamea,
+  (select id from public.athletes where last_name = 'Zenere') as zenere,
+  (select id from public.athletes where last_name = 'Shiffrin') as shiffrin,
+  (select id from public.athletes where last_name = 'Brignone') as brignone,
+  (select id from public.athletes where last_name = 'Vonn') as vonn;
+
+create function pg_temp.expect_error(p_sql text, p_code text) returns void language plpgsql as $$
+begin
+  execute p_sql;
+  raise exception 'expected error % but the call succeeded: %', p_code, p_sql;
+exception when others then
+  if sqlerrm <> p_code then
+    raise exception 'expected error %, got %', p_code, sqlerrm;
+  end if;
+end;
+$$;
+
+create function pg_temp.check(p_ok boolean, p_what text) returns void language plpgsql as $$
+begin
+  if not coalesce(p_ok, false) then
+    raise exception 'check failed: %', p_what;
+  end if;
+end;
+$$;
+
+grant select on t_ids to authenticated;
+
+-- From here on we act as the test user, through the same entry points as the app.
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+
+-- 1. Saturday 24 Oct, round 1 (Sölden) running: a new team starts from round 2.
+set local app.now = '2026-10-24 12:00+02';
+do $$
+declare s jsonb := public.create_team('  Squadra Test  ');
+begin
+  perform pg_temp.check(s->'team'->>'name' = 'Squadra Test', 'name is trimmed');
+  perform pg_temp.check((s->'round'->>'number')::int = 2, 'open round is 2');
+  perform pg_temp.check((s->>'editable')::boolean, 'a new team can edit during a running round');
+  perform pg_temp.expect_error($q$select public.create_team('Altra')$q$, 'team_exists');
+end $$;
+
+-- 2. Invalid lineups are rejected.
+do $$
+declare i t_ids := (select t from t_ids t);
+begin
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.franzoni, i.goggia), 'six_athletes');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.hirscher, i.pinturault, i.goggia, i.dellamea, i.franzoni, i.goggia), 'three_and_three');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.odermatt, i.braathen, i.franzoni, i.shiffrin, i.goggia, i.dellamea, i.odermatt, i.goggia), 'over_budget');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.odermatt, i.goggia), 'captain_vice');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.goggia, i.goggia), 'captain_vice');
+end $$;
+
+-- 3. A valid lineup (82 credits); unlimited changes before the first round.
+do $$
+declare
+  i t_ids := (select t from t_ids t);
+  s jsonb;
+begin
+  s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
+  perform pg_temp.check(jsonb_array_length(s->'lineup') = 6, 'six athletes saved');
+  perform pg_temp.check((s->'team'->>'first_round_number')::int = 2, 'first round is 2');
+  perform pg_temp.check(s->'free_transfers' = 'null'::jsonb, 'unlimited transfers before the first round');
+  -- Swap Hirscher for Pinturault and back: still no transfers counted.
+  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.zenere], i.paris, i.zenere);
+  s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
+  perform pg_temp.check((s->>'transfers_used')::int = 0 and (s->>'penalty')::int = 0, 'no transfers in the first round');
+  perform pg_temp.check((select count(*) from public.team_members) = 6, 'no leftover rows after swapping back');
+  perform pg_temp.check((s->>'captain_id')::bigint = i.franzoni, 'captain saved');
+end $$;
+
+-- 4. Saturday 14 Nov, round 2 (Levi) running: the team played it, so it is frozen.
+set local app.now = '2026-11-14 12:00+01';
+do $$
+declare
+  i t_ids := (select t from t_ids t);
+  s jsonb := public.my_team_state();
+begin
+  perform pg_temp.check(not (s->>'editable')::boolean, 'locked during its round');
+  perform pg_temp.check(s->>'unlock_at' is not null, 'unlock time shown');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.franzoni, i.goggia), 'market_closed');
+end $$;
+
+-- 5. Tuesday 17 Nov, round 3 open: 1 free transfer, the second costs 10 points.
+set local app.now = '2026-11-17 12:00+01';
+do $$
+declare
+  i t_ids := (select t from t_ids t);
+  s jsonb := public.my_team_state();
+begin
+  perform pg_temp.check((s->>'editable')::boolean, 'open again after the last race');
+  perform pg_temp.check((s->>'free_transfers')::int = 1, 'one free transfer');
+  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.brignone], i.franzoni, i.goggia);
+  perform pg_temp.check((s->>'transfers_used')::int = 2 and (s->>'penalty')::int = -10, 'extra transfer costs 10');
+  -- Undo everything: no transfers, no penalty.
+  s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.paris, i.goggia);
+  perform pg_temp.check((s->>'transfers_used')::int = 0 and (s->>'penalty')::int = 0, 'undo clears the penalty');
+  perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain changed for free');
+end $$;
+
+-- 6. Tuesday 24 Nov, round 4: the unused transfer was saved (2 free); joker allows 3 changes.
+set local app.now = '2026-11-24 12:00+01';
+do $$
+declare
+  i t_ids := (select t from t_ids t);
+  s jsonb := public.my_team_state();
+begin
+  perform pg_temp.check((s->>'free_transfers')::int = 2, 'free transfers saved up to 2');
+  perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain carried over');
+  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.vonn, i.brignone, i.zenere], i.franzoni, i.vonn, true);
+  perform pg_temp.check((s->>'transfers_used')::int = 3 and (s->>'penalty')::int = 0, 'joker: no penalty');
+  perform pg_temp.check((s->'team'->>'joker_used')::boolean, 'joker marked as used');
+end $$;
+
+-- 7. Tuesday 1 Dec, round 5: the joker is gone; free transfers are back to 2 (joker did not use them).
+set local app.now = '2026-12-01 12:00+01';
+do $$
+declare
+  i t_ids := (select t from t_ids t);
+  s jsonb := public.my_team_state();
+begin
+  perform pg_temp.check((s->>'free_transfers')::int = 2, 'joker round keeps the free transfers');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s, true)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.brignone, i.zenere, i.franzoni, i.goggia), 'joker_used');
+end $$;
+
+select 'ALL TEAM RULE TESTS PASSED' as result;

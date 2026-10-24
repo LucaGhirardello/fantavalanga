@@ -43,5 +43,3 @@ export const HOME_NATION = 'ITA';
 export const TWO_RUN_DISCIPLINES: readonly Discipline[] = ['SL', 'GS'];
 
 export const CAPTAIN_MULTIPLIER = 2;
-/** Penalty for each transfer beyond the free ones. */
-export const EXTRA_TRANSFER_PENALTY = -10;

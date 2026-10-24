@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addBlock, countTransfers, lineupProblems, summarizeLineup, transferPenalty } from './rules';
+import { addBlock, countTransfers, lineupProblems, summarizeLineup, tooManyTransfers } from './rules';
 
 const man = (id: number, price: number) => ({ id, gender: 'M', price });
 const woman = (id: number, price: number) => ({ id, gender: 'F', price });
@@ -50,10 +50,10 @@ describe('transfers', () => {
     expect(countTransfers(null, [1, 2, 3, 4, 5, 6])).toBe(0);
   });
 
-  it('charges 10 points per transfer beyond the free ones', () => {
-    expect(transferPenalty(1, 1, false)).toBe(0);
-    expect(transferPenalty(1, 3, false)).toBe(-20);
-    expect(transferPenalty(2, 3, true)).toBe(0);
-    expect(transferPenalty(null, 6, false)).toBe(0);
+  it('allows only the free transfers, unless the joker is used', () => {
+    expect(tooManyTransfers(1, 1, false)).toBe(false);
+    expect(tooManyTransfers(1, 2, false)).toBe(true);
+    expect(tooManyTransfers(2, 3, true)).toBe(false);
+    expect(tooManyTransfers(null, 6, false)).toBe(false);
   });
 });

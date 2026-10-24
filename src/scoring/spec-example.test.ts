@@ -34,7 +34,6 @@ describe('SPEC 3.10 example week', () => {
     captainId: 'odermatt',
     viceId: 'goggia',
     weekScores,
-    extraTransfers: 0,
   });
   const pointsOf = (id: string) => round.athletes.find((a) => a.athleteId === id)!.total;
 

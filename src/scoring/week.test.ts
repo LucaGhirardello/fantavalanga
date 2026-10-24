@@ -36,7 +36,6 @@ describe('scoreTeamRound', () => {
       captainId: 'captain',
       viceId: 'vice',
       weekScores,
-      extraTransfers: 0,
     });
     expect(round.doubledAthleteId).toBe('vice');
     expect(round.total).toBe(45 * 2 + 26);
@@ -49,21 +48,8 @@ describe('scoreTeamRound', () => {
       captainId: 'captain',
       viceId: null,
       weekScores: [scoreAthleteWeek('captain', dnf)],
-      extraTransfers: 0,
     });
     expect(round.doubledAthleteId).toBe('captain');
     expect(round.total).toBe(-20);
-  });
-
-  it('subtracts 10 points per extra transfer', () => {
-    const round = scoreTeamRound({
-      athleteIds: ['other'],
-      captainId: null,
-      viceId: null,
-      weekScores,
-      extraTransfers: 2,
-    });
-    expect(round.penalty).toBe(-20);
-    expect(round.total).toBe(6);
   });
 });

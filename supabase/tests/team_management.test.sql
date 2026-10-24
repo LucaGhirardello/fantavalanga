@@ -113,11 +113,14 @@ declare
 begin
   perform pg_temp.check((s->>'editable')::boolean, 'open again after the last race');
   perform pg_temp.check((s->>'free_transfers')::int = 1, 'one free transfer');
-  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.brignone], i.franzoni, i.goggia);
-  perform pg_temp.check((s->>'transfers_used')::int = 2 and (s->>'penalty')::int = -10, 'extra transfer costs 10');
-  -- Undo everything: no transfers, no penalty.
+  -- Two changes with one free transfer: refused (no paid extra transfers).
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.brignone, i.franzoni, i.goggia), 'no_free_transfers');
+  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
+  perform pg_temp.check((s->>'transfers_used')::int = 1, 'one change allowed');
+  -- Undo it: no transfers used, captain changed for free.
   s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.paris, i.goggia);
-  perform pg_temp.check((s->>'transfers_used')::int = 0 and (s->>'penalty')::int = 0, 'undo clears the penalty');
+  perform pg_temp.check((s->>'transfers_used')::int = 0, 'undo frees the transfer');
   perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain changed for free');
 end $$;
 
@@ -130,19 +133,21 @@ declare
 begin
   perform pg_temp.check((s->>'free_transfers')::int = 2, 'free transfers saved up to 2');
   perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain carried over');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
+    i.franzoni, i.paris, i.pinturault, i.vonn, i.brignone, i.zenere, i.franzoni, i.vonn), 'no_free_transfers');
   s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.vonn, i.brignone, i.zenere], i.franzoni, i.vonn, true);
-  perform pg_temp.check((s->>'transfers_used')::int = 3 and (s->>'penalty')::int = 0, 'joker: no penalty');
+  perform pg_temp.check((s->>'transfers_used')::int = 3, 'joker allows 3 changes');
   perform pg_temp.check((s->'team'->>'joker_used')::boolean, 'joker marked as used');
 end $$;
 
--- 7. Tuesday 1 Dec, round 5: the joker is gone; free transfers are back to 2 (joker did not use them).
+-- 7. Tuesday 1 Dec, round 5: the joker reset the saved transfers (back to 1) and is gone.
 set local app.now = '2026-12-01 12:00+01';
 do $$
 declare
   i t_ids := (select t from t_ids t);
   s jsonb := public.my_team_state();
 begin
-  perform pg_temp.check((s->>'free_transfers')::int = 2, 'joker round keeps the free transfers');
+  perform pg_temp.check((s->>'free_transfers')::int = 1, 'joker resets the free transfers');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s, true)',
     i.franzoni, i.paris, i.hirscher, i.goggia, i.brignone, i.zenere, i.franzoni, i.goggia), 'joker_used');
 end $$;

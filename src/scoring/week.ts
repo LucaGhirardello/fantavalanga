@@ -1,4 +1,4 @@
-import { AUTO_BONUS_POINTS, CAPTAIN_MULTIPLIER, EXTRA_TRANSFER_PENALTY } from './constants';
+import { AUTO_BONUS_POINTS, CAPTAIN_MULTIPLIER } from './constants';
 import type { AthleteRaceScore } from './types';
 
 export interface AthleteWeekScore {
@@ -30,8 +30,6 @@ export interface TeamRoundInput {
   captainId: string | null;
   viceId: string | null;
   weekScores: AthleteWeekScore[];
-  /** Transfers beyond the free ones, charged to this round. */
-  extraTransfers: number;
 }
 
 export interface TeamAthleteRoundScore {
@@ -45,7 +43,6 @@ export interface TeamRoundScore {
   athletes: TeamAthleteRoundScore[];
   /** Athlete whose points were doubled: the captain, or the vice if the captain did not start. */
   doubledAthleteId: string | null;
-  penalty: number;
   total: number;
 }
 
@@ -64,11 +61,9 @@ export function scoreTeamRound(input: TeamRoundInput): TeamRoundScore {
     return { athleteId, points, multiplier, total: points * multiplier };
   });
 
-  const penalty = Math.max(0, input.extraTransfers) * EXTRA_TRANSFER_PENALTY;
   return {
     athletes,
     doubledAthleteId,
-    penalty,
-    total: athletes.reduce((sum, a) => sum + a.total, 0) + penalty,
+    total: athletes.reduce((sum, a) => sum + a.total, 0),
   };
 }

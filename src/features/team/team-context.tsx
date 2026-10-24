@@ -16,7 +16,6 @@ export interface TeamState {
   vice_id?: number | null;
   free_transfers?: number | null;
   transfers_used?: number;
-  penalty?: number;
   joker_this_round?: boolean;
 }
 

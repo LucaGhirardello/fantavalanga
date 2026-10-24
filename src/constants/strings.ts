@@ -58,8 +58,8 @@ export const strings = {
     women: (n: number) => `Donne ${n}/3`,
     firstRound: 'Prima giornata della tua squadra: cambi illimitati.',
     transfers: (free: number, used: number) => `Cambi gratuiti: ${free} · Cambi fatti: ${used}`,
-    penalty: (points: number) => `Penalità: ${points} punti sulla giornata`,
-    joker: 'Usa il jolly (rifai la squadra senza penalità, una volta a stagione)',
+    noFreeTransfers: 'Hai finito i cambi gratuiti: annulla un cambio oppure usa il jolly.',
+    joker: 'Usa il jolly (rifai tutta la squadra, una volta a stagione; i cambi gratuiti ripartono da 1)',
     jokerUsed: 'Jolly già usato in questa stagione.',
     captain: 'C',
     vice: 'V',
@@ -89,6 +89,7 @@ export const strings = {
       over_budget: 'Hai superato i 100 crediti.',
       captain_vice: 'Scegli capitano e vicecapitano (due atleti diversi della squadra).',
       joker_used: 'Hai già usato il jolly in questa stagione.',
+      no_free_transfers: 'Hai finito i cambi gratuiti: annulla un cambio oppure usa il jolly.',
       unknown: 'Qualcosa è andato storto. Riprova.',
     },
     pick: {

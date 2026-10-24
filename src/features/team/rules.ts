@@ -4,7 +4,6 @@
 export const BUDGET = 100;
 export const TEAM_SIZE = 6;
 export const PER_GENDER = 3;
-export const EXTRA_TRANSFER_PENALTY = -10;
 
 export interface PricedAthlete {
   id: number;
@@ -67,8 +66,10 @@ export function countTransfers(previousIds: number[] | null, nextIds: number[]):
   return nextIds.filter((id) => !previousIds.includes(id)).length;
 }
 
-/** Points lost for transfers beyond the free ones (free = null means unlimited). */
-export function transferPenalty(freeTransfers: number | null, used: number, useJoker: boolean): number {
-  if (freeTransfers === null || useJoker || used <= freeTransfers) return 0;
-  return (used - freeTransfers) * EXTRA_TRANSFER_PENALTY;
+/**
+ * True when the changes go beyond the free transfers (free = null means unlimited).
+ * There are no paid extra transfers: only the joker allows more.
+ */
+export function tooManyTransfers(freeTransfers: number | null, used: number, useJoker: boolean): boolean {
+  return freeTransfers !== null && !useJoker && used > freeTransfers;
 }

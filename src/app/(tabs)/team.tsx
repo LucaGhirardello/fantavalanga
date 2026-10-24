@@ -17,7 +17,7 @@ import {
   lineupProblems,
   PER_GENDER,
   summarizeLineup,
-  transferPenalty,
+  tooManyTransfers,
 } from '@/features/team/rules';
 import { useTeam } from '@/features/team/team-context';
 import { useTheme } from '@/hooks/use-theme';
@@ -109,7 +109,7 @@ function TeamEditor() {
   const editable = state.editable === true;
   const firstRound = state.previous_lineup === null || state.previous_lineup === undefined;
   const used = countTransfers(state.previous_lineup ?? null, draft.athleteIds);
-  const penalty = transferPenalty(state.free_transfers ?? null, used, draft.useJoker);
+  const overTransfers = tooManyTransfers(state.free_transfers ?? null, used, draft.useJoker);
   const jokerAvailable = !firstRound && (!state.team.joker_used || state.joker_this_round);
 
   async function save() {
@@ -192,7 +192,7 @@ function TeamEditor() {
         <ThemedText type="small" themeColor="textSecondary">
           {firstRound ? strings.team.firstRound : strings.team.transfers(state.free_transfers ?? 0, used)}
         </ThemedText>
-        {penalty < 0 && <ThemedText style={{ color: theme.danger }}>{strings.team.penalty(penalty)}</ThemedText>}
+        {overTransfers && <ThemedText style={{ color: theme.danger }}>{strings.team.noFreeTransfers}</ThemedText>}
         {editable && !firstRound && (
           <View style={styles.jokerRow}>
             <Chip
@@ -230,7 +230,7 @@ function TeamEditor() {
               label={strings.team.save}
               onPress={save}
               loading={team.saving}
-              disabled={!team.dirty || problems.length > 0}
+              disabled={!team.dirty || problems.length > 0 || overTransfers}
             />
             {team.dirty && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
           </View>

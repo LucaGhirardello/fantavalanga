@@ -12,7 +12,6 @@ import { AthleteRow } from '@/features/athletes/athlete-list';
 import type { ListedAthlete } from '@/features/athletes/filter';
 import { useAthletes } from '@/features/athletes/use-athletes';
 import {
-  BUDGET,
   countTransfers,
   lineupProblems,
   PER_GENDER,
@@ -20,6 +19,7 @@ import {
   tooManyTransfers,
 } from '@/features/team/rules';
 import { useTeam } from '@/features/team/team-context';
+import { BudgetBar } from '@/features/team/team-summary';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime, formatDay } from '@/lib/format';
@@ -165,25 +165,7 @@ function TeamEditor() {
         )}
 
         <View style={[styles.budget, { backgroundColor: theme.backgroundElement }]}>
-          <View style={styles.budgetRow}>
-            <ThemedText type="smallBold" style={summary.spent > BUDGET ? { color: theme.danger } : undefined}>
-              {strings.team.budget(summary.spent, BUDGET)}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {strings.team.remaining(summary.remaining)}
-            </ThemedText>
-          </View>
-          <View style={[styles.bar, { backgroundColor: theme.backgroundSelected }]}>
-            <View
-              style={[
-                styles.barFill,
-                {
-                  width: `${Math.min(100, summary.spent)}%`,
-                  backgroundColor: summary.spent > BUDGET ? theme.danger : theme.accent,
-                },
-              ]}
-            />
-          </View>
+          <BudgetBar lineup={lineup} />
           <ThemedText type="small" themeColor="textSecondary">
             {strings.team.men(summary.men)} · {strings.team.women(summary.women)}
           </ThemedText>
@@ -271,18 +253,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: Spacing.three,
     gap: Spacing.two,
-  },
-  budgetRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  bar: {
-    height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
   },
   controls: {
     flexDirection: 'row',

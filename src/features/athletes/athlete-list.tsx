@@ -27,13 +27,13 @@ const GENDERS: { value: GenderFilter; label: string }[] = [
 ];
 
 interface AthleteListProps {
-  /** Shown above the filters (e.g. the team budget while picking). */
+  /** Fixed above the list, always visible while scrolling (e.g. the team budget while picking). */
   header?: ReactNode;
   /** Extra control at the end of each row (e.g. an "add" button). */
   action?: (athlete: ListedAthlete) => ReactNode;
 }
 
-/** The price list with search and filters, used by the list tab and the athlete picker. */
+/** The price list with search and filters, used by the athlete picker. */
 export function AthleteList({ header, action }: AthleteListProps) {
   const theme = useTheme();
   const { athletes, status, reload } = useAthletes();
@@ -62,6 +62,11 @@ export function AthleteList({ header, action }: AthleteListProps) {
 
   return (
     <ThemedView style={styles.container}>
+      {header && (
+        <View style={[styles.fixedHeader, { borderBottomColor: theme.backgroundSelected }]}>
+          <View style={styles.fixedHeaderContent}>{header}</View>
+        </View>
+      )}
       <FlatList
         data={visible}
         keyExtractor={(a) => String(a.id)}
@@ -69,7 +74,6 @@ export function AthleteList({ header, action }: AthleteListProps) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.gap}>
-            {header}
             <TextInput
               value={filters.search}
               onChangeText={(search) => set({ search })}
@@ -161,6 +165,16 @@ export function AthleteRow({ athlete, trailing }: { athlete: ListedAthlete; trai
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  fixedHeader: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  fixedHeaderContent: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    padding: Spacing.three,
+    gap: Spacing.three,
   },
   center: {
     flex: 1,

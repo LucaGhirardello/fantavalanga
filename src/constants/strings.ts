@@ -17,6 +17,8 @@ export const strings = {
     all: 'Tutti',
     men: 'Uomini',
     women: 'Donne',
+    man: 'Uomo',
+    woman: 'Donna',
     allNations: 'Tutte le nazioni',
     credits: 'crediti',
     count: (n: number) => (n === 1 ? '1 atleta' : `${n} atleti`),

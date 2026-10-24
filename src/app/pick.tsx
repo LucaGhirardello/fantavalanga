@@ -1,38 +1,34 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
 import { AthleteList } from '@/features/athletes/athlete-list';
 import { useAthletes } from '@/features/athletes/use-athletes';
-import { addBlock, BUDGET, summarizeLineup, TEAM_SIZE } from '@/features/team/rules';
+import { addBlock, TEAM_SIZE } from '@/features/team/rules';
 import { useTeam } from '@/features/team/team-context';
-import { useTheme } from '@/hooks/use-theme';
+import { BudgetBar, LineupSlots } from '@/features/team/team-summary';
 
 /** Athlete picker: the price list with an "add" button that respects budget and 3+3. */
 export default function PickScreen() {
-  const theme = useTheme();
-  const { draft, add } = useTeam();
+  const { draft, add, remove } = useTeam();
   const { athletes } = useAthletes();
 
-  const lineup = useMemo(
-    () => athletes.filter((a) => draft.athleteIds.includes(a.id)),
-    [athletes, draft.athleteIds],
-  );
-  const summary = summarizeLineup(lineup);
+  // Keep the order in which athletes were picked, so slots fill left to right.
+  const lineup = useMemo(() => {
+    const byId = new Map(athletes.map((a) => [a.id, a]));
+    return draft.athleteIds.flatMap((id) => byId.get(id) ?? []);
+  }, [athletes, draft.athleteIds]);
 
   return (
     <AthleteList
       header={
-        <View style={[styles.header, { backgroundColor: theme.backgroundElement }]}>
-          <ThemedText type="smallBold">{strings.team.budget(summary.spent, BUDGET)}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {strings.team.men(summary.men)} · {strings.team.women(summary.women)}
-          </ThemedText>
-        </View>
+        <>
+          <BudgetBar lineup={lineup} />
+          <LineupSlots lineup={lineup} onRemove={remove} />
+        </>
       }
       action={(athlete) => {
         const block = addBlock(lineup, athlete);
@@ -56,11 +52,6 @@ export default function PickScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    borderRadius: 12,
-    padding: Spacing.three,
-    gap: Spacing.one,
-  },
   blocked: {
     minWidth: 72,
     textAlign: 'center',

@@ -42,6 +42,9 @@ describe('matchAthlete', () => {
     expect(matchAthlete(fis('WEIDLE-WINKELMANN', 'Kira', 'GER'), ours)?.id).toBe(5);
     expect(matchAthlete(fis('O BRIEN', 'Nina', 'USA'), ours)?.id ?? matchAthlete(fis('OBRIEN', 'Nina', 'USA'), ours)?.id).toBe(6);
     expect(matchAthlete(fis('LJUTIC', 'Zrinka', 'CRO'), ours)?.id).toBe(8);
+    expect(matchAthlete(fis('HURT', 'A J', 'USA'), [athlete(9, 'AJ', 'Hurt', 'USA')])?.id).toBe(9);
+    // As FIS actually writes it: all capitals, so everything ends up in the surname.
+    expect(matchAthlete(fis('HURT A J', '', 'USA'), [athlete(9, 'AJ', 'Hurt', 'USA')])?.id).toBe(9);
   });
 
   it('does not match a different nation or an unknown athlete', () => {

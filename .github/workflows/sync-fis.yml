@@ -1,0 +1,45 @@
+# Automatic import from FIS: start times, start lists, new athletes, results and
+# points (scripts/sync-fis.ts). Runs every hour; can also be started by hand from
+# the "Actions" tab on GitHub ("Run workflow"), optionally re-reading the whole calendar.
+name: FIS sync
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Re-read the whole FIS calendar'
+        type: boolean
+        default: false
+
+# Never run two imports at the same time.
+concurrency:
+  group: fis-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Reuse installed packages between runs to save GitHub Actions minutes.
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - run: npm run sync -- ${{ inputs.full && '--full' || '' }}
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

@@ -68,7 +68,9 @@ export type Database = {
           disciplines: string[]
           first_name: string
           fis_code: string | null
+          fis_competitor_id: string | null
           gender: string
+          had_wc_points_before: boolean
           id: number
           last_name: string
           nation: string
@@ -82,7 +84,9 @@ export type Database = {
           disciplines?: string[]
           first_name: string
           fis_code?: string | null
+          fis_competitor_id?: string | null
           gender: string
+          had_wc_points_before?: boolean
           id?: never
           last_name: string
           nation: string
@@ -96,7 +100,9 @@ export type Database = {
           disciplines?: string[]
           first_name?: string
           fis_code?: string | null
+          fis_competitor_id?: string | null
           gender?: string
+          had_wc_points_before?: boolean
           id?: never
           last_name?: string
           nation?: string
@@ -352,41 +358,53 @@ export type Database = {
         Row: {
           country: string
           discipline: string
+          fis_event_id: string | null
+          fis_race_id: string | null
           gender: string
           id: number
           is_finals: boolean
           is_world_champs: boolean
           location: string
           race_date: string
+          results_official: boolean
           round_id: number
           start_time: string | null
           status: string
+          synced_at: string | null
         }
         Insert: {
           country: string
           discipline: string
+          fis_event_id?: string | null
+          fis_race_id?: string | null
           gender: string
           id?: never
           is_finals?: boolean
           is_world_champs?: boolean
           location: string
           race_date: string
+          results_official?: boolean
           round_id: number
           start_time?: string | null
           status?: string
+          synced_at?: string | null
         }
         Update: {
           country?: string
           discipline?: string
+          fis_event_id?: string | null
+          fis_race_id?: string | null
           gender?: string
           id?: never
           is_finals?: boolean
           is_world_champs?: boolean
           location?: string
           race_date?: string
+          results_official?: boolean
           round_id?: number
           start_time?: string | null
           status?: string
+          synced_at?: string | null
         }
         Relationships: [
           {
@@ -425,6 +443,30 @@ export type Database = {
           season?: string
           start_date?: string
           status?: string
+        }
+        Relationships: []
+      }
+      sync_runs: {
+        Row: {
+          finished_at: string | null
+          id: number
+          ok: boolean | null
+          started_at: string
+          summary: Json
+        }
+        Insert: {
+          finished_at?: string | null
+          id?: never
+          ok?: boolean | null
+          started_at?: string
+          summary?: Json
+        }
+        Update: {
+          finished_at?: string | null
+          id?: never
+          ok?: boolean | null
+          started_at?: string
+          summary?: Json
         }
         Relationships: []
       }

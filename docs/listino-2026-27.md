@@ -1,7 +1,7 @@
 # Listino 2026/27 (bozza generata, da verificare)
 
 Generato da `scripts/build-seed.mjs`. Prezzo = 5 + punti ÷ 55, arrotondato, tra 5 e 35 (SPEC 3.2).
-Atleti: 283. Giornate: 19. Gare: 83.
+Atleti: 283. Giornate: 21. Gare: 91.
 Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottobre 2025 a settembre 2026.
 
 ## Uomini
@@ -320,3 +320,5 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | 17 | 2027-02-22 → 2027-02-28 | F DH Garmisch-Partenkirchen; M DH Saalbach; F DH Garmisch-Partenkirchen; M SG Saalbach |
 | 18 | 2027-03-01 → 2027-03-07 | F GS Soldeu; M DH Kvitfjell; F SL Soldeu; M SG Kvitfjell |
 | 19 | 2027-03-08 → 2027-03-14 | F DH Narvik (da confermare); F SG Narvik (da confermare); M GS Åre; M SL Åre |
+| 20 | 2027-03-15 → 2027-03-21 | F DH Sun Valley; M DH Sun Valley; F SG Sun Valley; M SG Sun Valley |
+| 21 | 2027-03-22 → 2027-03-28 | F GS Sun Valley; M GS Sun Valley; F SL Sun Valley; M SL Sun Valley |

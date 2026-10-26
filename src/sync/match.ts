@@ -53,11 +53,35 @@ export function matchAthlete<T extends KnownAthlete>(entry: FisName, athletes: T
   const byCode = athletes.find((a) => a.fis_code !== null && a.fis_code === entry.fisCode);
   if (byCode) return byCode;
   const key = nameKey(`${entry.firstName} ${entry.lastName}`);
+  // Also compare without spaces: FIS writes "HURT A J" for AJ Hurt.
+  const compact = compactKey(entry.firstName, entry.lastName);
   return (
     athletes.find(
-      (a) => a.fis_code === null && a.nation === entry.nation && nameKeys(a.first_name, a.last_name).includes(key),
+      (a) =>
+        a.fis_code === null &&
+        a.nation === entry.nation &&
+        (nameKeys(a.first_name, a.last_name).includes(key) || compactKeys(a.first_name, a.last_name).includes(compact)),
     ) ?? null
   );
+}
+
+/** Letters only, first name then last name: "A J" + "HURT" → "ajhurt". */
+function compactKey(firstName: string, lastName: string): string {
+  return stripAccents(`${firstName}${lastName}`.toLowerCase()).replace(/[^a-z]/g, '');
+}
+
+/** Our name compacted in both orders, since FIS may put everything in the surname ("HURT A J"). */
+function compactKeys(firstName: string, lastName: string): string[] {
+  const transliterate = (t: string) => t.toLowerCase().replace(/[äöüßøåæ]/g, (c) => TRANSLITERATION[c]);
+  const [f, l] = [transliterate(firstName), transliterate(lastName)];
+  return [
+    ...new Set([
+      compactKey(firstName, lastName),
+      compactKey(lastName, firstName),
+      compactKey(f, l),
+      compactKey(l, f),
+    ]),
+  ];
 }
 
 /** "MOLTZAN" → "Moltzan", "PINHEIRO BRAATHEN" → "Pinheiro Braathen" (for athletes we add). */

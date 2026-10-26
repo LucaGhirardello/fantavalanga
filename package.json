@@ -36,6 +36,7 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "supabase": "^2.122.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.0.5"
   },
@@ -49,7 +50,8 @@
     "seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-seed.mjs",
     "seed:popularity": "node scripts/fetch-popularity.mjs",
     "db:types": "supabase gen types typescript --linked --schema public > src/lib/database.types.ts",
-    "db:test": "node scripts/db-test.mjs"
+    "db:test": "node scripts/db-test.mjs",
+    "sync": "tsx scripts/sync-fis.ts"
   },
   "private": true
 }

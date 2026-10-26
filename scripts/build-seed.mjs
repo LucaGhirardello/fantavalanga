@@ -113,23 +113,23 @@ const out = [
   'on conflict (season, number) do update set',
   '  start_date = excluded.start_date, end_date = excluded.end_date, lock_at = excluded.lock_at;',
   '',
-  'insert into public.races (round_id, race_date, start_time, location, country, discipline, gender, is_world_champs)',
-  'select r.id, v.race_date::date, v.start_time::timestamptz, v.location, v.country, v.discipline, v.gender, v.is_world_champs',
+  'insert into public.races (round_id, race_date, start_time, location, country, discipline, gender, is_world_champs, is_finals)',
+  'select r.id, v.race_date::date, v.start_time::timestamptz, v.location, v.country, v.discipline, v.gender, v.is_world_champs, v.is_finals',
   'from (values',
   rounds
     .flatMap((r) =>
       r.races.map(
         (race) =>
           `  (${r.number}, ${sql(race.date)}, ${sql(race.start_time_utc)}, ${sql(race.location)}, ` +
-          `${sql(race.country)}, ${sql(race.discipline)}, ${sql(race.gender)}, ${race.world_champs === 'true'})`,
+          `${sql(race.country)}, ${sql(race.discipline)}, ${sql(race.gender)}, ${race.world_champs === 'true'}, ${race.finals === 'true'})`,
       ),
     )
     .join(',\n'),
-  ') as v (round_number, race_date, start_time, location, country, discipline, gender, is_world_champs)',
+  ') as v (round_number, race_date, start_time, location, country, discipline, gender, is_world_champs, is_finals)',
   `join public.rounds r on r.season = ${sql(SEASON)} and r.number = v.round_number`,
   'on conflict (race_date, gender, discipline, location) do update set',
   '  round_id = excluded.round_id, start_time = excluded.start_time, country = excluded.country,',
-  '  is_world_champs = excluded.is_world_champs;',
+  '  is_world_champs = excluded.is_world_champs, is_finals = excluded.is_finals;',
   '',
 ];
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), out.join('\n'));

@@ -1,84 +1,92 @@
-date,gender,location,country,discipline,world_champs,start_time_utc
-2026-10-24,F,Sölden,AUT,GS,false,
-2026-10-25,M,Sölden,AUT,GS,false,
-2026-11-14,F,Levi,FIN,SL,false,
-2026-11-15,M,Levi,FIN,SL,false,
-2026-11-21,F,Gurgl,AUT,SL,false,
-2026-11-22,M,Gurgl,AUT,SL,false,
-2026-11-28,F,Killington,USA,GS,false,
-2026-11-28,M,Copper Mountain,USA,SG,false,
-2026-11-29,F,Killington,USA,SL,false,
-2026-11-29,M,Copper Mountain,USA,GS,false,
-2026-12-03,M,Beaver Creek,USA,DH,false,
-2026-12-04,M,Beaver Creek,USA,DH,false,
-2026-12-05,F,Tremblant,CAN,GS,false,
-2026-12-05,M,Beaver Creek,USA,SG,false,
-2026-12-06,F,Tremblant,CAN,GS,false,
-2026-12-06,M,Beaver Creek,USA,GS,false,
-2026-12-11,F,Beaver Creek,USA,DH,false,
-2026-12-12,F,Beaver Creek,USA,DH,false,
-2026-12-12,M,Val d'Isère,FRA,GS,false,
-2026-12-13,F,Beaver Creek,USA,SG,false,
-2026-12-13,M,Val d'Isère,FRA,SL,false,
-2026-12-18,F,St. Moritz,SUI,SG,false,
-2026-12-18,M,Val Gardena,ITA,SG,false,
-2026-12-19,F,St. Moritz,SUI,SG,false,
-2026-12-19,M,Val Gardena,ITA,DH,false,
-2026-12-20,F,St. Moritz,SUI,GS,false,
-2026-12-20,M,Alta Badia,ITA,GS,false,
-2026-12-21,M,Alta Badia,ITA,SL,false,
-2026-12-22,F,Méribel o Courchevel (da definire),FRA,SL,false,
-2026-12-23,M,Madonna di Campiglio,ITA,SL,false,
-2026-12-28,F,Gosau,AUT,GS,false,
-2026-12-28,M,Bormio,ITA,DH,false,
-2026-12-29,F,Gosau,AUT,SL,false,
-2026-12-29,M,Bormio,ITA,SG,false,
-2027-01-02,M,Kranjska Gora,SLO,GS,false,
-2027-01-03,M,Kranjska Gora,SLO,SL,false,
-2027-01-04,F,Flachau,AUT,GS,false,
-2027-01-05,F,Flachau,AUT,SL,false,
-2027-01-09,F,Da definire,TBD,DH,false,
-2027-01-09,M,Adelboden,SUI,GS,false,
-2027-01-10,F,Da definire,TBD,SG,false,
-2027-01-10,M,Adelboden,SUI,SL,false,
-2027-01-15,F,Cortina d'Ampezzo,ITA,DH,false,
-2027-01-15,M,Wengen,SUI,SG,false,
-2027-01-16,F,Cortina d'Ampezzo,ITA,DH,false,
-2027-01-16,M,Wengen,SUI,DH,false,
-2027-01-17,F,Cortina d'Ampezzo,ITA,SG,false,
-2027-01-17,M,Wengen,SUI,SL,false,
-2027-01-19,F,Kronplatz,ITA,GS,false,
-2027-01-22,M,Kitzbühel,AUT,SG,false,
-2027-01-23,F,Jasná,SVK,GS,false,
-2027-01-23,M,Kitzbühel,AUT,DH,false,
-2027-01-24,F,Jasná,SVK,SL,false,
-2027-01-24,M,Kitzbühel,AUT,SL,false,
-2027-01-26,M,Schladming,AUT,GS,false,
-2027-01-27,M,Schladming,AUT,SL,false,
-2027-01-29,F,Kranjska Gora,SLO,GS,false,
-2027-01-30,F,Kranjska Gora,SLO,SL,false,
-2027-01-30,M,Chamonix,FRA,SL,false,
-2027-02-04,F,Crans-Montana,SUI,SG,true,2027-02-04T10:15:00Z
-2027-02-05,M,Crans-Montana,SUI,SG,true,2027-02-05T10:15:00Z
-2027-02-06,F,Crans-Montana,SUI,DH,true,2027-02-06T10:15:00Z
-2027-02-07,M,Crans-Montana,SUI,DH,true,2027-02-07T10:15:00Z
-2027-02-11,F,Crans-Montana,SUI,GS,true,2027-02-11T09:00:00Z
-2027-02-12,M,Crans-Montana,SUI,GS,true,2027-02-12T09:00:00Z
-2027-02-13,F,Crans-Montana,SUI,SL,true,2027-02-13T09:00:00Z
-2027-02-14,M,Crans-Montana,SUI,SL,true,2027-02-14T09:00:00Z
-2027-02-20,F,Lenzerheide,SUI,SG,false,
-2027-02-20,M,Garmisch-Partenkirchen,GER,DH,false,
-2027-02-21,F,Lenzerheide,SUI,SG,false,
-2027-02-21,M,Garmisch-Partenkirchen,GER,SG,false,
-2027-02-27,F,Garmisch-Partenkirchen,GER,DH,false,
-2027-02-27,M,Saalbach,AUT,DH,false,
-2027-02-28,F,Garmisch-Partenkirchen,GER,DH,false,
-2027-02-28,M,Saalbach,AUT,SG,false,
-2027-03-06,F,Soldeu,AND,GS,false,
-2027-03-06,M,Kvitfjell,NOR,DH,false,
-2027-03-07,F,Soldeu,AND,SL,false,
-2027-03-07,M,Kvitfjell,NOR,SG,false,
-2027-03-12,F,Narvik (da confermare),NOR,DH,false,
-2027-03-13,F,Narvik (da confermare),NOR,SG,false,
-2027-03-13,M,Åre,SWE,GS,false,
-2027-03-14,M,Åre,SWE,SL,false,
+date,gender,location,country,discipline,world_champs,start_time_utc,finals
+2026-10-24,F,Sölden,AUT,GS,false,,false
+2026-10-25,M,Sölden,AUT,GS,false,,false
+2026-11-14,F,Levi,FIN,SL,false,,false
+2026-11-15,M,Levi,FIN,SL,false,,false
+2026-11-21,F,Gurgl,AUT,SL,false,,false
+2026-11-22,M,Gurgl,AUT,SL,false,,false
+2026-11-28,F,Killington,USA,GS,false,,false
+2026-11-28,M,Copper Mountain,USA,SG,false,,false
+2026-11-29,F,Killington,USA,SL,false,,false
+2026-11-29,M,Copper Mountain,USA,GS,false,,false
+2026-12-03,M,Beaver Creek,USA,DH,false,,false
+2026-12-04,M,Beaver Creek,USA,DH,false,,false
+2026-12-05,F,Tremblant,CAN,GS,false,,false
+2026-12-05,M,Beaver Creek,USA,SG,false,,false
+2026-12-06,F,Tremblant,CAN,GS,false,,false
+2026-12-06,M,Beaver Creek,USA,GS,false,,false
+2026-12-11,F,Beaver Creek,USA,DH,false,,false
+2026-12-12,F,Beaver Creek,USA,DH,false,,false
+2026-12-12,M,Val d'Isère,FRA,GS,false,,false
+2026-12-13,F,Beaver Creek,USA,SG,false,,false
+2026-12-13,M,Val d'Isère,FRA,SL,false,,false
+2026-12-18,F,St. Moritz,SUI,SG,false,,false
+2026-12-18,M,Val Gardena,ITA,SG,false,,false
+2026-12-19,F,St. Moritz,SUI,SG,false,,false
+2026-12-19,M,Val Gardena,ITA,DH,false,,false
+2026-12-20,F,St. Moritz,SUI,GS,false,,false
+2026-12-20,M,Alta Badia,ITA,GS,false,,false
+2026-12-21,M,Alta Badia,ITA,SL,false,,false
+2026-12-22,F,Méribel o Courchevel (da definire),FRA,SL,false,,false
+2026-12-23,M,Madonna di Campiglio,ITA,SL,false,,false
+2026-12-28,F,Gosau,AUT,GS,false,,false
+2026-12-28,M,Bormio,ITA,DH,false,,false
+2026-12-29,F,Gosau,AUT,SL,false,,false
+2026-12-29,M,Bormio,ITA,SG,false,,false
+2027-01-02,M,Kranjska Gora,SLO,GS,false,,false
+2027-01-03,M,Kranjska Gora,SLO,SL,false,,false
+2027-01-04,F,Flachau,AUT,GS,false,,false
+2027-01-05,F,Flachau,AUT,SL,false,,false
+2027-01-09,F,Da definire,TBD,DH,false,,false
+2027-01-09,M,Adelboden,SUI,GS,false,,false
+2027-01-10,F,Da definire,TBD,SG,false,,false
+2027-01-10,M,Adelboden,SUI,SL,false,,false
+2027-01-15,F,Cortina d'Ampezzo,ITA,DH,false,,false
+2027-01-15,M,Wengen,SUI,SG,false,,false
+2027-01-16,F,Cortina d'Ampezzo,ITA,DH,false,,false
+2027-01-16,M,Wengen,SUI,DH,false,,false
+2027-01-17,F,Cortina d'Ampezzo,ITA,SG,false,,false
+2027-01-17,M,Wengen,SUI,SL,false,,false
+2027-01-19,F,Kronplatz,ITA,GS,false,,false
+2027-01-22,M,Kitzbühel,AUT,SG,false,,false
+2027-01-23,F,Jasná,SVK,GS,false,,false
+2027-01-23,M,Kitzbühel,AUT,DH,false,,false
+2027-01-24,F,Jasná,SVK,SL,false,,false
+2027-01-24,M,Kitzbühel,AUT,SL,false,,false
+2027-01-26,M,Schladming,AUT,GS,false,,false
+2027-01-27,M,Schladming,AUT,SL,false,,false
+2027-01-29,F,Kranjska Gora,SLO,GS,false,,false
+2027-01-30,F,Kranjska Gora,SLO,SL,false,,false
+2027-01-30,M,Chamonix,FRA,SL,false,,false
+2027-02-04,F,Crans-Montana,SUI,SG,true,2027-02-04T10:15:00Z,false
+2027-02-05,M,Crans-Montana,SUI,SG,true,2027-02-05T10:15:00Z,false
+2027-02-06,F,Crans-Montana,SUI,DH,true,2027-02-06T10:15:00Z,false
+2027-02-07,M,Crans-Montana,SUI,DH,true,2027-02-07T10:15:00Z,false
+2027-02-11,F,Crans-Montana,SUI,GS,true,2027-02-11T09:00:00Z,false
+2027-02-12,M,Crans-Montana,SUI,GS,true,2027-02-12T09:00:00Z,false
+2027-02-13,F,Crans-Montana,SUI,SL,true,2027-02-13T09:00:00Z,false
+2027-02-14,M,Crans-Montana,SUI,SL,true,2027-02-14T09:00:00Z,false
+2027-02-20,F,Lenzerheide,SUI,SG,false,,false
+2027-02-20,M,Garmisch-Partenkirchen,GER,DH,false,,false
+2027-02-21,F,Lenzerheide,SUI,SG,false,,false
+2027-02-21,M,Garmisch-Partenkirchen,GER,SG,false,,false
+2027-02-27,F,Garmisch-Partenkirchen,GER,DH,false,,false
+2027-02-27,M,Saalbach,AUT,DH,false,,false
+2027-02-28,F,Garmisch-Partenkirchen,GER,DH,false,,false
+2027-02-28,M,Saalbach,AUT,SG,false,,false
+2027-03-06,F,Soldeu,AND,GS,false,,false
+2027-03-06,M,Kvitfjell,NOR,DH,false,,false
+2027-03-07,F,Soldeu,AND,SL,false,,false
+2027-03-07,M,Kvitfjell,NOR,SG,false,,false
+2027-03-12,F,Narvik (da confermare),NOR,DH,false,,false
+2027-03-13,F,Narvik (da confermare),NOR,SG,false,,false
+2027-03-13,M,Åre,SWE,GS,false,,false
+2027-03-14,M,Åre,SWE,SL,false,,false
+2027-03-20,F,Sun Valley,USA,DH,false,,true
+2027-03-20,M,Sun Valley,USA,DH,false,,true
+2027-03-21,F,Sun Valley,USA,SG,false,,true
+2027-03-21,M,Sun Valley,USA,SG,false,,true
+2027-03-23,F,Sun Valley,USA,GS,false,,true
+2027-03-24,M,Sun Valley,USA,GS,false,,true
+2027-03-25,F,Sun Valley,USA,SL,false,,true
+2027-03-25,M,Sun Valley,USA,SL,false,,true

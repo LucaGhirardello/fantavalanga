@@ -46,6 +46,7 @@ describe('parseEvent', () => {
     expect(races).toEqual([
       {
         raceId: '131577',
+        date: '2026-10-24',
         start: '2026-10-24T10:30:00+02:00',
         discipline: 'GS',
         gender: 'F',
@@ -55,6 +56,7 @@ describe('parseEvent', () => {
       },
       {
         raceId: '131578',
+        date: '2026-10-25',
         start: '2026-10-25T10:00:00+01:00',
         discipline: 'GS',
         gender: 'M',
@@ -62,6 +64,16 @@ describe('parseEvent', () => {
         cancelled: false,
         official: false,
       },
+    ]);
+  });
+});
+
+describe('parseEvent with the venue name between columns (Val Gardena)', () => {
+  it('skips training runs and finds category and gender', () => {
+    const races = parseEvent(fixture('val-gardena-event.html'));
+    expect(races.map((r) => [r.discipline, r.gender, r.category, r.date])).toEqual([
+      ['SG', 'M', 'WC', '2026-12-18'],
+      ['DH', 'M', 'WC', '2026-12-19'],
     ]);
   });
 });
@@ -122,5 +134,12 @@ describe('parseCupPoints', () => {
     expect(points.get(2026)).toBe(784);
     expect(points.get(2025)).toBe(549);
     expect(points.has(2018)).toBe(false);
+  });
+
+  it('ignores points of other cups', () => {
+    const farEastCup =
+      '<select><option value="FEC" selected="selected">Far East Cup</option></select>' +
+      '<div>2026</div><div>Overall</div><div>1</div><div>763</div>';
+    expect(parseCupPoints(farEastCup).size).toBe(0);
   });
 });

@@ -7,6 +7,8 @@ export type FisStatus = 'OK' | 'DNF' | 'DNS' | 'DSQ' | 'DNQ_RUN2';
 
 export interface FisRace {
   raceId: string;
+  /** Local race date (e.g. 2026-10-24); published before the start time. */
+  date: string | null;
   /** Start of the first run, ISO 8601 with offset (e.g. 2026-10-24T10:30:00+02:00). */
   start: string | null;
   discipline: FisDiscipline;
@@ -107,14 +109,18 @@ export function parseEvent(html: string): FisRace[] {
     const lines = textLines(row);
     const d = lines.findIndex((l) => DISCIPLINES[l] !== undefined);
     if (d < 0) continue;
-    // Lines after the discipline: [discipline again, category, gender, ...].
-    const category = lines[d + 2] ?? '';
-    const gender = lines[d + 3];
+    // After the discipline come the category (WC, WSC, TRA...) and the gender,
+    // sometimes after the venue name (events with several venues).
+    const c = lines.findIndex((l, i) => i > d && /^[A-Z]{2,4}$/.test(l) && /^[MWA]$/.test(lines[i + 1] ?? ''));
+    if (c < 0) continue;
+    const category = lines[c];
+    const gender = lines[c + 1];
     if (gender !== 'M' && gender !== 'W') continue;
     const titles = [...row.matchAll(/title="([^"]+)"/g)].map((m) => m[1]);
     const runStatuses = lines.filter((l) => /results$|^Scheduled$|^Start list$|^Cancelled$/i.test(l));
     races.push({
       raceId,
+      date: row.match(/data-date="(\d{4}-\d{2}-\d{2})"/)?.[1] ?? null,
       start: row.match(/data-iso-date="([^"]+)"/)?.[1] ?? null,
       discipline: DISCIPLINES[lines[d]],
       gender: gender === 'W' ? 'F' : 'M',
@@ -195,6 +201,9 @@ export const hasResults = (entries: FisEntry[]) => entries.some((e) => e.totalMs
 /** World Cup overall points by season code (e.g. 2026 = season 2025/26), from the athlete "cups" page. */
 export function parseCupPoints(html: string): Map<number, number> {
   const points = new Map<number, number>();
+  // A page showing another cup (Europa Cup, Far East Cup...) means no World Cup points.
+  const selectedCup = html.match(/<option value="([A-Z]+)" selected/)?.[1];
+  if (selectedCup !== undefined && selectedCup !== 'WC') return points;
   const lines = textLines(html);
   for (let i = 0; i < lines.length - 2; i++) {
     if (/^\d{4}$/.test(lines[i]) && lines[i + 1] === 'Overall') {

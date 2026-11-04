@@ -10,10 +10,12 @@ import { createClient } from '@supabase/supabase-js';
 
 import { hasResults, parseCalendar, parseCupPoints, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
 import type { Database } from '@/lib/database.types';
+import { mondayOf } from '@/lib/rome-time';
 import { athletePrice } from '@/scoring/price';
 import { fetchCalendar, fetchCupPoints, fetchEvent, fetchRace } from '@/sync/fis-client';
 import { matchAthlete, titleCase } from '@/sync/match';
 import { toResultRows } from '@/sync/results';
+import { roundLockAt } from '@/sync/lock';
 import { must, recomputeSeasonScores } from '@/sync/recompute';
 
 try {
@@ -27,7 +29,6 @@ const key = process.env.SUPABASE_SECRET_KEY;
 if (!url || !key) throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY');
 const db = createClient<Database>(url, key, { auth: { persistSession: false } });
 
-const LOCK_MINUTES_BEFORE_FIRST_RACE = 30;
 const RACE_WINDOW_DAYS = 3;
 const DAY = 86_400_000;
 
@@ -45,12 +46,6 @@ const note = (line: string) => {
 
 /** Calendar date of an ISO time in Italian time, e.g. "2026-10-24". */
 const romeDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
-
-function mondayOf(date: string): string {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
 
 // --- 1. Calendar --------------------------------------------------------------
 
@@ -116,17 +111,16 @@ async function applyFisRace(eventId: string, fisRace: FisRace, races: DbRace[], 
   }
 }
 
-/** Lock 30 minutes before the first race of each future round, once start times are known. */
+/**
+ * Lock 30 minutes before the first race of each future round (estimated start
+ * 10:00 Italian time until FIS publishes it). A round already locked never moves.
+ */
 async function syncLockTimes(races: DbRace[], rounds: Round[]) {
   const now = Date.now();
   for (const round of rounds) {
-    if (round.lock_at && Date.parse(round.lock_at) <= now) continue; // already locked: never move it
-    const starts = races
-      .filter((r) => r.round_id === round.id && r.status !== 'cancelled' && r.start_time)
-      .map((r) => Date.parse(r.start_time!));
-    if (starts.length === 0) continue;
-    const lockAt = new Date(Math.min(...starts) - LOCK_MINUTES_BEFORE_FIRST_RACE * 60_000).toISOString();
-    if (round.lock_at && Date.parse(round.lock_at) === Date.parse(lockAt)) continue;
+    if (round.lock_at && Date.parse(round.lock_at) <= now) continue;
+    const lockAt = roundLockAt(races.filter((r) => r.round_id === round.id));
+    if (!lockAt || (round.lock_at && Date.parse(round.lock_at) === Date.parse(lockAt))) continue;
     must(await db.from('rounds').update({ lock_at: lockAt }).eq('id', round.id), 'update lock time');
     note(`  round ${round.number}: lock at ${lockAt}`);
     round.lock_at = lockAt;

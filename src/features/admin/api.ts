@@ -304,3 +304,17 @@ export async function saveCsvResults(raceId: number, rows: CsvResultRow[], offic
   );
   return recomputeNow();
 }
+
+/** Active athletes of one gender, for awarding a jury bonus before the results arrive. */
+export async function loadGenderAthletes(gender: string) {
+  return must(
+    await supabase
+      .from('athletes')
+      .select('id, first_name, last_name, nation')
+      .eq('gender', gender)
+      .eq('active', true)
+      .order('popularity', { ascending: false })
+      .range(0, 999),
+    'read athletes',
+  );
+}

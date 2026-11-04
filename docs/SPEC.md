@@ -70,7 +70,7 @@ Automatici (dai risultati ufficiali):
 | DNF | Non arriva (inforca, salta porta, cade) | −10 |
 | DNQ_RUN2 | Non si qualifica per la seconda manche | −5 |
 
-Della giuria (assegnati entro 48 ore, con link al video/immagine). L'elenco qui sotto è quello di partenza: l'admin può cambiare punti e nomi, aggiungere o disattivare bonus durante la stagione (per tenerli divertenti). Il cambio vale per i bonus assegnati da quel momento; quelli già assegnati mantengono i loro punti. Obiettivo (fase 6): proposta automatica dalle foto dell'account Instagram FIS, con l'admin che può sempre aggiungere o togliere bonus a mano.
+Della giuria (assegnati entro 48 ore dall'admin, che guarda le gare in TV o i post Instagram; link al video/immagine o nota facoltativi, deciso da Luca il 04/11/2026). L'elenco qui sotto è quello di partenza: l'admin può cambiare punti e nomi, aggiungere o disattivare bonus durante la stagione (per tenerli divertenti). Il cambio vale per i bonus assegnati da quel momento; quelli già assegnati mantengono i loro punti. Obiettivo (fase 6): proposta automatica dalle foto dell'account Instagram FIS, con l'admin che può sempre aggiungere o togliere bonus a mano.
 | Codice | Evento | Punti |
 |---|---|---|
 | SHOEY | Beve lo spumante dallo scarpone sul podio | +15 |

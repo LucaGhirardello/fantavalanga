@@ -36,6 +36,10 @@ export default function AdminHome() {
 
   return (
     <Screen>
+      <Button label={strings.admin.quickJury} onPress={() => router.push('/admin/jury')} />
+      <ThemedText type="small" themeColor="textSecondary">
+        {strings.admin.quickJuryHint}
+      </ThemedText>
       {SECTIONS.map((s) => (
         <Card key={s.label} onPress={() => router.push(s.href)}>
           <ThemedText type="smallBold">{s.label} ›</ThemedText>

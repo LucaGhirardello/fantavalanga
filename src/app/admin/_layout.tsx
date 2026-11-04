@@ -12,6 +12,7 @@ export default function AdminLayout() {
   return (
     <Stack>
       <Stack.Screen name="index" options={{ title: strings.admin.title }} />
+      <Stack.Screen name="jury" options={{ title: strings.admin.quickJury }} />
       <Stack.Screen name="races" options={{ title: strings.admin.races }} />
       <Stack.Screen name="race" options={{ title: strings.admin.races }} />
       <Stack.Screen name="race-edit" options={{ title: strings.admin.raceEdit.titleEdit }} />

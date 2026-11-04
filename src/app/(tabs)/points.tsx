@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -37,17 +37,9 @@ export default function PointsScreen() {
 
 function TeamPoints({ teamId }: { teamId: number }) {
   const load = useCallback(() => loadTeamPoints(teamId), [teamId]);
-  const { data, error, reload } = useAsync(load);
-  const [open, setOpen] = useState<number | null>(null);
-
   // Points change after every import: reload when the tab is shown again.
-  const firstFocus = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) firstFocus.current = false;
-      else reload();
-    }, [reload]),
-  );
+  const { data, error, reload } = useAsync(load, { refreshOnFocus: true });
+  const [open, setOpen] = useState<number | null>(null);
 
   if (error) {
     return (

@@ -14,6 +14,8 @@ export default function AdminLayout() {
       <Stack.Screen name="index" options={{ title: strings.admin.title }} />
       <Stack.Screen name="races" options={{ title: strings.admin.races }} />
       <Stack.Screen name="race" options={{ title: strings.admin.races }} />
+      <Stack.Screen name="race-edit" options={{ title: strings.admin.raceEdit.titleEdit }} />
+      <Stack.Screen name="race-csv" options={{ title: strings.admin.csv.title }} />
       <Stack.Screen name="catalog" options={{ title: strings.admin.catalog }} />
       <Stack.Screen name="athletes" options={{ title: strings.admin.athletes }} />
       <Stack.Screen name="runs" options={{ title: strings.admin.runs }} />

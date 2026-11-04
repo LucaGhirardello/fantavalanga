@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fatti; versione web online in attesa dei secrets).
+Aggiornato: 04/11/2026, Fase 6 quasi finita (manca solo la proposta automatica dei bonus giuria da Instagram).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -21,6 +21,11 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fat
 - Provati nel browser (larghezza telefono e computer) con dati simulati, perché da questa sessione cloud Supabase non è raggiungibile: da riprovare con i dati veri appena l'app è online.
 - 79 test in tutto.
 - **Versione web online (04/11):** Luca ha inserito i secrets e avviato "Deploy web" (run #3 riuscito): l'app è su https://fantavalanga.expo.app. Le esecuzioni #1 e #2 erano fallite solo perché mancavano i secrets.
+- **Correzioni del calendario dal pannello (04/11):** in Pannello admin → Gare: "Aggiungi una gara" e, dentro ogni gara, "Modifica la gara" (data come 12/03/2027, orario in ora italiana, località, nazione, disciplina, maschile/femminile, annullata, Mondiali, Finali, risultati ufficiali) ed "Elimina la gara" (solo se non ha risultati; altrimenti si segna annullata). Spostando la data la gara passa da sola alla giornata di quella settimana. Per le giornate non ancora bloccate l'orario di blocco si ricalcola da solo (30 minuti prima della prima gara; 10:00 stimate se l'orario non è noto). Avviso: per le gare collegate alla FIS, l'import orario riporta data, orario e annullamento a quelli FIS.
+- **Risultati da CSV, come riserva (04/11):** dentro ogni gara, "Carica risultati da CSV": si incolla la classifica (anche copiata da Excel/Google Sheets; separatori virgola, punto e virgola o tabulazione); colonne riconosciute Pos, Pettorale, Codice FIS, Atleta, Nazione, Stato, 1ª/2ª manche, Totale; atleti riconosciuti dal codice FIS o dal nome (anche solo il cognome, se non ci sono omonimi). "Controlla" elenca le righe con problemi; si salva solo se è tutto a posto, poi i punti si ricalcolano subito. Se in seguito l'import FIS legge la gara, i risultati FIS sostituiscono quelli del CSV.
+- **Orario di blocco (04/11):** ora anche l'import orario usa la regola completa: se una gara della giornata non ha ancora l'orario, conta come partenza alle 10:00 (prima ignorava le gare senza orario, e il blocco poteva risultare troppo tardi).
+- Le schermate dell'admin e la scheda Punti si ricaricano da sole quando ci si torna sopra.
+- 91 test in tutto.
 - **Calendario: Narvik → Kvitfjell (04/11):** Narvik ha rinunciato (19/10); le gare femminili passano a Kvitfjell (29/10): superG venerdì 12/3/2027, discesa sabato 13/3/2027 (ordine invertito rispetto al calendario provvisorio). Aggiornati `calendar.csv`, `seed.sql` e listino. Database corretto il 04/11 da Luca con Actions → "DB fix" → `2026-11-04-kvitfjell` (run #1, riuscito): gara 80 (12/3) ora F SG Kvitfjell, gara 81 (13/3) ora F DH Kvitfjell, stessi id. Correzioni future dello stesso tipo: nuovo script nella stessa cartella.
 
 ## Decisioni prese con Luca
@@ -45,4 +50,4 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fat
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Luca prova sull'app online il pannello admin e la scheda Punti con i dati veri di Sölden). Poi restano della Fase 6: caricamento risultati da CSV come riserva, correzioni del calendario dal pannello, proposta automatica dei bonus giuria da Instagram (serve l'account business). Poi Fase 7: classifiche e leghe.
+Luca prova sull'app online il pannello admin e la scheda Punti con i dati veri di Sölden). Della Fase 6 resta la proposta automatica dei bonus giuria da Instagram: serve la decisione di Luca (account Instagram business + pagina Facebook, e un servizio per riconoscere le immagini, forse a pagamento). Poi Fase 7: classifiche e leghe.

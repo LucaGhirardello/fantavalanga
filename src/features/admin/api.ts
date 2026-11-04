@@ -3,8 +3,11 @@
 
 import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
+import type { CsvAthlete, CsvResultRow } from '@/sync/csv-results';
+import { roundLockAt } from '@/sync/lock';
 import { must, recomputeSeasonScores } from '@/sync/recompute';
 
+import type { RaceRow } from './race-form';
 import { byResult } from './race-label';
 
 type Tables = Database['public']['Tables'];
@@ -196,4 +199,108 @@ export async function loadRuns(): Promise<SyncRun[]> {
 
 export async function recomputeNow() {
   return recomputeSeasonScores(supabase, await currentSeason());
+}
+
+// --- Calendar corrections -------------------------------------------------------
+
+export type RaceRecord = Tables['races']['Row'];
+
+export async function loadSeasonRounds() {
+  const season = await currentSeason();
+  return must(
+    await supabase.from('rounds').select('id, number, start_date, lock_at').eq('season', season).order('number'),
+    'read rounds',
+  );
+}
+
+export async function loadRaceForEdit(raceId: number | null) {
+  const rounds = await loadSeasonRounds();
+  if (raceId === null) return { race: null, rounds, hasResults: false };
+  const race = must(await supabase.from('races').select('*').eq('id', raceId).single(), 'read race');
+  const results = must(
+    await supabase.from('race_results').select('athlete_id').eq('race_id', raceId).limit(1),
+    'read results',
+  );
+  return { race, rounds, hasResults: results.length > 0 };
+}
+
+/** Moves the lock time of rounds not locked yet, after their races changed. */
+async function refreshLocks(roundIds: number[]) {
+  const now = Date.now();
+  for (const roundId of new Set(roundIds)) {
+    const round = must(await supabase.from('rounds').select('id, lock_at').eq('id', roundId).single(), 'read round');
+    if (round.lock_at && Date.parse(round.lock_at) <= now) continue; // already locked: never move it
+    const races = must(
+      await supabase.from('races').select('race_date, start_time, status').eq('round_id', roundId),
+      'read races',
+    );
+    const lockAt = roundLockAt(races);
+    if (lockAt && (!round.lock_at || Date.parse(lockAt) !== Date.parse(round.lock_at))) {
+      must(await supabase.from('rounds').update({ lock_at: lockAt }).eq('id', roundId), 'save lock time');
+    }
+  }
+}
+
+/** Saves a new or corrected race; returns its id. */
+export async function saveRace(raceId: number | null, row: RaceRow, status: string, previousRoundId: number | null) {
+  let id = raceId;
+  if (id === null) {
+    id = must(await supabase.from('races').insert({ ...row, status }).select('id').single(), 'add race').id;
+  } else {
+    must(await supabase.from('races').update({ ...row, status }).eq('id', id), 'save race');
+  }
+  await refreshLocks(previousRoundId === null ? [row.round_id] : [row.round_id, previousRoundId]);
+  return id;
+}
+
+/** Deletes a race without results (with results, cancel it instead). */
+export async function deleteRace(raceId: number, roundId: number) {
+  const results = must(await supabase.from('race_results').select('athlete_id').eq('race_id', raceId).limit(1), 'read results');
+  if (results.length > 0) throw new Error('has_results');
+  must(await supabase.from('races').delete().eq('id', raceId), 'delete race');
+  await refreshLocks([roundId]);
+}
+
+// --- Results from CSV (fallback when FIS cannot be read) --------------------------
+
+export async function loadCsvContext(raceId: number) {
+  const race = must(
+    await supabase.from('races').select('id, location, discipline, gender, status, results_official').eq('id', raceId).single(),
+    'read race',
+  );
+  const athletes: CsvAthlete[] = [];
+  for (let from = 0; ; from += 1000) {
+    const chunk = must(
+      await supabase.from('athletes').select('id, first_name, last_name, nation, fis_code').order('id').range(from, from + 999),
+      'read athletes',
+    );
+    athletes.push(...chunk);
+    if (chunk.length < 1000) break;
+  }
+  return { race, athletes };
+}
+
+/** Replaces the results of a race, marks it completed and recomputes the points. */
+export async function saveCsvResults(raceId: number, rows: CsvResultRow[], official: boolean, cancelled: boolean) {
+  // Upsert keeps what the CSV does not have (injury flag set by the admin).
+  must(
+    await supabase.from('race_results').upsert(
+      rows.map((r) => ({ ...r, race_id: raceId })),
+      { onConflict: 'race_id,athlete_id' },
+    ),
+    'save results',
+  );
+  const existing = must(await supabase.from('race_results').select('athlete_id').eq('race_id', raceId), 'read results');
+  const stale = existing.map((r) => r.athlete_id).filter((id) => !rows.some((r) => r.athlete_id === id));
+  if (stale.length > 0) {
+    must(await supabase.from('race_results').delete().eq('race_id', raceId).in('athlete_id', stale), 'remove old results');
+  }
+  must(
+    await supabase
+      .from('races')
+      .update({ status: cancelled ? 'cancelled' : 'completed', results_official: official })
+      .eq('id', raceId),
+    'complete race',
+  );
+  return recomputeNow();
 }

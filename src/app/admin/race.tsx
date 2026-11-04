@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
@@ -32,7 +32,7 @@ export default function AdminRace() {
   const theme = useTheme();
   const raceId = Number(useLocalSearchParams<{ id: string }>().id);
   const load = useCallback(() => Promise.all([loadRace(raceId), loadCatalog()]), [raceId]);
-  const { data, error, loading, reload } = useAsync(load);
+  const { data, error, loading, reload } = useAsync(load, { refreshOnFocus: true });
 
   const [athleteId, setAthleteId] = useState<number | null>(null);
   const [code, setCode] = useState<string | null>(null);
@@ -94,6 +94,18 @@ export default function AdminRace() {
       {message && (
         <ThemedText style={message.error ? { color: theme.danger } : undefined}>{message.text}</ThemedText>
       )}
+      <View style={styles.wrap}>
+        <Chip
+          label={strings.admin.raceEdit.edit}
+          selected={false}
+          onPress={() => router.push({ pathname: '/admin/race-edit', params: { id: String(raceId) } })}
+        />
+        <Chip
+          label={strings.admin.csv.open}
+          selected={false}
+          onPress={() => router.push({ pathname: '/admin/race-csv', params: { id: String(raceId) } })}
+        />
+      </View>
 
       {/* Jury bonuses */}
       <ThemedText type="smallBold">{t.jury}</ThemedText>

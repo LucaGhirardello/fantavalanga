@@ -50,3 +50,17 @@ export function normalizeTime(text: string): string | null {
   if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
   return `${m[1].padStart(2, '0')}:${m[2]}`;
 }
+
+/** "13/11/2026" or "13.11.2026" or "2026-11-13" → "2026-11-13"; null when not a real date. */
+export function parseDate(text: string): string | null {
+  const t = text.trim();
+  const it = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  const iso = it ? `${it[3]}-${it[2].padStart(2, '0')}-${it[1].padStart(2, '0')}` : t;
+  return isIsoDate(iso) ? iso : null;
+}
+
+/** "2026-11-13" → "13/11/2026" */
+export function formatDateIt(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}

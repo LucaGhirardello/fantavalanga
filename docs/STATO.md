@@ -35,7 +35,7 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fat
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Obiettivo: proposta automatica dalle foto Instagram FIS.
 
 ## Domande aperte
-- Versione web: su Supabase Luca ha impostato Site URL `https://fantavalanga.expo.app` e Redirect URLs `https://fantavalanga.expo.app/**` (resta anche `http://localhost:8081/**` per le prove sul PC). Da provare un accesso vero con il link dall'app online.
+- Versione web: su Supabase Luca ha impostato Site URL `https://fantavalanga.expo.app` e Redirect URLs `https://fantavalanga.expo.app/**` (resta anche `http://localhost:8081/**` per le prove sul PC). Accesso con il link nell'email provato da Luca il 04/11 sull'app online: funziona.
 - Ora, sabato 24/10, è in corso la giornata 1 (Sölden): le squadre nuove partono dalla giornata 2 (Levi, blocco sab 14/11 alle 9:30).
 - Ritirati: nessuna notizia certa (né ritiro né conferma) su Michael Matt, Straßer, Bailet, Nils Alphand, Vickhoff Lie; per ora restano. Con l'automazione FIS (fase 6) chi non compare mai nelle liste di partenza potrà essere segnalato.
 - Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Finali di Sun Valley senza date.
@@ -45,4 +45,4 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fat
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Luca prova l'app online: accesso con il link nell'email, poi il pannello admin e la scheda Punti con i dati veri di Sölden). Poi restano della Fase 6: caricamento risultati da CSV come riserva, correzioni del calendario dal pannello, proposta automatica dei bonus giuria da Instagram (serve l'account business). Poi Fase 7: classifiche e leghe.
+Luca prova sull'app online il pannello admin e la scheda Punti con i dati veri di Sölden). Poi restano della Fase 6: caricamento risultati da CSV come riserva, correzioni del calendario dal pannello, proposta automatica dei bonus giuria da Instagram (serve l'account business). Poi Fase 7: classifiche e leghe.

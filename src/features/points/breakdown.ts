@@ -1,0 +1,139 @@
+// Builds the "my points" view from the stored scores, with the same rules used to
+// compute them (src/scoring), so every number on screen adds up to the team total.
+
+import { scoreAthleteWeek, scoreTeamRound, type AthleteRaceScore, type ResultStatus, type ScoreItem } from '@/scoring';
+
+export interface PointsRound {
+  id: number;
+  number: number;
+}
+
+export interface PointsRace {
+  id: number;
+  round_id: number;
+  race_date: string;
+  label: string;
+  results_official: boolean;
+}
+
+export interface PointsMember {
+  athlete_id: number;
+  name: string;
+  from_round: number;
+  to_round: number | null;
+}
+
+export interface PointsTeamRound {
+  round_id: number;
+  captain_id: number | null;
+  vice_id: number | null;
+  points: number;
+}
+
+export interface PointsScore {
+  race_id: number;
+  athlete_id: number;
+  total: number;
+  breakdown: ScoreItem[];
+  status: string;
+  rank: number | null;
+}
+
+export interface AthleteRoundView {
+  athleteId: number;
+  name: string;
+  role: 'captain' | 'vice' | null;
+  doubled: boolean;
+  /** Points before the captain multiplier (DOUBLE included). */
+  points: number;
+  total: number;
+  double: number;
+  started: boolean;
+  races: { raceId: number; label: string; rank: number | null; status: string; total: number; items: ScoreItem[] }[];
+}
+
+export interface RoundView {
+  roundId: number;
+  number: number;
+  /** Points saved by the last computation (what the standings use). */
+  points: number;
+  provisional: boolean;
+  athletes: AthleteRoundView[];
+}
+
+export interface PointsInput {
+  rounds: PointsRound[];
+  races: PointsRace[];
+  members: PointsMember[];
+  teamRounds: PointsTeamRound[];
+  scores: PointsScore[];
+}
+
+/** Played rounds (with at least one completed race), most recent first. */
+export function buildRounds(input: PointsInput): RoundView[] {
+  const number = new Map(input.rounds.map((r) => [r.id, r.number]));
+  const racesById = new Map(input.races.map((r) => [r.id, r]));
+
+  return input.teamRounds
+    .filter((tr) => input.races.some((r) => r.round_id === tr.round_id))
+    .map((tr) => {
+      const n = number.get(tr.round_id) ?? 0;
+      const lineup = input.members.filter(
+        (m) => (number.get(m.from_round) ?? 0) <= n && (m.to_round === null || (number.get(m.to_round) ?? 0) > n),
+      );
+      const roundScores: AthleteRaceScore[] = input.scores
+        .filter((s) => racesById.get(s.race_id)?.round_id === tr.round_id)
+        .sort((a, b) => racesById.get(a.race_id)!.race_date.localeCompare(racesById.get(b.race_id)!.race_date))
+        .map((s) => ({
+          raceId: String(s.race_id),
+          athleteId: String(s.athlete_id),
+          status: s.status as ResultStatus,
+          rank: s.rank,
+          base: 0,
+          bonus: 0,
+          malus: 0,
+          total: s.total,
+          breakdown: s.breakdown,
+        }));
+      const weeks = lineup.map((m) => scoreAthleteWeek(String(m.athlete_id), roundScores));
+      const team = scoreTeamRound({
+        athleteIds: lineup.map((m) => String(m.athlete_id)),
+        captainId: tr.captain_id === null ? null : String(tr.captain_id),
+        viceId: tr.vice_id === null ? null : String(tr.vice_id),
+        weekScores: weeks,
+      });
+
+      const athletes = lineup.map((m, i): AthleteRoundView => {
+        const week = weeks[i];
+        const scored = team.athletes[i];
+        return {
+          athleteId: m.athlete_id,
+          name: m.name,
+          role: m.athlete_id === tr.captain_id ? 'captain' : m.athlete_id === tr.vice_id ? 'vice' : null,
+          doubled: scored.multiplier > 1,
+          points: scored.points,
+          total: scored.total,
+          double: week.double,
+          started: week.started,
+          races: week.races.map((r) => ({
+            raceId: Number(r.raceId),
+            label: racesById.get(Number(r.raceId))?.label ?? '',
+            rank: r.rank,
+            status: r.status,
+            total: r.total,
+            items: r.breakdown,
+          })),
+        };
+      });
+      athletes.sort((a, b) => b.total - a.total);
+
+      return {
+        roundId: tr.round_id,
+        number: n,
+        points: tr.points,
+        provisional: input.races.some((r) => r.round_id === tr.round_id && !r.results_official),
+        athletes,
+      };
+    })
+    .sort((a, b) => b.number - a.number);
+}

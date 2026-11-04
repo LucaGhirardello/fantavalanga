@@ -28,7 +28,7 @@ export default function AdminRuns() {
 
   return (
     <Screen>
-      <Button label={strings.athletes.retry} variant="secondary" onPress={reload} loading={loading} />
+      <Button label={t.refresh} variant="secondary" onPress={reload} loading={loading} />
       {data.length === 0 && <ThemedText>{t.empty}</ThemedText>}
       {data.map((run) => {
         const log = ((run.summary as { log?: string[] } | null)?.log ?? []).filter((l) => typeof l === 'string');

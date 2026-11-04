@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 04/11/2026, Fase 6 in corso (versione web online in preparazione).
+Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fatti; versione web online in attesa dei secrets).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -15,7 +15,11 @@ Aggiornato: 04/11/2026, Fase 6 in corso (versione web online in preparazione).
 - **Import automatico FIS (26/10):** `npm run sync` (`scripts/sync-fis.ts`) collega le gare alla FIS (orari esatti, annullamenti, risultati ufficiali), aggiorna gli orari di blocco delle giornate future, legge liste di partenza e classifiche, collega gli atleti al codice FIS, aggiunge i nuovi (prezzo = media ultime due stagioni di Coppa del Mondo, minimo 5), salva i risultati e ricalcola i punti di atleti e squadre (`src/sync/season-scores.ts`, testato anche sul caso da 598). Registro delle esecuzioni nella tabella `sync_runs`. Provato sul database vero: Sölden (67 + 69 risultati, 136 punteggi), 31 atleti nuovi aggiunti (Vlhova, Bassino…). Aggiunte al calendario le Finali di Sun Valley (giornate 20 e 21, solo primi 15 a punti). GitHub Actions lo esegue ogni ora (`.github/workflows/sync-fis.yml`), appena Luca inserisce i secrets.
 - **FIS sync attivo (04/11):** Luca ha inserito i secrets `SUPABASE_URL` e `SUPABASE_SECRET_KEY` su GitHub; la prima esecuzione manuale è andata a buon fine. Il progetto Supabase era in pausa per inattività ed è stato riattivato (il piano gratuito mette in pausa dopo una settimana senza uso: l'import orario dovrebbe evitarlo).
 - **Versione web di prova (04/11, da completare):** pubblicazione automatica su EAS Hosting con GitHub Actions (`.github/workflows/deploy-web.yml`), a ogni modifica dell'app su `main` o a mano da "Actions" → "Deploy web" → "Run workflow". Indirizzo previsto: https://fantavalanga.expo.app. Si pubblica da GitHub perché dalle sessioni cloud di Claude i server Expo non sono raggiungibili. `scripts/web-routes.mjs` crea una pagina per ogni schermata, così i link diretti (es. /pick) funzionano anche ricaricando.
-- 70 test in tutto.
+- **Pannello admin (04/11):** dall'Account, solo per gli admin, c'è "Pannello admin" con: gare della stagione (con risultati o tutte) e, per ogni gara, risultati con il pulsante "Infortunio" sui DNF (0 punti invece di −10) e i bonus giuria (assegna scegliendo bonus, atleta e link al video/immagine; elimina); catalogo dei bonus giuria (modifica nome, descrizione, punti 1–15, attivo/disattivato; nuovo bonus); atleti e prezzi (ricerca, prezzo modificabile solo se l'atleta non ha ancora gareggiato, nota sul prezzo, in listino sì/no); registro dell'import FIS (ultime 30 esecuzioni con il dettaglio); "Ricalcola i punti ora" (altrimenti si ricalcolano da soli a ogni import orario). Le modifiche le protegge il database (solo gli admin possono scrivere), non solo l'app. Nessuna modifica al database è stata necessaria.
+- **Punti nell'app (04/11):** nuova scheda "Punti": punti della stagione e, per ogni giornata giocata (la più recente aperta), i punti di ogni atleta della formazione di quella giornata, gara per gara, con il dettaglio (piazzamento, bonus, malus, bonus giuria, doppietta) e il ×2 del capitano (o del vice se il capitano non ha gareggiato). I conti usano lo stesso modulo dei punteggi, quindi tornano con il totale ufficiale. Avviso "punti provvisori" finché la FIS non ufficializza.
+- **Correzione (04/11):** il ricalcolo dei punti ora legge le tabelle a pagine da 1000 righe (limite di Supabase): prima, a stagione avanzata (circa 5000 risultati), avrebbe letto solo una parte dei risultati senza dare errore.
+- Provati nel browser (larghezza telefono e computer) con dati simulati, perché da questa sessione cloud Supabase non è raggiungibile: da riprovare con i dati veri appena l'app è online.
+- 79 test in tutto.
 
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
@@ -40,4 +44,4 @@ Aggiornato: 04/11/2026, Fase 6 in corso (versione web online in preparazione).
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Fase 6: attivare GitHub Actions (secrets), poi pannello admin (bonus giuria e catalogo, DNF per infortunio, correzioni, registro delle esecuzioni) e visualizzazione dei punti nell'app.
+Luca inserisce i secrets per la versione web (vedi Domande aperte), avvia "Deploy web" e prova l'app online (anche il pannello admin e la scheda Punti con i dati veri di Sölden). Poi restano della Fase 6: caricamento risultati da CSV come riserva, correzioni del calendario dal pannello, proposta automatica dei bonus giuria da Instagram (serve l'account business). Poi Fase 7: classifiche e leghe.

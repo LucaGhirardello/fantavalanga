@@ -71,7 +71,7 @@ export default function AdminAthletes() {
       {message && <ThemedText style={message.error ? { color: theme.danger } : undefined}>{message.text}</ThemedText>}
       {visible.map((a) =>
         editing?.athlete.id === a.id ? (
-          <Card key={a.id} style={styles.form}>
+          <Card key={a.id} outlined style={styles.form}>
             <ThemedText type="smallBold">
               {a.first_name} {a.last_name} ({a.nation})
             </ThemedText>

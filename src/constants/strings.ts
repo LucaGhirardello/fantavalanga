@@ -222,6 +222,7 @@ export const strings = {
       ok: 'OK',
       failed: 'Errore',
       running: 'In corso',
+      refresh: 'Aggiorna',
     },
   },
   login: {

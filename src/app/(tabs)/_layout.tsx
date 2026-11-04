@@ -16,7 +16,7 @@ function TabIcon({ name, color, size }: TabIconProps) {
   return <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />;
 }
 
-// Two tabs for now: the team (with the price list inside, via "Aggiungi") and the account.
+// Tabs: the team (with the price list inside, via "Aggiungi"), its points and the account.
 export default function TabsLayout() {
   const theme = useTheme();
   return (
@@ -27,6 +27,14 @@ export default function TabsLayout() {
           title: strings.team.title,
           tabBarLabel: strings.tabs.team,
           tabBarIcon: (props) => <TabIcon name="people" {...props} />,
+        }}
+      />
+      <Tabs.Screen
+        name="points"
+        options={{
+          title: strings.points.title,
+          tabBarLabel: strings.tabs.points,
+          tabBarIcon: (props) => <TabIcon name="trophy" {...props} />,
         }}
       />
       <Tabs.Screen

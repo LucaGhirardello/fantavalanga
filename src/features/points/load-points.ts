@@ -1,0 +1,85 @@
+import { strings } from '@/constants/strings';
+import { supabase } from '@/lib/supabase';
+import type { ScoreItem } from '@/scoring';
+import { must } from '@/sync/recompute';
+
+import { buildRounds, type PointsScore } from './breakdown';
+
+/** Loads everything the "my points" tab needs for one team (readable by its owner). */
+export async function loadTeamPoints(teamId: number) {
+  const season = must(await supabase.rpc('current_season'), 'read season');
+  const [rounds, races, members, teamRounds, catalog] = await Promise.all([
+    supabase.from('rounds').select('id, number').eq('season', season),
+    supabase
+      .from('races')
+      .select('id, round_id, race_date, location, discipline, gender, results_official, rounds!inner(season)')
+      .eq('rounds.season', season)
+      .eq('status', 'completed'),
+    supabase
+      .from('team_members')
+      .select('athlete_id, from_round, to_round, athletes(first_name, last_name)')
+      .eq('team_id', teamId),
+    supabase.from('team_rounds').select('round_id, captain_id, vice_id, points').eq('team_id', teamId),
+    supabase.from('jury_bonus_types').select('code, label'),
+  ]).then(([a, b, c, d, e]) => [
+    must(a, 'read rounds'),
+    must(b, 'read races'),
+    must(c, 'read team'),
+    must(d, 'read team points'),
+    must(e, 'read bonus names'),
+  ] as const);
+
+  const athleteIds = [...new Set(members.map((m) => m.athlete_id))];
+  const raceIds = races.map((r) => r.id);
+  let scores: PointsScore[] = [];
+  let updatedAt: string | null = null;
+  if (athleteIds.length > 0 && raceIds.length > 0) {
+    const [scoreRows, resultRows] = await Promise.all([
+      supabase
+        .from('athlete_race_scores')
+        .select('race_id, athlete_id, total, breakdown, computed_at')
+        .in('athlete_id', athleteIds)
+        .in('race_id', raceIds),
+      supabase.from('race_results').select('race_id, athlete_id, status, rank').in('athlete_id', athleteIds).in('race_id', raceIds),
+    ]).then(([a, b]) => [must(a, 'read scores'), must(b, 'read results')] as const);
+    const results = new Map(resultRows.map((r) => [`${r.race_id}:${r.athlete_id}`, r]));
+    scores = scoreRows.map((s) => {
+      const result = results.get(`${s.race_id}:${s.athlete_id}`);
+      if (!updatedAt || s.computed_at > updatedAt) updatedAt = s.computed_at;
+      return {
+        race_id: s.race_id,
+        athlete_id: s.athlete_id,
+        total: s.total,
+        breakdown: s.breakdown as unknown as ScoreItem[],
+        status: result?.status ?? 'OK',
+        rank: result?.rank ?? null,
+      };
+    });
+  }
+
+  const discipline = (d: string) => strings.disciplines[d as keyof typeof strings.disciplines] ?? d;
+  const rows = buildRounds({
+    rounds,
+    races: races.map((r) => ({
+      id: r.id,
+      round_id: r.round_id,
+      race_date: r.race_date,
+      label: `${r.location} · ${discipline(r.discipline)} ${r.gender}`,
+      results_official: r.results_official,
+    })),
+    members: members.map((m) => ({
+      athlete_id: m.athlete_id,
+      name: m.athletes ? `${m.athletes.first_name} ${m.athletes.last_name}` : '?',
+      from_round: m.from_round,
+      to_round: m.to_round,
+    })),
+    teamRounds,
+    scores,
+  });
+  return {
+    rounds: rows,
+    total: rows.reduce((sum, r) => sum + r.points, 0),
+    updatedAt: updatedAt as string | null,
+    juryLabels: Object.fromEntries(catalog.map((c) => [c.code, c.label])) as Record<string, string>,
+  };
+}

@@ -55,7 +55,7 @@ export default function AdminCatalog() {
   }
 
   const form = editing && (
-    <Card style={styles.form}>
+    <Card outlined style={styles.form}>
       {editing.isNew && (
         <TextField
           label={t.code}

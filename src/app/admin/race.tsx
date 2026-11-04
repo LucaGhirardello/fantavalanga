@@ -122,7 +122,7 @@ export default function AdminRace() {
       ))}
 
       {results.length > 0 && (
-        <Card style={styles.form}>
+        <Card outlined style={styles.form}>
           <ThemedText type="smallBold">{t.addJury}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {t.capHint}

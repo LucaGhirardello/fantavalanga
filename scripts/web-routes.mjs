@@ -20,12 +20,18 @@ const routes = walk(appDir)
   .filter((parts) => !parts.some((p) => p.startsWith('_') || p.startsWith('+') || p.includes('[')))
   .map((parts) => parts.filter((p) => !/^\(.*\)$/.test(p)))
   .filter((parts) => parts.length > 0 && !(parts.length === 1 && parts[0] === 'index'))
-  .map((parts) => (parts.at(-1) === 'index' ? parts.slice(0, -1) : parts).join('/'));
+  .map((parts) => ({
+    route: (parts.at(-1) === 'index' ? parts.slice(0, -1) : parts).join('/'),
+    index: parts.at(-1) === 'index',
+  }));
 
-for (const route of routes) {
-  // Nested routes (e.g. admin/bonus) become admin/bonus.html inside their folder.
-  const target = join(distDir, `${route}.html`);
-  mkdirSync(join(target, '..'), { recursive: true });
-  copyFileSync(join(distDir, 'index.html'), target);
-  console.log(`/${route} -> ${relative(distDir, target)}`);
+for (const { route, index } of routes) {
+  // Nested routes (e.g. admin/bonus) become admin/bonus.html inside their folder;
+  // index routes (admin/index) get both admin.html and admin/index.html.
+  const targets = [join(distDir, `${route}.html`), ...(index ? [join(distDir, route, 'index.html')] : [])];
+  for (const target of targets) {
+    mkdirSync(join(target, '..'), { recursive: true });
+    copyFileSync(join(distDir, 'index.html'), target);
+    console.log(`/${route} -> ${relative(distDir, target)}`);
+  }
 }

@@ -20,6 +20,8 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fat
 - **Correzione (04/11):** il ricalcolo dei punti ora legge le tabelle a pagine da 1000 righe (limite di Supabase): prima, a stagione avanzata (circa 5000 risultati), avrebbe letto solo una parte dei risultati senza dare errore.
 - Provati nel browser (larghezza telefono e computer) con dati simulati, perché da questa sessione cloud Supabase non è raggiungibile: da riprovare con i dati veri appena l'app è online.
 - 79 test in tutto.
+- **Versione web online (04/11):** Luca ha inserito i secrets e avviato "Deploy web" (run #3 riuscito): l'app è su https://fantavalanga.expo.app. Le esecuzioni #1 e #2 erano fallite solo perché mancavano i secrets.
+- **Calendario: Narvik → Kvitfjell (04/11):** Narvik ha rinunciato (19/10); le gare femminili passano a Kvitfjell (29/10): superG venerdì 12/3/2027, discesa sabato 13/3/2027 (ordine invertito rispetto al calendario provvisorio). Aggiornati `calendar.csv`, `seed.sql` e listino. Nel database le due gare si correggono (stesse gare, cambiano località e disciplina) con lo script `scripts/db-fixes/2026-11-04-kvitfjell.ts`, da avviare su GitHub: Actions → "DB fix" → "Run workflow" → `2026-11-04-kvitfjell`. Correzioni future dello stesso tipo: nuovo script nella stessa cartella.
 
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
@@ -33,15 +35,15 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (pannello admin e punti nell'app fat
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Obiettivo: proposta automatica dalle foto Instagram FIS.
 
 ## Domande aperte
-- Narvik (F DH 12/3 e F SG 13/3): nel calendario FIS non c'è. Da decidere se toglierle dal nostro calendario o aspettare.
-- Versione web: Luca deve (1) creare un token su expo.dev (Account settings → Access tokens) e inserirlo su GitHub come secret `EXPO_TOKEN`; (2) inserire come secret `SUPABASE_PUBLISHABLE_KEY` la chiave pubblica di Supabase (Project Settings → API Keys, "publishable" o "anon"); (3) su Supabase, Authentication → URL Configuration: Site URL `https://fantavalanga.expo.app` e aggiungere `https://fantavalanga.expo.app/**` ai Redirect URLs (altrimenti il link nell'email non riporta all'app online); (4) avviare "Deploy web" a mano.
+- Versione web: da verificare se su Supabase (Authentication → URL Configuration) sono impostati Site URL `https://fantavalanga.expo.app` e Redirect URLs `https://fantavalanga.expo.app/**`: senza, il link nell'email non riporta all'app online.
 - Ora, sabato 24/10, è in corso la giornata 1 (Sölden): le squadre nuove partono dalla giornata 2 (Levi, blocco sab 14/11 alle 9:30).
 - Ritirati: nessuna notizia certa (né ritiro né conferma) su Michael Matt, Straßer, Bailet, Nils Alphand, Vickhoff Lie; per ora restano. Con l'automazione FIS (fase 6) chi non compare mai nelle liste di partenza potrà essere segnalato.
-- Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Narvik da confermare, Finali di Sun Valley senza date.
+- Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Finali di Sun Valley senza date.
 - Orari di partenza delle gare di Coppa (servono per il blocco squadre): arriveranno dai dati FIS.
 - Instagram: serve un account Instagram "business" di Luca collegato a una pagina Facebook (Fase 6).
 - Dati FIS: nessuna API ufficiale, si leggono le pagine del sito (fragile; caricamento CSV come riserva).
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Luca inserisce i secrets per la versione web (vedi Domande aperte), avvia "Deploy web" e prova l'app online (anche il pannello admin e la scheda Punti con i dati veri di Sölden). Poi restano della Fase 6: caricamento risultati da CSV come riserva, correzioni del calendario dal pannello, proposta automatica dei bonus giuria da Instagram (serve l'account business). Poi Fase 7: classifiche e leghe.
+Luca avvia "DB fix" con `2026-11-04-kvitfjell` (correzione Kvitfjell nel database) e verifica su Supabase gli indirizzi per il link di accesso (Site URL e Redirect URLs con https://fantavalanga.expo.app).
+Luca prova l'app online (anche il pannello admin e la scheda Punti con i dati veri di Sölden). Poi restano della Fase 6: caricamento risultati da CSV come riserva, correzioni del calendario dal pannello, proposta automatica dei bonus giuria da Instagram (serve l'account business). Poi Fase 7: classifiche e leghe.

@@ -1,0 +1,42 @@
+# One-off corrections to the data in the database (scripts/db-fixes/*.ts), started
+# by hand from the "Actions" tab ("Run workflow"), writing the script name without ".ts".
+name: DB fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'Script in scripts/db-fixes, without .ts (e.g. 2026-11-04-kvitfjell)'
+        required: true
+        type: string
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Check the script name
+        run: '[[ "$SCRIPT" =~ ^[A-Za-z0-9_-]+$ && -f "scripts/db-fixes/$SCRIPT.ts" ]]'
+        env:
+          SCRIPT: ${{ inputs.script }}
+
+      - run: npx tsx "scripts/db-fixes/$SCRIPT.ts"
+        env:
+          SCRIPT: ${{ inputs.script }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

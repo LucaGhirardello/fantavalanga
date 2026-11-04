@@ -78,8 +78,8 @@ date,gender,location,country,discipline,world_champs,start_time_utc,finals
 2027-03-06,M,Kvitfjell,NOR,DH,false,,false
 2027-03-07,F,Soldeu,AND,SL,false,,false
 2027-03-07,M,Kvitfjell,NOR,SG,false,,false
-2027-03-12,F,Narvik (da confermare),NOR,DH,false,,false
-2027-03-13,F,Narvik (da confermare),NOR,SG,false,,false
+2027-03-12,F,Kvitfjell,NOR,SG,false,,false
+2027-03-13,F,Kvitfjell,NOR,DH,false,,false
 2027-03-13,M,Åre,SWE,GS,false,,false
 2027-03-14,M,Åre,SWE,SL,false,,false
 2027-03-20,F,Sun Valley,USA,DH,false,,true

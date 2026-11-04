@@ -319,6 +319,6 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | 16 | 2027-02-15 → 2027-02-21 | F SG Lenzerheide; M DH Garmisch-Partenkirchen; F SG Lenzerheide; M SG Garmisch-Partenkirchen |
 | 17 | 2027-02-22 → 2027-02-28 | F DH Garmisch-Partenkirchen; M DH Saalbach; F DH Garmisch-Partenkirchen; M SG Saalbach |
 | 18 | 2027-03-01 → 2027-03-07 | F GS Soldeu; M DH Kvitfjell; F SL Soldeu; M SG Kvitfjell |
-| 19 | 2027-03-08 → 2027-03-14 | F DH Narvik (da confermare); F SG Narvik (da confermare); M GS Åre; M SL Åre |
+| 19 | 2027-03-08 → 2027-03-14 | F SG Kvitfjell; F DH Kvitfjell; M GS Åre; M SL Åre |
 | 20 | 2027-03-15 → 2027-03-21 | F DH Sun Valley; M DH Sun Valley; F SG Sun Valley; M SG Sun Valley |
 | 21 | 2027-03-22 → 2027-03-28 | F GS Sun Valley; M GS Sun Valley; F SL Sun Valley; M SL Sun Valley |

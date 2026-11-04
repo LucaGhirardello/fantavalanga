@@ -1,0 +1,80 @@
+import { strings } from '@/constants/strings';
+import { supabase } from '@/lib/supabase';
+import { must } from '@/sync/recompute';
+
+import type { StandingRow } from '../standings/api';
+
+/** Shape of league_json() (supabase/migrations/20261104120000_standings_leagues.sql). */
+export interface League {
+  id: number;
+  name: string;
+  invite_code: string;
+  closed: boolean;
+  is_owner: boolean;
+  start_round_number: number;
+  members: number;
+  my_rank?: number | null;
+}
+
+/** Server errors are short codes (e.g. 'league_closed'); this gives the Italian text. */
+export class LeagueError extends Error {}
+export function leagueErrorText(e: unknown): string {
+  const code = e instanceof Error ? e.message : '';
+  return strings.leagues.errors[code] ?? strings.leagues.errors.unknown;
+}
+
+function check<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new LeagueError(result.error.message);
+  return result.data;
+}
+
+export async function loadMyLeagues(): Promise<League[]> {
+  return check(await supabase.rpc('my_leagues')) as unknown as League[];
+}
+
+export async function createLeague(name: string): Promise<League> {
+  return check(await supabase.rpc('create_league', { p_name: name })) as unknown as League;
+}
+
+export async function joinLeague(code: string): Promise<League> {
+  return check(await supabase.rpc('join_league', { p_code: code })) as unknown as League;
+}
+
+export async function loadLeague(id: number): Promise<{ league: League; standings: StandingRow[] }> {
+  const all = await loadMyLeagues();
+  const league = all.find((l) => l.id === id);
+  if (!league) throw new LeagueError('not_league_member');
+  const standings = check(await supabase.rpc('league_standings', { p_league_id: id })) ?? [];
+  return { league, standings };
+}
+
+export async function updateLeague(id: number, patch: { name?: string; startRound?: number; closed?: boolean }) {
+  return check(
+    await supabase.rpc('update_league', {
+      p_league_id: id,
+      ...(patch.name !== undefined ? { p_name: patch.name } : {}),
+      ...(patch.startRound !== undefined ? { p_start_round: patch.startRound } : {}),
+      ...(patch.closed !== undefined ? { p_closed: patch.closed } : {}),
+    }),
+  ) as unknown as League;
+}
+
+export async function removeMember(id: number, teamId: number) {
+  check(await supabase.rpc('remove_league_member', { p_league_id: id, p_team_id: teamId }));
+}
+
+export async function leaveLeague(id: number) {
+  check(await supabase.rpc('leave_league', { p_league_id: id }));
+}
+
+export async function lastRoundNumber(): Promise<number> {
+  const season = must(await supabase.rpc('current_season'), 'read season');
+  const rounds = must(await supabase.from('rounds').select('number').eq('season', season), 'read rounds');
+  return Math.max(...rounds.map((r) => r.number));
+}
+
+/** Link that opens the app and joins the league. */
+export function inviteLink(code: string): string {
+  const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://fantavalanga.expo.app';
+  return `${origin}/join?code=${code}`;
+}

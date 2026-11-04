@@ -16,6 +16,8 @@ export default function RootLayout() {
             <Stack.Screen name="login" options={{ title: strings.login.title, presentation: 'modal' }} />
             <Stack.Screen name="pick" options={{ title: strings.team.pick.title, presentation: 'modal' }} />
             <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
+            <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
+            <Stack.Screen name="join" options={{ title: strings.leagues.league }} />
           </Stack>
         </ThemeProvider>
       </TeamProvider>

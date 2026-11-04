@@ -16,7 +16,7 @@ function TabIcon({ name, color, size }: TabIconProps) {
   return <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />;
 }
 
-// Tabs: the team (with the price list inside, via "Aggiungi"), its points and the account.
+// Tabs: the team (with the price list inside, via "Aggiungi"), its points, standings, leagues and the account.
 export default function TabsLayout() {
   const theme = useTheme();
   return (
@@ -35,6 +35,22 @@ export default function TabsLayout() {
           title: strings.points.title,
           tabBarLabel: strings.tabs.points,
           tabBarIcon: (props) => <TabIcon name="trophy" {...props} />,
+        }}
+      />
+      <Tabs.Screen
+        name="standings"
+        options={{
+          title: strings.standings.title,
+          tabBarLabel: strings.tabs.standings,
+          tabBarIcon: (props) => <TabIcon name="podium" {...props} />,
+        }}
+      />
+      <Tabs.Screen
+        name="leagues"
+        options={{
+          title: strings.leagues.title,
+          tabBarLabel: strings.tabs.leagues,
+          tabBarIcon: (props) => <TabIcon name="people-circle" {...props} />,
         }}
       />
       <Tabs.Screen

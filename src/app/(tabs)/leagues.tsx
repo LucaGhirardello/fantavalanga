@@ -1,0 +1,140 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { Message, Screen } from '@/components/screen';
+import { TextField } from '@/components/text-field';
+import { ThemedText } from '@/components/themed-text';
+import { strings } from '@/constants/strings';
+import { Spacing } from '@/constants/theme';
+import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
+import { useTeam } from '@/features/team/team-context';
+import { useAsync } from '@/hooks/use-async';
+import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
+
+const t = strings.leagues;
+
+export default function LeaguesScreen() {
+  const { session } = useAuth();
+  const { state } = useTeam();
+
+  if (!session) {
+    return (
+      <Message text={t.loginNeeded}>
+        <Button label={strings.login.button} onPress={() => router.push('/login')} />
+      </Message>
+    );
+  }
+  if (!state) return <Message />;
+  if (!state.team) return <Message text={t.noTeam} />;
+  return <MyLeagues />;
+}
+
+const openLeague = (league: League) => router.push({ pathname: '/league', params: { id: String(league.id) } });
+
+function MyLeagues() {
+  const theme = useTheme();
+  const { data, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState<'create' | 'join' | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function run(what: 'create' | 'join', action: () => Promise<League>) {
+    setBusy(what);
+    setMessage(null);
+    try {
+      const league = await action();
+      setName('');
+      setCode('');
+      await reload();
+      openLeague(league);
+    } catch (e) {
+      setMessage(leagueErrorText(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (error) {
+    return (
+      <Message text={t.loadError}>
+        <Button label={strings.athletes.retry} onPress={reload} />
+      </Message>
+    );
+  }
+  if (!data) return <Message />;
+
+  return (
+    <Screen keyboardShouldPersistTaps="handled">
+      {data.length === 0 && <ThemedText>{t.none}</ThemedText>}
+      {data.map((league) => (
+        <Card key={league.id} onPress={() => openLeague(league)}>
+          <View style={styles.line}>
+            <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
+              {league.name}
+            </ThemedText>
+            <ThemedText type="smallBold">{t.position(league.my_rank ?? null, league.members)}</ThemedText>
+          </View>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t.code}: {league.invite_code} · {t.startRound(league.start_round_number)}
+            {league.closed ? ` · ${t.closed}` : ''}
+          </ThemedText>
+        </Card>
+      ))}
+      {message && <ThemedText style={{ color: theme.danger }}>{message}</ThemedText>}
+
+      <Card outlined style={styles.form}>
+        <ThemedText type="smallBold">{t.join}</ThemedText>
+        <TextField
+          value={code}
+          onChangeText={setCode}
+          placeholder={t.codePlaceholder}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={10}
+        />
+        <Button
+          label={t.joinButton}
+          onPress={() => run('join', () => joinLeague(code))}
+          loading={busy === 'join'}
+          disabled={code.trim().length < 6}
+        />
+      </Card>
+
+      <Card outlined style={styles.form}>
+        <ThemedText type="smallBold">{t.create}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t.createHint}
+        </ThemedText>
+        <TextField value={name} onChangeText={setName} placeholder={t.namePlaceholder} maxLength={40} />
+        <Button
+          label={t.createButton}
+          onPress={() => run('create', () => createLeague(name))}
+          loading={busy === 'create'}
+          disabled={name.trim().length < 2}
+        />
+      </Card>
+      <ThemedText type="small" themeColor="textSecondary">
+        {t.max}
+      </ThemedText>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  line: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: Spacing.two,
+  },
+  flex: {
+    flex: 1,
+  },
+  form: {
+    gap: Spacing.two,
+  },
+});

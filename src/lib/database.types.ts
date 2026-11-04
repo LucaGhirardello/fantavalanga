@@ -634,6 +634,70 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_league: { Args: { p_name: string; p_start_round?: number }; Returns: Json }
+      join_league: { Args: { p_code: string }; Returns: Json }
+      league_standings: {
+        Args: { p_league_id: number }
+        Returns: {
+          last_round_points: number
+          points: number
+          rank: number
+          rounds_won: number
+          team_id: number
+          team_name: string
+        }[]
+      }
+      leave_league: { Args: { p_league_id: number }; Returns: undefined }
+      month_standings: {
+        Args: { p_month?: string }
+        Returns: {
+          last_round_points: number
+          points: number
+          rank: number
+          rounds_won: number
+          team_id: number
+          team_name: string
+        }[]
+      }
+      my_leagues: { Args: never; Returns: Json }
+      remove_league_member: { Args: { p_league_id: number; p_team_id: number }; Returns: undefined }
+      round_standings: {
+        Args: { p_round_number?: number }
+        Returns: {
+          last_round_points: number
+          points: number
+          rank: number
+          rounds_won: number
+          team_id: number
+          team_name: string
+        }[]
+      }
+      season_standings: {
+        Args: never
+        Returns: {
+          last_round_points: number
+          points: number
+          rank: number
+          rounds_won: number
+          team_id: number
+          team_name: string
+        }[]
+      }
+      update_league: {
+        Args: { p_closed?: boolean; p_league_id: number; p_name?: string; p_start_round?: number }
+        Returns: Json
+      }
+      worlds_standings: {
+        Args: never
+        Returns: {
+          last_round_points: number
+          points: number
+          rank: number
+          rounds_won: number
+          team_id: number
+          team_name: string
+        }[]
+      }
       app_now: { Args: never; Returns: string }
       create_team: { Args: { p_name: string }; Returns: Json }
       current_season: { Args: never; Returns: string }

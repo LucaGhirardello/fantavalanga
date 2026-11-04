@@ -126,6 +126,7 @@ Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza
 - Classifica generale (tutte le squadre), classifica di giornata (badge "Re della giornata"), classifica del mese (badge "Re del mese"), speciale Mondiali (solo gare dei Mondiali).
 - Leghe private con codice invito, fino a 10 leghe per squadra. Chi crea la lega ne è l'admin (rinomina, rimuove squadre, chiude, sceglie la giornata di partenza).
 - Spareggi: più giornate vinte → più punti nell'ultima giornata disputata → squadra creata prima.
+- Decisi da Luca (04/11/2026): nella classifica del mese una giornata conta nel mese della sua domenica (es. 30/11–6/12 → dicembre); nelle classifiche si vede solo il nome della squadra. Giornate vinte: quelle in cui la squadra ha fatto più punti tra le squadre di quella classifica (a pari merito, contano per tutte). Speciale Mondiali: le giornate fatte solo di gare dei Mondiali.
 
 ### 3.9 Gare valide e casi particolari
 - Valgono le gare individuali di Coppa del Mondo (SL, GS, SG, DH) maschili e femminili e le gare individuali dei Mondiali. Escluse: gare a squadre, combinate a squadre, paralleli.

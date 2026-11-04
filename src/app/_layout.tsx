@@ -15,6 +15,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
             <Stack.Screen name="login" options={{ title: strings.login.title, presentation: 'modal' }} />
             <Stack.Screen name="pick" options={{ title: strings.team.pick.title, presentation: 'modal' }} />
+            <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
           </Stack>
         </ThemeProvider>
       </TeamProvider>

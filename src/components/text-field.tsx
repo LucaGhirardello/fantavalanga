@@ -1,0 +1,40 @@
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+interface TextFieldProps extends TextInputProps {
+  label?: string;
+}
+
+/** A text input with an optional label above it. */
+export function TextField({ label, style, ...rest }: TextFieldProps) {
+  const theme = useTheme();
+  return (
+    <View style={styles.field}>
+      {label && (
+        <ThemedText type="small" themeColor="textSecondary">
+          {label}
+        </ThemedText>
+      )}
+      <TextInput
+        placeholderTextColor={theme.textSecondary}
+        style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }, style]}
+        {...rest}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    gap: Spacing.one,
+  },
+  input: {
+    minHeight: 44,
+    borderRadius: 10,
+    paddingHorizontal: Spacing.three,
+    fontSize: 16,
+  },
+});

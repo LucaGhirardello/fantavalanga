@@ -1,0 +1,22 @@
+import { Stack } from 'expo-router';
+
+import { Message } from '@/components/screen';
+import { strings } from '@/constants/strings';
+import { useIsAdmin } from '@/features/admin/use-is-admin';
+
+// Admin section: visible only to admins (the database rejects writes from anyone else anyway).
+export default function AdminLayout() {
+  const admin = useIsAdmin();
+  if (admin === null) return <Message />;
+  if (!admin) return <Message text={strings.admin.notAdmin} />;
+  return (
+    <Stack>
+      <Stack.Screen name="index" options={{ title: strings.admin.title }} />
+      <Stack.Screen name="races" options={{ title: strings.admin.races }} />
+      <Stack.Screen name="race" options={{ title: strings.admin.races }} />
+      <Stack.Screen name="catalog" options={{ title: strings.admin.catalog }} />
+      <Stack.Screen name="athletes" options={{ title: strings.admin.athletes }} />
+      <Stack.Screen name="runs" options={{ title: strings.admin.runs }} />
+    </Stack>
+  );
+}

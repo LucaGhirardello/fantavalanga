@@ -6,11 +6,13 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { useIsAdmin } from '@/features/admin/use-is-admin';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
 export default function AccountScreen() {
   const { session } = useAuth();
+  const admin = useIsAdmin();
   return (
     <ThemedView style={styles.container}>
       <View style={styles.content}>
@@ -20,6 +22,7 @@ export default function AccountScreen() {
               {strings.account.signedInAs}
             </ThemedText>
             <ThemedText type="smallBold">{session.user.email}</ThemedText>
+            {admin && <Button label={strings.account.admin} onPress={() => router.push('/admin')} />}
             <Button label={strings.account.signOut} variant="secondary" onPress={() => supabase.auth.signOut()} />
           </>
         ) : (

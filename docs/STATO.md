@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 25/10/2026, fine Fase 5 (squadra).
+Aggiornato: 04/11/2026, Fase 6 in corso (versione web online in preparazione).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -13,6 +13,8 @@ Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 
 - **Fase 6 (in corso):** lettore delle pagine FIS (`src/fis/parse.ts`): calendario (36 tappe), gare di una tappa con orario di partenza esatto e stato (annullata, risultati ufficiali), liste di partenza, classifiche con stato (DNF, DNQ, DSQ, DNS) e tempi di manche, punti di Coppa per stagione di un atleta. Testato su pagine vere di Sölden (53 test in tutto). Il robots.txt FIS permette di leggere `/DB/`. Le gare veloci (una sola manche) non sono ancora state provate su una pagina vera: si verifica alla prima discesa/superG (Copper Mountain, 28/11).
 - **Import automatico FIS (26/10):** `npm run sync` (`scripts/sync-fis.ts`) collega le gare alla FIS (orari esatti, annullamenti, risultati ufficiali), aggiorna gli orari di blocco delle giornate future, legge liste di partenza e classifiche, collega gli atleti al codice FIS, aggiunge i nuovi (prezzo = media ultime due stagioni di Coppa del Mondo, minimo 5), salva i risultati e ricalcola i punti di atleti e squadre (`src/sync/season-scores.ts`, testato anche sul caso da 598). Registro delle esecuzioni nella tabella `sync_runs`. Provato sul database vero: Sölden (67 + 69 risultati, 136 punteggi), 31 atleti nuovi aggiunti (Vlhova, Bassino…). Aggiunte al calendario le Finali di Sun Valley (giornate 20 e 21, solo primi 15 a punti). GitHub Actions lo esegue ogni ora (`.github/workflows/sync-fis.yml`), appena Luca inserisce i secrets.
+- **FIS sync attivo (04/11):** Luca ha inserito i secrets `SUPABASE_URL` e `SUPABASE_SECRET_KEY` su GitHub; la prima esecuzione manuale è andata a buon fine. Il progetto Supabase era in pausa per inattività ed è stato riattivato (il piano gratuito mette in pausa dopo una settimana senza uso: l'import orario dovrebbe evitarlo).
+- **Versione web di prova (04/11, da completare):** pubblicazione automatica su EAS Hosting con GitHub Actions (`.github/workflows/deploy-web.yml`), a ogni modifica dell'app su `main` o a mano da "Actions" → "Deploy web" → "Run workflow". Indirizzo previsto: https://fantavalanga.expo.app. Si pubblica da GitHub perché dalle sessioni cloud di Claude i server Expo non sono raggiungibili. `scripts/web-routes.mjs` crea una pagina per ogni schermata, così i link diretti (es. /pick) funzionano anche ricaricando.
 - 70 test in tutto.
 
 ## Decisioni prese con Luca
@@ -28,7 +30,7 @@ Aggiornato: 25/10/2026, fine Fase 5 (squadra).
 
 ## Domande aperte
 - Narvik (F DH 12/3 e F SG 13/3): nel calendario FIS non c'è. Da decidere se toglierle dal nostro calendario o aspettare.
-- GitHub: Luca deve inserire i secrets `SUPABASE_URL` e `SUPABASE_SECRET_KEY` (Settings → Secrets and variables → Actions) e avviare la prima esecuzione a mano.
+- Versione web: Luca deve (1) creare un token su expo.dev (Account settings → Access tokens) e inserirlo su GitHub come secret `EXPO_TOKEN`; (2) inserire come secret `SUPABASE_PUBLISHABLE_KEY` la chiave pubblica di Supabase (Project Settings → API Keys, "publishable" o "anon"); (3) su Supabase, Authentication → URL Configuration: Site URL `https://fantavalanga.expo.app` e aggiungere `https://fantavalanga.expo.app/**` ai Redirect URLs (altrimenti il link nell'email non riporta all'app online); (4) avviare "Deploy web" a mano.
 - Ora, sabato 24/10, è in corso la giornata 1 (Sölden): le squadre nuove partono dalla giornata 2 (Levi, blocco sab 14/11 alle 9:30).
 - Ritirati: nessuna notizia certa (né ritiro né conferma) su Michael Matt, Straßer, Bailet, Nils Alphand, Vickhoff Lie; per ora restano. Con l'automazione FIS (fase 6) chi non compare mai nelle liste di partenza potrà essere segnalato.
 - Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Narvik da confermare, Finali di Sun Valley senza date.

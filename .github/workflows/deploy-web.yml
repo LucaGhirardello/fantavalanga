@@ -1,0 +1,61 @@
+# Publishes the web version of the app on EAS Hosting (https://fantavalanga.expo.app).
+# Runs on every push to main that touches the app, or by hand from the "Actions" tab
+# ("Run workflow"). Needs these repository secrets:
+#   EXPO_TOKEN               - access token from expo.dev (Account settings > Access tokens)
+#   SUPABASE_URL             - already used by the FIS sync
+#   SUPABASE_PUBLISHABLE_KEY - the publishable (anon) key: public, it ends up in the app
+name: Deploy web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'app.json'
+      - 'package-lock.json'
+      - 'scripts/web-routes.mjs'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - run: npm test
+
+      # Link the Expo project (creates it the first time if it does not exist).
+      - run: npx eas-cli@27 init --non-interactive --force
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npx expo export --platform web --output-dir dist
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - run: node scripts/web-routes.mjs dist
+
+      - run: npx eas-cli@27 deploy --prod --non-interactive --export-dir dist --dev-domain fantavalanga
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

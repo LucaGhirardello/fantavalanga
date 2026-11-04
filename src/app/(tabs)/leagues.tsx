@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
+import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -42,6 +43,20 @@ function MyLeagues() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  // An invite link opened before the team existed: join that league now.
+  useEffect(() => {
+    let active = true;
+    takePendingInvite().then((pending) => {
+      if (!pending || !active) return;
+      joinLeague(pending)
+        .then((league) => active && openLeague(league))
+        .catch((e) => active && setMessage(leagueErrorText(e)));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function run(what: 'create' | 'join', action: () => Promise<League>) {
     setBusy(what);

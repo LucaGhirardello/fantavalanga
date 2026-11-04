@@ -151,7 +151,7 @@ export const strings = {
     confirmLeave: 'Tocca di nuovo per confermare.',
     saved: 'Salvato.',
     joining: 'Entro nella lega…',
-    joinLogin: 'Accedi e crea la tua squadra: poi apri di nuovo il link per entrare nella lega.',
+    joinLogin: 'Accedi e crea la tua squadra: poi apri la scheda Leghe ed entrerai nella lega da solo.',
     errors: {
       not_authenticated: 'Devi accedere di nuovo.',
       no_team: 'Crea prima la tua squadra.',

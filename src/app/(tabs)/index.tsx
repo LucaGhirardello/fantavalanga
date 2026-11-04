@@ -18,6 +18,7 @@ import {
   summarizeLineup,
   tooManyTransfers,
 } from '@/features/team/rules';
+import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { useTeam } from '@/features/team/team-context';
 import { BudgetBar } from '@/features/team/team-summary';
 import { useTheme } from '@/hooks/use-theme';
@@ -51,7 +52,7 @@ export default function TeamScreen() {
       </Centered>
     );
   }
-  return state.team ? <TeamEditor /> : <CreateTeam />;
+  return state.team ? <TeamEditor key={state.team.id} /> : <CreateTeam />;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -95,6 +96,10 @@ function CreateTeam() {
 
 function TeamEditor() {
   const theme = useTheme();
+  // Just created the team after opening an invite link: go and join the league.
+  useEffect(() => {
+    hasPendingInvite().then((pending) => pending && router.push('/leagues'));
+  }, []);
   const team = useTeam();
   const { state, draft } = team;
   const { athletes } = useAthletes();

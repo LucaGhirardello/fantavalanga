@@ -5,6 +5,7 @@ import { Button } from '@/components/button';
 import { Message } from '@/components/screen';
 import { strings } from '@/constants/strings';
 import { joinLeague, leagueErrorText } from '@/features/leagues/api';
+import { savePendingInvite } from '@/features/leagues/pending-invite';
 import { useTeam } from '@/features/team/team-context';
 import { useAuth } from '@/lib/auth';
 
@@ -17,6 +18,11 @@ export default function JoinScreen() {
   const { state } = useTeam();
   const [error, setError] = useState<string | null>(null);
   const teamId = state?.team?.id ?? null;
+
+  // Not ready to join yet: remember the code for after sign-in and team creation.
+  useEffect(() => {
+    if (!loading && code && (!session || (state && teamId === null))) void savePendingInvite(code);
+  }, [loading, code, session, state, teamId]);
 
   useEffect(() => {
     if (!session || teamId === null || !code) return;

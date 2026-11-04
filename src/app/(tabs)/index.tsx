@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -22,7 +22,7 @@ import { useTeam } from '@/features/team/team-context';
 import { BudgetBar } from '@/features/team/team-summary';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { formatDateTime, formatDay } from '@/lib/format';
+import { formatDateTime, formatDay, timeLeft } from '@/lib/format';
 
 export default function TeamScreen() {
   const { session } = useAuth();
@@ -69,6 +69,9 @@ function CreateTeam() {
   return (
     <Centered>
       <ThemedText>{strings.team.create.intro}</ThemedText>
+      <ThemedText type="small" themeColor="accent" onPress={() => router.push('/rules')}>
+        {strings.team.create.rules}
+      </ThemedText>
       <ThemedText type="smallBold">{strings.team.create.nameLabel}</ThemedText>
       <TextInput
         value={name}
@@ -159,9 +162,18 @@ function TeamEditor() {
                 ? strings.team.locksAt(formatDateTime(round.lock_at))
                 : strings.team.lockedUntil(state.unlock_at ? formatDateTime(state.unlock_at) : '')}
             </ThemedText>
+            {editable && <Countdown until={round.lock_at} />}
+            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/calendar')}>
+              {strings.calendar.link}
+            </ThemedText>
           </View>
         ) : (
-          <ThemedText>{strings.team.seasonOver}</ThemedText>
+          <>
+            <ThemedText>{strings.team.seasonOver}</ThemedText>
+            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/calendar')}>
+              {strings.calendar.link}
+            </ThemedText>
+          </>
         )}
 
         <View style={[styles.budget, { backgroundColor: theme.backgroundElement }]}>
@@ -219,6 +231,24 @@ function TeamEditor() {
         )}
       </ScrollView>
     </ThemedView>
+  );
+}
+
+/** "Mancano 2 giorni e 5 ore al blocco", updated every 30 seconds. */
+function Countdown({ until }: { until: string }) {
+  const theme = useTheme();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const left = timeLeft(until, now);
+  if (!left) return null;
+  const soon = Date.parse(until) - now < 86_400_000;
+  return (
+    <ThemedText type="smallBold" style={soon ? { color: theme.danger } : undefined}>
+      {strings.team.timeLeft(left)}
+    </ThemedText>
   );
 }
 

@@ -16,6 +16,8 @@ export default function AccountScreen() {
   return (
     <ThemedView style={styles.container}>
       <View style={styles.content}>
+        <Button label={strings.rules.title} variant="secondary" onPress={() => router.push('/rules')} />
+        <Button label={strings.calendar.title} variant="secondary" onPress={() => router.push('/calendar')} />
         {session ? (
           <>
             <ThemedText type="small" themeColor="textSecondary">

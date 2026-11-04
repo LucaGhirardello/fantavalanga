@@ -31,3 +31,16 @@ export function formatWeekday(date: string): string {
     month: 'short',
   });
 }
+
+/** Time left until a moment, in Italian: "2 giorni e 5 ore", "3 ore e 10 minuti", "8 minuti"; null if past. */
+export function timeLeft(untilIso: string, now: number = Date.now()): string | null {
+  const minutes = Math.floor((Date.parse(untilIso) - now) / 60_000);
+  if (minutes < 0) return null;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  const unit = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  if (days > 0) return hours > 0 ? `${unit(days, 'giorno', 'giorni')} e ${unit(hours, 'ora', 'ore')}` : unit(days, 'giorno', 'giorni');
+  if (hours > 0) return mins > 0 ? `${unit(hours, 'ora', 'ore')} e ${unit(mins, 'minuto', 'minuti')}` : unit(hours, 'ora', 'ore');
+  return unit(mins, 'minuto', 'minuti');
+}

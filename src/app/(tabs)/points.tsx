@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -126,7 +126,11 @@ function AthleteLines({ athlete, label }: { athlete: AthleteRoundView; label: (c
         </ThemedText>
       )}
       {athlete.races.map((race) => (
-        <View key={race.raceId} style={styles.race}>
+        <Pressable
+          key={race.raceId}
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/race', params: { id: String(race.raceId) } })}
+          style={styles.race}>
           <View style={styles.line}>
             <ThemedText type="small" style={styles.flex}>
               {race.label} · {race.rank !== null ? `${race.rank}°` : strings.resultStatus[race.status] || race.status}
@@ -138,7 +142,7 @@ function AthleteLines({ athlete, label }: { athlete: AthleteRoundView; label: (c
               {label(item.code)} {signed(item.points)}
             </ThemedText>
           ))}
-        </View>
+        </Pressable>
       ))}
       {athlete.double > 0 && (
         <ThemedText type="small" themeColor="textSecondary">

@@ -14,7 +14,7 @@ import { athletePrice } from '@/scoring/price';
 import { fetchCalendar, fetchCupPoints, fetchEvent, fetchRace } from '@/sync/fis-client';
 import { matchAthlete, titleCase } from '@/sync/match';
 import { toResultRows } from '@/sync/results';
-import { computeAthleteScores, computeTeamRounds, toAthleteScoreRows, type SeasonData } from '@/sync/season-scores';
+import { must, recomputeSeasonScores } from '@/sync/recompute';
 
 try {
   process.loadEnvFile('.env');
@@ -42,12 +42,6 @@ const note = (line: string) => {
   log.push(line);
   console.log(line);
 };
-
-/** Data of a Supabase call, or an error naming what failed. */
-function must<T>(result: { data: T; error: { message: string } | null }, what: string): NonNullable<T> {
-  if (result.error) throw new Error(`${what}: ${result.error.message}`);
-  return result.data as NonNullable<T>;
-}
 
 /** Calendar date of an ISO time in Italian time, e.g. "2026-10-24". */
 const romeDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
@@ -239,51 +233,8 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
 // --- 3. Points -----------------------------------------------------------------
 
 async function syncScores(season: string) {
-  const rounds = must(await db.from('rounds').select('id, number').eq('season', season), 'read rounds');
-  const roundIds = rounds.map((r) => r.id);
-  const races = must(
-    await db.from('races').select('id, round_id, race_date, discipline, country, is_finals, status').in('round_id', roundIds),
-    'read races',
-  );
-  const raceIds = races.map((r) => r.id);
-  const teams = must(await db.from('teams').select('id, first_round_id').eq('season', season), 'read teams');
-  const teamIds = teams.map((t) => t.id);
-  const data: SeasonData = {
-    rounds,
-    races,
-    teams,
-    results: must(
-      await db
-        .from('race_results')
-        .select('race_id, athlete_id, bib, rank, status, run1_rank, run2_rank, gap_to_winner_ms, injury_dnf')
-        .in('race_id', raceIds),
-      'read results',
-    ),
-    athletes: must(await db.from('athletes').select('id, nation, had_wc_points_before'), 'read athletes'),
-    jury: must(
-      await db.from('jury_bonuses').select('race_id, athlete_id, code, points, created_at').in('race_id', raceIds),
-      'read jury bonuses',
-    ),
-    members: must(
-      await db.from('team_members').select('team_id, athlete_id, from_round, to_round').in('team_id', teamIds),
-      'read team members',
-    ),
-    teamRounds: must(
-      await db.from('team_rounds').select('team_id, round_id, captain_id, vice_id').in('team_id', teamIds),
-      'read team rounds',
-    ),
-  };
-
-  const scores = computeAthleteScores(data);
-  const rows = toAthleteScoreRows(scores).map((r) => ({ ...r, computed_at: new Date().toISOString() }));
-  must(await db.from('athlete_race_scores').delete().in('race_id', raceIds), 'clear athlete scores');
-  if (rows.length > 0) must(await db.from('athlete_race_scores').insert(rows), 'save athlete scores');
-
-  const teamRows = computeTeamRounds(data, scores);
-  if (teamRows.length > 0) {
-    must(await db.from('team_rounds').upsert(teamRows, { onConflict: 'team_id,round_id' }), 'save team points');
-  }
-  note(`points: ${rows.length} athlete scores, ${teamRows.length} team rounds`);
+  const { athleteScores, teamRounds } = await recomputeSeasonScores(db, season);
+  note(`points: ${athleteScores} athlete scores, ${teamRounds} team rounds`);
 }
 
 // --- Main ----------------------------------------------------------------------

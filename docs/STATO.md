@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 04/11/2026, Fase 6 quasi finita (manca solo la proposta automatica dei bonus giuria da Instagram).
+Aggiornato: 04/11/2026, Fase 6 chiusa (proposta automatica dei bonus giuria da Instagram rimandata).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -45,9 +45,9 @@ Aggiornato: 04/11/2026, Fase 6 quasi finita (manca solo la proposta automatica d
 - Ritirati: nessuna notizia certa (né ritiro né conferma) su Michael Matt, Straßer, Bailet, Nils Alphand, Vickhoff Lie; per ora restano. Con l'automazione FIS (fase 6) chi non compare mai nelle liste di partenza potrà essere segnalato.
 - Calendario 2026/27 provvisorio: località da definire (F SL 22/12, F DH/SG 9-10/1), Finali di Sun Valley senza date.
 - Orari di partenza delle gare di Coppa (servono per il blocco squadre): arriveranno dai dati FIS.
-- Instagram: serve un account Instagram "business" di Luca collegato a una pagina Facebook (Fase 6).
+- Instagram (rimandato): per la proposta automatica dei bonus giuria servirà un account Instagram professionale di Luca collegato a una pagina Facebook.
 - Dati FIS: nessuna API ufficiale, si leggono le pagine del sito (fragile; caricamento CSV come riserva).
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca.
 
 ## Prossimo passo
-Luca prova sull'app online il pannello admin e la scheda Punti con i dati veri di Sölden). Fase 6 chiusa, tranne la proposta automatica dei bonus giuria da Instagram, rimandata da Luca (servirà un account Instagram professionale con pagina Facebook e, per leggere le foto, forse un servizio a pagamento). Prossima: Fase 7, classifiche e leghe.
+Luca prova sull'app online il pannello admin (anche "Assegna un bonus giuria") e la scheda Punti con i dati veri di Sölden. Fase 6 chiusa, tranne la proposta automatica dei bonus giuria da Instagram, rimandata da Luca (servirà un account Instagram professionale con pagina Facebook e, per leggere le foto, forse un servizio a pagamento). Prossima: Fase 7, classifiche e leghe.

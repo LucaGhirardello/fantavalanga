@@ -1,0 +1,59 @@
+# Applies new database migrations (supabase/migrations) to Supabase, then runs the
+# rule tests (supabase/tests) in a transaction that is rolled back.
+# Started by hand from the "Actions" tab ("Run workflow"):
+#   - apply unticked (default): only lists the migrations that would be applied;
+#   - apply ticked: applies them and runs the tests.
+# Needs the repository secret SUPABASE_DB_URL: the "Session pooler" connection
+# string from Supabase (Connect button), with the database password in it.
+name: DB migrate
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Apply the migrations (unticked: only list them)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Migrations to apply
+        run: npx supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+      - name: Apply
+        if: inputs.apply
+        run: npx supabase db push --db-url "$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+      - name: Rule tests (rolled back)
+        if: inputs.apply
+        run: |
+          { echo 'begin;'; cat supabase/tests/*.test.sql; echo 'rollback;'; } > /tmp/db-test.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f /tmp/db-test.sql
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

@@ -11,7 +11,7 @@ select
   (select id from public.athletes where last_name = 'Franzoni') as franzoni,
   (select id from public.athletes where last_name = 'Paris' and first_name = 'Dominik') as paris,
   (select id from public.athletes where last_name = 'Hirscher') as hirscher,
-  (select id from public.athletes where last_name = 'Pinturault') as pinturault,
+  (select id from public.athletes where last_name = 'Feller') as feller,
   (select id from public.athletes where last_name = 'Odermatt') as odermatt,
   (select id from public.athletes where last_name = 'Braathen') as braathen,
   (select id from public.athletes where last_name = 'Goggia') as goggia,
@@ -21,7 +21,7 @@ select
   (select id from public.athletes where last_name = 'Brignone') as brignone,
   (select id from public.athletes where last_name = 'Vonn') as vonn;
 
-create function pg_temp.expect_error(p_sql text, p_code text) returns void language plpgsql as $$
+create or replace function pg_temp.expect_error(p_sql text, p_code text) returns void language plpgsql as $$
 begin
   execute p_sql;
   raise exception 'expected error % but the call succeeded: %', p_code, p_sql;
@@ -32,7 +32,7 @@ exception when others then
 end;
 $$;
 
-create function pg_temp.check(p_ok boolean, p_what text) returns void language plpgsql as $$
+create or replace function pg_temp.check(p_ok boolean, p_what text) returns void language plpgsql as $$
 begin
   if not coalesce(p_ok, false) then
     raise exception 'check failed: %', p_what;
@@ -64,7 +64,7 @@ begin
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s], %s, %s)',
     i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.franzoni, i.goggia), 'six_athletes');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.hirscher, i.pinturault, i.goggia, i.dellamea, i.franzoni, i.goggia), 'three_and_three');
+    i.franzoni, i.paris, i.hirscher, i.feller, i.goggia, i.dellamea, i.franzoni, i.goggia), 'three_and_three');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
     i.odermatt, i.braathen, i.franzoni, i.shiffrin, i.goggia, i.dellamea, i.odermatt, i.goggia), 'over_budget');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
@@ -83,8 +83,8 @@ begin
   perform pg_temp.check(jsonb_array_length(s->'lineup') = 6, 'six athletes saved');
   perform pg_temp.check((s->'team'->>'first_round_number')::int = 2, 'first round is 2');
   perform pg_temp.check(s->'free_transfers' = 'null'::jsonb, 'unlimited transfers before the first round');
-  -- Swap Hirscher for Pinturault and back: still no transfers counted.
-  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.zenere], i.paris, i.zenere);
+  -- Swap Hirscher for Feller and back: still no transfers counted.
+  s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.zenere], i.paris, i.zenere);
   s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
   perform pg_temp.check((s->>'transfers_used')::int = 0 and (s->>'penalty')::int = 0, 'no transfers in the first round');
   perform pg_temp.check((select count(*) from public.team_members) = 6, 'no leftover rows after swapping back');
@@ -115,8 +115,8 @@ begin
   perform pg_temp.check((s->>'free_transfers')::int = 1, 'one free transfer');
   -- Two changes with one free transfer: refused (no paid extra transfers).
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.brignone, i.franzoni, i.goggia), 'no_free_transfers');
-  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
+    i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.brignone, i.franzoni, i.goggia), 'no_free_transfers');
+  s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
   perform pg_temp.check((s->>'transfers_used')::int = 1, 'one change allowed');
   -- Undo it: no transfers used, captain changed for free.
   s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.paris, i.goggia);
@@ -134,8 +134,8 @@ begin
   perform pg_temp.check((s->>'free_transfers')::int = 2, 'free transfers saved up to 2');
   perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain carried over');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.pinturault, i.vonn, i.brignone, i.zenere, i.franzoni, i.vonn), 'no_free_transfers');
-  s := public.save_lineup(array[i.franzoni, i.paris, i.pinturault, i.vonn, i.brignone, i.zenere], i.franzoni, i.vonn, true);
+    i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere, i.franzoni, i.vonn), 'no_free_transfers');
+  s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere], i.franzoni, i.vonn, true);
   perform pg_temp.check((s->>'transfers_used')::int = 3, 'joker allows 3 changes');
   perform pg_temp.check((s->'team'->>'joker_used')::boolean, 'joker marked as used');
 end $$;

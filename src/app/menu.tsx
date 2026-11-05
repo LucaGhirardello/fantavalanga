@@ -9,6 +9,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useIsAdmin } from '@/features/admin/use-is-admin';
 import { useTeam } from '@/features/team/team-context';
+import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -21,6 +22,7 @@ export default function MenuScreen() {
   const { session } = useAuth();
   const { state } = useTeam();
   const admin = useIsAdmin();
+  const { resetIntro } = useTour();
   const name = state?.team?.name ?? session?.user.email ?? null;
 
   // Replace the menu with the chosen screen, so "back" returns to the tabs.
@@ -41,6 +43,14 @@ export default function MenuScreen() {
         <Item icon="pricetags-outline" label={t.prices} onPress={() => go('/prices')} />
         <Item icon="flag-outline" label={t.races} onPress={() => go('/races')} />
         <Item icon="book-outline" label={t.rules} onPress={() => go('/rules')} />
+        <Item
+          icon="help-circle-outline"
+          label={t.tutorial}
+          onPress={() => {
+            resetIntro();
+            router.back();
+          }}
+        />
         {admin && <Item icon="construct-outline" label={t.admin} onPress={() => go('/admin')} />}
         {session && (
           <Item

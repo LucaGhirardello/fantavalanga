@@ -3,6 +3,7 @@ import { useColorScheme } from 'react-native';
 
 import { strings } from '@/constants/strings';
 import { TeamProvider } from '@/features/team/team-context';
+import { TourProvider } from '@/features/tour/tour-context';
 import { AuthProvider } from '@/lib/auth';
 
 export default function RootLayout() {
@@ -10,6 +11,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <TeamProvider>
+        <TourProvider>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <Stack screenOptions={{ title: strings.appName }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
@@ -18,6 +20,7 @@ export default function RootLayout() {
             <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
             <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
             <Stack.Screen name="menu" options={{ title: strings.header.menu, presentation: 'modal' }} />
+            <Stack.Screen name="intro" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
             <Stack.Screen name="account" options={{ title: strings.account.title }} />
             <Stack.Screen name="points" options={{ title: strings.points.title }} />
             <Stack.Screen name="standings" options={{ title: strings.standings.title }} />
@@ -27,6 +30,7 @@ export default function RootLayout() {
             <Stack.Screen name="join" options={{ title: strings.leagues.league }} />
           </Stack>
         </ThemeProvider>
+        </TourProvider>
       </TeamProvider>
     </AuthProvider>
   );

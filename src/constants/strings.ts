@@ -5,6 +5,12 @@
 
 export const APP_NAME = 'FantaValanga';
 
+/**
+ * Name of the game's currency (the budget is 100 of these). Not decided yet:
+ * change it here and the whole app follows.
+ */
+export const CURRENCY = { one: 'credito', many: 'crediti' } as const;
+
 export const strings = {
   appName: APP_NAME,
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
@@ -14,6 +20,64 @@ export const strings = {
     superLeague: 'Super Lega',
     races: 'Gare',
     rules: 'Regolamento',
+  },
+  intro: {
+    slides: [
+      {
+        title: 'Come si gioca?',
+        text: [
+          `${APP_NAME} è il fantasy game gratuito della Coppa del Mondo di sci alpino: compri 6 atleti veri e guadagni punti con i loro risultati, più bonus e malus.`,
+          'Ti bastano due minuti: in questo breve tour ti spieghiamo cosa fare, a partire dalla tua prima squadra.',
+        ],
+      },
+      {
+        title: 'Come creo la mia squadra?',
+        text: [
+          'Scegli 6 atleti: 3 uomini e 3 donne.',
+          'Ogni settimana nomini un capitano, che prende i punti doppi, e un vicecapitano, che li prende al suo posto se il capitano non gareggia.',
+          'Se i tuoi atleti vanno forte guadagni punti; se escono o vengono squalificati, ne perdi.',
+        ],
+      },
+      {
+        title: `Cosa sono i ${CURRENCY.many}?`,
+        text: [
+          `Sono la moneta di ${APP_NAME}: hai 100 ${CURRENCY.many} per comprare i tuoi 6 atleti.`,
+          `Ogni atleta costa da 5 a 35 ${CURRENCY.many}, in base ai suoi punti in Coppa del Mondo dell’anno scorso. Il prezzo resta fisso per tutta la stagione.`,
+          `Non puoi superare i 100 ${CURRENCY.many}, ma non devi per forza spenderli tutti. Se vendi un atleta, ti tornano i ${CURRENCY.many} che avevi speso.`,
+          'Ogni settimana hai 1 cambio gratuito (si accumulano fino a 2) e, una volta a stagione, il jolly per rifare tutta la squadra.',
+        ],
+      },
+      {
+        title: 'Sfida i tuoi amici',
+        text: [
+          'Crea una lega o entra in quella dei tuoi amici con un codice, fino a 10 leghe.',
+          'Gareggia nella classifica generale, in quella di giornata e del mese, e porta la tua lega in cima alla Super Lega.',
+        ],
+      },
+    ],
+    next: 'Avanti',
+    back: 'Indietro',
+    finalTitle: 'Pronto a partire?',
+    finalText: 'Crea la tua squadra: ti mostriamo anche, in pochi secondi, a cosa serve ogni sezione dell’app.',
+    createTeam: 'Crea la tua squadra',
+    skip: 'Salta il tutorial',
+    rules: 'Regolamento',
+    prices: 'Quotazioni',
+    replay: 'Rivedi il tutorial',
+  },
+  tour: {
+    steps: {
+      team: { title: 'Sezione "Squadra"', text: 'Qui crei la tua squadra, scegli capitano e vice e fai i cambi prima del blocco della giornata.' },
+      leagues: { title: 'Sezione "Leghe"', text: 'Crea una lega o entra con il codice di un amico. In alto trovi la tua posizione in classifica generale.' },
+      superLeague: { title: 'Sezione "Super Lega"', text: 'La classifica delle leghe: vince la lega con la media punti più alta.' },
+      races: { title: 'Sezione "Gare"', text: 'Il calendario della Coppa del Mondo e i risultati di ogni gara, con i punti di ogni atleta.' },
+      rules: { title: 'Sezione "Regolamento"', text: 'Vuoi sapere come i tuoi atleti guadagnano o perdono punti? Trovi tutto qui, con la ricerca.' },
+      standings: { title: 'Classifiche', text: 'Da qui vedi la classifica generale, di giornata, del mese e dei Mondiali.' },
+      menu: { title: 'Menu', text: 'Il tuo profilo, i tuoi punti, la classifica degli atleti, le quotazioni e questo tutorial, da rivedere quando vuoi.' },
+    },
+    next: 'Avanti',
+    done: 'Fine',
+    skip: 'Salta',
   },
   header: {
     standings: 'Classifiche',
@@ -31,6 +95,7 @@ export const strings = {
     races: 'Calendario e risultati',
     rules: 'Regolamento',
     admin: 'Pannello admin',
+    tutorial: 'Rivedi il tutorial',
     logout: 'Esci',
   },
   competition: {
@@ -71,7 +136,7 @@ export const strings = {
       {
         title: 'La squadra',
         text: [
-          '6 atleti: 3 uomini e 3 donne, con un budget di 100 crediti (non serve spenderli tutti).',
+          `6 atleti: 3 uomini e 3 donne, con un budget di 100 ${CURRENCY.many} (non serve spenderli tutti).`,
           'I prezzi sono fissi per tutta la stagione; vendendo un atleta riavrai il prezzo di acquisto.',
           'Ogni settimana scegli un capitano, che prende i punti ×2 (bonus e malus compresi), e un vicecapitano, che prende il ×2 se il capitano non gareggia in quella settimana.',
         ],
@@ -224,7 +289,7 @@ export const strings = {
     man: 'Sciatore',
     woman: 'Sciatrice',
     allNations: 'Tutte le nazioni',
-    credits: 'crediti',
+    credits: CURRENCY.many,
     count: (n: number) => (n === 1 ? '1 atleta' : `${n} atleti`),
     empty: 'Nessun atleta con questi filtri.',
     loadError: 'Impossibile caricare il listino. Riprova più tardi.',
@@ -247,7 +312,7 @@ export const strings = {
     loginNeeded: 'Accedi per creare la tua squadra.',
     loadError: 'Impossibile caricare la squadra. Riprova.',
     create: {
-      intro: 'Scegli il nome della tua squadra. Poi comprerai 6 atleti: 3 uomini e 3 donne, con 100 crediti.',
+      intro: `Scegli il nome della tua squadra. Poi comprerai 6 atleti: 3 uomini e 3 donne, con 100 ${CURRENCY.many}.`,
       rules: 'Prima leggi il regolamento ›',
       nameLabel: 'Nome della squadra',
       namePlaceholder: 'Es. Valanga Rosa',
@@ -258,7 +323,7 @@ export const strings = {
     timeLeft: (left: string) => `Mancano ${left} al blocco della formazione.`,
     lockedUntil: (when: string) => `Formazione bloccata: la giornata è in corso. Riapre ${when}.`,
     seasonOver: 'La stagione è finita: non ci sono altre giornate.',
-    budget: (spent: number, total: number) => `${spent} / ${total} crediti`,
+    budget: (spent: number, total: number) => `${spent} / ${total} ${CURRENCY.many}`,
     remaining: (n: number) => `restano ${n}`,
     men: (n: number) => `Uomini ${n}/3`,
     women: (n: number) => `Donne ${n}/3`,
@@ -279,7 +344,7 @@ export const strings = {
     problems: {
       incomplete: 'Servono 6 atleti.',
       three_and_three: 'Servono 3 uomini e 3 donne.',
-      over_budget: 'Hai superato i 100 crediti.',
+      over_budget: `Hai superato i 100 ${CURRENCY.many}.`,
       captain_vice: 'Scegli capitano e vicecapitano (due atleti diversi della squadra).',
     },
     errors: {
@@ -292,7 +357,7 @@ export const strings = {
       six_athletes: 'Servono 6 atleti diversi.',
       invalid_athlete: 'Uno degli atleti non è più disponibile.',
       three_and_three: 'Servono 3 uomini e 3 donne.',
-      over_budget: 'Hai superato i 100 crediti.',
+      over_budget: `Hai superato i 100 ${CURRENCY.many}.`,
       captain_vice: 'Scegli capitano e vicecapitano (due atleti diversi della squadra).',
       joker_used: 'Hai già usato il jolly in questa stagione.',
       no_free_transfers: 'Hai finito i cambi gratuiti: annulla un cambio oppure usa il jolly.',

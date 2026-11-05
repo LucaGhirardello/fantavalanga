@@ -1,28 +1,41 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
-import { Pressable, StyleSheet, type ColorValue } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
 
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { useTour, useTourTarget, type TourStep } from '@/features/tour/tour-context';
+import { TourOverlay } from '@/features/tour/tour-overlay';
 import { useTheme } from '@/hooks/use-theme';
 
 interface TabIconProps {
   name: React.ComponentProps<typeof Ionicons>['name'];
   color: ColorValue;
   size: number;
+  /** Section the guided tour lights up on this icon. */
+  tour: TourStep;
 }
 
 // The tab bar passes a generic ColorValue; the icon font only takes strings.
-function TabIcon({ name, color, size }: TabIconProps) {
-  return <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />;
+function TabIcon({ name, color, size, tour }: TabIconProps) {
+  const { ref, onLayout } = useTourTarget(tour);
+  return (
+    <View ref={ref} onLayout={onLayout}>
+      <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />
+    </View>
+  );
 }
 
-function HeaderButton({ icon, label, onPress }: { icon: TabIconProps['name']; label: string; onPress: () => void }) {
+function HeaderButton({ icon, label, onPress, tour }: { icon: TabIconProps['name']; label: string; onPress: () => void; tour: TourStep }) {
   const theme = useTheme();
+  const { ref, onLayout } = useTourTarget(tour);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={styles.headerButton}>
-      <Ionicons name={icon} size={24} color={theme.text} />
+      <View ref={ref} onLayout={onLayout}>
+        <Ionicons name={icon} size={24} color={theme.text} />
+      </View>
     </Pressable>
   );
 }
@@ -31,46 +44,61 @@ function HeaderButton({ icon, label, onPress }: { icon: TabIconProps['name']; la
 // team, leagues, Super Lega, races, rules. Header: standings on the left, menu on the right.
 export default function TabsLayout() {
   const theme = useTheme();
+  const { introSeen } = useTour();
+
+  // First visit on this device: the intro slides, then the guided tour.
+  useEffect(() => {
+    if (introSeen === false) router.push('/intro');
+  }, [introSeen]);
+
   return (
+    <View style={styles.fill}>
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: theme.accent,
         headerTitle: strings.appName,
         headerTitleAlign: 'center',
         headerLeft: () => (
-          <HeaderButton icon="trophy-outline" label={strings.header.standings} onPress={() => router.push('/standings')} />
+          <HeaderButton icon="trophy-outline" label={strings.header.standings} tour="standings" onPress={() => router.push('/standings')} />
         ),
-        headerRight: () => <HeaderButton icon="menu" label={strings.header.menu} onPress={() => router.push('/menu')} />,
+        headerRight: () => (
+          <HeaderButton icon="menu" label={strings.header.menu} tour="menu" onPress={() => router.push('/menu')} />
+        ),
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: strings.team.title, tabBarLabel: strings.tabs.team, tabBarIcon: (p) => <TabIcon name="shield" {...p} /> }}
+        options={{ title: strings.team.title, tabBarLabel: strings.tabs.team, tabBarIcon: (p) => <TabIcon name="shield" tour="team" {...p} /> }}
       />
       <Tabs.Screen
         name="leagues"
-        options={{ title: strings.leagues.title, tabBarLabel: strings.tabs.leagues, tabBarIcon: (p) => <TabIcon name="people" {...p} /> }}
+        options={{ title: strings.leagues.title, tabBarLabel: strings.tabs.leagues, tabBarIcon: (p) => <TabIcon name="people" tour="leagues" {...p} /> }}
       />
       <Tabs.Screen
         name="super-league"
         options={{
           title: strings.superLeague.title,
           tabBarLabel: strings.tabs.superLeague,
-          tabBarIcon: (p) => <TabIcon name="ribbon" {...p} />,
+          tabBarIcon: (p) => <TabIcon name="ribbon" tour="superLeague" {...p} />,
         }}
       />
       <Tabs.Screen
         name="races"
-        options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races, tabBarIcon: (p) => <TabIcon name="flag" {...p} /> }}
+        options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races, tabBarIcon: (p) => <TabIcon name="flag" tour="races" {...p} /> }}
       />
       <Tabs.Screen
         name="rules"
-        options={{ title: strings.rules.title, tabBarLabel: strings.tabs.rules, tabBarIcon: (p) => <TabIcon name="book" {...p} /> }}
+        options={{ title: strings.rules.title, tabBarLabel: strings.tabs.rules, tabBarIcon: (p) => <TabIcon name="book" tour="rules" {...p} /> }}
       />
     </Tabs>
+    <TourOverlay />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: {
+    flex: 1,
+  },
   headerButton: {
     paddingHorizontal: Spacing.three,
   },

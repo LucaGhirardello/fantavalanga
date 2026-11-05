@@ -634,6 +634,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      athlete_standings: {
+        Args: { p_round_number?: number }
+        Returns: {
+          athlete_id: number
+          first_name: string
+          gender: string
+          last_name: string
+          nation: string
+          points: number
+          price: number
+          races: number
+          rank: number
+        }[]
+      }
+      super_league_standings: {
+        Args: never
+        Returns: {
+          league_id: number
+          league_name: string
+          members: number
+          points: number
+          rank: number
+        }[]
+      }
       create_league: { Args: { p_name: string; p_start_round?: number }; Returns: Json }
       join_league: { Args: { p_code: string }; Returns: Json }
       league_standings: {

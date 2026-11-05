@@ -181,5 +181,38 @@ begin
   perform pg_temp.expect_error($q$select public.create_league('Senza squadra')$q$, 'no_team');
 end $$;
 
+-- 7. Super Lega: leagues with at least 3 teams, by the average of their teams' points.
+reset role;
+do $$
+declare t t_league := (select x from t_league x);
+begin
+  -- League 1 (start round 1, closed by the test above): reopen it and give it A, B, C.
+  update public.leagues set closed = false where id = t.league;
+  insert into public.league_members (league_id, team_id) values (t.league, t.b), (t.league, t.c)
+  on conflict do nothing;
+end $$;
+
+set local role anon;
+do $$
+declare
+  t t_league := (select x from t_league x);
+  top record;
+begin
+  select * into top from public.super_league_standings() where league_id = t.league;
+  -- A 220, B 220, C 100 from round 1: average 180.
+  perform pg_temp.check(top.members = 3 and top.points = 180.0, 'Super Lega average: ' || coalesce(top.points::text, 'missing'));
+  perform pg_temp.check(not exists (select 1 from public.super_league_standings() where members < 3), 'leagues with fewer than 3 teams excluded');
+  perform pg_temp.check(not exists (select 1 from public.super_league_standings() s where s.league_name not like 'Amici%' and s.league_name not like 'Lega%'), 'only league names exposed');
+end $$;
+
+-- 8. Athlete standings are public and only list athletes who scored.
+do $$
+begin
+  perform pg_temp.check(not exists (select 1 from public.athlete_standings() where races = 0), 'athletes with scores only');
+  perform pg_temp.check(
+    (select count(*) from public.athlete_standings(1::smallint)) <= (select count(*) from public.athlete_standings()),
+    'one round is a subset of the season');
+end $$;
+
 reset role;
 select 'ALL STANDINGS AND LEAGUE TESTS PASSED' as result;

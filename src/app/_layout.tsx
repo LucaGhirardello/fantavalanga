@@ -17,8 +17,12 @@ export default function RootLayout() {
             <Stack.Screen name="pick" options={{ title: strings.team.pick.title, presentation: 'modal' }} />
             <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
             <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
-            <Stack.Screen name="calendar" options={{ title: strings.calendar.title }} />
-            <Stack.Screen name="rules" options={{ title: strings.rules.title }} />
+            <Stack.Screen name="menu" options={{ title: strings.header.menu, presentation: 'modal' }} />
+            <Stack.Screen name="account" options={{ title: strings.account.title }} />
+            <Stack.Screen name="points" options={{ title: strings.points.title }} />
+            <Stack.Screen name="standings" options={{ title: strings.standings.title }} />
+            <Stack.Screen name="athletes" options={{ title: strings.athleteStandings.title }} />
+            <Stack.Screen name="prices" options={{ title: strings.prices.title }} />
             <Stack.Screen name="race" options={{ title: strings.race.title }} />
             <Stack.Screen name="join" options={{ title: strings.leagues.league }} />
           </Stack>

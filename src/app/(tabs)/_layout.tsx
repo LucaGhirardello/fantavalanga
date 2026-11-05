@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
-import type { ColorValue } from 'react-native';
+import { Pressable, StyleSheet, type ColorValue } from 'react-native';
 
 import { strings } from '@/constants/strings';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 interface TabIconProps {
@@ -16,51 +18,60 @@ function TabIcon({ name, color, size }: TabIconProps) {
   return <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />;
 }
 
-// Tabs: the team (with the price list inside, via "Aggiungi"), its points, standings, leagues and the account.
+function HeaderButton({ icon, label, onPress }: { icon: TabIconProps['name']; label: string; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={styles.headerButton}>
+      <Ionicons name={icon} size={24} color={theme.text} />
+    </Pressable>
+  );
+}
+
+// Five tabs (structure modelled on FantaSanremo's app, decided by Luca on 05/11/2026):
+// team, leagues, Super Lega, races, rules. Header: standings on the left, menu on the right.
 export default function TabsLayout() {
   const theme = useTheme();
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: theme.accent }}>
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: theme.accent,
+        headerTitle: strings.appName,
+        headerTitleAlign: 'center',
+        headerLeft: () => (
+          <HeaderButton icon="trophy-outline" label={strings.header.standings} onPress={() => router.push('/standings')} />
+        ),
+        headerRight: () => <HeaderButton icon="menu" label={strings.header.menu} onPress={() => router.push('/menu')} />,
+      }}>
       <Tabs.Screen
         name="index"
-        options={{
-          title: strings.team.title,
-          tabBarLabel: strings.tabs.team,
-          tabBarIcon: (props) => <TabIcon name="people" {...props} />,
-        }}
-      />
-      <Tabs.Screen
-        name="points"
-        options={{
-          title: strings.points.title,
-          tabBarLabel: strings.tabs.points,
-          tabBarIcon: (props) => <TabIcon name="trophy" {...props} />,
-        }}
-      />
-      <Tabs.Screen
-        name="standings"
-        options={{
-          title: strings.standings.title,
-          tabBarLabel: strings.tabs.standings,
-          tabBarIcon: (props) => <TabIcon name="podium" {...props} />,
-        }}
+        options={{ title: strings.team.title, tabBarLabel: strings.tabs.team, tabBarIcon: (p) => <TabIcon name="shield" {...p} /> }}
       />
       <Tabs.Screen
         name="leagues"
+        options={{ title: strings.leagues.title, tabBarLabel: strings.tabs.leagues, tabBarIcon: (p) => <TabIcon name="people" {...p} /> }}
+      />
+      <Tabs.Screen
+        name="super-league"
         options={{
-          title: strings.leagues.title,
-          tabBarLabel: strings.tabs.leagues,
-          tabBarIcon: (props) => <TabIcon name="people-circle" {...props} />,
+          title: strings.superLeague.title,
+          tabBarLabel: strings.tabs.superLeague,
+          tabBarIcon: (p) => <TabIcon name="ribbon" {...p} />,
         }}
       />
       <Tabs.Screen
-        name="account"
-        options={{
-          title: strings.account.title,
-          tabBarLabel: strings.tabs.account,
-          tabBarIcon: (props) => <TabIcon name="person-circle" {...props} />,
-        }}
+        name="races"
+        options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races, tabBarIcon: (p) => <TabIcon name="flag" {...p} /> }}
+      />
+      <Tabs.Screen
+        name="rules"
+        options={{ title: strings.rules.title, tabBarLabel: strings.tabs.rules, tabBarIcon: (p) => <TabIcon name="book" {...p} /> }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  headerButton: {
+    paddingHorizontal: Spacing.three,
+  },
+});

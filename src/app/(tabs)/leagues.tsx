@@ -11,6 +11,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
+import { CompetitionCard } from '@/features/standings/competition-card';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -38,6 +39,7 @@ const openLeague = (league: League) => router.push({ pathname: '/league', params
 
 function MyLeagues() {
   const theme = useTheme();
+  const { state } = useTeam();
   const { data, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -85,6 +87,8 @@ function MyLeagues() {
 
   return (
     <Screen keyboardShouldPersistTaps="handled">
+      <CompetitionCard teamId={state?.team?.id ?? null} />
+      <ThemedText type="smallBold">{t.title}</ThemedText>
       {data.length === 0 && <ThemedText>{t.none}</ThemedText>}
       {data.map((league) => (
         <Card key={league.id} onPress={() => openLeague(league)}>

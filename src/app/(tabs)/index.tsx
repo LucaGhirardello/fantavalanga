@@ -19,6 +19,7 @@ import {
   tooManyTransfers,
 } from '@/features/team/rules';
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
+import { CompetitionCard } from '@/features/standings/competition-card';
 import { useTeam } from '@/features/team/team-context';
 import { BudgetBar } from '@/features/team/team-summary';
 import { useTheme } from '@/hooks/use-theme';
@@ -155,7 +156,11 @@ function TeamEditor() {
   return (
     <ThemedView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
+        <CompetitionCard teamId={state.team.id} />
         <ThemedText type="subtitle">{state.team.name}</ThemedText>
+        <ThemedText type="small" themeColor="accent" onPress={() => router.push('/points')}>
+          {strings.competition.points}
+        </ThemedText>
 
         {round ? (
           <View style={styles.block}>
@@ -168,14 +173,14 @@ function TeamEditor() {
                 : strings.team.lockedUntil(state.unlock_at ? formatDateTime(state.unlock_at) : '')}
             </ThemedText>
             {editable && <Countdown until={round.lock_at} />}
-            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/calendar')}>
+            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/races')}>
               {strings.calendar.link}
             </ThemedText>
           </View>
         ) : (
           <>
             <ThemedText>{strings.team.seasonOver}</ThemedText>
-            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/calendar')}>
+            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/races')}>
               {strings.calendar.link}
             </ThemedText>
           </>

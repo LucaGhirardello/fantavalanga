@@ -126,6 +126,8 @@ Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza
 - Classifica generale (tutte le squadre), classifica di giornata (badge "Re della giornata"), classifica del mese (badge "Re del mese"), speciale Mondiali (solo gare dei Mondiali).
 - Leghe private con codice invito, fino a 10 leghe per squadra. Chi crea la lega ne è l'admin (rinomina, rimuove squadre, chiude, sceglie la giornata di partenza).
 - Spareggi: più giornate vinte → più punti nell'ultima giornata disputata → squadra creata prima.
+- Super Lega (deciso da Luca il 05/11/2026): classifica delle leghe con almeno 3 squadre; ogni lega vale la media dei punti delle sue squadre dalla giornata di partenza della lega (gli stessi punti della sua classifica). A pari media: più squadre, poi la lega creata prima. Sono pubblici solo nome della lega, numero di squadre e media.
+- Classifica atleti: punti FantaValanga di ogni atleta (piazzamento, bonus e malus, senza il ×2 del capitano), in stagione o per giornata.
 - Decisi da Luca (04/11/2026): nella classifica del mese una giornata conta nel mese della sua domenica (es. 30/11–6/12 → dicembre); nelle classifiche si vede solo il nome della squadra. Giornate vinte: quelle in cui la squadra ha fatto più punti tra le squadre di quella classifica (a pari merito, contano per tutte). Speciale Mondiali: le giornate fatte solo di gare dei Mondiali.
 
 ### 3.9 Gare valide e casi particolari
@@ -160,6 +162,7 @@ Squadra da 100 crediti: Odermatt (35, capitano), Franzoni (17), outsider (6), Go
 - RLS: ogni utente modifica solo la propria squadra; solo gli admin scrivono atleti, gare, risultati e bonus; le classifiche sono leggibili da tutti.
 
 ## 5. Schermate MVP
+Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del FantaSanremo; grafica, testi e regole restano di FantaValanga): 5 schede in basso, Squadra · Leghe · Super Lega · Gare · Regolamento; in alto a sinistra 🏆 apre le Classifiche, a destra ☰ apre il menu (profilo, classifiche, i miei punti, classifica atleti, quotazioni, calendario, regolamento, pannello admin, esci).
 1. Accesso (email + magic link) e scelta nome squadra.
 2. Regolamento in breve (onboarding).
 3. Crea squadra: listino con filtri (uomini/donne, disciplina, prezzo, nazione), barra del budget, controllo 3+3.

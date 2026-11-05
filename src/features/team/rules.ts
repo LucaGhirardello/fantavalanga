@@ -4,6 +4,8 @@
 export const BUDGET = 100;
 export const TEAM_SIZE = 6;
 export const PER_GENDER = 3;
+/** Cheapest possible price (SPEC 3.2). */
+export const MIN_PRICE = 5;
 
 export interface PricedAthlete {
   id: number;
@@ -38,6 +40,22 @@ export function addBlock(lineup: PricedAthlete[], athlete: PricedAthlete): AddBl
   if (sameGender >= PER_GENDER) return 'gender_full';
   if (summarizeLineup(lineup).spent + athlete.price > BUDGET) return 'over_budget';
   return null;
+}
+
+/**
+ * Highest price that still leaves enough credits to fill the other empty slots
+ * at the minimum price (null when the lineup is full).
+ */
+export function maxAffordablePrice(lineup: PricedAthlete[]): number | null {
+  const slotsAfter = TEAM_SIZE - lineup.length - 1;
+  if (slotsAfter < 0) return null;
+  return summarizeLineup(lineup).remaining - slotsAfter * MIN_PRICE;
+}
+
+/** True when the athlete can be bought now without making the team impossible to complete. */
+export function canPick(lineup: PricedAthlete[], athlete: PricedAthlete): boolean {
+  const max = maxAffordablePrice(lineup);
+  return addBlock(lineup, athlete) === null && max !== null && athlete.price <= max;
 }
 
 export type LineupProblem = 'incomplete' | 'three_and_three' | 'over_budget' | 'captain_vice';

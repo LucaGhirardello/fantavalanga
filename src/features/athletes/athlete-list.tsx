@@ -31,16 +31,25 @@ interface AthleteListProps {
   header?: ReactNode;
   /** Extra control at the end of each row (e.g. an "add" button). */
   action?: (athlete: ListedAthlete) => ReactNode;
+  /** Only athletes for which this is true are listed (e.g. the ones that can be bought). */
+  available?: (athlete: ListedAthlete) => boolean;
+  /** Line under the filters (e.g. why some athletes are not listed). */
+  note?: string;
+  /** Text when no athlete is listed (default: no athlete with these filters). */
+  emptyText?: string;
 }
 
 /** The price list with search and filters, used by the athlete picker. */
-export function AthleteList({ header, action }: AthleteListProps) {
+export function AthleteList({ header, action, available, note, emptyText }: AthleteListProps) {
   const theme = useTheme();
   const { athletes, status, reload } = useAthletes();
   const [filters, setFilters] = useState<AthleteFilters>(NO_FILTERS);
   const set = (patch: Partial<AthleteFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
-  const visible = useMemo(() => filterAthletes(athletes, filters), [athletes, filters]);
+  const visible = useMemo(
+    () => filterAthletes(athletes, filters).filter((a) => !available || available(a)),
+    [athletes, filters, available],
+  );
   const nations = useMemo(() => nationsOf(athletes), [athletes]);
 
   if (status === 'loading' && athletes.length === 0) {
@@ -115,10 +124,11 @@ export function AthleteList({ header, action }: AthleteListProps) {
             </ChipRow>
             <ThemedText type="small" themeColor="textSecondary">
               {strings.athletes.count(visible.length)}
+              {note ? ` · ${note}` : ''}
             </ThemedText>
           </View>
         }
-        ListEmptyComponent={<ThemedText themeColor="textSecondary">{strings.athletes.empty}</ThemedText>}
+        ListEmptyComponent={<ThemedText themeColor="textSecondary">{emptyText ?? strings.athletes.empty}</ThemedText>}
         renderItem={({ item }) => <AthleteRow athlete={item} trailing={action?.(item)} />}
         ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: theme.backgroundElement }]} />}
       />

@@ -1,17 +1,20 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
-import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { AthleteList } from '@/features/athletes/athlete-list';
+import type { ListedAthlete } from '@/features/athletes/filter';
 import { useAthletes } from '@/features/athletes/use-athletes';
-import { addBlock, TEAM_SIZE } from '@/features/team/rules';
+import { canPick, maxAffordablePrice, TEAM_SIZE } from '@/features/team/rules';
 import { useTeam } from '@/features/team/team-context';
 import { BudgetBar, LineupSlots } from '@/features/team/team-summary';
 
-/** Athlete picker: the price list with an "add" button that respects budget and 3+3. */
+/**
+ * Athlete picker: lists only the athletes that can be bought now (budget, 3+3,
+ * and enough credits left for the other empty slots), each with "add".
+ */
 export default function PickScreen() {
   const { draft, add, remove } = useTeam();
   const { athletes } = useAthletes();
@@ -22,6 +25,12 @@ export default function PickScreen() {
     return draft.athleteIds.flatMap((id) => byId.get(id) ?? []);
   }, [athletes, draft.athleteIds]);
 
+  const available = useCallback((athlete: ListedAthlete) => canPick(lineup, athlete), [lineup]);
+  const max = maxAffordablePrice(lineup);
+  const t = strings.team.pick;
+  // Nothing can be bought at all (as opposed to nothing matching the filters).
+  const noneAtAll = max !== null && !athletes.some((a) => canPick(lineup, a));
+
   return (
     <AthleteList
       header={
@@ -30,28 +39,21 @@ export default function PickScreen() {
           <LineupSlots lineup={lineup} onRemove={remove} />
         </>
       }
-      action={(athlete) => {
-        const block = addBlock(lineup, athlete);
-        // Fixed-width column, so prices line up whatever the button or label is.
-        return (
-          <View style={styles.action}>
-            {block ? (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.blocked}>
-                {strings.team.pick.blocked[block]}
-              </ThemedText>
-            ) : (
-              <Chip
-                label={strings.team.pick.add}
-                selected
-                onPress={() => {
-                  add(athlete.id);
-                  if (lineup.length + 1 >= TEAM_SIZE) router.back();
-                }}
-              />
-            )}
-          </View>
-        );
-      }}
+      available={available}
+      note={max !== null ? t.onlyAffordable(max) : undefined}
+      emptyText={max === null ? t.teamFull : noneAtAll ? t.noneAffordable : t.noneWithFilters}
+      action={(athlete) => (
+        <View style={styles.action}>
+          <Chip
+            label={t.add}
+            selected
+            onPress={() => {
+              add(athlete.id);
+              if (lineup.length + 1 >= TEAM_SIZE) router.back();
+            }}
+          />
+        </View>
+      )}
     />
   );
 }
@@ -60,8 +62,5 @@ const styles = StyleSheet.create({
   action: {
     width: 96,
     alignItems: 'center',
-  },
-  blocked: {
-    textAlign: 'center',
   },
 });

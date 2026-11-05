@@ -366,12 +366,10 @@ export const strings = {
     pick: {
       title: 'Scegli un atleta',
       add: 'Aggiungi',
-      blocked: {
-        already: 'In squadra',
-        full: 'Squadra piena',
-        gender_full: 'Già 3',
-        over_budget: 'Troppo caro',
-      },
+      onlyAffordable: (max: number) => `solo quelli che puoi comprare (fino a ${max} ${CURRENCY.many})`,
+      teamFull: 'La squadra è completa: per cambiare un atleta, toglilo toccando la sua casella in alto.',
+      noneAffordable: `Con i ${CURRENCY.many} rimasti non puoi completare la squadra: togli un atleta più caro toccando la sua casella in alto.`,
+      noneWithFilters: 'Nessun atleta che puoi comprare con questi filtri.',
     },
   },
   account: {

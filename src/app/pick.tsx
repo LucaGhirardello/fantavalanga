@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -17,6 +17,8 @@ import { BudgetBar, LineupSlots } from '@/features/team/team-summary';
  */
 export default function PickScreen() {
   const { draft, add, remove } = useTeam();
+  // Opened from an empty slot: only that gender, and back to the team after one pick.
+  const { gender } = useLocalSearchParams<{ gender?: 'M' | 'F' }>();
   const { athletes } = useAthletes();
 
   // Keep the order in which athletes were picked, so slots fill left to right.
@@ -40,6 +42,7 @@ export default function PickScreen() {
         </>
       }
       available={available}
+      initialFilters={gender === 'M' || gender === 'F' ? { gender } : undefined}
       note={max !== null ? t.onlyAffordable(max) : undefined}
       emptyText={max === null ? t.teamFull : noneAtAll ? t.noneAffordable : t.noneWithFilters}
       action={(athlete) => (
@@ -49,7 +52,7 @@ export default function PickScreen() {
             selected
             onPress={() => {
               add(athlete.id);
-              if (lineup.length + 1 >= TEAM_SIZE) router.back();
+              if (gender || lineup.length + 1 >= TEAM_SIZE) router.back();
             }}
           />
         </View>

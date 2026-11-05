@@ -18,6 +18,7 @@ import {
   type ListedAthlete,
 } from '@/features/athletes/filter';
 import { useAthletes } from '@/features/athletes/use-athletes';
+import { Avatar, Price } from '@/features/team/team-builder';
 import { useTheme } from '@/hooks/use-theme';
 
 const GENDERS: { value: GenderFilter; label: string }[] = [
@@ -37,13 +38,15 @@ interface AthleteListProps {
   note?: string;
   /** Text when no athlete is listed (default: no athlete with these filters). */
   emptyText?: string;
+  /** Filters to start with (e.g. only women when filling a women's slot). */
+  initialFilters?: Partial<AthleteFilters>;
 }
 
 /** The price list with search and filters, used by the athlete picker. */
-export function AthleteList({ header, action, available, note, emptyText }: AthleteListProps) {
+export function AthleteList({ header, action, available, note, emptyText, initialFilters }: AthleteListProps) {
   const theme = useTheme();
   const { athletes, status, reload } = useAthletes();
-  const [filters, setFilters] = useState<AthleteFilters>(NO_FILTERS);
+  const [filters, setFilters] = useState<AthleteFilters>({ ...NO_FILTERS, ...initialFilters });
   const set = (patch: Partial<AthleteFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   const visible = useMemo(
@@ -146,12 +149,12 @@ function ChipRow({ children }: { children: React.ReactNode }) {
 
 /** One athlete with nation, disciplines and price; `trailing` adds controls on the right. */
 export function AthleteRow({ athlete, trailing }: { athlete: ListedAthlete; trailing?: ReactNode }) {
-  const theme = useTheme();
   const disciplines = athlete.disciplines
     .map((d) => strings.disciplines[d as keyof typeof strings.disciplines] ?? d)
     .join(', ');
   return (
     <View style={styles.row}>
+      <Avatar athlete={athlete} />
       <View style={styles.rowText}>
         <ThemedText type="smallBold">
           {athlete.first_name} {athlete.last_name}
@@ -161,12 +164,7 @@ export function AthleteRow({ athlete, trailing }: { athlete: ListedAthlete; trai
           {disciplines ? ` · ${disciplines}` : ''}
         </ThemedText>
       </View>
-      <View style={[styles.price, { backgroundColor: theme.backgroundElement }]}>
-        <ThemedText type="smallBold">{athlete.price}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" style={styles.priceUnit}>
-          {strings.athletes.credits}
-        </ThemedText>
-      </View>
+      <Price value={athlete.price} />
       {trailing}
     </View>
   );
@@ -221,17 +219,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   // Fixed width so price boxes line up from row to row.
-  price: {
-    width: 64,
-    alignItems: 'center',
-    borderRadius: 10,
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.two,
-  },
-  priceUnit: {
-    fontSize: 11,
-    lineHeight: 14,
-  },
   separator: {
     height: StyleSheet.hairlineWidth,
   },

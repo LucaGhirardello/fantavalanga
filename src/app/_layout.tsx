@@ -1,18 +1,34 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import { strings } from '@/constants/strings';
+import { Colors } from '@/constants/theme';
 import { TeamProvider } from '@/features/team/team-context';
 import { TourProvider } from '@/features/tour/tour-context';
 import { AuthProvider } from '@/lib/auth';
 
+// Navigation colors (headers, tab bar, screen background) from the app palette.
+const c = Colors.dark;
+const navigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: c.accent,
+    background: c.background,
+    card: c.bar,
+    text: c.text,
+    border: c.backgroundSelected,
+    notification: c.danger,
+  },
+};
+
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   return (
     <AuthProvider>
       <TeamProvider>
         <TourProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <ThemeProvider value={navigationTheme}>
+          <StatusBar style="light" />
           <Stack screenOptions={{ title: strings.appName }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
             <Stack.Screen name="login" options={{ title: strings.login.title, presentation: 'modal' }} />

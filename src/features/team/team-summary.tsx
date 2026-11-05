@@ -10,20 +10,20 @@ import { useTheme } from '@/hooks/use-theme';
 import { BUDGET, PER_GENDER, summarizeLineup } from './rules';
 
 /** Credits spent out of 100, with a bar that fills up as athletes are added. */
-export function BudgetBar({ lineup }: { lineup: ListedAthlete[] }) {
+export function BudgetBar({ lineup, barOnly }: { lineup: ListedAthlete[]; barOnly?: boolean }) {
   const theme = useTheme();
   const { spent, remaining } = summarizeLineup(lineup);
   const over = spent > BUDGET;
   return (
     <View style={styles.budget}>
-      <View style={styles.budgetRow}>
+      {!barOnly && <View style={styles.budgetRow}>
         <ThemedText type="smallBold" style={over ? { color: theme.danger } : undefined}>
           {strings.team.budget(spent, BUDGET)}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {strings.team.remaining(remaining)}
         </ThemedText>
-      </View>
+      </View>}
       <View style={[styles.bar, { backgroundColor: theme.backgroundSelected }]}>
         <View
           style={[

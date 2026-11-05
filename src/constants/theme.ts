@@ -7,27 +7,26 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// One look for the whole app, whatever the phone's light/dark setting (decided
+// with Luca on 05/11/2026): an alpine night, deep navy with ice-blue details.
+const Alpine = {
+  text: '#F2F6FC',
+  background: '#0A1324',
+  backgroundElement: '#14213A',
+  backgroundSelected: '#24365A',
+  textSecondary: '#9AABC6',
+  accent: '#5CC8FF',
+  onAccent: '#04101F',
+  danger: '#FF6B6B',
+  /** Credits and points, so numbers stand out. */
+  highlight: '#7FE0FF',
+  /** Header and tab bar. */
+  bar: '#0E1A30',
+} as const;
+
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    accent: '#0B6BCB',
-    onAccent: '#ffffff',
-    danger: '#C62828',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    accent: '#5AA9F0',
-    onAccent: '#000000',
-    danger: '#EF5350',
-  },
+  light: Alpine,
+  dark: Alpine,
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

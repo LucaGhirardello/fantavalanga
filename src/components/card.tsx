@@ -16,7 +16,7 @@ export function Card({ onPress, outlined, style, children, ...rest }: CardProps)
     styles.card,
     outlined
       ? { backgroundColor: theme.background, borderWidth: 1, borderColor: theme.backgroundSelected }
-      : { backgroundColor: theme.backgroundElement },
+      : { backgroundColor: theme.backgroundElement, borderWidth: 1, borderColor: theme.backgroundSelected },
     style,
   ];
   if (!onPress) {
@@ -39,7 +39,7 @@ export function Card({ onPress, outlined, style, children, ...rest }: CardProps)
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
+    borderRadius: 14,
     padding: Spacing.three,
     gap: Spacing.one,
   },

@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router/tabs';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
 
+import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useTour, useTourTarget, type TourStep } from '@/features/tour/tour-context';
@@ -40,6 +41,19 @@ function HeaderButton({ icon, label, onPress, tour }: { icon: TabIconProps['name
   );
 }
 
+/** Our wordmark in the header: "Fanta" light, "VALANGA" bold, with a snowflake. */
+function Wordmark() {
+  const theme = useTheme();
+  const [first, rest] = [strings.appName.slice(0, 5), strings.appName.slice(5)];
+  return (
+    <View style={styles.wordmark} accessibilityRole="header" accessibilityLabel={strings.appName}>
+      <Ionicons name="snow" size={18} color={theme.accent} />
+      <ThemedText style={styles.wordLight}>{first}</ThemedText>
+      <ThemedText style={[styles.wordBold, { color: theme.highlight }]}>{rest.toUpperCase()}</ThemedText>
+    </View>
+  );
+}
+
 // Five tabs (structure modelled on FantaSanremo's app, decided by Luca on 05/11/2026):
 // team, leagues, Super Lega, races, rules. Header: standings on the left, menu on the right.
 export default function TabsLayout() {
@@ -56,7 +70,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: theme.accent,
-        headerTitle: strings.appName,
+        headerTitle: () => <Wordmark />,
         headerTitleAlign: 'center',
         headerLeft: () => (
           <HeaderButton icon="trophy-outline" label={strings.header.standings} tour="standings" onPress={() => router.push('/standings')} />
@@ -98,6 +112,21 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
+  },
+  wordmark: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  wordLight: {
+    fontSize: 18,
+    fontWeight: 300,
+    letterSpacing: 0.5,
+  },
+  wordBold: {
+    fontSize: 18,
+    fontWeight: 800,
+    letterSpacing: 1.5,
   },
   headerButton: {
     paddingHorizontal: Spacing.three,

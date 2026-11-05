@@ -104,7 +104,6 @@ function TeamEditor() {
   const team = useTeam();
   const { state, draft } = team;
   const { athletes } = useAthletes();
-  const [justSaved, setJustSaved] = useState(false);
 
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
   const lineup = draft.athleteIds.map((id) => byId.get(id)).filter((a): a is ListedAthlete => a !== undefined);
@@ -122,8 +121,7 @@ function TeamEditor() {
   const jokerAvailable = !firstRound && (!state.team.joker_used || state.joker_this_round);
 
   async function save() {
-    setJustSaved(false);
-    setJustSaved(await team.save());
+    await team.save();
   }
 
   const athleteRow = (a: ListedAthlete) => (
@@ -229,13 +227,22 @@ function TeamEditor() {
               </ThemedText>
             ))}
             {team.error && <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>}
-            {justSaved && !team.dirty && <ThemedText type="small">{strings.team.saved}</ThemedText>}
-            <Button
-              label={strings.team.save}
-              onPress={save}
-              loading={team.saving}
-              disabled={!team.dirty || problems.length > 0 || overTransfers}
-            />
+            {team.dirty ? (
+              <Button
+                label={strings.team.save}
+                onPress={save}
+                loading={team.saving}
+                disabled={problems.length > 0 || overTransfers}
+              />
+            ) : (
+              // Nothing changed since the last save: say so instead of a greyed-out button.
+              <View style={[styles.savedBox, { backgroundColor: theme.backgroundElement }]}>
+                <ThemedText type="smallBold">{strings.team.savedState}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {strings.team.savedHint}
+                </ThemedText>
+              </View>
+            )}
             {team.dirty && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
           </View>
         )}
@@ -304,6 +311,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: Spacing.three,
     marginVertical: Spacing.one,
+  },
+  savedBox: {
+    borderRadius: 12,
+    padding: Spacing.three,
+    gap: Spacing.one,
+    alignItems: 'center',
   },
   jokerRow: {
     flexDirection: 'row',

@@ -340,6 +340,8 @@ export const strings = {
     emptySlot: (gender: string) => (gender === 'M' ? 'Scegli uno sciatore' : 'Scegli una sciatrice'),
     save: 'Salva la squadra',
     saved: 'Squadra salvata.',
+    savedState: '✓ Squadra salvata',
+    savedHint: 'Se cambi un atleta, il capitano o il vice, qui compare il pulsante per salvare.',
     undo: 'Annulla le modifiche',
     problems: {
       incomplete: 'Servono 6 atleti.',

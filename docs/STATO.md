@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 05/11/2026, app riorganizzata come il FantaSanremo (5 schede); nuova migrazione da applicare con "DB migrate".
+Aggiornato: 05/11/2026, app riorganizzata come il FantaSanremo (5 schede); Super Lega e classifica atleti attive sul database.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -30,7 +30,7 @@ Aggiornato: 05/11/2026, app riorganizzata come il FantaSanremo (5 schede); nuova
   - Schede in basso: Squadra (con in alto la scheda "Campionato FantaValanga": posizione in classifica generale) · Leghe (stessa scheda in alto, poi le mie leghe, entra con codice, crea) · Super Lega (nuova: classifica delle leghe con almeno 3 squadre per media punti, scelta di Luca) · Gare (calendario e risultati) · Regolamento (due sezioni "Regole" e "Bonus e Malus", con ricerca).
   - In alto: 🏆 apre le Classifiche (generale, giornata, mese, Mondiali); ☰ apre il menu: "Ciao <squadra>" → profilo, Classifiche, I miei punti, Classifica atleti (nuova, punti di ogni atleta in stagione o per giornata), Quotazioni (listino con ricerca e filtri), Calendario, Regolamento, Pannello admin (solo admin), Esci.
   - Non ancora come nel FantaSanremo: campanella delle notifiche (non abbiamo notifiche), trofei/obiettivi personali (🏆 per ora apre le classifiche), mini-giochi (al loro posto la scheda Gare, scelta di Luca), leghe degli sponsor, albo d'oro.
-  - Nuova migrazione `20261105120000_super_league_athletes.sql` (Super Lega e classifica atleti), provata con i test SQL sul Postgres locale. **Da applicare**: "DB migrate" senza spunta (deve elencare solo questa), poi con "apply". Fino ad allora nell'app online Super Lega e Classifica atleti danno errore.
+  - Nuova migrazione `20261105120000_super_league_athletes.sql` (Super Lega e classifica atleti): applicata il 05/11 da Luca ("DB migrate" run #5 controllo, run #6 apply), test passati sul database vero. Dopo, i test della Super Lega hanno un messaggio proprio ("ALL SUPER LEGA AND ATHLETE STANDINGS TESTS PASSED") e non dipendono più dai nomi delle leghe vere (prima un controllo sarebbe fallito appena gli amici avessero creato una lega con almeno 3 squadre).
 - **Calendario, regolamento e conto alla rovescia (notte 04→05/11):**
   - "Calendario e risultati" (link dalla squadra e dall'Account): tutte le giornate con le gare (orario italiano, Mondiali/Finali, annullate barrate, risultati provvisori/ufficiali), dalla giornata in corso, con "Mostra le giornate passate". Toccando una gara: classifica con i punti di ogni atleta, bonus e malus, atleti della tua squadra evidenziati. Anche nella scheda Punti ogni gara si tocca e porta al dettaglio.
   - "Regolamento in breve" (link nella creazione della squadra e nell'Account): scala punti, bonus e malus presi direttamente dal modulo dei punteggi, bonus giuria dal catalogo, quindi sempre allineati alle regole vere.
@@ -68,4 +68,4 @@ Aggiornato: 05/11/2026, app riorganizzata come il FantaSanremo (5 schede); nuova
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-Luca avvia "DB migrate" (controllo, poi apply) per la migrazione `20261105120000_super_league_athletes.sql`. Luca prova sull'app online: pannello admin (anche "Assegna un bonus giuria"), scheda Punti con i dati veri di Sölden, calendario e risultati, classifiche, leghe (crearne una e aprire il link d'invito da un altro browser). Poi Fase 8, lega pilota: servizio email esterno (decisione in `docs/EMAIL.md`), import FIS davvero ogni ora (servizio esterno + token GitHub), prove con gli amici.
+Luca prova sull'app online: pannello admin (anche "Assegna un bonus giuria"), scheda Punti con i dati veri di Sölden, calendario e risultati, classifiche, leghe (crearne una e aprire il link d'invito da un altro browser). Poi Fase 8, lega pilota: servizio email esterno (decisione in `docs/EMAIL.md`), import FIS davvero ogni ora (servizio esterno + token GitHub), prove con gli amici.

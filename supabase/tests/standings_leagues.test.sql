@@ -181,6 +181,9 @@ begin
   perform pg_temp.expect_error($q$select public.create_league('Senza squadra')$q$, 'no_team');
 end $$;
 
+reset role;
+select 'ALL STANDINGS AND LEAGUE TESTS PASSED' as result;
+
 -- 7. Super Lega: leagues with at least 3 teams, by the average of their teams' points.
 reset role;
 do $$
@@ -202,7 +205,8 @@ begin
   -- A 220, B 220, C 100 from round 1: average 180.
   perform pg_temp.check(top.members = 3 and top.points = 180.0, 'Super Lega average: ' || coalesce(top.points::text, 'missing'));
   perform pg_temp.check(not exists (select 1 from public.super_league_standings() where members < 3), 'leagues with fewer than 3 teams excluded');
-  perform pg_temp.check(not exists (select 1 from public.super_league_standings() s where s.league_name not like 'Amici%' and s.league_name not like 'Lega%'), 'only league names exposed');
+  -- The test leagues created by A with only A in them (Lega 2..10) are not listed.
+  perform pg_temp.check(not exists (select 1 from public.super_league_standings() where league_name like 'Lega %'), 'one-team leagues not listed');
 end $$;
 
 -- 8. Athlete standings are public and only list athletes who scored.
@@ -215,4 +219,5 @@ begin
 end $$;
 
 reset role;
-select 'ALL STANDINGS AND LEAGUE TESTS PASSED' as result;
+select 'ALL SUPER LEGA AND ATHLETE STANDINGS TESTS PASSED' as result;
+

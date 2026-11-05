@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 04/11/2026, Fase 7 (classifiche e leghe) pronta nel codice; da applicare al database con "DB migrate".
+Aggiornato: 05/11/2026, Fase 7 (classifiche e leghe) applicata al database; Fase 8 (lega pilota) iniziata.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -36,6 +36,7 @@ Aggiornato: 04/11/2026, Fase 7 (classifiche e leghe) pronta nel codice; da appli
   - Classifiche (visibili anche senza accesso): generale, di giornata (👑 Re della giornata), del mese (👑 Re del mese; una giornata conta nel mese della sua domenica), speciale Mondiali. Solo il nome della squadra; la tua squadra è evidenziata. Spareggi come da SPEC 3.8.
   - Leghe: crea (nome; parte dalla giornata corrente), entra con il codice di 6 caratteri o con il link d'invito (`/join?code=…`), fino a 10 leghe per squadra, invito su WhatsApp o con "Condividi". Pagina della lega con codice e classifica (punti dalla giornata di partenza). L'admin della lega può rinominarla, cambiare la giornata di partenza, togliere squadre (doppio tocco per conferma), chiuderla o riaprirla; gli altri possono uscire. Il codice d'invito lo vedono solo i membri.
   - Tutte le regole sono nel database (nuova migrazione `20261104120000_standings_leagues.sql`), con test SQL (`supabase/tests/standings_leagues.test.sql`) provati su un Postgres locale insieme a quelli della squadra. Corretto il test della squadra, che usava Pinturault (tolto dal listino il 25/10).
+  - Applicata al database il 05/11 da Luca con "DB migrate" (run #3 controllo, run #4 apply): unica migrazione `20261104120000_standings_leagues.sql`, poi tutti i test SQL passati sul database vero (classifiche/leghe e regole della squadra). Secret `SUPABASE_DB_URL` inserito (password del database reimpostata).
   - Nuovo workflow "DB migrate" su GitHub per applicare le migrazioni senza PC: senza spunta elenca soltanto cosa applicherebbe; con la spunta "apply" applica e poi esegue i test (annullati alla fine). Serve il secret `SUPABASE_DB_URL`.
 - **Calendario: Narvik → Kvitfjell (04/11):** Narvik ha rinunciato (19/10); le gare femminili passano a Kvitfjell (29/10): superG venerdì 12/3/2027, discesa sabato 13/3/2027 (ordine invertito rispetto al calendario provvisorio). Aggiornati `calendar.csv`, `seed.sql` e listino. Database corretto il 04/11 da Luca con Actions → "DB fix" → `2026-11-04-kvitfjell` (run #1, riuscito): gara 80 (12/3) ora F SG Kvitfjell, gara 81 (13/3) ora F DH Kvitfjell, stessi id. Correzioni future dello stesso tipo: nuovo script nella stessa cartella.
 
@@ -52,7 +53,6 @@ Aggiornato: 04/11/2026, Fase 7 (classifiche e leghe) pronta nel codice; da appli
 
 ## Domande aperte
 - **Import FIS meno frequente del previsto (visto il 04/11):** GitHub avvia l'import "ogni ora" solo ogni 3-8 ore (es. 01/11: 02:04, 09:05, 15:57, 20:25). Per gli orari di blocco non è un problema (calcolati in anticipo), ma nei giorni di gara risultati e punti possono arrivare con ore di ritardo. Soluzione proposta prima della lega pilota: un servizio esterno gratuito (es. cron-job.org) che ogni ora "preme" il pulsante Run workflow tramite le API di GitHub; serve un token GitHub con permesso solo su Actions di questo repository, creato da Luca. In alternativa, nei giorni di gara Luca può avviare "FIS sync" a mano.
-- Database: per applicare la Fase 7 serve il secret GitHub `SUPABASE_DB_URL` (stringa "Session pooler" da Supabase → Connect, con la password del database). Poi "DB migrate" senza spunta (controllo: deve elencare solo `20261104120000_standings_leagues.sql`), poi con la spunta "apply". Finché non è applicata, nell'app online le schede Classifiche e Leghe danno errore.
 - Versione web: su Supabase Luca ha impostato Site URL `https://fantavalanga.expo.app` e Redirect URLs `https://fantavalanga.expo.app/**` (resta anche `http://localhost:8081/**` per le prove sul PC). Accesso con il link nell'email provato da Luca il 04/11 sull'app online: funziona.
 - Ora, sabato 24/10, è in corso la giornata 1 (Sölden): le squadre nuove partono dalla giornata 2 (Levi, blocco sab 14/11 alle 9:30).
 - Ritirati: nessuna notizia certa (né ritiro né conferma) su Michael Matt, Straßer, Bailet, Nils Alphand, Vickhoff Lie; per ora restano. Con l'automazione FIS (fase 6) chi non compare mai nelle liste di partenza potrà essere segnalato.
@@ -63,4 +63,4 @@ Aggiornato: 04/11/2026, Fase 7 (classifiche e leghe) pronta nel codice; da appli
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-Luca prova sull'app online il pannello admin (anche "Assegna un bonus giuria") e la scheda Punti con i dati veri di Sölden. Applicare la migrazione della Fase 7 (vedi Domande aperte) e provare classifiche e leghe sull'app online. Poi Fase 8: preparazione della lega pilota (servizio email esterno per gli accessi, regolamento in breve/onboarding, prove con gli amici).
+Luca prova sull'app online il pannello admin (anche "Assegna un bonus giuria") e la scheda Punti con i dati veri di Sölden. Luca prova sull'app online pannello admin, scheda Punti, calendario, classifiche e leghe (creare una lega e invitare qualcuno con il link). Poi Fase 8: preparazione della lega pilota (servizio email esterno per gli accessi, regolamento in breve/onboarding, prove con gli amici).

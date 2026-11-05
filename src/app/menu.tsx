@@ -23,7 +23,7 @@ export default function MenuScreen() {
   const { state } = useTeam();
   const admin = useIsAdmin();
   const { resetIntro } = useTour();
-  const name = state?.team?.name ?? session?.user.email ?? null;
+  const name = state?.team?.name ?? null;
 
   // Replace the menu with the chosen screen, so "back" returns to the tabs.
   const go = (href: Href) => router.replace(href);
@@ -31,7 +31,14 @@ export default function MenuScreen() {
   return (
     <Screen>
       <Card onPress={() => go(session ? '/account' : '/login')}>
-        <ThemedText type="subtitle">{name ? t.hello(name) : t.guest}</ThemedText>
+        <ThemedText type="subtitle" numberOfLines={2}>
+          {name ? t.hello(name) : t.guest}
+        </ThemedText>
+        {session && !name && (
+          <ThemedText type="small" numberOfLines={1}>
+            {session.user.email}
+          </ThemedText>
+        )}
         <ThemedText type="small" themeColor="textSecondary">
           {session ? t.profile : t.login}
         </ThemedText>

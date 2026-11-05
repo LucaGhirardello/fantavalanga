@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -33,10 +34,15 @@ export default function TeamScreen() {
 
   if (!session) {
     return (
-      <Centered>
-        <ThemedText>{strings.team.loginNeeded}</ThemedText>
-        <Button label={strings.login.button} onPress={() => router.push('/login')} />
-      </Centered>
+      <ThemedView style={styles.fill}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <CompetitionCard teamId={null} />
+          <FirstTeamBox onPress={() => router.push('/login')} />
+          <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
+            {strings.team.loginNeeded}
+          </ThemedText>
+        </ScrollView>
+      </ThemedView>
     );
   }
   if (status === 'error') {
@@ -69,30 +75,57 @@ function CreateTeam() {
   const theme = useTheme();
   const { createTeam, saving, error } = useTeam();
   const [name, setName] = useState('');
+  const [open, setOpen] = useState(false);
   return (
-    <Centered>
-      <ThemedText>{strings.team.create.intro}</ThemedText>
-      <ThemedText type="small" themeColor="accent" onPress={() => router.push('/rules')}>
-        {strings.team.create.rules}
-      </ThemedText>
-      <ThemedText type="smallBold">{strings.team.create.nameLabel}</ThemedText>
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        onSubmitEditing={() => createTeam(name)}
-        placeholder={strings.team.create.namePlaceholder}
-        placeholderTextColor={theme.textSecondary}
-        maxLength={30}
-        style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }]}
-      />
-      <Button
-        label={strings.team.create.button}
-        onPress={() => createTeam(name)}
-        loading={saving}
-        disabled={name.trim().length < 2}
-      />
-      {error && <ThemedText style={{ color: theme.danger }}>{strings.team.errors[error]}</ThemedText>}
-    </Centered>
+    <ThemedView style={styles.fill}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <CompetitionCard teamId={null} />
+        {open ? (
+          <View style={[styles.firstTeam, styles.firstTeamOpen, { borderColor: theme.accent }]}>
+            <ThemedText>{strings.team.create.intro}</ThemedText>
+            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/rules')}>
+              {strings.team.create.rules}
+            </ThemedText>
+            <ThemedText type="smallBold">{strings.team.create.nameLabel}</ThemedText>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              onSubmitEditing={() => createTeam(name)}
+              placeholder={strings.team.create.namePlaceholder}
+              placeholderTextColor={theme.textSecondary}
+              maxLength={30}
+              autoFocus
+              style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }]}
+            />
+            <Button
+              label={strings.team.create.button}
+              onPress={() => createTeam(name)}
+              loading={saving}
+              disabled={name.trim().length < 2}
+            />
+            {error && <ThemedText style={{ color: theme.danger }}>{strings.team.errors[error]}</ThemedText>}
+          </View>
+        ) : (
+          <FirstTeamBox onPress={() => setOpen(true)} />
+        )}
+      </ScrollView>
+    </ThemedView>
+  );
+}
+
+/** Dashed box with a big "+": the starting point when there is no team yet. */
+function FirstTeamBox({ onPress, label = strings.team.create.first }: { onPress: () => void; label?: string }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.firstTeam, { borderColor: theme.backgroundSelected }, pressed && styles.pressed]}>
+      <View style={[styles.plus, { backgroundColor: theme.accent }]}>
+        <Ionicons name="add" size={32} color={theme.onAccent} />
+      </View>
+      <ThemedText themeColor="textSecondary">{label}</ThemedText>
+    </Pressable>
   );
 }
 
@@ -375,6 +408,35 @@ const styles = StyleSheet.create({
   },
   fill: {
     flex: 1,
+  },
+  firstTeam: {
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderRadius: 20,
+    minHeight: 260,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
+    padding: Spacing.four,
+  },
+  firstTeamOpen: {
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
+    borderStyle: 'solid',
+    minHeight: 0,
+  },
+  plus: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  centerText: {
+    textAlign: 'center',
   },
   titleRow: {
     flexDirection: 'row',

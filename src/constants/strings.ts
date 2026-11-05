@@ -314,6 +314,7 @@ export const strings = {
     create: {
       intro: `Scegli il nome della tua squadra. Poi comprerai 6 atleti: 3 uomini e 3 donne, con 100 ${CURRENCY.many}.`,
       rules: 'Prima leggi il regolamento ›',
+      first: 'Crea la tua prima squadra',
       nameLabel: 'Nome della squadra',
       namePlaceholder: 'Es. Valanga Rosa',
       button: 'Crea la squadra',

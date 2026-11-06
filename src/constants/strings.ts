@@ -35,7 +35,7 @@ export const strings = {
         text: [
           'Scegli 6 atleti: 3 uomini e 3 donne.',
           'Ogni settimana nomini un capitano, che prende i punti doppi.',
-          'Se i tuoi atleti vanno forte guadagni punti; se escono o vengono squalificati, ne perdi.',
+          'In base ai risultati dei tuoi atleti in ogni gara guadagnerai o perderai punti.',
         ],
       },
       {

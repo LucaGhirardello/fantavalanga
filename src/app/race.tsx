@@ -1,6 +1,6 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Message, Screen } from '@/components/screen';
@@ -63,8 +63,10 @@ export default function RaceScreen() {
         {rows.map((row) => {
           const inTeam = mine.has(row.athlete_id);
           return (
-            <View
+            <Pressable
               key={row.athlete_id}
+              accessibilityRole="link"
+              onPress={() => router.push({ pathname: '/athlete', params: { id: String(row.athlete_id) } })}
               style={[
                 styles.row,
                 { borderBottomColor: theme.backgroundSelected },
@@ -91,7 +93,7 @@ export default function RaceScreen() {
                 )}
               </View>
               <ThemedText type="smallBold">{row.total === null ? '' : t.points(row.total)}</ThemedText>
-            </View>
+            </Pressable>
           );
         })}
       </View>

@@ -13,7 +13,7 @@ function fetchAthletes(): Promise<ListedAthlete[]> {
   cache ??= (async () => {
     const { data, error } = await supabase
       .from('athletes')
-      .select('id, first_name, last_name, gender, nation, disciplines, price, popularity')
+      .select('id, first_name, last_name, gender, nation, disciplines, price, popularity, photo_path')
       .eq('active', true)
       .order('popularity', { ascending: false });
     if (error) throw error;

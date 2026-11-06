@@ -8,6 +8,7 @@ import type { ListedAthlete } from '@/features/athletes/filter';
 import { useTheme } from '@/hooks/use-theme';
 
 import { BUDGET, PER_GENDER, summarizeLineup } from './rules';
+import { Avatar } from './team-builder';
 
 /** Credits spent out of 100, with a bar that fills up as athletes are added. */
 export function BudgetBar({ lineup, barOnly }: { lineup: ListedAthlete[]; barOnly?: boolean }) {
@@ -36,7 +37,6 @@ export function BudgetBar({ lineup, barOnly }: { lineup: ListedAthlete[]; barOnl
   );
 }
 
-const initials = (a: ListedAthlete) => `${a.first_name[0] ?? ''}${a.last_name[0] ?? ''}`.toUpperCase();
 
 /**
  * Six slots, 3 men and 3 women, that fill up as athletes are picked.
@@ -57,11 +57,7 @@ export function LineupSlots({ lineup, onRemove }: { lineup: ListedAthlete[]; onR
       accessibilityLabel={athlete ? `${athlete.first_name} ${athlete.last_name}` : strings.team.emptySlot(gender)}
       style={styles.slot}>
       {athlete ? (
-        <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
-          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-            {initials(athlete)}
-          </ThemedText>
-        </View>
+        <Avatar athlete={athlete} />
       ) : (
         <View style={[styles.avatar, styles.empty, { borderColor: theme.textSecondary }]}>
           <Ionicons name={gender === 'M' ? 'man-outline' : 'woman-outline'} size={20} color={theme.textSecondary} />

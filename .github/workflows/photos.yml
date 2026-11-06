@@ -1,0 +1,43 @@
+# Athlete photos from Wikimedia Commons (scripts/sync-photos.ts): Wikidata (FIS
+# competitor ID P2772 → image P18), square thumbnail into Supabase Storage, with
+# author and license. Weekly, or by hand from the "Actions" tab ("Run workflow").
+name: Athlete photos
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Redo every photo (also the unchanged ones)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: athlete-photos
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - run: npm run photos -- ${{ inputs.force && '--force' || '' }}
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

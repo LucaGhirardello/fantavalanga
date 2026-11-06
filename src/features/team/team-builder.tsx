@@ -1,6 +1,8 @@
 // Pieces of the step-by-step team screen: athlete slots, captain choice, step bar.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -8,6 +10,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import type { ListedAthlete } from '@/features/athletes/filter';
 import { useTheme } from '@/hooks/use-theme';
+import { photoUrl } from '@/lib/photos';
 
 const t = strings.team.builder;
 
@@ -15,13 +18,19 @@ const initials = (a: ListedAthlete) => `${a.first_name[0] ?? ''}${a.last_name[0]
 
 export function Avatar({ athlete, size = 40 }: { athlete: ListedAthlete; size?: number }) {
   const theme = useTheme();
+  const uri = photoUrl(athlete.photo_path);
+  const frame = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.backgroundSelected, borderColor: theme.accent };
+  // Photo from Wikimedia Commons when there is one, otherwise the initials.
+  if (uri) {
+    return (
+      <View style={[styles.avatar, frame, styles.photoFrame]}>
+        <Image source={{ uri }} style={{ width: size, height: size }} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
+      </View>
+    );
+  }
   return (
-    <View
-      style={[
-        styles.avatar,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.backgroundSelected, borderColor: theme.accent },
-      ]}>
-      <ThemedText type="smallBold" style={{ color: theme.highlight }}>
+    <View style={[styles.avatar, frame]}>
+      <ThemedText type="smallBold" style={{ color: theme.highlight, fontSize: Math.max(12, size * 0.32) }}>
         {initials(athlete)}
       </ThemedText>
     </View>
@@ -78,6 +87,10 @@ export function AthleteSlot({ athlete, gender, editable, onSelect, onRemove, bad
     .join(', ');
   return (
     <View style={styles.slot}>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push({ pathname: '/athlete', params: { id: String(athlete.id) } })}
+        style={styles.slotLink}>
       <Avatar athlete={athlete} />
       <View style={styles.flex}>
         <ThemedText type="smallBold" numberOfLines={1}>
@@ -90,6 +103,7 @@ export function AthleteSlot({ athlete, gender, editable, onSelect, onRemove, bad
           {badge ? <ThemedText type="smallBold" style={{ color: theme.accent }}>{badge}</ThemedText> : null}
         </ThemedText>
       </View>
+      </Pressable>
       <Price value={athlete.price} />
       {editable && (
         <Pressable
@@ -211,6 +225,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
   },
+  photoFrame: {
+    overflow: 'hidden',
+  },
   price: {
     alignItems: 'center',
     minWidth: 44,
@@ -232,6 +249,13 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  slotLink: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    minWidth: 0,
   },
   emptyIcon: {
     width: 40,

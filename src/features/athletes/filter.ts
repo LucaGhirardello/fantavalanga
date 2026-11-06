@@ -14,6 +14,8 @@ export interface ListedAthlete {
   disciplines: string[];
   price: number;
   popularity: number;
+  /** Square photo from Wikimedia Commons in Supabase Storage (null: initials). */
+  photo_path?: string | null;
 }
 
 export interface AthleteFilters {

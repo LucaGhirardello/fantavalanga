@@ -9,7 +9,8 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
-import { loadAthletes, saveAthlete, type AdminAthlete } from '@/features/admin/api';
+import { automaticPhoto, loadAthletes, removePhoto, replacePhoto, saveAthlete, type AdminAthlete } from '@/features/admin/api';
+import { Avatar } from '@/features/team/team-builder';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -21,6 +22,7 @@ export default function AdminAthletes() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<{ athlete: AdminAthlete; price: string; note: string; active: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [commons, setCommons] = useState('');
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const visible = useMemo(() => {
@@ -37,6 +39,24 @@ export default function AdminAthletes() {
     );
   }
   if (!data) return <Message />;
+
+  async function photoAction(action: () => Promise<void>, done: string = strings.admin.saved) {
+    if (!editing) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await action();
+      setEditing(null);
+      setCommons('');
+      await reload();
+      setMessage({ text: done, error: false });
+    } catch (e) {
+      const code = e instanceof Error ? e.message : String(e);
+      setMessage({ text: t.photoErrors[code] ?? strings.admin.error(code), error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function save() {
     if (!editing) return;
@@ -94,11 +114,56 @@ export default function AdminAthletes() {
             </View>
             <Button label={strings.admin.save} onPress={save} loading={busy} />
             <Button label={strings.admin.cancel} variant="secondary" onPress={() => setEditing(null)} />
+
+            {/* Photo: Wikimedia Commons only (SPEC 3.2). */}
+            <View style={[styles.photoBox, { borderTopColor: theme.backgroundSelected }]}>
+              <ThemedText type="smallBold">{t.photo}</ThemedText>
+              <View style={styles.photoRow}>
+                <Avatar athlete={a} size={64} />
+                <View style={styles.flex}>
+                  <ThemedText type="small">
+                    {a.photo_path ? `${a.photo_file} · ${a.photo_author} · ${a.photo_license}` : t.noPhoto}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {t.photoModes[a.photo_mode] ?? a.photo_mode}
+                  </ThemedText>
+                </View>
+              </View>
+              {a.photo_path && (
+                <Button label={t.removePhoto} variant="secondary" loading={busy} onPress={() => void photoAction(() => removePhoto(a))} />
+              )}
+              <TextField
+                label={t.replaceLabel}
+                value={commons}
+                onChangeText={setCommons}
+                placeholder={t.replacePlaceholder}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <Button
+                label={t.replacePhoto}
+                variant="secondary"
+                loading={busy}
+                disabled={commons.trim() === ''}
+                onPress={() => void photoAction(() => replacePhoto(a, commons))}
+              />
+              {a.photo_mode !== 'auto' && (
+                <Button
+                  label={t.autoPhoto}
+                  variant="secondary"
+                  loading={busy}
+                  onPress={() => void photoAction(() => automaticPhoto(a.id), t.autoPhotoDone)}
+                />
+              )}
+            </View>
           </Card>
         ) : (
           <Card
             key={a.id}
-            onPress={() => setEditing({ athlete: a, price: String(a.price), note: a.price_note ?? '', active: a.active })}>
+            onPress={() => setEditing({ athlete: a, price: String(a.price), note: a.price_note ?? '', active: a.active })}
+            style={styles.photoRow}>
+            <Avatar athlete={a} size={36} />
+            <View style={styles.flex}>
             <ThemedText type="smallBold">
               {a.first_name} {a.last_name} ({a.nation}) · {a.price} {strings.athletes.credits}
             </ThemedText>
@@ -107,6 +172,7 @@ export default function AdminAthletes() {
                 {[a.active ? null : `${t.active}: no`, a.price_note].filter(Boolean).join(' · ')}
               </ThemedText>
             )}
+            </View>
           </Card>
         ),
       )}
@@ -115,6 +181,19 @@ export default function AdminAthletes() {
 }
 
 const styles = StyleSheet.create({
+  photoBox: {
+    borderTopWidth: 1,
+    paddingTop: Spacing.three,
+    gap: Spacing.two,
+  },
+  photoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  flex: {
+    flex: 1,
+  },
   form: {
     gap: Spacing.two,
   },

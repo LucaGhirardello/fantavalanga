@@ -46,6 +46,7 @@ export default function RootLayout() {
             <Stack.Screen name="athletes" options={{ title: strings.athleteStandings.title }} />
             <Stack.Screen name="prices" options={{ title: strings.prices.title }} />
             <Stack.Screen name="race" options={{ title: strings.race.title }} />
+            <Stack.Screen name="athlete" options={{ title: strings.athleteCard.title }} />
             <Stack.Screen name="join" options={{ title: strings.leagues.league }} />
           </Stack>
         </ThemeProvider>

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -58,7 +59,11 @@ function Ranking({ round, search }: { round: number | null; search: string }) {
   return (
     <View>
       {rows.map((r) => (
-        <View key={r.athlete_id} style={[styles.row, { borderBottomColor: theme.backgroundSelected }]}>
+        <Pressable
+          key={r.athlete_id}
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/athlete', params: { id: String(r.athlete_id) } })}
+          style={[styles.row, { borderBottomColor: theme.backgroundSelected }]}>
           <ThemedText type="smallBold" style={styles.rank}>
             {r.rank}
           </ThemedText>
@@ -71,7 +76,7 @@ function Ranking({ round, search }: { round: number | null; search: string }) {
             </ThemedText>
           </View>
           <ThemedText type="smallBold">{strings.standings.points(r.points)}</ThemedText>
-        </View>
+        </Pressable>
       ))}
     </View>
   );

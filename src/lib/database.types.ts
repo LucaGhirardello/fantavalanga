@@ -74,6 +74,14 @@ export type Database = {
           id: number
           last_name: string
           nation: string
+          photo_author: string | null
+          photo_file: string | null
+          photo_license: string | null
+          photo_license_url: string | null
+          photo_mode: string
+          photo_page_url: string | null
+          photo_path: string | null
+          photo_updated_at: string | null
           popularity: number
           prev_season_points: number
           price: number
@@ -90,6 +98,14 @@ export type Database = {
           id?: never
           last_name: string
           nation: string
+          photo_author?: string | null
+          photo_file?: string | null
+          photo_license?: string | null
+          photo_license_url?: string | null
+          photo_mode?: string
+          photo_page_url?: string | null
+          photo_path?: string | null
+          photo_updated_at?: string | null
           popularity?: number
           prev_season_points?: number
           price: number
@@ -106,6 +122,14 @@ export type Database = {
           id?: never
           last_name?: string
           nation?: string
+          photo_author?: string | null
+          photo_file?: string | null
+          photo_license?: string | null
+          photo_license_url?: string | null
+          photo_mode?: string
+          photo_page_url?: string | null
+          photo_path?: string | null
+          photo_updated_at?: string | null
           popularity?: number
           prev_season_points?: number
           price?: number

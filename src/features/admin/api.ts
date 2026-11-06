@@ -1,9 +1,21 @@
 // Data access for the admin panel. Writes rely on RLS: only admins can change
 // game data, so the same calls fail for everyone else.
 
+import { Platform } from 'react-native';
+
 import type { Database } from '@/lib/database.types';
 import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
+import {
+  creditsFromInfo,
+  fileNameFromInput,
+  PHOTO_BUCKET,
+  PHOTO_SIZE,
+  squareCrop,
+  THUMB_WIDTH,
+  USER_AGENT,
+  type CommonsImageInfo,
+} from '@/photos/commons';
 import type { CsvAthlete, CsvResultRow } from '@/sync/csv-results';
 import { roundLockAt } from '@/sync/lock';
 import { must, recomputeSeasonScores } from '@/sync/recompute';
@@ -59,6 +71,13 @@ export interface AdminAthlete {
   price_note: string | null;
   active: boolean;
   has_raced: boolean;
+  disciplines: string[];
+  popularity: number;
+  photo_path: string | null;
+  photo_file: string | null;
+  photo_author: string | null;
+  photo_license: string | null;
+  photo_mode: string;
 }
 
 const fullName = (a: { first_name: string; last_name: string } | null) => (a ? `${a.first_name} ${a.last_name}` : '?');
@@ -172,7 +191,7 @@ export async function loadAthletes(): Promise<AdminAthlete[]> {
   const athletes = must(
     await supabase
       .from('athletes')
-      .select('id, first_name, last_name, gender, nation, price, price_note, active')
+      .select('id, first_name, last_name, gender, nation, price, price_note, active, disciplines, popularity, photo_path, photo_file, photo_author, photo_license, photo_mode')
       .order('last_name')
       .range(0, 1999),
     'read athletes',
@@ -318,4 +337,96 @@ export async function loadGenderAthletes(gender: string) {
       .range(0, 999),
     'read athletes',
   );
+}
+
+// --- Athlete photos (Wikimedia Commons only) -----------------------------------
+
+const NO_PHOTO = {
+  photo_path: null,
+  photo_file: null,
+  photo_author: null,
+  photo_license: null,
+  photo_license_url: null,
+  photo_page_url: null,
+};
+
+/** Removes the photo: initials from now on, and the weekly import will not add one back. */
+export async function removePhoto(athlete: Pick<AdminAthlete, 'id' | 'photo_path'>) {
+  if (athlete.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([athlete.photo_path]);
+  must(
+    await supabase
+      .from('athletes')
+      .update({ ...NO_PHOTO, photo_mode: 'none', photo_updated_at: new Date().toISOString() })
+      .eq('id', athlete.id),
+    'remove photo',
+  );
+}
+
+/** Back to the automatic photo (Wikidata): the weekly import sets it on its next run. */
+export async function automaticPhoto(id: number) {
+  must(await supabase.from('athletes').update({ photo_mode: 'auto', photo_file: null }).eq('id', id), 'automatic photo');
+}
+
+/**
+ * Replaces the photo with another Commons file chosen by the admin: credits from
+ * the Commons API, thumbnail cropped square in the browser, stored like the others.
+ * Web only (uses the browser's canvas).
+ */
+export async function replacePhoto(athlete: Pick<AdminAthlete, 'id' | 'photo_path'>, input: string) {
+  const file = fileNameFromInput(input);
+  if (!file) throw new Error('not_commons');
+  if (Platform.OS !== 'web') throw new Error('web_only');
+
+  const params = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+    origin: '*',
+    prop: 'imageinfo',
+    iiprop: 'url|extmetadata|mime',
+    iiurlwidth: String(THUMB_WIDTH),
+    iiextmetadatafilter: 'Artist|Credit|LicenseShortName|UsageTerms|LicenseUrl',
+    titles: `File:${file}`,
+  });
+  const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, { headers: { 'Api-User-Agent': USER_AGENT } });
+  if (!response.ok) throw new Error(`Commons: HTTP ${response.status}`);
+  const json = (await response.json()) as { query?: { pages?: CommonsImageInfo[] } };
+  const page = json.query?.pages?.[0];
+  const credits = page ? creditsFromInfo(page) : null;
+  if (!credits) throw new Error('no_license');
+
+  const image = await fetch(credits.thumbUrl);
+  if (!image.ok) throw new Error(`thumbnail: HTTP ${image.status}`);
+  const bitmap = await createImageBitmap(await image.blob());
+  const crop = squareCrop(bitmap.width, bitmap.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = PHOTO_SIZE;
+  canvas.height = PHOTO_SIZE;
+  canvas.getContext('2d')!.drawImage(bitmap, crop.left, crop.top, crop.size, crop.size, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
+  const jpeg = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('jpeg'))), 'image/jpeg', 0.85),
+  );
+
+  const path = `${athlete.id}/m-${Date.now().toString(36)}.jpg`;
+  const upload = await supabase.storage
+    .from(PHOTO_BUCKET)
+    .upload(path, jpeg, { contentType: 'image/jpeg', cacheControl: '31536000' });
+  if (upload.error) throw new Error(upload.error.message);
+  must(
+    await supabase
+      .from('athletes')
+      .update({
+        photo_path: path,
+        photo_file: credits.file,
+        photo_author: credits.author,
+        photo_license: credits.license,
+        photo_license_url: credits.licenseUrl,
+        photo_page_url: credits.pageUrl,
+        photo_mode: 'manual',
+        photo_updated_at: new Date().toISOString(),
+      })
+      .eq('id', athlete.id),
+    'save photo',
+  );
+  if (athlete.photo_path && athlete.photo_path !== path) await supabase.storage.from(PHOTO_BUCKET).remove([athlete.photo_path]);
 }

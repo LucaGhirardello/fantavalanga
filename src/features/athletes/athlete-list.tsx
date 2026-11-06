@@ -1,5 +1,6 @@
+import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -154,16 +155,21 @@ export function AthleteRow({ athlete, trailing }: { athlete: ListedAthlete; trai
     .join(', ');
   return (
     <View style={styles.row}>
-      <Avatar athlete={athlete} />
-      <View style={styles.rowText}>
-        <ThemedText type="smallBold">
-          {athlete.first_name} {athlete.last_name}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {athlete.nation}
-          {disciplines ? ` · ${disciplines}` : ''}
-        </ThemedText>
-      </View>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push({ pathname: '/athlete', params: { id: String(athlete.id) } })}
+        style={styles.rowLink}>
+        <Avatar athlete={athlete} />
+        <View style={styles.rowText}>
+          <ThemedText type="smallBold">
+            {athlete.first_name} {athlete.last_name}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {athlete.nation}
+            {disciplines ? ` · ${disciplines}` : ''}
+          </ThemedText>
+        </View>
+      </Pressable>
       <Price value={athlete.price} />
       {trailing}
     </View>
@@ -214,6 +220,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.two,
     gap: Spacing.three,
+  },
+  rowLink: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    minWidth: 0,
   },
   rowText: {
     flex: 1,

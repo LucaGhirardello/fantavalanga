@@ -54,7 +54,7 @@ jobs:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
 
-      - run: node scripts/web-routes.mjs dist
+      - run: npx tsx scripts/web-routes.mjs dist
 
       - run: npx eas-cli@27 deploy --prod --non-interactive --export-dir dist --dev-domain fantavalanga
         env:

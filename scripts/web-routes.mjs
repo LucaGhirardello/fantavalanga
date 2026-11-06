@@ -1,9 +1,13 @@
 // After `expo export -p web` (single-page output), copy index.html to one HTML
 // file per screen (login.html, pick.html, ...), so that opening or reloading a
 // link such as /pick on the hosting works instead of showing "not found".
-// Usage: node scripts/web-routes.mjs dist
-import { copyFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+// The privacy pages also get their text in the HTML itself, for crawlers that do
+// not run JavaScript (Facebook checks the privacy URL); the app replaces it.
+// Usage: npx tsx scripts/web-routes.mjs dist
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+
+import { strings } from '../src/constants/strings.ts';
 
 const distDir = process.argv[2] ?? 'dist';
 const appDir = 'src/app';
@@ -34,4 +38,25 @@ for (const { route, index } of routes) {
     copyFileSync(join(distDir, 'index.html'), target);
     console.log(`/${route} -> ${relative(distDir, target)}`);
   }
+}
+
+// --- Static text for the legal pages ------------------------------------------
+
+const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const legal = strings.legal;
+const staticPages = {
+  privacy: [
+    `<h1>${escape(legal.privacyTitle)}</h1>`,
+    `<p>${escape(legal.updated)}</p>`,
+    ...legal.privacy.flatMap((section) => [`<h2>${escape(section.title)}</h2>`, ...section.text.map((t) => `<p>${escape(t)}</p>`)]),
+  ],
+  'eliminazione-dati': [`<h1>${escape(legal.deletionTitle)}</h1>`, ...legal.deletion.map((t) => `<p>${escape(t)}</p>`)],
+};
+for (const [route, html] of Object.entries(staticPages)) {
+  const file = join(distDir, `${route}.html`);
+  const page = readFileSync(file, 'utf8');
+  const filled = page.replace('<div id="root"></div>', `<div id="root"><main style="font-family:sans-serif;max-width:720px;margin:auto;padding:16px">${html.join('')}</main></div>`);
+  if (filled === page) throw new Error(`no root element in ${file}`);
+  writeFileSync(file, filled);
+  console.log(`/${route}: static text added`);
 }

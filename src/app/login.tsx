@@ -21,6 +21,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // a custom email template, which needs a custom SMTP service. Turn on after that.
 const EMAIL_CODE_ENABLED = false;
 
+const PROVIDER_ICONS = { google: 'logo-google', facebook: 'logo-facebook', apple: 'logo-apple' } as const;
+
 // After signing in: the app (with the intro the first time).
 const leave = () => router.replace('/');
 
@@ -107,8 +109,8 @@ export default function LoginScreen() {
       accessibilityRole="button"
       onPress={() => void withProvider(provider)}
       style={({ pressed }) => [styles.provider, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
-      <Ionicons name={provider === 'google' ? 'logo-google' : 'logo-apple'} size={20} color={theme.text} />
-      <ThemedText type="smallBold">{provider === 'google' ? strings.login.google : strings.login.apple}</ThemedText>
+      <Ionicons name={PROVIDER_ICONS[provider]} size={20} color={theme.text} />
+      <ThemedText type="smallBold">{strings.login[provider]}</ThemedText>
     </Pressable>
   );
 
@@ -196,6 +198,15 @@ export default function LoginScreen() {
           </>
         )}
         {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+          <ThemedText type="small" themeColor="accent" onPress={() => router.push('/privacy')}>
+            {strings.legal.privacyLink}
+          </ThemedText>
+          {' · '}
+          <ThemedText type="small" themeColor="accent" onPress={() => router.push('/eliminazione-dati')}>
+            {strings.legal.deletionLink}
+          </ThemedText>
+        </ThemedText>
       </View>
       </ScrollView>
       </SafeAreaView>

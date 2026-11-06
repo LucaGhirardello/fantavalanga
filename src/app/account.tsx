@@ -23,6 +23,7 @@ export default function AccountScreen() {
             </ThemedText>
             <ThemedText type="smallBold">{session.user.email}</ThemedText>
             {admin && <Button label={strings.account.admin} onPress={() => router.push('/admin')} />}
+            <Button label={strings.legal.privacyTitle} variant="secondary" onPress={() => router.push('/privacy')} />
             <Button label={strings.account.signOut} variant="secondary" onPress={() => supabase.auth.signOut()} />
           </>
         ) : (

@@ -1,6 +1,6 @@
-# Accesso con Google e con Apple
+# Accesso con Google, Facebook e Apple
 
-Preparato il 06/11/2026. Nell'app i pulsanti "Continua con Google" e "Continua con Apple" compaiono **da soli** appena il servizio è attivato su Supabase: finché non lo è, non si vedono (nessun pulsante che non funziona). Per ora funzionano nel browser (sito e telefono); nell'app degli store servirà un passaggio in più.
+Preparato il 06/11/2026. Nell'app i pulsanti "Continua con Google", "Continua con Facebook" e "Continua con Apple" compaiono **da soli** appena il servizio è attivato su Supabase: finché non lo è, non si vedono (nessun pulsante che non funziona). Per ora funzionano nel browser (sito e telefono); nell'app degli store servirà un passaggio in più.
 
 ## Google (gratis, circa 15 minuti)
 
@@ -19,7 +19,21 @@ Preparato il 06/11/2026. Nell'app i pulsanti "Continua con Google" e "Continua c
 4. Supabase → **Authentication → Sign In / Providers → Google**: attiva, incolla ID client e Client secret, salva.
 5. Apri l'app senza accesso: compare "Continua con Google". Prova a entrare.
 
-## Apple (serve l'Apple Developer Program, 99 US$ l'anno)
+## Facebook (gratis, circa 20 minuti)
+
+Prima: completare titolare ed email di contatto nell'informativa privacy (Claude li inserisce in `LEGAL`, `src/constants/strings.ts`): Meta vuole le due pagine pubbliche
+- Informativa privacy: `https://fantavalanga.expo.app/privacy`
+- Cancellazione dei dati: `https://fantavalanga.expo.app/eliminazione-dati`
+
+1. Vai su https://developers.facebook.com → **Le mie app → Crea app**. Caso d'uso: **"Autentica e richiedi dati agli utenti con Facebook Login"**. Nome: `FantaValanga`.
+2. Nel caso d'uso Facebook Login → **Personalizza → Autorizzazioni**: aggiungi `email` (oltre a `public_profile`).
+3. **Facebook Login → Impostazioni**: in "URI di reindirizzamento OAuth validi" inserisci `https://atsmmdgetfklmmivgndk.supabase.co/auth/v1/callback` (il "Callback URL" che mostra Supabase nella pagina del provider Facebook; deve essere identico, senza barra finale). Salva.
+4. **Impostazioni app → Di base**: copia **ID app** e **Chiave segreta** (non in chat). Compila: URL dell'informativa privacy, URL delle istruzioni per la cancellazione dei dati (vedi sopra), categoria (Giochi o Intrattenimento), icona.
+5. Pubblica l'app (modalità **Live / Pubblicata**): finché è "in sviluppo" possono entrare solo gli account aggiunti come tester. Con i soli `public_profile` ed `email`, di solito Meta non chiede una revisione approfondita (da verificare al momento).
+6. Supabase → **Authentication → Sign In / Providers → Facebook**: attiva, incolla ID app e chiave segreta, salva.
+7. Apri l'app senza accesso: compare "Continua con Facebook".
+
+## Apple (serve l'Apple Developer Program, 99 US$ l'anno) — in stand by fino all'App Store
 
 È lo **stesso abbonamento** che serve per pubblicare l'app su App Store (iPhone): non è una spesa in più se l'app andrà sull'App Store. Il Play Store (Android) invece ha una quota separata, una tantum (indicativamente 25 US$), che non c'entra con Apple.
 
@@ -28,3 +42,9 @@ Nota: se un'app per iPhone offre l'accesso con Google, Apple in genere chiede di
 Passi, quando si decide (Claude guida passo passo): su developer.apple.com si creano un "Services ID" e una chiave "Sign in with Apple"; poi in Supabase → Authentication → Providers → Apple si inseriscono identificativi e chiave.
 
 Prezzi e condizioni da ricontrollare sui siti ufficiali al momento dell'iscrizione.
+
+## Email
+
+L'accesso con l'email (qualsiasi indirizzo, non solo Gmail) resta sempre disponibile, sotto i pulsanti.
+
+Fonti: [Supabase – Login with Facebook](https://supabase.com/docs/guides/auth/social-login/auth-facebook), [requisiti Live mode (forum)](https://remarpro.com/support/topic/facebook-data-deletion-request-callback-url), [Meta Platform Policy (discussione)](https://meta.discourse.org/t/facebook-login-policy/223106).

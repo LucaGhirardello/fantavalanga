@@ -11,6 +11,13 @@ export const APP_NAME = 'FantaValanga';
  */
 export const CURRENCY = { one: 'credito', many: 'crediti' } as const;
 
+/** Who runs the game, shown in the privacy pages. TO BE FILLED IN BY LUCA. */
+export const LEGAL = {
+  controller: '[nome e cognome del titolare]',
+  contact: '[email di contatto]',
+  updated: '6 novembre 2026',
+} as const;
+
 export const strings = {
   appName: APP_NAME,
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
@@ -87,6 +94,61 @@ export const strings = {
     delete: 'Cancella la mia squadra e ricomincia',
     confirm: 'Sicuro? La squadra verrà cancellata definitivamente.',
     deleteConfirm: 'Sì, cancella la squadra',
+  },
+  legal: {
+    privacyTitle: 'Informativa privacy',
+    deletionTitle: 'Cancellazione dei dati',
+    privacyLink: 'Privacy',
+    deletionLink: 'Cancellazione dei dati',
+    updated: `Aggiornata il ${LEGAL.updated}`,
+    privacy: [
+      {
+        title: 'Chi tratta i dati',
+        text: [`Titolare del trattamento: ${LEGAL.controller}. Contatti: ${LEGAL.contact}.`],
+      },
+      {
+        title: 'Quali dati raccogliamo',
+        text: [
+          'L’indirizzo email con cui accedi. Se accedi con Google o Facebook, l’email e il nome che il servizio ci comunica: mai la password, i post o gli amici.',
+          `Le informazioni di gioco: nome della squadra, atleti scelti, capitano, nomi delle leghe che crei o a cui partecipi, punti e classifiche.`,
+          'I dati tecnici indispensabili per funzionare: la sessione di accesso salvata sul tuo dispositivo e i registri tecnici dei nostri fornitori.',
+        ],
+      },
+      {
+        title: 'Perché',
+        text: [
+          `Solo per farti giocare a ${APP_NAME}: accesso, squadra, punteggi, classifiche e leghe. Base giuridica: l’esecuzione del servizio che ci chiedi (art. 6.1.b GDPR).`,
+          'Niente pubblicità, niente profilazione, nessuna vendita o cessione dei dati.',
+        ],
+      },
+      {
+        title: 'Cosa vedono gli altri giocatori',
+        text: [
+          'Il nome della tua squadra e i suoi punti nelle classifiche; nelle leghe, i nomi delle squadre che ne fanno parte; nella Super Lega il nome della lega. La tua email non è mai mostrata.',
+        ],
+      },
+      {
+        title: 'Dove sono i dati',
+        text: [
+          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito dell’app: Expo (EAS Hosting). Accesso con Google o Facebook: secondo le regole di quei servizi.',
+        ],
+      },
+      {
+        title: 'Per quanto tempo',
+        text: ['Finché il tuo account esiste. Se chiedi la cancellazione, cancelliamo account e dati di gioco entro 30 giorni.'],
+      },
+      {
+        title: 'I tuoi diritti',
+        text: [
+          `Puoi chiedere di vedere, correggere o cancellare i tuoi dati, o opporti al trattamento, scrivendo a ${LEGAL.contact}. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`,
+        ],
+      },
+    ],
+    deletion: [
+      `Per cancellare il tuo account e tutti i tuoi dati di gioco (squadra, formazioni, punti, partecipazione alle leghe) scrivi a ${LEGAL.contact} dall’indirizzo con cui accedi, con oggetto "Cancellazione account ${APP_NAME}".`,
+      'Cancelliamo tutto entro 30 giorni e ti confermiamo per email. Le leghe che hai creato vengono cancellate insieme alla tua squadra.',
+      'Se hai effettuato l’accesso con Facebook, puoi anche togliere l’autorizzazione all’app da Facebook: Impostazioni e privacy → Impostazioni → App e siti web.',
+    ],
   },
   header: {
     standings: 'Classifiche',
@@ -601,6 +663,7 @@ export const strings = {
     rules: 'Regolamento',
     prices: 'Quotazioni',
     google: 'Continua con Google',
+    facebook: 'Continua con Facebook',
     apple: 'Continua con Apple',
     or: 'oppure con la tua email',
     oauthError: 'Accesso non riuscito. Riprova o usa la tua email.',

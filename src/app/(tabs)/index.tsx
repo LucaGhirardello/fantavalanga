@@ -155,6 +155,10 @@ function TeamEditor() {
   const firstRound = state.previous_lineup === null || state.previous_lineup === undefined;
   const used = countTransfers(state.previous_lineup ?? null, draft.athleteIds);
   const overTransfers = tooManyTransfers(state.free_transfers ?? null, used);
+  // The team's first round has started (the open round is a later one, or the
+  // season is over): only then there are points to look at.
+  const first = state.team.first_round_number;
+  const hasPlayed = first !== null && (round === null || round.number > first);
   const b = strings.team.builder;
 
   const slots = (gender: 'M' | 'F') => {
@@ -186,9 +190,11 @@ function TeamEditor() {
             <ThemedText type="subtitle" numberOfLines={1}>
               {state.team.name}
             </ThemedText>
-            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/points')}>
-              {strings.competition.points}
-            </ThemedText>
+            {hasPlayed && (
+              <ThemedText type="small" themeColor="accent" onPress={() => router.push('/points')}>
+                {strings.competition.points}
+              </ThemedText>
+            )}
           </View>
         </View>
 

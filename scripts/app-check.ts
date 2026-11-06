@@ -1,0 +1,59 @@
+// Read-only check of what the app reads, with the public (publishable) key, as a
+// visitor would: prints OK or the exact error for each query. Changes nothing.
+// Run from GitHub: Actions → "App check" → Run workflow.
+
+import { createClient } from '@supabase/supabase-js';
+
+import type { Database } from '@/lib/database.types';
+
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+if (!url || !key) throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_KEY');
+const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+
+let failures = 0;
+async function check(name: string, run: () => PromiseLike<{ data: unknown; error: { message: string; details?: string; hint?: string; code?: string } | null }>) {
+  const { data, error } = await run();
+  if (error) {
+    failures++;
+    console.log(`ERROR ${name}: ${error.code ?? ''} ${error.message} ${error.details ?? ''} ${error.hint ?? ''}`);
+  } else {
+    console.log(`OK    ${name}: ${Array.isArray(data) ? `${data.length} rows` : JSON.stringify(data)?.slice(0, 80)}`);
+  }
+  return data;
+}
+
+async function main() {
+  const season = (await check('current_season', () => db.rpc('current_season'))) as string;
+  const rounds = ((await check('calendar rounds', () =>
+    db.from('rounds').select('id, number, start_date, end_date, lock_at').eq('season', season).order('number'),
+  )) ?? []) as { id: number }[];
+  await check('calendar races', () =>
+    db
+      .from('races')
+      .select('id, round_id, race_date, start_time, location, discipline, gender, status, results_official, is_world_champs, is_finals')
+      .in('round_id', rounds.map((r) => r.id))
+      .order('race_date')
+      .order('start_time', { nullsFirst: false }),
+  );
+  await check('calendar races (no second order)', () =>
+    db.from('races').select('id, round_id, race_date, start_time').in('round_id', rounds.map((r) => r.id)).order('race_date'),
+  );
+  await check('race detail', () =>
+    db.from('races').select('id, race_date, location, rounds(number)').eq('status', 'completed').limit(1),
+  );
+  await check('race results', () => db.from('race_results').select('athlete_id, rank, athletes(first_name)').limit(5));
+  await check('athlete scores', () => db.from('athlete_race_scores').select('race_id, athlete_id, total').limit(5));
+  await check('season_standings', () => db.rpc('season_standings'));
+  await check('round_standings', () => db.rpc('round_standings'));
+  await check('month_standings', () => db.rpc('month_standings'));
+  await check('worlds_standings', () => db.rpc('worlds_standings'));
+  await check('super_league_standings', () => db.rpc('super_league_standings'));
+  await check('athlete_standings', () => db.rpc('athlete_standings'));
+  await check('jury bonus types', () => db.from('jury_bonus_types').select('code, label').eq('active', true));
+  await check('athletes', () => db.from('athletes').select('id, last_name, price').eq('active', true).limit(5));
+  console.log(failures === 0 ? 'ALL APP READS OK' : `${failures} FAILED`);
+  if (failures > 0) process.exitCode = 1;
+}
+
+void main();

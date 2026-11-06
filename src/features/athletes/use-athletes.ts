@@ -11,13 +11,13 @@ let cache: Promise<ListedAthlete[]> | null = null;
 
 function fetchAthletes(): Promise<ListedAthlete[]> {
   cache ??= (async () => {
-    const { data, error } = await supabase
-      .from('athletes')
-      .select('id, first_name, last_name, gender, nation, disciplines, price, popularity, photo_path')
-      .eq('active', true)
-      .order('popularity', { ascending: false });
+    const query = (columns: string) =>
+      supabase.from('athletes').select(columns).eq('active', true).order('popularity', { ascending: false });
+    let { data, error } = await query('id, first_name, last_name, gender, nation, disciplines, price, popularity, photo_path');
+    // Database without the photo columns yet (migration not applied): read without photos.
+    if (error?.code === '42703') ({ data, error } = await query('id, first_name, last_name, gender, nation, disciplines, price, popularity'));
     if (error) throw error;
-    return data;
+    return (data ?? []) as unknown as ListedAthlete[];
   })();
   cache.catch(() => {
     cache = null;

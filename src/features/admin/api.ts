@@ -188,14 +188,21 @@ export async function saveBonusType(type: Omit<JuryBonusType, 'updated_at'>, isN
 }
 
 export async function loadAthletes(): Promise<AdminAthlete[]> {
-  const athletes = must(
-    await supabase
-      .from('athletes')
-      .select('id, first_name, last_name, gender, nation, price, price_note, active, disciplines, popularity, photo_path, photo_file, photo_author, photo_license, photo_mode')
-      .order('last_name')
-      .range(0, 1999),
-    'read athletes',
-  );
+  const base = 'id, first_name, last_name, gender, nation, price, price_note, active, disciplines, popularity';
+  let found = await supabase
+    .from('athletes')
+    .select(`${base}, photo_path, photo_file, photo_author, photo_license, photo_mode`)
+    .order('last_name')
+    .range(0, 1999);
+  // Database without the photo columns yet (migration not applied): no photos.
+  if (found.error?.code === '42703') {
+    const plain = await supabase.from('athletes').select(base).order('last_name').range(0, 1999);
+    found = {
+      ...plain,
+      data: plain.data?.map((a) => ({ ...a, photo_path: null, photo_file: null, photo_author: null, photo_license: null, photo_mode: 'auto' })) ?? null,
+    } as unknown as typeof found;
+  }
+  const athletes = must(found, 'read athletes');
   // Athletes who already have a result: their price is final (SPEC 3.2).
   const raced = new Set<number>();
   for (let from = 0; ; from += 1000) {

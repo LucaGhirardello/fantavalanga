@@ -6,16 +6,17 @@ import { must } from '@/sync/recompute';
 /** One athlete for the athlete card: data, photo credits and this season's races with points. */
 export async function loadAthleteCard(id: number) {
   const season = await fetchCurrentSeason();
-  const athlete = must(
-    await supabase
-      .from('athletes')
-      .select(
-        'id, first_name, last_name, gender, nation, disciplines, price, popularity, active, photo_path, photo_file, photo_author, photo_license, photo_license_url, photo_page_url, photo_mode',
-      )
-      .eq('id', id)
-      .single(),
-    'read athlete',
-  );
+  const base = 'id, first_name, last_name, gender, nation, disciplines, price, popularity, active';
+  let found = await supabase
+    .from('athletes')
+    .select(`${base}, photo_path, photo_file, photo_author, photo_license, photo_license_url, photo_page_url, photo_mode`)
+    .eq('id', id)
+    .single();
+  // Database without the photo columns yet (migration not applied): no photo.
+  if (found.error?.code === '42703') {
+    found = (await supabase.from('athletes').select(base).eq('id', id).single()) as unknown as typeof found;
+  }
+  const athlete = must(found, 'read athlete');
   const [scores, results] = await Promise.all([
     supabase
       .from('athlete_race_scores')

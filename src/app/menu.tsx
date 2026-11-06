@@ -59,6 +59,7 @@ export default function MenuScreen() {
           }}
         />
         {admin && <Item icon="construct-outline" label={t.admin} onPress={() => go('/admin')} />}
+        {admin && <Item icon="refresh-outline" label={strings.tryout.title} onPress={() => go('/prova')} />}
         {session && (
           <Item
             icon="log-out-outline"

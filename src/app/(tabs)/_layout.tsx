@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
@@ -60,10 +60,14 @@ export default function TabsLayout() {
   const theme = useTheme();
   const { introSeen } = useTour();
 
-  // First visit on this device: the intro slides, then the guided tour.
+  const pathname = usePathname();
+  const onTab = ['/', '/leagues', '/super-league', '/races', '/rules'].includes(pathname);
+
+  // First visit on this device: the intro slides, then the guided tour
+  // (only on a tab, not over another screen such as /prova).
   useEffect(() => {
-    if (introSeen === false) router.push('/intro');
-  }, [introSeen]);
+    if (introSeen === false && onTab) router.push('/intro');
+  }, [introSeen, onTab]);
 
   return (
     <View style={styles.fill}>

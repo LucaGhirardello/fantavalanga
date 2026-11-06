@@ -18,6 +18,8 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 interface Line {
   text: string;
   points?: number;
+  /** Show the World Cup points table here instead of text. */
+  table?: boolean;
 }
 interface Section {
   title: string;
@@ -43,7 +45,8 @@ export default function RulesScreen() {
       title: points.title,
       lines: [
         ...points.text.map((text) => ({ text })),
-        { text: t.scale(WORLD_CUP_POINTS) },
+        // Searchable text for the table: "1° 100 2° 80 …".
+        { text: WORLD_CUP_POINTS.map((p, i) => `${i + 1}° ${p}`).join(' '), table: true },
         { text: t.finals(FINALS_MAX_SCORING_RANK) },
       ],
     },
@@ -75,7 +78,10 @@ export default function RulesScreen() {
       {visible.map((section) => (
         <View key={section.title} style={styles.section}>
           <ThemedText type="smallBold">{section.title}</ThemedText>
-          {section.lines.map((line) => (
+          {section.lines.map((line) =>
+            line.table ? (
+              <PointsTable key="table" />
+            ) : (
             <View key={line.text} style={styles.line}>
               <ThemedText type="small" style={{ color: theme.accent }}>
                 •
@@ -85,14 +91,64 @@ export default function RulesScreen() {
               </ThemedText>
               {line.points !== undefined && <ThemedText type="smallBold">{signed(line.points)}</ThemedText>}
             </View>
-          ))}
+            ),
+          )}
         </View>
       ))}
     </Screen>
   );
 }
 
+/** World Cup points: three columns of 10 positions each (1–10, 11–20, 21–30). */
+function PointsTable() {
+  const theme = useTheme();
+  const columns = [0, 1, 2].map((c) => WORLD_CUP_POINTS.slice(c * 10, c * 10 + 10).map((points, i) => ({ pos: c * 10 + i + 1, points })));
+  return (
+    <View style={[styles.table, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }]}>
+      {columns.map((col, c) => (
+        <View key={c} style={[styles.tableCol, c > 0 && { borderLeftWidth: 1, borderLeftColor: theme.backgroundSelected }]}>
+          <View style={[styles.tableRow, { borderBottomColor: theme.backgroundSelected, borderBottomWidth: 1 }]}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.tableCell}>
+              {t.tablePosition}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.tableCell}>
+              {t.tablePoints}
+            </ThemedText>
+          </View>
+          {col.map((row) => (
+            <View key={row.pos} style={styles.tableRow}>
+              <ThemedText type="small" style={styles.tableCell}>
+                {row.pos}°
+              </ThemedText>
+              <ThemedText type="smallBold" style={[styles.tableCell, { color: theme.highlight }]}>
+                {row.points}
+              </ThemedText>
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  table: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  tableCol: {
+    flex: 1,
+  },
+  tableRow: {
+    flexDirection: 'row',
+    paddingVertical: Spacing.one,
+  },
+  tableCell: {
+    flex: 1,
+    textAlign: 'center',
+  },
   tabs: {
     flexDirection: 'row',
     gap: Spacing.two,

@@ -193,7 +193,7 @@ export function computeTeamRounds(data: SeasonData, scores: AthleteRaceScore[]):
         )
         .map((m) => String(m.athlete_id));
 
-      // Captain and vice carry over from the latest round that set them.
+      // The captain carries over from the latest round that set it.
       const choice = data.teamRounds
         .filter((tr) => tr.team_id === team.id && roundNumber.get(tr.round_id)! <= n)
         .sort((a, b) => roundNumber.get(b.round_id)! - roundNumber.get(a.round_id)!)[0];
@@ -202,14 +202,13 @@ export function computeTeamRounds(data: SeasonData, scores: AthleteRaceScore[]):
       const result = scoreTeamRound({
         athleteIds: lineup,
         captainId: choice?.captain_id != null ? String(choice.captain_id) : null,
-        viceId: choice?.vice_id != null ? String(choice.vice_id) : null,
         weekScores: lineup.map((id) => scoreAthleteWeek(id, roundScores)),
       });
       rows.push({
         team_id: team.id,
         round_id: roundId,
         captain_id: choice?.captain_id ?? null,
-        vice_id: choice?.vice_id ?? null,
+        vice_id: null, // no vice-captain since 06/11/2026
         points: result.total,
       });
     }

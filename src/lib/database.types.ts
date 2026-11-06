@@ -795,7 +795,7 @@ export type Database = {
           p_athlete_ids: number[]
           p_captain_id: number
           p_use_joker?: boolean
-          p_vice_id: number
+          p_vice_id: number | null
         }
         Returns: Json
       }

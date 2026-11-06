@@ -58,13 +58,12 @@ export function canPick(lineup: PricedAthlete[], athlete: PricedAthlete): boolea
   return addBlock(lineup, athlete) === null && max !== null && athlete.price <= max;
 }
 
-export type LineupProblem = 'incomplete' | 'three_and_three' | 'over_budget' | 'captain_vice';
+export type LineupProblem = 'incomplete' | 'three_and_three' | 'over_budget' | 'captain';
 
 /** Problems that would stop the lineup from being saved. */
 export function lineupProblems(
   lineup: PricedAthlete[],
   captainId: number | null,
-  viceId: number | null,
 ): LineupProblem[] {
   const problems: LineupProblem[] = [];
   const summary = summarizeLineup(lineup);
@@ -72,8 +71,8 @@ export function lineupProblems(
   else if (summary.men !== PER_GENDER || summary.women !== PER_GENDER) problems.push('three_and_three');
   if (summary.spent > BUDGET) problems.push('over_budget');
   const ids = lineup.map((a) => a.id);
-  if (captainId === null || viceId === null || captainId === viceId || !ids.includes(captainId) || !ids.includes(viceId)) {
-    problems.push('captain_vice');
+  if (captainId === null || !ids.includes(captainId)) {
+    problems.push('captain');
   }
   return problems;
 }
@@ -86,8 +85,9 @@ export function countTransfers(previousIds: number[] | null, nextIds: number[]):
 
 /**
  * True when the changes go beyond the free transfers (free = null means unlimited).
- * There are no paid extra transfers: only the joker allows more.
+ * 1 free transfer per week, not saved up; no paid extra transfers and no joker
+ * (decided by Luca, 06/11/2026).
  */
-export function tooManyTransfers(freeTransfers: number | null, used: number, useJoker: boolean): boolean {
-  return freeTransfers !== null && !useJoker && used > freeTransfers;
+export function tooManyTransfers(freeTransfers: number | null, used: number): boolean {
+  return freeTransfers !== null && used > freeTransfers;
 }

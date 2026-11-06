@@ -22,8 +22,6 @@ export interface TeamState {
 export interface Draft {
   athleteIds: number[];
   captainId: number | null;
-  viceId: number | null;
-  useJoker: boolean;
 }
 
 type ErrorCode = keyof typeof strings.team.errors;
@@ -40,25 +38,19 @@ interface TeamContextValue {
   add: (athleteId: number) => void;
   remove: (athleteId: number) => void;
   setCaptain: (athleteId: number) => void;
-  setVice: (athleteId: number) => void;
-  setUseJoker: (useJoker: boolean) => void;
   reset: () => void;
   save: () => Promise<boolean>;
 }
 
-const EMPTY_DRAFT: Draft = { athleteIds: [], captainId: null, viceId: null, useJoker: false };
+const EMPTY_DRAFT: Draft = { athleteIds: [], captainId: null };
 
 const draftFrom = (state: TeamState | null): Draft => ({
   athleteIds: state?.lineup?.map((l) => l.athlete_id) ?? [],
   captainId: state?.captain_id ?? null,
-  viceId: state?.vice_id ?? null,
-  useJoker: state?.joker_this_round ?? false,
 });
 
 const sameDraft = (a: Draft, b: Draft) =>
   a.captainId === b.captainId &&
-  a.viceId === b.viceId &&
-  a.useJoker === b.useJoker &&
   a.athleteIds.length === b.athleteIds.length &&
   a.athleteIds.every((id) => b.athleteIds.includes(id));
 
@@ -122,8 +114,11 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     const { data, error: rpcError } = await supabase.rpc('save_lineup', {
       p_athlete_ids: draft.athleteIds,
       p_captain_id: draft.captainId as number,
-      p_vice_id: draft.viceId as number,
-      p_use_joker: draft.useJoker,
+      // No vice-captain and no joker since 06/11/2026: the new server ignores them.
+      // Until migration 20261106090000 is applied the old server still wants a
+      // vice different from the captain, so any other athlete is sent.
+      p_vice_id: draft.athleteIds.find((id) => id !== draft.captainId) ?? null,
+      p_use_joker: false,
     });
     setSaving(false);
     if (rpcError) {
@@ -151,11 +146,8 @@ export function TeamProvider({ children }: { children: ReactNode }) {
           ...d,
           athleteIds: d.athleteIds.filter((x) => x !== id),
           captainId: d.captainId === id ? null : d.captainId,
-          viceId: d.viceId === id ? null : d.viceId,
         })),
-      setCaptain: (id) => setDraft((d) => ({ ...d, captainId: id, viceId: d.viceId === id ? null : d.viceId })),
-      setVice: (id) => setDraft((d) => ({ ...d, viceId: id, captainId: d.captainId === id ? null : d.captainId })),
-      setUseJoker: (useJoker) => setDraft((d) => ({ ...d, useJoker })),
+      setCaptain: (id) => setDraft((d) => ({ ...d, captainId: id })),
       reset: () => {
         setDraft(draftFrom(state));
         setError(null);

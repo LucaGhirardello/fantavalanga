@@ -90,7 +90,7 @@ describe('season scoring from database rows', () => {
   it('reproduces the SPEC 3.10 example: 598 points', () => {
     const data = specWeek();
     const rows = computeTeamRounds(data, computeAthleteScores(data));
-    expect(rows).toEqual([{ team_id: 1, round_id: 10, captain_id: ODERMATT, vice_id: GOGGIA, points: 598 }]);
+    expect(rows).toEqual([{ team_id: 1, round_id: 10, captain_id: ODERMATT, vice_id: null, points: 598 }]);
   });
 
   it('ignores races that are not completed', () => {
@@ -131,9 +131,9 @@ describe('season scoring from database rows', () => {
 
     const rows = computeTeamRounds(data, computeAthleteScores(data));
     expect(rows.filter((r) => r.team_id === 2).map((r) => r.round_id)).toEqual([20]);
-    // Team 1 in round 2: Goggia 80 + BEST_RUN2? no (Zenere had it); captain Odermatt did not start,
-    // so vice Goggia is doubled: 80 × 2 = 160. Zenere is no longer in the team.
-    expect(rows.find((r) => r.team_id === 1 && r.round_id === 20)).toMatchObject({ points: 160, captain_id: ODERMATT });
+    // Team 1 in round 2: Goggia 80; captain Odermatt did not start and there is no vice-captain
+    // (since 06/11/2026), so nobody is doubled: 80. Zenere is no longer in the team.
+    expect(rows.find((r) => r.team_id === 1 && r.round_id === 20)).toMatchObject({ points: 80, captain_id: ODERMATT });
     // Team 2: captain Zenere wins with best second run, doubled: (100 + 10) × 2 = 220.
     expect(rows.find((r) => r.team_id === 2)?.points).toBe(220);
   });

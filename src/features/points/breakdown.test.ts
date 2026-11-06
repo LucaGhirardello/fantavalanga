@@ -22,10 +22,10 @@ const input: PointsInput = {
     { athlete_id: 102, name: 'C', from_round: 11, to_round: null },
   ],
   teamRounds: [
-    { round_id: 10, captain_id: 101, vice_id: 100, points: 160 },
-    { round_id: 11, captain_id: 101, vice_id: 102, points: 440 },
+    { round_id: 10, captain_id: 101, points: 160 },
+    { round_id: 11, captain_id: 101, points: 215 },
     // Saved lineup for a round not played yet: not shown.
-    { round_id: 12, captain_id: 100, vice_id: 102, points: 0 },
+    { round_id: 12, captain_id: 100, points: 0 },
   ],
   scores: [
     { race_id: 1, athlete_id: 100, total: 40, breakdown: base(40), status: 'OK', rank: 6 },
@@ -52,12 +52,12 @@ describe('buildRounds', () => {
     expect(r1.athletes.reduce((s, a) => s + a.total, 0)).toBe(160);
   });
 
-  it('uses the lineup of the round, the vice when the captain is gone, and DOUBLE', () => {
+  it('uses the lineup of the round, no ×2 when the captain is gone, and DOUBLE', () => {
     const r2 = rounds[0];
     expect(r2.athletes.map((a) => a.athleteId).sort()).toEqual([100, 102]);
     const c = r2.athletes.find((a) => a.athleteId === 102)!;
-    // Captain 101 is no longer in the team: the vice gets ×2. Two wins: DOUBLE +15.
-    expect(c).toMatchObject({ role: 'vice', doubled: true, double: 15, points: 225, total: 450 });
+    // Captain 101 is no longer in the team: nobody gets ×2 (no vice). Two wins: DOUBLE +15.
+    expect(c).toMatchObject({ role: null, doubled: false, double: 15, points: 225, total: 225 });
     expect(c.races.map((r) => r.label)).toEqual(['Levi SL F', 'Levi SL F 2']);
     const a = r2.athletes.find((x) => x.athleteId === 100)!;
     expect(a.total).toBe(-10);

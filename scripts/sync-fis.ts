@@ -112,7 +112,7 @@ async function applyFisRace(eventId: string, fisRace: FisRace, races: DbRace[], 
 }
 
 /**
- * Lock 30 minutes before the first race of each future round (estimated start
+ * Lock 1 hour before the first race of each future round (estimated start
  * 10:00 Italian time until FIS publishes it). A round already locked never moves.
  */
 async function syncLockTimes(races: DbRace[], rounds: Round[]) {

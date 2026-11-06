@@ -32,15 +32,14 @@ describe('addBlock', () => {
 });
 
 describe('lineupProblems', () => {
-  it('accepts the SPEC example team with captain and vice', () => {
-    expect(lineupProblems(specTeam, 1, 4)).toEqual([]);
+  it('accepts the SPEC example team with its captain (no vice-captain)', () => {
+    expect(lineupProblems(specTeam, 1)).toEqual([]);
   });
 
-  it('reports missing athletes and a missing or duplicate captain', () => {
-    expect(lineupProblems(specTeam.slice(0, 5), 1, 4)).toContain('incomplete');
-    expect(lineupProblems(specTeam, null, 4)).toContain('captain_vice');
-    expect(lineupProblems(specTeam, 1, 1)).toContain('captain_vice');
-    expect(lineupProblems(specTeam, 1, 99)).toContain('captain_vice');
+  it('reports missing athletes and a missing captain', () => {
+    expect(lineupProblems(specTeam.slice(0, 5), 1)).toContain('incomplete');
+    expect(lineupProblems(specTeam, null)).toContain('captain');
+    expect(lineupProblems(specTeam, 99)).toContain('captain');
   });
 });
 
@@ -50,11 +49,10 @@ describe('transfers', () => {
     expect(countTransfers(null, [1, 2, 3, 4, 5, 6])).toBe(0);
   });
 
-  it('allows only the free transfers, unless the joker is used', () => {
-    expect(tooManyTransfers(1, 1, false)).toBe(false);
-    expect(tooManyTransfers(1, 2, false)).toBe(true);
-    expect(tooManyTransfers(2, 3, true)).toBe(false);
-    expect(tooManyTransfers(null, 6, false)).toBe(false);
+  it('allows only the free transfer (no joker), unlimited before the first round', () => {
+    expect(tooManyTransfers(1, 1)).toBe(false);
+    expect(tooManyTransfers(1, 2)).toBe(true);
+    expect(tooManyTransfers(null, 6)).toBe(false);
   });
 });
 

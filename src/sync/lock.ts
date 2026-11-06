@@ -1,6 +1,7 @@
 import { romeToIso } from '@/lib/rome-time';
 
-export const LOCK_MINUTES_BEFORE_FIRST_RACE = 30;
+/** 1 hour (decided by Luca on 06/11/2026; it was 30 minutes). */
+export const LOCK_MINUTES_BEFORE_FIRST_RACE = 60;
 /** Start assumed when FIS has not published it yet (SPEC 3.6): 10:00 Italian time. */
 export const ESTIMATED_START = '10:00';
 
@@ -11,7 +12,7 @@ export interface LockRace {
 }
 
 /**
- * Lock time of a round: 30 minutes before its first race. Races without a known
+ * Lock time of a round: 1 hour before its first race. Races without a known
  * start time count as starting at 10:00 Italian time. Null when every race is cancelled.
  */
 export function roundLockAt(races: LockRace[]): string | null {

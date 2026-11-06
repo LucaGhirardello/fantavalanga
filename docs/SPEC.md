@@ -50,8 +50,9 @@ Listino automatico (deciso da Luca il 24/10/2026):
 - Gare individuali dei Mondiali: valgono con la stessa scala.
 
 ### 3.4 Capitano
-- Ogni settimana di gara: capitano (tutti i suoi punti ×2, compresi bonus e malus) e vicecapitano (prende il ×2 se il capitano non parte in nessuna gara della settimana).
-- Capitano e vice si cambiano gratis ogni settimana; se non scelti resta la scelta precedente.
+- Ogni settimana di gara: capitano (tutti i suoi punti ×2, compresi bonus e malus). Se il capitano non parte in nessuna gara della settimana, quella settimana nessun ×2.
+- Niente vicecapitano (deciso da Luca il 06/11/2026; prima il vice prendeva il ×2 se il capitano non partiva).
+- Il capitano si cambia gratis ogni settimana; se non scelto resta quello della settimana precedente.
 
 ### 3.5 Bonus e malus
 Automatici (dai risultati ufficiali):
@@ -100,24 +101,23 @@ Chiarimenti confermati da Luca (24/10/2026):
 
 ### 3.6 Mercato e scadenze
 - Settimana di gara: lunedì–domenica; tutte le gare della settimana formano una "giornata".
-- Formazione, capitano e vice si bloccano 30 minuti prima della prima gara della settimana e si sbloccano dopo l'ultima.
-- 1 cambio gratuito a settimana, accumulabile fino a 2. Non esistono cambi extra a pagamento: finiti i cambi gratuiti, si può cambiare di più solo con il jolly (deciso da Luca il 25/10/2026; prima era −10 punti per cambio extra).
-- Jolly: una volta a stagione si rifà tutta la squadra. Usarlo azzera i cambi gratuiti accumulati: la settimana dopo si riparte da 1.
+- Formazione e capitano si bloccano 1 ora prima della prima gara della settimana e si sbloccano dopo l'ultima (deciso da Luca il 06/11/2026; prima 30 minuti).
+- 1 cambio gratuito a settimana, che non si accumula: se non si usa, si perde. Niente cambi extra a pagamento e niente jolly (deciso da Luca il 06/11/2026; prima: accumulabile fino a 2, jolly una volta a stagione). Quindi, dalla seconda giornata della propria squadra, al massimo 1 cambio a settimana.
 - Prima della propria prima giornata (anche per chi entra a stagione iniziata): cambi illimitati.
 - Un cambio è valido solo se la squadra resta entro 100 crediti e con 3 uomini + 3 donne.
 
 Dettagli confermati da Luca (25/10/2026):
-- Orario di blocco: 30 minuti prima della prima gara della settimana; se l'orario di partenza non è ancora noto si stima una partenza alle 10:00 italiane (blocco alle 9:30), poi sostituita dall'orario FIS.
+- Orario di blocco: 1 ora prima della prima gara della settimana; se l'orario di partenza non è ancora noto si stima una partenza alle 10:00 italiane (blocco alle 9:00), poi sostituita dall'orario FIS.
 - Sblocco: a mezzanotte (ora italiana) dopo il giorno dell'ultima gara della settimana.
 - Cambi: si contano gli atleti presenti nella nuova formazione che non c'erano nella giornata precedente; se uno torna indietro sulle proprie scelte prima del blocco, il cambio non conta.
 - La prima giornata di una squadra è quella del suo primo salvataggio; una squadra che non ha ancora giocato può modificare la formazione anche mentre è in corso una giornata.
-- Se capitano e vice non vengono cambiati, valgono quelli della giornata precedente.
+- Se il capitano non viene cambiato, vale quello della giornata precedente.
 
 ### 3.7 Entrare a stagione iniziata
 Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza penalità.
 - La squadra parte dalla prima giornata non ancora bloccata.
 - Listino, prezzi e budget uguali per tutti, fissati a inizio stagione.
-- Fino al blocco della sua prima giornata la squadra ha cambi illimitati; poi regole normali, jolly ancora disponibile.
+- Fino al blocco della sua prima giornata la squadra ha cambi illimitati; poi regole normali (1 cambio a settimana).
 - Classifica generale: contano i punti fatti (chi entra tardi parte indietro).
 - Classifica di giornata e classifica del mese: tutti alla pari.
 - Leghe private: chi crea la lega sceglie la giornata di partenza (default: la giornata corrente); la classifica della lega somma solo i punti da quella giornata. Si può entrare in una lega in qualsiasi momento.
@@ -166,7 +166,7 @@ Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del Fanta
 1. Accesso (email + magic link) e scelta nome squadra.
 2. Regolamento in breve (onboarding).
 3. Crea squadra: listino con filtri (uomini/donne, disciplina, prezzo, nazione), barra del budget, controllo 3+3.
-4. La mia squadra: atleti, capitano/vice, cambi disponibili, conto alla rovescia al blocco.
+4. La mia squadra: atleti, capitano, cambi disponibili, conto alla rovescia al blocco.
 5. Calendario e risultati: gare della settimana, dettaglio gara con punti per atleta e bonus.
 6. Classifiche: generale, di giornata e del mese.
 7. Leghe: crea (con giornata di partenza), entra con codice in qualsiasi momento, classifica della lega, condivisione del codice (WhatsApp).

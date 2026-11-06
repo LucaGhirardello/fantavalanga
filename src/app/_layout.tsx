@@ -36,6 +36,7 @@ export default function RootLayout() {
             <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
             <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
             <Stack.Screen name="menu" options={{ title: strings.header.menu, presentation: 'modal' }} />
+            <Stack.Screen name="prova" options={{ title: strings.tryout.title }} />
             <Stack.Screen name="intro" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
             <Stack.Screen name="account" options={{ title: strings.account.title }} />
             <Stack.Screen name="points" options={{ title: strings.points.title }} />

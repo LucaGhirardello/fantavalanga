@@ -26,7 +26,6 @@ export interface PointsMember {
 export interface PointsTeamRound {
   round_id: number;
   captain_id: number | null;
-  vice_id: number | null;
   points: number;
 }
 
@@ -42,7 +41,7 @@ export interface PointsScore {
 export interface AthleteRoundView {
   athleteId: number;
   name: string;
-  role: 'captain' | 'vice' | null;
+  role: 'captain' | null;
   doubled: boolean;
   /** Points before the captain multiplier (DOUBLE included). */
   points: number;
@@ -99,7 +98,6 @@ export function buildRounds(input: PointsInput): RoundView[] {
       const team = scoreTeamRound({
         athleteIds: lineup.map((m) => String(m.athlete_id)),
         captainId: tr.captain_id === null ? null : String(tr.captain_id),
-        viceId: tr.vice_id === null ? null : String(tr.vice_id),
         weekScores: weeks,
       });
 
@@ -109,7 +107,7 @@ export function buildRounds(input: PointsInput): RoundView[] {
         return {
           athleteId: m.athlete_id,
           name: m.name,
-          role: m.athlete_id === tr.captain_id ? 'captain' : m.athlete_id === tr.vice_id ? 'vice' : null,
+          role: m.athlete_id === tr.captain_id ? 'captain' : null,
           doubled: scored.multiplier > 1,
           points: scored.points,
           total: scored.total,

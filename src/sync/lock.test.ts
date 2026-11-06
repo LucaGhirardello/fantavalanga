@@ -22,13 +22,13 @@ describe('Italian time', () => {
 });
 
 describe('roundLockAt', () => {
-  it('locks 30 minutes before the first race', () => {
+  it('locks 1 hour before the first race', () => {
     expect(
       roundLockAt([
         { race_date: '2027-03-13', start_time: '2027-03-13T09:30:00Z', status: 'scheduled' },
         { race_date: '2027-03-12', start_time: '2027-03-12T10:00:00Z', status: 'scheduled' },
       ]),
-    ).toBe('2027-03-12T09:30:00.000Z');
+    ).toBe('2027-03-12T09:00:00.000Z');
   });
   it('estimates 10:00 Italian time when the start is unknown, ignoring cancelled races', () => {
     expect(
@@ -37,7 +37,7 @@ describe('roundLockAt', () => {
         { race_date: '2027-03-12', start_time: null, status: 'scheduled' },
         { race_date: '2027-03-13', start_time: '2027-03-13T08:00:00Z', status: 'scheduled' },
       ]),
-    ).toBe('2027-03-12T08:30:00.000Z');
+    ).toBe('2027-03-12T08:00:00.000Z');
     expect(roundLockAt([{ race_date: '2027-03-12', start_time: null, status: 'cancelled' }])).toBeNull();
   });
 });

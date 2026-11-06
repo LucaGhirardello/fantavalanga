@@ -30,15 +30,14 @@ describe('scoreTeamRound', () => {
   ]);
   const weekScores = ['captain', 'vice', 'other'].map((id) => scoreAthleteWeek(id, scores));
 
-  it('doubles the vice-captain when the captain does not start', () => {
+  it('doubles nobody when the captain does not start (no vice-captain)', () => {
     const round = scoreTeamRound({
       athleteIds: ['captain', 'vice', 'other'],
       captainId: 'captain',
-      viceId: 'vice',
       weekScores,
     });
-    expect(round.doubledAthleteId).toBe('vice');
-    expect(round.total).toBe(45 * 2 + 26);
+    expect(round.doubledAthleteId).toBeNull();
+    expect(round.total).toBe(45 + 26);
   });
 
   it('doubles the captain, malus included, when the captain starts', () => {
@@ -46,7 +45,6 @@ describe('scoreTeamRound', () => {
     const round = scoreTeamRound({
       athleteIds: ['captain'],
       captainId: 'captain',
-      viceId: null,
       weekScores: [scoreAthleteWeek('captain', dnf)],
     });
     expect(round.doubledAthleteId).toBe('captain');

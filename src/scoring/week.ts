@@ -28,7 +28,6 @@ export function scoreAthleteWeek(athleteId: string, raceScores: AthleteRaceScore
 export interface TeamRoundInput {
   athleteIds: string[];
   captainId: string | null;
-  viceId: string | null;
   weekScores: AthleteWeekScore[];
 }
 
@@ -41,19 +40,20 @@ export interface TeamAthleteRoundScore {
 
 export interface TeamRoundScore {
   athletes: TeamAthleteRoundScore[];
-  /** Athlete whose points were doubled: the captain, or the vice if the captain did not start. */
+  /** Athlete whose points were doubled: the captain, if they started at least one race. */
   doubledAthleteId: string | null;
   total: number;
 }
 
 /**
  * Team points for one round. The captain's points (bonus and malus included) are
- * doubled; if the captain started no race this week, the vice-captain's are.
+ * doubled. There is no vice-captain (decided by Luca, 06/11/2026): if the captain
+ * started no race this week, nobody is doubled.
  */
 export function scoreTeamRound(input: TeamRoundInput): TeamRoundScore {
   const byAthlete = new Map(input.weekScores.map((w) => [w.athleteId, w]));
   const captainStarted = input.captainId !== null && byAthlete.get(input.captainId)?.started === true;
-  const doubledAthleteId = captainStarted ? input.captainId : input.viceId;
+  const doubledAthleteId = captainStarted ? input.captainId : null;
 
   const athletes = input.athleteIds.map((athleteId) => {
     const points = byAthlete.get(athleteId)?.total ?? 0;

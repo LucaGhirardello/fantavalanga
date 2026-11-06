@@ -4,7 +4,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { strings } from '@/constants/strings';
@@ -142,9 +141,9 @@ function TeamEditor() {
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
   const lineup = draft.athleteIds.map((id) => byId.get(id)).filter((a): a is ListedAthlete => a !== undefined);
   const summary = summarizeLineup(lineup);
-  const problems = lineupProblems(lineup, draft.captainId, draft.viceId);
+  const problems = lineupProblems(lineup, draft.captainId);
   const complete = !problems.includes('incomplete') && !problems.includes('three_and_three') && !problems.includes('over_budget');
-  const captainsOk = !problems.includes('captain_vice');
+  const captainsOk = !problems.includes('captain');
 
   // Step 1 athletes, 2 captain, 3 summary. A complete saved team opens on the summary.
   const [step, setStep] = useState<number | null>(null);
@@ -155,8 +154,7 @@ function TeamEditor() {
   const editable = state.editable === true;
   const firstRound = state.previous_lineup === null || state.previous_lineup === undefined;
   const used = countTransfers(state.previous_lineup ?? null, draft.athleteIds);
-  const overTransfers = tooManyTransfers(state.free_transfers ?? null, used, draft.useJoker);
-  const jokerAvailable = !firstRound && (!state.team.joker_used || state.joker_this_round);
+  const overTransfers = tooManyTransfers(state.free_transfers ?? null, used);
   const b = strings.team.builder;
 
   const slots = (gender: 'M' | 'F') => {
@@ -170,7 +168,7 @@ function TeamEditor() {
           editable={editable}
           onSelect={() => router.push({ pathname: '/pick', params: { gender } })}
           onRemove={team.remove}
-          badge={athlete ? (draft.captainId === athlete.id ? b.captainBadge : draft.viceId === athlete.id ? b.viceBadge : null) : null}
+          badge={athlete && draft.captainId === athlete.id ? b.captainBadge : null}
         />
       </View>
     ));
@@ -269,10 +267,8 @@ function TeamEditor() {
                   <CaptainRow
                     athlete={a}
                     captain={draft.captainId === a.id}
-                    vice={draft.viceId === a.id}
                     editable={editable}
                     onCaptain={() => team.setCaptain(a.id)}
-                    onVice={() => team.setVice(a.id)}
                   />
                 </View>
               ))}
@@ -297,28 +293,16 @@ function TeamEditor() {
                     editable={false}
                     onSelect={() => {}}
                     onRemove={() => {}}
-                    badge={draft.captainId === a.id ? b.captainBadge : draft.viceId === a.id ? b.viceBadge : null}
+                    badge={draft.captainId === a.id ? b.captainBadge : null}
                   />
                 </View>
               ))}
             </SlotGroup>
 
             <ThemedText type="small" themeColor="textSecondary">
-              {firstRound ? strings.team.firstRound : strings.team.transfers(state.free_transfers ?? 0, used)}
+              {firstRound ? strings.team.firstRound : strings.team.transfers(used)}
             </ThemedText>
             {overTransfers && <ThemedText style={{ color: theme.danger }}>{strings.team.noFreeTransfers}</ThemedText>}
-            {editable && !firstRound && (
-              <View style={styles.jokerRow}>
-                <Chip
-                  label={draft.useJoker ? '✓' : ' '}
-                  selected={draft.useJoker}
-                  onPress={() => jokerAvailable && team.setUseJoker(!draft.useJoker)}
-                />
-                <ThemedText type="small" style={styles.flex}>
-                  {jokerAvailable ? strings.team.joker : strings.team.jokerUsed}
-                </ThemedText>
-              </View>
-            )}
 
             {editable && (
               <View style={styles.block}>
@@ -469,11 +453,6 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     gap: Spacing.one,
     alignItems: 'center',
-  },
-  jokerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
   },
   flex: {
     flex: 1,

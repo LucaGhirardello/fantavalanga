@@ -20,7 +20,7 @@ export async function loadTeamPoints(teamId: number) {
       .from('team_members')
       .select('athlete_id, from_round, to_round, athletes(first_name, last_name)')
       .eq('team_id', teamId),
-    supabase.from('team_rounds').select('round_id, captain_id, vice_id, points').eq('team_id', teamId),
+    supabase.from('team_rounds').select('round_id, captain_id, points').eq('team_id', teamId),
     supabase.from('jury_bonus_types').select('code, label'),
   ]).then(([a, b, c, d, e]) => [
     must(a, 'read rounds'),

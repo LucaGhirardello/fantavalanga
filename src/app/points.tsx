@@ -107,7 +107,7 @@ function RoundCard({ round, open, onToggle, label }: RoundCardProps) {
 }
 
 function AthleteLines({ athlete, label }: { athlete: AthleteRoundView; label: (code: string) => string }) {
-  const role = athlete.role === 'captain' ? ` (${t.captain})` : athlete.role === 'vice' ? ` (${t.vice})` : '';
+  const role = athlete.role === 'captain' ? ` (${t.captain})` : '';
   return (
     <View style={styles.athlete}>
       <View style={styles.line}>

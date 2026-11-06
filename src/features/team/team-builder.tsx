@@ -49,7 +49,7 @@ interface SlotProps {
   editable: boolean;
   onSelect: () => void;
   onRemove: (id: number) => void;
-  /** "Capitano" / "Vice" badge. */
+  /** "Capitano" badge. */
   badge?: string | null;
 }
 
@@ -122,21 +122,17 @@ export function SlotGroup({ title, count, children }: { title: string; count: st
   );
 }
 
-/** Captain / vice choice for one athlete. */
+/** Captain choice for one athlete (no vice-captain since 06/11/2026). */
 export function CaptainRow({
   athlete,
   captain,
-  vice,
   editable,
   onCaptain,
-  onVice,
 }: {
   athlete: ListedAthlete;
   captain: boolean;
-  vice: boolean;
   editable: boolean;
   onCaptain: () => void;
-  onVice: () => void;
 }) {
   const theme = useTheme();
   const toggle = (label: string, on: boolean, onPress: () => void) => (
@@ -161,7 +157,6 @@ export function CaptainRow({
         {athlete.first_name} {athlete.last_name.toUpperCase()}
       </ThemedText>
       {toggle(strings.team.captain, captain, onCaptain)}
-      {toggle(strings.team.vice, vice, onVice)}
     </View>
   );
 }

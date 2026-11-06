@@ -67,10 +67,11 @@ begin
     i.franzoni, i.paris, i.hirscher, i.feller, i.goggia, i.dellamea, i.franzoni, i.goggia), 'three_and_three');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
     i.odermatt, i.braathen, i.franzoni, i.shiffrin, i.goggia, i.dellamea, i.odermatt, i.goggia), 'over_budget');
-  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.odermatt, i.goggia), 'captain_vice');
-  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.goggia, i.goggia), 'captain_vice');
+  -- Captain only (no vice-captain since 06/11/2026): it must be in the lineup.
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.odermatt), 'no_captain');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], null, null)',
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere), 'no_captain');
 end $$;
 
 -- 3. A valid lineup (82 credits); unlimited changes before the first round.
@@ -104,7 +105,7 @@ begin
     i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.franzoni, i.goggia), 'market_closed');
 end $$;
 
--- 5. Tuesday 17 Nov, round 3 open: 1 free transfer, the second costs 10 points.
+-- 5. Tuesday 17 Nov, round 3 open: 1 free transfer, no more.
 set local app.now = '2026-11-17 12:00+01';
 do $$
 declare
@@ -124,32 +125,25 @@ begin
   perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain changed for free');
 end $$;
 
--- 6. Tuesday 24 Nov, round 4: the unused transfer was saved (2 free); joker allows 3 changes.
+-- 6. Tuesday 24 Nov, round 4: the unused transfer is lost (still 1); no joker.
 set local app.now = '2026-11-24 12:00+01';
 do $$
 declare
   i t_ids := (select t from t_ids t);
   s jsonb := public.my_team_state();
 begin
-  perform pg_temp.check((s->>'free_transfers')::int = 2, 'free transfers saved up to 2');
+  perform pg_temp.check((s->>'free_transfers')::int = 1, 'free transfers are not saved up');
   perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain carried over');
-  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere, i.franzoni, i.vonn), 'no_free_transfers');
-  s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere], i.franzoni, i.vonn, true);
-  perform pg_temp.check((s->>'transfers_used')::int = 3, 'joker allows 3 changes');
-  perform pg_temp.check((s->'team'->>'joker_used')::boolean, 'joker marked as used');
-end $$;
-
--- 7. Tuesday 1 Dec, round 5: the joker reset the saved transfers (back to 1) and is gone.
-set local app.now = '2026-12-01 12:00+01';
-do $$
-declare
-  i t_ids := (select t from t_ids t);
-  s jsonb := public.my_team_state();
-begin
-  perform pg_temp.check((s->>'free_transfers')::int = 1, 'joker resets the free transfers');
-  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s, true)',
-    i.franzoni, i.paris, i.hirscher, i.goggia, i.brignone, i.zenere, i.franzoni, i.goggia), 'joker_used');
+  perform pg_temp.check(s->>'vice_id' is null, 'no vice-captain');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
+    i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere, i.franzoni), 'no_free_transfers');
+  -- The old joker flag is ignored: still at most 1 change.
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null, true)',
+    i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere, i.franzoni), 'no_free_transfers');
+  -- A vice sent by an old app is not stored.
+  s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
+  perform pg_temp.check((s->>'transfers_used')::int = 1, 'one change allowed');
+  perform pg_temp.check(s->>'vice_id' is null and not (s->>'joker_this_round')::boolean, 'vice and joker not stored');
 end $$;
 
 select 'ALL TEAM RULE TESTS PASSED' as result;

@@ -25,7 +25,6 @@ import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/tea
 import { BudgetBar } from '@/features/team/team-summary';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { formatDateTime, formatDay, timeLeft } from '@/lib/format';
 
 export default function TeamScreen() {
   const { session } = useAuth();
@@ -198,29 +197,8 @@ function TeamEditor() {
           </View>
         </View>
 
-        {round ? (
-          <View style={[styles.roundBox, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }]}>
-            <ThemedText type="smallBold">
-              {strings.team.round(round.number, formatDay(round.start_date), formatDay(round.end_date))}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {editable
-                ? strings.team.locksAt(formatDateTime(round.lock_at))
-                : strings.team.lockedUntil(state.unlock_at ? formatDateTime(state.unlock_at) : '')}
-            </ThemedText>
-            {editable && <Countdown until={round.lock_at} />}
-            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/races')}>
-              {strings.calendar.link}
-            </ThemedText>
-          </View>
-        ) : (
-          <>
-            <ThemedText>{strings.team.seasonOver}</ThemedText>
-            <ThemedText type="small" themeColor="accent" onPress={() => router.push('/races')}>
-              {strings.calendar.link}
-            </ThemedText>
-          </>
-        )}
+        {/* Matchday details are in the rules and in the Races tab (decided by Luca, 06/11/2026). */}
+        {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
 
         {!editable && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
 
@@ -351,23 +329,6 @@ function TeamEditor() {
   );
 }
 
-/** "Mancano 2 giorni e 5 ore al blocco", updated every 30 seconds. */
-function Countdown({ until }: { until: string }) {
-  const theme = useTheme();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  const left = timeLeft(until, now);
-  if (!left) return null;
-  const soon = Date.parse(until) - now < 86_400_000;
-  return (
-    <ThemedText type="smallBold" style={soon ? { color: theme.danger } : undefined}>
-      {strings.team.timeLeft(left)}
-    </ThemedText>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {
@@ -431,12 +392,6 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  roundBox: {
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: Spacing.three,
-    gap: Spacing.one,
   },
   stepHead: {
     flexDirection: 'row',

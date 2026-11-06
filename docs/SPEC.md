@@ -177,7 +177,7 @@ Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del Fanta
 1. Accesso (email + magic link) e scelta nome squadra.
 2. Regolamento in breve (onboarding).
 3. Crea squadra: listino con filtri (uomini/donne, disciplina, prezzo, nazione), barra del budget, controllo 3+3.
-4. La mia squadra: atleti, capitano, cambi disponibili, conto alla rovescia al blocco.
+4. La mia squadra: atleti, capitano, cambi disponibili (niente riquadro con giornata, orario di blocco e conto alla rovescia: deciso da Luca il 06/11/2026, sono nel regolamento e nella scheda Gare).
 5. Calendario e risultati: gare della settimana, dettaglio gara con punti per atleta e bonus.
 6. Classifiche: generale, di giornata e del mese.
 7. Leghe: crea (con giornata di partenza), entra con codice in qualsiasi momento, classifica della lega, condivisione del codice (WhatsApp).

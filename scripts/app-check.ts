@@ -32,6 +32,12 @@ async function main() {
   const rounds = ((await check('calendar rounds', () =>
     db.from('rounds').select('id, number, start_date, end_date, lock_at').eq('season', season).order('number'),
   )) ?? []) as { id: number }[];
+  const upcoming = (await check('next lock times', () =>
+    db.from('rounds').select('number, lock_at').eq('season', season).gt('lock_at', new Date().toISOString()).order('number').limit(3),
+  )) as { number: number; lock_at: string }[] | null;
+  for (const r of upcoming ?? []) {
+    console.log(`      round ${r.number} locks ${new Date(r.lock_at).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })}`);
+  }
   await check('calendar races', () =>
     db
       .from('races')

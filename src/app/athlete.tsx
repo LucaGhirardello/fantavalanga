@@ -74,11 +74,7 @@ export default function AthleteScreen() {
           )}{' '}
           ({t.cropped})
         </ThemedText>
-      ) : (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-          {t.noPhoto}
-        </ThemedText>
-      )}
+      ) : null}
 
       <View style={styles.stats}>
         <Card style={styles.stat}>

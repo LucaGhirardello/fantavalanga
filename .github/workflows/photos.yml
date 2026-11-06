@@ -1,11 +1,12 @@
 # Athlete photos from Wikimedia Commons (scripts/sync-photos.ts): Wikidata (FIS
 # competitor ID P2772 → image P18), square thumbnail into Supabase Storage, with
-# author and license. Weekly, or by hand from the "Actions" tab ("Run workflow").
+# author and license. PAUSED (decided by Luca, 06/11/2026): only by hand from the
+# "Actions" tab ("Run workflow"). To resume the weekly run, add back:
+#   schedule:
+#     - cron: '23 4 * * 1'
 name: Athlete photos
 
 on:
-  schedule:
-    - cron: '23 4 * * 1'
   workflow_dispatch:
     inputs:
       force:

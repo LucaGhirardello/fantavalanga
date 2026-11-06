@@ -270,7 +270,6 @@ export const strings = {
     photo: (author: string) => `Foto: ${author}`,
     commons: 'Wikimedia Commons',
     cropped: 'ritagliata',
-    noPhoto: 'Nessuna foto libera su Wikimedia Commons per ora.',
     loadError: 'Impossibile caricare l’atleta. Riprova.',
   },
   calendar: {
@@ -667,7 +666,7 @@ export const strings = {
         manual: 'scelta dall’admin',
         none: 'tolta dall’admin: restano le iniziali',
       } as Record<string, string>,
-      noPhoto: 'Nessuna foto: si vedono le iniziali.',
+      noPhoto: 'Nessuna foto: si vede la bandiera della nazione.',
       removePhoto: 'Togli la foto',
       replaceLabel: 'Sostituisci con un file di Wikimedia Commons (link alla pagina del file o nome)',
       replacePlaceholder: 'https://commons.wikimedia.org/wiki/File:…',

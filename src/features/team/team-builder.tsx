@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import type { ListedAthlete } from '@/features/athletes/filter';
 import { useTheme } from '@/hooks/use-theme';
 import { photoUrl } from '@/lib/photos';
+import { FLAGS } from '@/constants/flags.generated';
 
 const t = strings.team.builder;
 
@@ -20,11 +21,21 @@ export function Avatar({ athlete, size = 40 }: { athlete: ListedAthlete; size?: 
   const theme = useTheme();
   const uri = photoUrl(athlete.photo_path);
   const frame = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.backgroundSelected, borderColor: theme.accent };
-  // Photo from Wikimedia Commons when there is one, otherwise the initials.
-  if (uri) {
+  // Photo from Wikimedia Commons when there is one (paused for now), otherwise the
+  // flag of the athlete's nation (decided by Luca, 06/11/2026), otherwise the initials.
+  const flag = FLAGS[athlete.nation];
+  if (uri || flag) {
     return (
-      <View style={[styles.avatar, frame, styles.photoFrame]}>
-        <Image source={{ uri }} style={{ width: size, height: size }} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
+      <View
+        style={[styles.avatar, frame, styles.photoFrame]}
+        accessibilityLabel={uri ? undefined : athlete.nation}>
+        <Image
+          source={uri ? { uri } : flag}
+          style={{ width: size, height: size }}
+          contentFit="cover"
+          transition={uri ? 150 : 0}
+          accessibilityIgnoresInvertColors
+        />
       </View>
     );
   }

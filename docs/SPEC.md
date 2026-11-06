@@ -147,7 +147,11 @@ Squadra da 100 crediti: Odermatt (35, capitano), Franzoni (17), outsider (6), Go
 | Zenere | Gigante 6° | 40 | 40 |
 | Totale | | | 598 |
 
-### 3.11 Foto degli atleti (deciso da Luca il 06/11/2026)
+### 3.11 Immagine degli atleti
+- Al posto delle iniziali, un pallino con la bandiera della nazione dell'atleta (deciso da Luca il 06/11/2026). Bandiere da flag-icons (licenza MIT), per codice nazione FIS; le iniziali restano solo per nazioni senza bandiera.
+- Niente avatar generati con IA: nessun servizio gratuito lo permette per uso commerciale con persone reali, e Luca non vuole servizi a pagamento (06/11/2026).
+
+#### Foto da Wikimedia Commons (pronte, in pausa per decisione di Luca del 06/11/2026: questione del consenso delle persone ritratte)
 - Solo da Wikimedia Commons, con licenza libera: per ogni atleta si cerca su Wikidata l'elemento con il suo codice FIS (proprietà P2772, che è l'ID atleta del sito FIS, es. Odermatt 190231) e la sua immagine (P18). Niente foto dal sito o dall'app FIS né da altre fonti.
 - Si salva una miniatura quadrata 256×256 (ritagliata) su Supabase Storage, con autore, licenza, link alla licenza e link alla pagina del file su Commons. I crediti si mostrano nella scheda dell'atleta ("Foto: autore · licenza · Wikimedia Commons (ritagliata)").
 - La foto sostituisce le iniziali; chi non ha foto mantiene le iniziali.

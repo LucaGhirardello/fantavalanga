@@ -280,6 +280,8 @@ export const strings = {
     round: (n: number, from: string, to: string) => `Giornata ${n} · ${from} – ${to}`,
     worlds: 'Mondiali',
     finals: 'Finali',
+    worldsBadge: 'MONDIALI',
+    finalsBadge: 'FINALI',
     cancelled: 'annullata',
     provisional: 'risultati provvisori',
     official: 'risultati ufficiali',

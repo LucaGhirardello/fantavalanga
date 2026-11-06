@@ -18,17 +18,22 @@ const FIS_TO_ISO = {
   USA: 'us', UZB: 'uz', VEN: 've',
 };
 
-const source = 'node_modules/flag-icons/flags/1x1';
-mkdirSync('assets/flags', { recursive: true });
+// Square flags (round avatars) and 4:3 flags (calendar rows).
+mkdirSync('assets/flags/wide', { recursive: true });
 const lines = [];
+const wide = [];
 for (const [fis, iso] of Object.entries(FIS_TO_ISO)) {
-  const file = `${source}/${iso}.svg`;
-  if (!existsSync(file)) {
+  const square = `node_modules/flag-icons/flags/1x1/${iso}.svg`;
+  const rect = `node_modules/flag-icons/flags/4x3/${iso}.svg`;
+  if (!existsSync(square) || !existsSync(rect)) {
     console.warn(`no flag for ${fis} (${iso})`);
     continue;
   }
-  copyFileSync(file, `assets/flags/${fis.toLowerCase()}.svg`);
-  lines.push(`  ${fis}: require('../../assets/flags/${fis.toLowerCase()}.svg'),`);
+  const name = fis.toLowerCase();
+  copyFileSync(square, `assets/flags/${name}.svg`);
+  copyFileSync(rect, `assets/flags/wide/${name}.svg`);
+  lines.push(`  ${fis}: require('../../assets/flags/${name}.svg'),`);
+  wide.push(`  ${fis}: require('../../assets/flags/wide/${name}.svg'),`);
 }
 copyFileSync('node_modules/flag-icons/LICENSE', 'assets/flags/LICENSE');
 writeFileSync(
@@ -38,6 +43,11 @@ writeFileSync(
 /* eslint-disable @typescript-eslint/no-require-imports */
 export const FLAGS: Record<string, number> = {
 ${lines.join('\n')}
+};
+
+/** 4:3 flags, for the calendar rows. */
+export const WIDE_FLAGS: Record<string, number> = {
+${wide.join('\n')}
 };
 `,
 );

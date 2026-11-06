@@ -11,6 +11,7 @@ export interface CalendarRace {
   race_date: string;
   start_time: string | null;
   location: string;
+  country: string;
   discipline: string;
   gender: string;
   status: string;
@@ -29,7 +30,7 @@ export async function loadCalendar() {
   const races: CalendarRace[] = must(
     await supabase
       .from('races')
-      .select('id, round_id, race_date, start_time, location, discipline, gender, status, results_official, is_world_champs, is_finals')
+      .select('id, round_id, race_date, start_time, location, country, discipline, gender, status, results_official, is_world_champs, is_finals')
       .in('round_id', rounds.map((r) => r.id))
       .order('race_date')
       .order('start_time', { nullsFirst: false }),

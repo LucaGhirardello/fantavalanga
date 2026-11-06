@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
-import { raceTitle } from '@/features/admin/race-label';
 import { loadCalendar, type CalendarRace } from '@/features/races/api';
 import { currentRoundIndex } from '@/features/races/race-detail';
+import { eventDates, groupEvents, type RaceEvent } from '@/features/races/events';
+import { WIDE_FLAGS } from '@/constants/flags.generated';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDay, formatWeekday } from '@/lib/format';
@@ -41,9 +42,11 @@ export default function CalendarScreen() {
       {!showPast && first > 0 && <Button label={t.showPast} variant="secondary" onPress={() => setShowPast(true)} />}
       {visible.map((round) => (
         <View key={round.id} style={styles.round}>
-          <ThemedText type="smallBold">{t.round(round.number, formatDay(round.start_date), formatDay(round.end_date))}</ThemedText>
-          {round.races.map((race) => (
-            <RaceLine key={race.id} race={race} />
+          <ThemedText type="smallBold" themeColor="textSecondary">
+            {t.round(round.number, formatDay(round.start_date), formatDay(round.end_date)).toUpperCase()}
+          </ThemedText>
+          {groupEvents(round.races).map((event) => (
+            <EventRow key={event.key} event={event} />
           ))}
         </View>
       ))}
@@ -51,25 +54,68 @@ export default function CalendarScreen() {
   );
 }
 
-function RaceLine({ race }: { race: CalendarRace }) {
+const GOLD = '#E8C66A';
+
+/** One venue, like a row of the FIS calendar: flag, dates, VENUE, its races. */
+function EventRow({ event }: { event: RaceEvent<CalendarRace> }) {
   const theme = useTheme();
+  const flag = WIDE_FLAGS[event.country];
+  const special = event.worlds ? theme.accent : event.finals ? GOLD : null;
+  return (
+    <View style={[styles.event, { borderColor: special ?? theme.backgroundSelected }]}>
+      <View style={[styles.flag, { backgroundColor: theme.backgroundSelected }]}>
+        {flag ? (
+          <Image source={flag} style={styles.flagImage} contentFit="cover" accessibilityLabel={event.country} />
+        ) : (
+          <ThemedText type="smallBold">{event.country}</ThemedText>
+        )}
+      </View>
+      <View style={[styles.eventBody, { backgroundColor: theme.backgroundElement }]}>
+        <View style={styles.eventHead}>
+          <ThemedText type="small" style={[styles.dates, { color: theme.highlight }]}>
+            {eventDates(event.from, event.to)}
+          </ThemedText>
+          {special && (
+            <ThemedText type="small" style={[styles.badge, { color: special }]}>
+              {event.worlds ? t.worldsBadge : t.finalsBadge}
+            </ThemedText>
+          )}
+        </View>
+        <ThemedText style={styles.venue} numberOfLines={1}>
+          {event.location.toUpperCase()}
+        </ThemedText>
+        {event.races.map((race) => (
+          <RaceLine key={race.id} race={race} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function RaceLine({ race }: { race: CalendarRace }) {
   const cancelled = race.status === 'cancelled';
+  const discipline = strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
   const details = [
+    `${discipline} ${race.gender}`,
     formatWeekday(race.race_date),
     race.start_time ? isoToRomeTime(race.start_time) : null,
-    race.is_world_champs ? t.worlds : null,
-    race.is_finals ? t.finals : null,
     cancelled ? t.cancelled : race.status === 'completed' ? (race.results_official ? t.official : t.provisional) : null,
   ].filter(Boolean);
   return (
-    <Card onPress={() => router.push({ pathname: '/race', params: { id: String(race.id) } })} style={cancelled && styles.cancelled}>
-      <ThemedText type="small" style={cancelled ? { textDecorationLine: 'line-through', color: theme.textSecondary } : undefined}>
-        {raceTitle(race)}
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.push({ pathname: '/race', params: { id: String(race.id) } })}
+      style={({ pressed }) => [styles.raceLine, pressed && styles.pressed]}>
+      <ThemedText
+        type="small"
+        themeColor={cancelled ? 'textSecondary' : 'text'}
+        style={[styles.flexText, cancelled && styles.strike]}>
         {details.join(' · ')}
       </ThemedText>
-    </Card>
+      <ThemedText type="small" themeColor="accent">
+        ›
+      </ThemedText>
+    </Pressable>
   );
 }
 
@@ -77,7 +123,63 @@ const styles = StyleSheet.create({
   round: {
     gap: Spacing.two,
   },
-  cancelled: {
-    opacity: 0.7,
+  event: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  flag: {
+    width: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Always 4:3, centred: tall rows (several races) do not stretch the flag.
+  flagImage: {
+    width: 76,
+    height: 57,
+  },
+  eventBody: {
+    flex: 1,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    gap: Spacing.half,
+  },
+  eventHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  dates: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: 800,
+    letterSpacing: 0.5,
+  },
+  badge: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: 800,
+    letterSpacing: 1,
+  },
+  venue: {
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: 800,
+    letterSpacing: 0.3,
+  },
+  raceLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingVertical: 2,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  flexText: {
+    flex: 1,
+  },
+  strike: {
+    textDecorationLine: 'line-through',
   },
 });

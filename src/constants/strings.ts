@@ -42,9 +42,6 @@ export const strings = {
         title: `Cosa sono i ${CURRENCY.many}?`,
         text: [
           `Sono la moneta di ${APP_NAME}: hai 100 ${CURRENCY.many} per comprare i tuoi 6 atleti.`,
-          `Ogni atleta costa da 5 a 35 ${CURRENCY.many}, in base ai suoi punti in Coppa del Mondo dell’anno scorso. Il prezzo resta fisso per tutta la stagione.`,
-          `Non puoi superare i 100 ${CURRENCY.many}, ma non devi per forza spenderli tutti. Se vendi un atleta, ti tornano i ${CURRENCY.many} che avevi speso.`,
-          'Fino al blocco della tua prima giornata puoi cambiare quanto vuoi; poi hai 1 cambio a settimana, che non si accumula.',
         ],
       },
       {

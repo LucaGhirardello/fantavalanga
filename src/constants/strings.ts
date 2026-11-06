@@ -48,7 +48,6 @@ export const strings = {
         title: 'Sfida i tuoi amici',
         text: [
           'Crea una lega o entra in quella dei tuoi amici con un codice, fino a 10 leghe.',
-          'Gareggia nella classifica generale, in quella di giornata e del mese, e porta la tua lega in cima alla Super Lega.',
         ],
       },
     ],

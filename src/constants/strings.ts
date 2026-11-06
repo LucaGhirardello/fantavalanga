@@ -34,7 +34,7 @@ export const strings = {
         title: 'Come creo la mia squadra?',
         text: [
           'Scegli 6 atleti: 3 uomini e 3 donne.',
-          'Ogni settimana nomini un capitano, che prende i punti doppi. Se in quella settimana non gareggia, niente punti doppi.',
+          'Ogni settimana nomini un capitano, che prende i punti doppi.',
           'Se i tuoi atleti vanno forte guadagni punti; se escono o vengono squalificati, ne perdi.',
         ],
       },
@@ -386,7 +386,7 @@ export const strings = {
       remove: 'Togli',
       captainTitle: 'Scegli il capitano',
       captainText:
-        'Il capitano prende i punti ×2, bonus e malus compresi. Se non gareggia in nessuna gara della settimana, quella settimana niente ×2.',
+        'Il capitano prende i punti ×2, bonus e malus compresi.',
       summaryTitle: 'Riepilogo',
       next: 'Avanti',
       back: 'Indietro',

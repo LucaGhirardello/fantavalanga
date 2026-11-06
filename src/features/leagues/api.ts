@@ -1,4 +1,5 @@
 import { strings } from '@/constants/strings';
+import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
 import { must } from '@/sync/recompute';
 
@@ -68,7 +69,7 @@ export async function leaveLeague(id: number) {
 }
 
 export async function lastRoundNumber(): Promise<number> {
-  const season = must(await supabase.rpc('current_season'), 'read season');
+  const season = await fetchCurrentSeason();
   const rounds = must(await supabase.from('rounds').select('number').eq('season', season), 'read rounds');
   return Math.max(...rounds.map((r) => r.number));
 }

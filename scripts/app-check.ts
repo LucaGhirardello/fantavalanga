@@ -24,7 +24,11 @@ async function check(name: string, run: () => PromiseLike<{ data: unknown; error
 }
 
 async function main() {
-  const season = (await check('current_season', () => db.rpc('current_season'))) as string;
+  // The app reads the season from the public rounds table (current_season() is server-only).
+  const latest = (await check('current season', () =>
+    db.from('rounds').select('season').order('season', { ascending: false }).limit(1),
+  )) as { season: string }[] | null;
+  const season = latest?.[0]?.season ?? '';
   const rounds = ((await check('calendar rounds', () =>
     db.from('rounds').select('id, number, start_date, end_date, lock_at').eq('season', season).order('number'),
   )) ?? []) as { id: number }[];

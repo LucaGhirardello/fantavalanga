@@ -1,4 +1,5 @@
 import type { Database } from '@/lib/database.types';
+import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
 import { must } from '@/sync/recompute';
 
@@ -9,7 +10,7 @@ export type StandingKind = 'general' | 'round' | 'month' | 'worlds';
 
 /** Played rounds and months of the current season (for the pickers). */
 export async function loadPeriods() {
-  const season = must(await supabase.rpc('current_season'), 'read season');
+  const season = await fetchCurrentSeason();
   const rounds = must(await supabase.from('rounds').select('id, number, end_date').eq('season', season), 'read rounds');
   const races = must(
     await supabase.from('races').select('round_id').eq('status', 'completed').in('round_id', rounds.map((r) => r.id)),

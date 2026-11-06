@@ -1,4 +1,5 @@
 import type { ScoreItem } from '@/scoring';
+import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
 import { must } from '@/sync/recompute';
 
@@ -20,7 +21,7 @@ export interface CalendarRace {
 
 /** All the rounds of the season with their races (public data). */
 export async function loadCalendar() {
-  const season = must(await supabase.rpc('current_season'), 'read season');
+  const season = await fetchCurrentSeason();
   const rounds = must(
     await supabase.from('rounds').select('id, number, start_date, end_date, lock_at').eq('season', season).order('number'),
     'read rounds',

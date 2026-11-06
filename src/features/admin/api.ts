@@ -2,6 +2,7 @@
 // game data, so the same calls fail for everyone else.
 
 import type { Database } from '@/lib/database.types';
+import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
 import type { CsvAthlete, CsvResultRow } from '@/sync/csv-results';
 import { roundLockAt } from '@/sync/lock';
@@ -63,7 +64,7 @@ export interface AdminAthlete {
 const fullName = (a: { first_name: string; last_name: string } | null) => (a ? `${a.first_name} ${a.last_name}` : '?');
 
 export async function currentSeason(): Promise<string> {
-  return must(await supabase.rpc('current_season'), 'read season');
+  return await fetchCurrentSeason();
 }
 
 export async function loadRaces(): Promise<AdminRace[]> {

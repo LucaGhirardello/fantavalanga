@@ -1,4 +1,5 @@
 import { strings } from '@/constants/strings';
+import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
 import type { ScoreItem } from '@/scoring';
 import { must } from '@/sync/recompute';
@@ -7,7 +8,7 @@ import { buildRounds, type PointsScore } from './breakdown';
 
 /** Loads everything the "my points" tab needs for one team (readable by its owner). */
 export async function loadTeamPoints(teamId: number) {
-  const season = must(await supabase.rpc('current_season'), 'read season');
+  const season = await fetchCurrentSeason();
   const [rounds, races, members, teamRounds, catalog] = await Promise.all([
     supabase.from('rounds').select('id, number').eq('season', season),
     supabase

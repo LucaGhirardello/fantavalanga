@@ -1,14 +1,18 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
 import { supabase } from '@/lib/supabase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,11 +21,14 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // a custom email template, which needs a custom SMTP service. Turn on after that.
 const EMAIL_CODE_ENABLED = false;
 
-const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+// After signing in: the app (with the intro the first time).
+const leave = () => router.replace('/');
 
 /**
- * Passwordless sign-in: Supabase emails a link (and, once a custom email
- * service lets us edit the template, a 6-digit code that also works in Expo Go).
+ * The first screen for anyone not signed in (as in FantaSanremo's app): Google or
+ * Apple when switched on in Supabase (web for now), or passwordless email: Supabase
+ * emails a link (and, once a custom email service lets us edit the template, a
+ * 6-digit code that also works in Expo Go).
  */
 export default function LoginScreen() {
   const theme = useTheme();
@@ -31,6 +38,21 @@ export default function LoginScreen() {
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [providers, setProviders] = useState<OAuthProvider[]>([]);
+
+  useEffect(() => {
+    // "Sign in with…" works in the browser for now; the phone app will need its own setup.
+    if (Platform.OS === 'web') enabledProviders().then(setProviders);
+  }, []);
+
+  async function withProvider(provider: OAuthProvider) {
+    setError(null);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
+    });
+    if (oauthError) setError(strings.login.oauthError);
+  }
 
   // Signing in through the email link (even in another browser tab) closes this screen.
   useEffect(() => {
@@ -69,12 +91,60 @@ export default function LoginScreen() {
     // On success the session effect above closes the screen.
   }
 
+  const quickLink = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, href: '/rules' | '/prices') => (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [styles.quick, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }, pressed && styles.pressed]}>
+      <Ionicons name={icon} size={22} color={theme.accent} />
+      <ThemedText type="small">{label}</ThemedText>
+    </Pressable>
+  );
+
+  const providerButton = (provider: OAuthProvider) => (
+    <Pressable
+      key={provider}
+      accessibilityRole="button"
+      onPress={() => void withProvider(provider)}
+      style={({ pressed }) => [styles.provider, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
+      <Ionicons name={provider === 'google' ? 'logo-google' : 'logo-apple'} size={20} color={theme.text} />
+      <ThemedText type="smallBold">{provider === 'google' ? strings.login.google : strings.login.apple}</ThemedText>
+    </Pressable>
+  );
+
   return (
     <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.fill}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <View style={styles.form}>
+        <View style={styles.brand}>
+          <Wordmark size={28} />
+          <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+            {strings.login.welcome}
+          </ThemedText>
+        </View>
+        <ThemedText type="subtitle" style={styles.center}>
+          {strings.login.title}
+        </ThemedText>
+        <View style={styles.quickRow}>
+          {quickLink('book-outline', strings.login.rules, '/rules')}
+          {quickLink('pricetags-outline', strings.login.prices, '/prices')}
+        </View>
         {step === 'email' ? (
           <>
-            <ThemedText>{strings.login.intro}</ThemedText>
+            {providers.map(providerButton)}
+            {providers.length > 0 && (
+              <View style={styles.orRow}>
+                <View style={[styles.orLine, { backgroundColor: theme.backgroundSelected }]} />
+                <ThemedText type="small" themeColor="textSecondary">
+                  {strings.login.or}
+                </ThemedText>
+                <View style={[styles.orLine, { backgroundColor: theme.backgroundSelected }]} />
+              </View>
+            )}
+            <ThemedText type="small" themeColor="textSecondary">
+              {strings.login.intro}
+            </ThemedText>
             <ThemedText type="smallBold">{strings.login.emailLabel}</ThemedText>
             <TextInput
               value={email}
@@ -127,6 +197,8 @@ export default function LoginScreen() {
         )}
         {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
       </View>
+      </ScrollView>
+      </SafeAreaView>
     </ThemedView>
   );
 }
@@ -134,8 +206,54 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  fill: {
+    flex: 1,
+  },
+  scroll: {
     alignItems: 'center',
     padding: Spacing.four,
+  },
+  brand: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingVertical: Spacing.four,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  quickRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  quick: {
+    flex: 1,
+    alignItems: 'center',
+    gap: Spacing.one,
+    paddingVertical: Spacing.three,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  provider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  orRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  orLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
   },
   form: {
     width: '100%',

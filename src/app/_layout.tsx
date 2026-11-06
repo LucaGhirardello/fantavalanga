@@ -31,7 +31,7 @@ export default function RootLayout() {
           <StatusBar style="light" />
           <Stack screenOptions={{ title: strings.appName }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
-            <Stack.Screen name="login" options={{ title: strings.login.title, presentation: 'modal' }} />
+            <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />
             <Stack.Screen name="pick" options={{ title: strings.team.pick.title, presentation: 'modal' }} />
             <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
             <Stack.Screen name="league" options={{ title: strings.leagues.league }} />

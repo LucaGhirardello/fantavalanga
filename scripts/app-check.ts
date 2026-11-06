@@ -36,7 +36,22 @@ async function main() {
     db.from('rounds').select('number, lock_at').eq('season', season).gt('lock_at', new Date().toISOString()).order('number').limit(3),
   )) as { number: number; lock_at: string }[] | null;
   for (const r of upcoming ?? []) {
-    console.log(`      round ${r.number} locks ${new Date(r.lock_at).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })}`);
+    const { data: first } = await db
+      .from('races')
+      .select('race_date, start_time, location, rounds!inner(number, season)')
+      .eq('rounds.number', r.number)
+      .eq('rounds.season', season)
+      .neq('status', 'cancelled')
+      .order('race_date')
+      .order('start_time', { nullsFirst: false })
+      .limit(1);
+    const race = first?.[0];
+    const start = race?.start_time
+      ? new Date(race.start_time).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })
+      : `${race?.race_date} (orario non ancora noto: 10:00)`;
+    console.log(
+      `      round ${r.number} locks ${new Date(r.lock_at).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })}; first race ${race?.location} ${start}`,
+    );
   }
   await check('calendar races', () =>
     db

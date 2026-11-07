@@ -107,4 +107,4 @@ Ondata 1 delle proposte del 7/11 (SPEC 5b), online entro metà gennaio (lega di 
 3. Presentazione e punti: A7+D6 presentazione pixel art e condivisione, B5 punti spiegati, A2 scheda atleta (import dati da FIS/Wikidata).
 4. Classifiche e leghe: D1, D4 (anteprima link, QR, ingresso automatico).
 5. Benvenuto e contorno: E1, E3, E4 (seggiovia, gatto delle nevi), E5.
-Serve prima: la cartella `assets/pixel/` (sprite dallo zip fantavalanga-pixel, la copia Luca nel repository). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo.
+Sprite pixel art in `assets/pixel/` (caricati il 7/11, vedi LEGGIMI.txt). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo.

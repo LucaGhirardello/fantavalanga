@@ -1,0 +1,13 @@
+FantaValanga - sprite pixel art (segnaposto, 7/11/2026)
+
+Ricavati dalla GIF di Luca (sciatore-originale.gif, 576x456, 8 fotogrammi da 120 ms, pixel da 6).
+- sciatore-<nazione>.png: striscia di 8 fotogrammi da 44x56 px, sfondo trasparente.
+  Nazioni: sui, ita, usa, nor, aut, fra; "originale" = giacca rossa della GIF.
+  La versione -capitano ha il casco d'oro.
+  Animazione: 8 fotogrammi in ~0,96 s, in loop. Ingrandire SOLO con fattori interi e
+  senza smussatura (CSS image-rendering: pixelated; in React Native/Expo
+  resizeMode e filtro "nearest").
+- bandiera-<nazione>.png: 2 fotogrammi da 16x14 px (sventola), ~0,6 s in loop.
+- casella-sfondo.png: 22x28 px, cielo e montagne per le caselle in alto.
+Altre nazioni: ricolorare i tre toni della giacca
+(220,60,50) (160,36,40) (250,120,90) con i colori della nazione.

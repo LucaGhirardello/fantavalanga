@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 06/11/2026, bandiere della nazione al posto delle iniziali; foto di Commons pronte ma in pausa.
+Aggiornato: 07/11/2026, calendario corretto (Courchevel, Val di Fassa); proposte del 7/11 pianificate (SPEC 5b), Ondata 1 da iniziare.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -101,4 +101,10 @@ Aggiornato: 06/11/2026, bandiere della nazione al posto delle iniziali; foto di 
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-Attenzione: le migrazioni delle foto (`20261107090000_athlete_photos.sql`, `20261107090100_athlete_photo_policies.sql`) sono nel repository ma in pausa: il prossimo "DB migrate" le applicherebbe (sono innocue: colonne vuote e spazio foto vuoto). Il workflow "Athlete photos" non parte più da solo ogni settimana (solo a mano) finché le foto sono in pausa. Luca prova sull'app online: pannello admin (anche "Assegna un bonus giuria"), scheda Punti con i dati veri di Sölden, calendario e risultati, classifiche, leghe (crearne una e aprire il link d'invito da un altro browser). Poi Fase 8, lega pilota: servizio email esterno (decisione in `docs/EMAIL.md`), import FIS davvero ogni ora (servizio esterno + token GitHub), prove con gli amici.
+Ondata 1 delle proposte del 7/11 (SPEC 5b), online entro metà gennaio (lega di prova dal 1/2/2027). Regole di gioco invariate (6/11). Ordine proposto:
+1. Base grafica e struttura: S1 tema iOS chiaro + S6 scuro automatico/forzato, S3 schede Squadra · Gare · Classifiche · Leghe · Profilo, S2 titoli grandi, S4 pannelli dal basso, S5 animazioni, S7 caricamenti con palla di neve, S8 accessibilità.
+2. Squadra: A1 scelta verticale con sciatori pixel e bandiere, A4 barra budget, A3 listino, A6 confronto, A5 "Fammi una squadra", B2 anello del blocco, A8 stemma di default.
+3. Presentazione e punti: A7+D6 presentazione pixel art e condivisione, B5 punti spiegati, A2 scheda atleta (import dati da FIS/Wikidata).
+4. Classifiche e leghe: D1, D4 (anteprima link, QR, ingresso automatico).
+5. Benvenuto e contorno: E1, E3, E4 (seggiovia, gatto delle nevi), E5.
+Serve prima: la cartella `assets/pixel/` (sprite dallo zip fantavalanga-pixel, la copia Luca nel repository). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo.

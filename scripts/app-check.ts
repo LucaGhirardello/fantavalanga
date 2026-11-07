@@ -77,6 +77,13 @@ async function main() {
   await check('athlete_standings', () => db.rpc('athlete_standings'));
   await check('jury bonus types', () => db.from('jury_bonus_types').select('code, label').eq('active', true));
   await check('athletes', () => db.from('athletes').select('id, last_name, price').eq('active', true).limit(5));
+  // Photos are paused (decided by Luca, 06/11/2026): no photo should be shown.
+  const photos = await db.from('athletes').select('id').not('photo_path', 'is', null).limit(1000);
+  if (photos.error?.code === '42703') console.log('OK    photos: columns not in the database (paused), every athlete shows the flag');
+  else if (photos.error) {
+    failures++;
+    console.log(`ERROR photos: ${photos.error.message}`);
+  } else console.log(`${photos.data.length === 0 ? 'OK   ' : 'WARN '} photos: ${photos.data.length} athletes with a photo`);
   console.log(failures === 0 ? 'ALL APP READS OK' : `${failures} FAILED`);
   if (failures > 0) process.exitCode = 1;
 }

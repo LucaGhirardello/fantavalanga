@@ -27,7 +27,7 @@ date,gender,location,country,discipline,world_champs,start_time_utc,finals
 2026-12-20,F,St. Moritz,SUI,GS,false,,false
 2026-12-20,M,Alta Badia,ITA,GS,false,,false
 2026-12-21,M,Alta Badia,ITA,SL,false,,false
-2026-12-22,F,Méribel o Courchevel (da definire),FRA,SL,false,,false
+2026-12-22,F,Courchevel,FRA,SL,false,,false
 2026-12-23,M,Madonna di Campiglio,ITA,SL,false,,false
 2026-12-28,F,Gosau,AUT,GS,false,,false
 2026-12-28,M,Bormio,ITA,DH,false,,false
@@ -37,9 +37,9 @@ date,gender,location,country,discipline,world_champs,start_time_utc,finals
 2027-01-03,M,Kranjska Gora,SLO,SL,false,,false
 2027-01-04,F,Flachau,AUT,GS,false,,false
 2027-01-05,F,Flachau,AUT,SL,false,,false
-2027-01-09,F,Da definire,TBD,DH,false,,false
+2027-01-09,F,Val di Fassa,ITA,DH,false,2027-01-09T10:30:00Z,false
 2027-01-09,M,Adelboden,SUI,GS,false,,false
-2027-01-10,F,Da definire,TBD,SG,false,,false
+2027-01-10,F,Val di Fassa,ITA,SG,false,2027-01-10T10:30:00Z,false
 2027-01-10,M,Adelboden,SUI,SL,false,,false
 2027-01-15,F,Cortina d'Ampezzo,ITA,DH,false,,false
 2027-01-15,M,Wengen,SUI,SG,false,,false

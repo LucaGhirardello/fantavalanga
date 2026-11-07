@@ -308,9 +308,9 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 | 5 | 2026-11-30 → 2026-12-06 | M DH Beaver Creek; M DH Beaver Creek; F GS Tremblant; M SG Beaver Creek; F GS Tremblant; M GS Beaver Creek |
 | 6 | 2026-12-07 → 2026-12-13 | F DH Beaver Creek; F DH Beaver Creek; M GS Val d'Isère; F SG Beaver Creek; M SL Val d'Isère |
 | 7 | 2026-12-14 → 2026-12-20 | F SG St. Moritz; M SG Val Gardena; F SG St. Moritz; M DH Val Gardena; F GS St. Moritz; M GS Alta Badia |
-| 8 | 2026-12-21 → 2026-12-27 | M SL Alta Badia; F SL Méribel o Courchevel (da definire); M SL Madonna di Campiglio |
+| 8 | 2026-12-21 → 2026-12-27 | M SL Alta Badia; F SL Courchevel; M SL Madonna di Campiglio |
 | 9 | 2026-12-28 → 2027-01-03 | F GS Gosau; M DH Bormio; F SL Gosau; M SG Bormio; M GS Kranjska Gora; M SL Kranjska Gora |
-| 10 | 2027-01-04 → 2027-01-10 | F GS Flachau; F SL Flachau; F DH Da definire; M GS Adelboden; F SG Da definire; M SL Adelboden |
+| 10 | 2027-01-04 → 2027-01-10 | F GS Flachau; F SL Flachau; F DH Val di Fassa; M GS Adelboden; F SG Val di Fassa; M SL Adelboden |
 | 11 | 2027-01-11 → 2027-01-17 | F DH Cortina d'Ampezzo; M SG Wengen; F DH Cortina d'Ampezzo; M DH Wengen; F SG Cortina d'Ampezzo; M SL Wengen |
 | 12 | 2027-01-18 → 2027-01-24 | F GS Kronplatz; M SG Kitzbühel; F GS Jasná; M DH Kitzbühel; F SL Jasná; M SL Kitzbühel |
 | 13 | 2027-01-25 → 2027-01-31 | M GS Schladming; M SL Schladming; F GS Kranjska Gora; F SL Kranjska Gora; M SL Chamonix |

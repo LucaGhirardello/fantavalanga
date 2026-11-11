@@ -15,13 +15,17 @@ const Light = {
   backgroundElement: '#FFFFFF',
   /** Separators, fills and the selected state. */
   backgroundSelected: '#E3E3E8',
-  /** The one brand color: buttons, links, the active tab. */
-  accent: '#0A6CDB',
+  /** The one brand color (night blue, provisional until the logo): buttons, links, the active tab. */
+  accent: '#0E2240',
   onAccent: '#FFFFFF',
   danger: '#D70015',
   success: '#1E8E3E',
   /** Credits and prices: the brand color, so there is only one. */
-  highlight: '#0A6CDB',
+  highlight: '#0E2240',
+  /** Ice blue, the brand's second tone (pixel budget bar, fills). */
+  ice: '#8FD3F4',
+  /** Lock ring under 24 hours. */
+  warning: '#C25E00',
   /** Translucent bars (header and tab bar) over the content. */
   bar: 'rgba(249, 249, 251, 0.82)',
   barBorder: 'rgba(0, 0, 0, 0.12)',
@@ -35,11 +39,14 @@ const Dark = {
   background: '#000000',
   backgroundElement: '#1C1C1E',
   backgroundSelected: '#38383A',
-  accent: '#4C9DFF',
-  onAccent: '#000000',
+  // Night blue would vanish on black: in dark mode the brand shows as ice blue.
+  accent: '#8FD3F4',
+  onAccent: '#0E2240',
   danger: '#FF6961',
   success: '#4CD964',
-  highlight: '#4C9DFF',
+  highlight: '#8FD3F4',
+  ice: '#8FD3F4',
+  warning: '#FF9F0A',
   bar: 'rgba(22, 22, 24, 0.8)',
   barBorder: 'rgba(255, 255, 255, 0.14)',
   shade: 'rgba(0, 0, 0, 0.6)',
@@ -108,6 +115,9 @@ export const Radius = {
 
 /** Smallest touch area (S8). */
 export const MinTouch = 44;
+
+/** Night blue of the pixel art outlines, the same in light and dark. */
+export const PixelInk = '#0E2240';
 
 /** Room the floating tab bar takes at the bottom of tab screens (bar + gap), without the safe area. */
 export const TabBarSpace = 84;

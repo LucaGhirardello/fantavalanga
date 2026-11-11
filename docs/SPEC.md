@@ -183,47 +183,62 @@ Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del Fanta
 7. Leghe: crea (con giornata di partenza), entra con codice in qualsiasi momento, classifica della lega, condivisione del codice (WhatsApp).
 8. Admin: tutto deve funzionare senza interventi manuali. Risultati e nuovi atleti arrivano in automatico dai dati ufficiali FIS (liste di partenza e classifiche), con il caricamento da tabella/CSV come riserva. L'admin può comunque: segnare DNF per infortunio, aggiungere/togliere bonus giuria, modificare il catalogo dei bonus giuria, correggere atleti/prezzi/calendario, ricalcolare i punti.
 
-## 5b. Esperienza e grafica (proposte scelte da Luca il 7/11/2026)
-Le regole di gioco restano quelle decise il 6/11 (solo capitano ×2, 1 cambio a settimana non accumulabile, niente jolly, blocco 1 ora prima). Dove queste proposte contraddicono scelte precedenti di grafica e struttura (tema scuro unico, schede in stile FantaSanremo, riquadro della giornata tolto, contatore crediti, bordi colorati di Mondiali/Finali), valgono queste del 7/11. Lega di prova dal 1/2/2027 (Mondiali di Crans-Montana): Ondata 1 online entro metà gennaio. Sprite pixel art in `assets/pixel/` (segnaposto; ingrandire solo a fattori interi, senza smussatura).
+## 5b. Esperienza e grafica (proposte scelte da Luca il 7/11/2026, dettagli dell'11/11)
+Le regole di gioco restano quelle decise il 6/11 (solo capitano ×2, 1 cambio a settimana non accumulabile, niente jolly, blocco 1 ora prima). Dove queste regole contraddicono scelte precedenti di grafica e struttura (tema scuro unico, schede in stile FantaSanremo, riquadro della giornata tolto, contatore crediti, bordi colorati di Mondiali/Finali), valgono queste. Lega di prova dal 1/2/2027 (Mondiali di Crans-Montana): Ondata 1 online entro metà gennaio.
 
-Ondata 1 (prima della lega di prova)
-- S1 Base grafica iOS: carattere di sistema, scala 34/22/17/15/13/12, fondo #F2F2F7 con schede bianche, griglia da 8, angoli 16–20; un solo colore del marchio; rosso solo per errori/malus, verde solo per punti guadagnati.
-- S2 Titoli grandi che si rimpiccioliscono nella barra traslucida scorrendo.
-- S3 Barra delle schede a capsula di vetro con pillola sulla scheda attiva, che si restringe scorrendo. Schede: Squadra, Gare, Classifiche, Leghe, Profilo (Punti dentro Squadra).
-- S4 Dettagli in pannelli dal basso (maniglia, metà/tutto schermo).
-- S5 Animazioni a molla (pulsanti al 97% al tocco, righe che scivolano); con "Riduci movimento" solo dissolvenze.
-- S6 Modalità scura automatica + scelta forzata dal Profilo.
-- S7 Niente rotelline: salvataggio ottimistico; caricamenti con animazione segnaposto (palla di neve che rotola), poi quella di Luca e Chiara.
-- S8 Accessibilità: Dynamic Type, tocchi ≥ 44 pt, contrasto, etichette per lettori di schermo.
-- A1 Scelta squadra verticale: lista completa sempre visibile; in alto 6 caselle (3 Donne, 3 Uomini) con lo sciatore pixel animato; scegliendo un atleta lo sciatore della prima casella libera del suo sesso scappa e compare la bandiera della nazione che sventola, con le iniziali; togliendolo torna lo sciatore.
-- A2 Scheda atleta in pannello: età e data di nascita, nazione, altezza, sci, debutto in CdM, vittorie, podi, miglior risultato, coppe e medaglie, prezzo, punti FantaValanga, risultati di stagione. Fonti pubbliche (FIS biografia/risultati, Wikidata) con un import; i dati mancanti non si mostrano.
-- A3 Listino: Uomini/Donne, filtri (Slalom, Gigante, SuperG, Discesa, Italiani, Fino a 10, In forma), ordinamento (popolarità, prezzo, punti, forma, punti per credito), ricerca tollerante agli errori, non prendibili attenuati con il motivo ("Ti mancano 4 crediti").
-- A4 Budget come sola barra di avanzamento senza numeri, rossa con tremolio se sfori; stile pixel.
-- A5 "Fammi una squadra": rulli tipo slot; stili Equilibrata / Tutta Italia / Azzardo; squadre pronte da copiare gestite dall'admin.
-- A6 Confronto tra due atleti affiancati, migliore evidenziato, "Prendi".
-- A7 + D6 Presentazione della squadra in pixel art al salvataggio (scena notturna, 6 sciatori nei cancelletti, capitano per ultimo con casco d'oro e C, nome scritto lettera per lettera, coriandoli di neve), "Condividi" (immagine per WhatsApp/storie) e "Fatto"; max 4 s, si salta con un tocco.
-- A8 Campo stemma con uno stemma di default (set divertente scelto da Luca); l'editor arriva dopo.
-- B2 Conto alla rovescia del blocco ad anello (normale >24 h, arancione <24 h, rosso nell'ultima ora), lucchetto al blocco, barra "Hai modifiche non salvate".
-- B5 Punti spiegati con etichette colorate (posizione, capitano ×2, bonus giuria, malus) con spiegazione e link alla fonte; "Provvisorio" per 48 ore.
-- D1 Classifiche: Generale/Giornata/Mese/Mondiali, podio animato, frecce di variazione, la tua riga evidenziata e fissata in basso, corona al re di giornata/mese.
-- D4 Inviti: anteprima del link (Open Graph) con nome lega e numero squadre, codice QR, ingresso automatico dalla registrazione via link.
-- E1 Benvenuto in 4 schermate animate con lo sciatore pixel, "Salta" sempre visibile, poi dritti alla scelta squadra.
-- E2 Accesso con Google (pronto, da attivare su Supabase); Apple solo con l'app iPhone; il link via email resta.
-- E3 Regolamento interattivo: domande con ricerca + simulatore "Prova i punti" con lo stesso modulo dei punteggi.
-- E4 Schermate vuote in pixel art con frase e pulsante. Nessuna lega: seggiovia a sei posti con un solo sciatore e l'addetto che sbraccia ("RIEMPITE!"); «Riempite le seggiole, c'è coda!» + "Crea una lega e porta in quota anche i tuoi amici." + "Crea una lega". Nessun punto: gatto delle nevi rosso (lampeggiante arancione, sbuffo dello scarico) che attraversa la pista da sinistra a destra, neve fresca davanti e battuta a righe dietro, pista perfetta qualche secondo e si ricomincia; «La neve è ancora fresca. Le prime tracce arriveranno con i punti della prima gara.» (prototipi nella pagina delle proposte, scheda E4).
-- E5 Pannello "Aggiungi alla schermata Home" dopo il primo salvataggio (solo iPhone/Safari), con manifest, icona e schermata d'avvio.
+**Pixel art.** Sprite in `assets/pixel/` (vedi `LEGGIMI.txt`; prototipi in `assets/pixel/riferimenti/prototipi-proposte.html`, da cui si riusano i disegni di A7 ed E4). Sono segnaposto finché Luca e Chiara non definiscono lo stile. Si ingrandiscono solo a fattori interi e senza smussatura. Font pixel: Press Start 2P. Con "Riduci movimento" si vede la scena ferma.
 
-Ondata 2 (prima dei Mondiali se c'è tempo, altrimenti subito dopo)
-- B4 "La tua giornata" a storie (totale, eroe, flop, bonus giuria, posizioni nelle leghe, Condividi).
-- B7 Scheda Gare: carte delle giornate tutte dello stesso colore con la bandierina, orari italiani, lista di partenza con i tuoi atleti, classifica con i loro punti; "Dove vederla" compilato dall'admin con pulsante alla diretta su RaiPlay (solo link).
-- C1 Modalità "Oggi": pettorale dalla lista di partenza e discesa stimata (circa 1 minuto a pettorale, sempre "circa"); niente live timing FIS; notifica facoltativa "Tra circa 5 minuti scende X", spenta di default.
-- C2 Punti quasi in diretta: import ogni 5 minuti nelle fasce di gara (pianificatore di Supabase), "X vince!", coriandoli per capitano vincitore o podio.
-- F1 Notifiche push: massimo 2 al giorno, interruttore per tipo, niente 23–8 tranne il promemoria del blocco, permesso chiesto dopo il salvataggio.
-- F5 Calendario .ics con blocchi (promemoria 1 ora prima) e gare in ora italiana.
-- F6 Animazione d'avvio sotto il secondo (segnaposto; la disegna Luca).
+### Ondata 1 (prima della lega di prova)
+Stile iPhone, per tutta l'app:
+- **S1 Base grafica iOS:** carattere di sistema, scala 34/22/17/15/13/12, fondo #F2F2F7 con schede bianche, griglia da 8, margini laterali 16, angoli 16–20. Un solo colore del marchio, provvisorio fino al logo: blu notte #0E2240 con ghiaccio #8FD3F4. Rosso solo per errori e malus, verde solo per punti guadagnati.
+- **S2 Titoli grandi** che scorrendo si rimpiccioliscono al centro di una barra traslucida.
+- **S3 Barra delle schede** a capsula di vetro sospesa (sfocatura) con pillola che scivola sulla scheda attiva; scorrendo si restringe alle sole icone. Schede: Squadra, Gare, Classifiche, Leghe, Profilo. I punti stanno in Squadra.
+- **S4 Dettagli in pannelli dal basso** (maniglia, metà o tutto schermo, si chiudono trascinando giù), fondo che si scurisce.
+- **S5 Animazioni a molla:** pulsanti e schede al 97% al tocco, righe che scivolano al nuovo posto. Con "Riduci movimento" solo dissolvenze.
+- **S6 Modalità scura automatica** più scelta chiaro/scuro/automatico nel Profilo.
+- **S7 Niente rotelline:** salvataggio ottimistico (si vede subito il risultato; se fallisce si torna indietro con un messaggio chiaro). Caricamenti senza sagome grigie, con un'animazione pixel segnaposto (palla di neve che rotola); quella vera la disegnano Luca e Chiara.
+- **S8 Accessibilità:** testo che segue la dimensione del telefono, tocchi ≥ 44 pt, contrasto in chiaro e scuro, etichette per i lettori di schermo.
 
-Con l'app iPhone nativa: F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il Re del mese, accesso con Apple.
-Scartate: B1, B3, C3, C4, D2, D3, D5, G1, G2, G3, G4. Rimandate: B6 trofei, editor stemma. Da confermare entro dicembre (non implementare): G5 Mondiali gara per gara.
+Scelta della squadra:
+- **A1 Scelta verticale con sciatori pixel:** lista completa degli atleti sempre visibile; in alto 6 caselle, 3 "DONNE" e 3 "UOMINI", ognuna con lo sciatore pixel animato (`sciatore-originale`). Aggiungendo un atleta lo sciatore della prima casella libera del suo sesso scappa via in circa 0,45 s e compaiono la bandiera della nazione che sventola e le iniziali. Togliendolo torna lo sciatore. Niente più cancelletto grande.
+- **A2 Scheda atleta** (pannello S4): età e data di nascita, nazione, altezza, marca di sci, debutto in Coppa del Mondo, vittorie, podi, miglior risultato, coppe di cristallo e medaglie, prezzo, punti FantaValanga, risultati della stagione gara per gara. Fonti pubbliche (FIS, Wikidata) caricate con un import; i dati mancanti non si mostrano.
+- **A3 Listino più veloce:** interruttore Uomini/Donne; filtri Slalom, Gigante, SuperG, Discesa, Italiani, Fino a 10, In forma; ordinamento per popolarità, prezzo, punti, forma, punti per credito; ricerca che perdona gli errori ("odermat" trova Odermatt); chi non si può prendere resta visibile ma attenuato, con il motivo ("Ti mancano 4 crediti").
+- **A4 Budget** come sola barra di avanzamento senza numeri, in stile pixel; rossa e tremante se sfori. Tema neve in seguito.
+- **A5 "Fammi una squadra":** le 6 caselle girano come rulli di una slot e si fermano una dopo l'altra; stili Equilibrata, Tutta Italia, Azzardo, sempre nel rispetto di budget e regole; squadre pronte da copiare gestite dall'admin.
+- **A6 Confronto tra due atleti** affiancati riga per riga (prezzo, punti, forma, gare rimaste, punti per credito), migliore evidenziato, "Prendi" sotto ciascuno.
+- **A7 + D6 Presentazione della squadra in pixel art al salvataggio:** notte in montagna con i fari e sei cancelletti; i 6 sciatori entrano uno alla volta con lo sprite della loro nazione, il capitano per ultimo con lo sprite `-capitano` e la "C"; nome della squadra lettera per lettera in Press Start 2P, coriandoli di neve; "CONDIVIDI" (immagine verticale per le storie o quadrata per WhatsApp, con logo e link, e menu di condivisione del telefono) e "FATTO". Al massimo circa 4 s, si salta con un tocco.
+- **A8 Stemma:** campo stemma nella squadra con uno stemma di default; set divertente (sci rotti, birra, bombardino…) deciso da Luca, intanto segnaposto. Niente editor per ora.
+
+Squadra, punti, classifiche:
+- **B2 Conto alla rovescia del blocco:** anello che si svuota con giorni, ore e minuti al centro e "Si chiude sab alle 9:30 · prima gara: …"; colore normale oltre 24 ore, arancione sotto le 24, rosso nell'ultima ora; al blocco un lucchetto si chiude; barra "Hai modifiche non salvate".
+- **B5 Punti spiegati** con etichette colorate (posizione, Capitano ×2, bonus della giuria, malus); toccandole si vedono spiegazione e link al risultato o al post; "Provvisorio" per 48 ore.
+- **D1 Classifiche animate:** Generale / Giornata / Mese / Mondiali, podio dei primi tre che sale, frecce verdi e rosse con la variazione, righe che scivolano, la tua riga evidenziata e fissata in basso, corona al re della giornata e del mese.
+- **D4 Inviti:** anteprima del link (Open Graph) con nome della lega e "N squadre · si parte dai Mondiali", codice QR nella lega, ingresso automatico per chi si registra dal link.
+
+Primo accesso e regole:
+- **E1 Benvenuto in 4 schermate animate** con lo sciatore pixel: "Scegli 6 sciatori: 3 uomini e 3 donne", "Hai 100 crediti", "Il capitano vale doppio", "E ci sono bonus pazzi". "Salta" sempre visibile; alla fine dritti alla scelta della squadra; si rivede dal Profilo.
+- **E2 Accesso con Google** (Supabase Auth) sopra il link via email, che resta. Apple solo con l'app iPhone.
+- **E3 Regolamento interattivo:** domande e risposte con ricerca, più il simulatore "Prova i punti" (atleta, risultato, bonus, capitano; calcolo passo per passo con lo stesso modulo dei punteggi).
+- **E4 Schermate vuote in pixel art.** Nessuna lega: seggiovia a sei posti che dondola con un solo sciatore e l'addetto con il giubbotto arancione che sbraccia, fumetto "RIEMPITE!"; «Riempite le seggiole, c'è coda!», "Crea una lega e porta in quota anche i tuoi amici.", pulsante "Crea una lega". Nessun punto: gatto delle nevi rosso (lampeggiante, fumo dello scarico) che attraversa la pista, neve fresca davanti e battuta a righe dietro, poi pista immacolata per qualche secondo e si ricomincia; "La neve è ancora fresca", "Le prime tracce arriveranno con i punti della prima gara."
+- **E5 "Aggiungi alla schermata Home":** dopo il primo salvataggio, solo su iPhone con Safari e solo a chi non l'ha già fatto, pannello con 3 passaggi animati. Serve il web app manifest con icona e schermata d'avvio (requisito per le notifiche su iPhone).
+
+### Ondata 2 (prima dei Mondiali se c'è tempo, altrimenti subito dopo)
+- **B4 "La tua giornata" a storie:** totale e posizione, eroe, flop (ironico), bonus giuria più pazzo, posizioni nelle leghe, "Condividi".
+- **B7 Scheda Gare:** carte delle giornate in fila orizzontale, tutte dello stesso colore, con la bandierina; orari italiani; prima della gara la lista di partenza con i tuoi atleti, dopo la classifica con i loro punti; "Dove vederla" compilato dall'admin con pulsante alla pagina della diretta su RaiPlay (solo link).
+- **C1 Modalità gara "Oggi"** in cima alla Squadra nei giorni di gara: orari delle manche, i tuoi atleti con il pettorale dalla lista di partenza e partenza stimata ("tra circa 12 minuti", circa 1 minuto a pettorale, sempre "circa"). Mai il live timing FIS (non c'è il permesso). Notifica facoltativa "Tra circa 5 minuti scende X", spenta di default, fuori dal limite delle notifiche.
+- **C2 Punti quasi in diretta:** import ogni 5 minuti nelle fasce di gara (valutare il pianificatore di Supabase), totale con cifre che ruotano, "X vince! +100, capitano ×2 = +200", coriandoli se il capitano vince o un tuo atleta va sul podio.
+- **F1 Notifiche push** (web push, es. OneSignal; su iPhone da iOS 16.4 con l'app sulla schermata Home): massimo 2 al giorno, interruttore per tipo, niente dalle 23 alle 8 tranne il promemoria del blocco, permesso chiesto dopo il salvataggio della squadra.
+- **F5 Calendario .ics** con blocchi (promemoria un'ora prima) e gare in ora italiana, aggiornato se cambiano gli orari.
+- **F6 Animazione d'avvio** sotto il secondo con il logo (segnaposto pixel; la definitiva la disegna Luca).
+
+### Con l'app iPhone nativa (non ora)
+F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il Re del mese (parte di F6), accesso con Apple (parte di E2).
+
+### Non fare
+Scartate: B1, B3, C3, C4, D2, D3, D5, G1, G2, G3, G4. Rimandate: B6 bacheca dei trofei, editor dello stemma. Da confermare entro dicembre, da non implementare: G5 "Mondiali gara per gara" (ogni gara dei Mondiali una mini-giornata, blocco 30 minuti prima, cambi illimitati tra una gara e l'altra).
+
+### Disegni in arrivo da Luca e Chiara
+Animazione di caricamento (S7), stile definitivo dello sciatore, barra del budget a tema neve (A4), stemmi di default (A8), animazione d'avvio con il logo (F6). Quando arrivano sostituiscono i segnaposto.
 
 ## 6. Fasi di sviluppo
 1. Setup: progetto Expo (TypeScript, Expo Router) in questa cartella, repository Git e GitHub, progetto Supabase collegato, `.env`.

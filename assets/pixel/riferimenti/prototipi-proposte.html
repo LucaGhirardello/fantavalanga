@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposte FantaValanga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: una colonna di schede proposta; testo a sinistra, telefono a destra; su telefono si impila. */
+:root{
+  --bg:#EEF3F8; --surface:#FFFFFF; --ink:#0E2240; --muted:#4A6280; --line:#D5E0EA;
+  --accent:#0E2240; --accent-ink:#FFFFFF; --ice:#8FD3F4; --ice-soft:#E3F2FB; --red:#D62839;
+  --ok:#1E8E4E; --ok-soft:#DDF3E5; --no:#B42335; --no-soft:#F9E1E4; --maybe:#9A6A00; --maybe-soft:#FBF0D3; --later:#3D5A80; --later-soft:#E2EAF4;
+  --display:'Outfit', system-ui, sans-serif;
+  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1424; --surface:#13203A; --ink:#EAF1F8; --muted:#A3B5CA; --line:#24375A;
+    --accent:#8FD3F4; --accent-ink:#0A1424; --ice:#8FD3F4; --ice-soft:#18304D; --red:#FF6B76;
+    --ok:#5AD08A; --ok-soft:#173A29; --no:#FF7A88; --no-soft:#3E1C25; --maybe:#F2C14E; --maybe-soft:#3A3016; --later:#9DB8E0; --later-soft:#1D2D48;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1424; --surface:#13203A; --ink:#EAF1F8; --muted:#A3B5CA; --line:#24375A;
+  --accent:#8FD3F4; --accent-ink:#0A1424; --ice:#8FD3F4; --ice-soft:#18304D; --red:#FF6B76;
+  --ok:#5AD08A; --ok-soft:#173A29; --no:#FF7A88; --no-soft:#3E1C25; --maybe:#F2C14E; --maybe-soft:#3A3016; --later:#9DB8E0; --later-soft:#1D2D48;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-0.01em}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px;border-radius:8px}
+
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:28px}
+header.top{display:flex;flex-direction:column;gap:14px}
+.brand{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em}
+.brand b{color:var(--red)}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.1}
+.lead{max-width:68ch;color:var(--muted);margin:0}
+.progress{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;position:sticky;top:8px;z-index:30;box-shadow:0 6px 20px rgba(14,34,64,.08)}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+.pnum{font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--ice-soft);overflow:hidden;display:flex}
+.bar span{display:block;height:100%;transition:width .4s ease}
+.counts{display:flex;flex-wrap:wrap;gap:6px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.save{font-size:13px;color:var(--muted)}
+.save.okk{color:var(--ok)}
+
+section.grp{display:flex;flex-direction:column;gap:18px}
+section.grp > h2{font-size:24px;font-weight:700;padding-top:8px}
+section.grp > p{margin:-8px 0 0;color:var(--muted);max-width:68ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px;align-items:start;scroll-margin-top:150px}
+.card.todo{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ct{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code{font-family:var(--display);font-weight:800;font-size:14px;background:var(--ink);color:var(--surface);border-radius:8px;padding:2px 8px}
+.st{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px}
+.st.si{background:var(--ok-soft);color:var(--ok)} .st.no{background:var(--no-soft);color:var(--no)}
+.st.forse{background:var(--maybe-soft);color:var(--maybe)} .st.dopo{background:var(--later-soft);color:var(--later)}
+.st.vuoto{background:var(--ice-soft);color:var(--ink)}
+.card h3{font-size:22px;font-weight:700;line-height:1.2}
+.card p{margin:0;max-width:62ch}
+.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:62ch}
+.lbl{font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.meta strong{color:var(--ink);font-weight:600}
+.choice{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:440px}
+.seg button{border:1.5px solid var(--line);background:transparent;border-radius:12px;min-height:44px;font-weight:600;cursor:pointer;position:relative;transition:transform .1s ease, background .2s ease}
+.seg button:active{transform:scale(.97)}
+.seg button.rec::after{content:"consigliato";position:absolute;left:50%;transform:translateX(-50%);bottom:-17px;font-size:10.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"][data-v="si"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button[aria-pressed="true"][data-v="no"]{background:var(--no);border-color:var(--no);color:#fff}
+.seg button[aria-pressed="true"][data-v="forse"]{background:var(--maybe);border-color:var(--maybe);color:#fff}
+.seg button[aria-pressed="true"][data-v="dopo"]{background:var(--later);border-color:var(--later);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0A1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0A1424}}
+.note{display:flex;flex-direction:column;gap:4px;margin-top:14px;max-width:440px}
+.note label{font-size:13px;color:var(--muted)}
+.note textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;resize:vertical}
+.cm{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font-size:13px;color:var(--muted);text-align:center;max-width:250px;margin:0}
+.replay{border:1px solid var(--line);background:transparent;border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}
+.ex{font-size:11px;color:var(--muted)}
+
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.sum h2{font-size:24px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.sumcol h4{margin:0 0 6px;font-size:15px}
+.sumcol p{margin:0;font-size:14px;color:var(--muted)}
+.copy{align-self:flex-start;border:none;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;min-height:44px}
+.foot{font-size:13px;color:var(--muted)}
+
+@media (max-width:760px){
+  .card{grid-template-columns:1fr;padding:18px}
+  .cm{order:-1}
+  .progress{position:static}
+}
+
+/* ============ KIT TELEFONO (illustrazioni in stile iOS) ============ */
+.ph{width:236px;height:484px;border-radius:42px;background:#101114;padding:7px;box-shadow:0 18px 40px rgba(14,34,64,.22), inset 0 0 0 1.5px #2a2c31;flex-shrink:0}
+.scr{position:relative;width:100%;height:100%;border-radius:35px;overflow:hidden;background:#F2F2F7;color:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:11.5px;line-height:1.3;color-scheme:light}
+.scr *{box-sizing:border-box}
+.di{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:72px;height:21px;border-radius:12px;background:#000;z-index:50}
+.sb{position:absolute;top:0;left:0;right:0;height:38px;display:flex;justify-content:space-between;align-items:center;padding:4px 22px 0 26px;font-weight:600;font-size:11px;z-index:40}
+.sb i{font-style:normal;letter-spacing:1px;font-size:9px}
+.sb.w{color:#fff}
+.pad{position:absolute;inset:38px 0 0 0;padding:6px 12px;display:flex;flex-direction:column;gap:8px}
+.lt{font-size:23px;font-weight:700;letter-spacing:-.4px;padding:2px 2px 0}
+.sh{font-size:10px;color:#6c6c70;text-transform:uppercase;letter-spacing:.3px;padding:4px 4px 0}
+.grpb{background:#fff;border-radius:12px;overflow:hidden}
+.r{display:flex;align-items:center;gap:8px;padding:7px 10px;min-height:38px;position:relative}
+.r+.r::before{content:"";position:absolute;top:0;left:44px;right:0;height:.5px;background:#d1d1d6}
+.av{width:26px;height:26px;border-radius:50%;background:#E3F2FB;color:#0E2240;font-weight:700;font-size:9.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nm{font-weight:600;font-size:11.5px}
+.sub{font-size:9.5px;color:#6c6c70}
+.grow{flex:1;min-width:0}
+.pr{font-weight:700;font-variant-numeric:tabular-nums}
+.pill{border-radius:99px;padding:2px 7px;font-size:9px;font-weight:700}
+.cap-c{width:16px;height:16px;border-radius:50%;background:#E8B023;color:#fff;font-weight:800;font-size:9px;display:flex;align-items:center;justify-content:center}
+.btnp{background:#0E2240;color:#fff;border-radius:12px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.tabbar{position:absolute;left:14px;right:14px;bottom:14px;height:44px;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 4px 16px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.8);display:flex;justify-content:space-around;align-items:center;z-index:30}
+.tabbar span{width:20px;height:20px;border-radius:6px;border:1.8px solid #8e8e93}
+.tabbar span.on{border-color:#0E2240;background:#0E2240}
+.homebar{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:84px;height:4px;border-radius:3px;background:#000;opacity:.85;z-index:60}
+.homebar.w{background:#fff}
+.flag{display:inline-block;width:12px;height:8px;border-radius:1.5px;vertical-align:middle;margin-right:3px}
+.f-sui{background:#D52B1E}.f-ita{background:linear-gradient(90deg,#009246 33%,#fff 33% 66%,#CE2B37 66%)}.f-usa{background:#1F3A93}.f-nor{background:#BA0C2F}.f-aut{background:linear-gradient(#ED2939 33%,#fff 33% 66%,#ED2939 66%)}.f-fra{background:linear-gradient(90deg,#0055A4 33%,#fff 33% 66%,#EF4135 66%)}
+.ok-t{color:#248A3D}.no-t{color:#D70015}
+.badge{position:absolute;top:44px;right:10px;background:rgba(14,34,64,.88);color:#fff;font-size:9px;font-weight:600;padding:3px 7px;border-radius:99px;z-index:45}
+
+/* Le animazioni girano solo quando il telefono è visibile, e non con "Riduci movimento" */
+.mock:not(.on) *,.mock:not(.on) *::before,.mock:not(.on) *::after{animation-play-state:paused !important}
+@media (prefers-reduced-motion: reduce){ .mock:not(.force) *,.mock:not(.force) *::before,.mock:not(.force) *::after{animation:none !important;transition:none !important} }
+</style>
+<style id="mockcss">
+/* S2 titolo grande */
+@keyframes s2scroll{0%,15%{transform:translateY(0)}45%,70%{transform:translateY(-70px)}100%{transform:translateY(0)}}
+@keyframes s2big{0%,15%{opacity:1;transform:scale(1)}40%,70%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+@keyframes s2small{0%,25%{opacity:0}45%,70%{opacity:1}90%,100%{opacity:0}}
+.s2 .content{animation:s2scroll 5s cubic-bezier(.4,0,.2,1) infinite}
+.s2 .big{transform-origin:left center;animation:s2big 5s ease infinite}
+.s2 .navsmall{position:absolute;top:38px;left:0;right:0;height:30px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;background:rgba(242,242,247,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:.5px solid #d1d1d6;z-index:35;animation:s2small 5s ease infinite;opacity:0}
+/* S3 barra di vetro */
+@keyframes s3scroll{0%{transform:translateY(0)}50%{transform:translateY(-120px)}100%{transform:translateY(0)}}
+@keyframes s3pill{0%,18%{left:8px}25%,43%{left:calc(25% + 4px)}50%,68%{left:calc(50% + 1px)}75%,93%{left:calc(75% - 2px)}100%{left:8px}}
+@keyframes s3shrink{0%,30%{left:14px;right:14px}45%,60%{left:52px;right:52px}75%,100%{left:14px;right:14px}}
+.s3 .feed{animation:s3scroll 7s ease-in-out infinite}
+.s3 .tabbar{animation:s3shrink 7s cubic-bezier(.3,1.3,.5,1) infinite}
+.s3 .pillx{position:absolute;top:6px;width:calc(25% - 10px);height:32px;border-radius:18px;background:rgba(14,34,64,.12);animation:s3pill 8s cubic-bezier(.3,1.4,.5,1) infinite}
+/* S4 pannello */
+@keyframes s4sheet{0%,20%{transform:translateY(100%)}32%,75%{transform:translateY(0)}87%,100%{transform:translateY(100%)}}
+@keyframes s4dim{0%,20%{opacity:0}32%,75%{opacity:1}87%,100%{opacity:0}}
+@keyframes s4tap{0%,12%{transform:scale(1)}16%{transform:scale(.96);background:#e5e5ea}22%,100%{transform:scale(1);background:#fff}}
+.s4 .sheet{position:absolute;left:0;right:0;bottom:0;height:62%;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:36;padding:8px 14px;animation:s4sheet 5.5s cubic-bezier(.32,1.15,.5,1) infinite;transform:translateY(100%)}
+.s4 .dim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:35;animation:s4dim 5.5s ease infinite;opacity:0}
+.s4 .tapme{animation:s4tap 5.5s ease infinite}
+.grab{width:34px;height:4px;border-radius:3px;background:#c7c7cc;margin:0 auto 8px}
+/* S5 molla */
+@keyframes s5press{0%,10%{transform:scale(1)}14%{transform:scale(.94)}20%{transform:scale(1.02)}26%,100%{transform:scale(1)}}
+@keyframes s5up{0%,35%{transform:translateY(0)}50%,85%{transform:translateY(-46px)}100%{transform:translateY(0)}}
+@keyframes s5down{0%,35%{transform:translateY(0)}50%,85%{transform:translateY(46px)}100%{transform:translateY(0)}}
+.s5 .press{animation:s5press 4.5s ease infinite}
+.s5 .up{animation:s5up 4.5s cubic-bezier(.34,1.5,.5,1) infinite;z-index:2;background:#fff}
+.s5 .down{animation:s5down 4.5s cubic-bezier(.34,1.5,.5,1) infinite}
+.s5 .rk{position:relative;height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#fff;border-radius:12px}
+/* S6 scuro */
+@keyframes s6fade{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+.s6 .dark{position:absolute;inset:0;animation:s6fade 6s ease infinite;opacity:0;z-index:39}
+/* S7 caricamento */
+@keyframes s7roll{0%{transform:translateX(-50px) rotate(0)}100%{transform:translateX(50px) rotate(360deg)}}
+@keyframes s7grow{0%{transform:scale(.6) translateX(-50px)}100%{transform:scale(1.15) translateX(50px)}}
+@keyframes s7show{0%,55%{opacity:0}62%,95%{opacity:1}100%{opacity:0}}
+@keyframes s7hide{0%,55%{opacity:1}62%,95%{opacity:0}100%{opacity:1}}
+.s7 .ball{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#d8ecf8);box-shadow:0 2px 6px rgba(14,34,64,.25);animation:s7roll 1.6s linear infinite}
+.s7 .loader{animation:s7hide 5s ease infinite}
+.s7 .loaded{position:absolute;inset:38px 0 0 0;padding:6px 12px;display:flex;flex-direction:column;gap:8px;animation:s7show 5s ease infinite;opacity:0}
+/* S8 testo grande */
+@keyframes s8txt{0%,25%{font-size:11.5px}50%,75%{font-size:16px}100%{font-size:11.5px}}
+.s8 .big{animation:s8txt 5s ease-in-out infinite}
+/* A1 cancelletto */
+@keyframes a1breath{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes a1snow{0%{transform:translateY(-20px)}100%{transform:translateY(190px)}}
+@keyframes a1go{0%{transform:translate(0,0) scale(1);opacity:1}35%{transform:translate(40px,30px) scale(.9) rotate(-8deg)}75%{transform:translate(55px,-150px) scale(.3);opacity:1}100%{transform:translate(55px,-150px) scale(.2);opacity:0}}
+@keyframes a1pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes a1in{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+.a1 .stage{position:relative;height:200px;border-radius:16px;overflow:hidden;background:linear-gradient(#7FB8E6,#CDE7F7 70%,#fff)}
+.a1 .skier{position:absolute;left:50%;bottom:22px;width:78px;margin-left:-39px}
+.a1 .skier .bd{animation:a1breath 3.5s ease-in-out infinite;transform-origin:bottom}
+.a1.going .skier{animation:a1go 1.1s cubic-bezier(.5,0,.6,1) forwards}
+.a1 .flake{position:absolute;top:0;width:3px;height:3px;border-radius:50%;background:#fff;animation:a1snow linear infinite}
+.a1 .slots{display:flex;gap:5px;justify-content:center}
+.a1 .slot{width:28px;height:28px;border-radius:50%;border:1.5px dashed #aeb7c2;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;color:#fff}
+.a1 .slot.full{border:none;animation:a1pop .35s ease}
+.a1 .who{animation:a1in .3s ease}
+.a1 .opt{flex:1;border-radius:10px;background:#fff;padding:5px 4px;text-align:center;font-size:9px;font-weight:600;border:1.5px solid transparent}
+.a1 .opt.sel{border-color:#0E2240}
+/* A2 scheda atleta */
+@keyframes a2open{0%,18%{clip-path:inset(56px 12px 340px 12px round 12px)}32%,82%{clip-path:inset(0 0 0 0 round 0)}95%,100%{clip-path:inset(56px 12px 340px 12px round 12px)}}
+.a2 .det{position:absolute;inset:0;background:#fff;z-index:36;animation:a2open 6.5s cubic-bezier(.32,1.1,.5,1) infinite;padding:52px 12px 10px;display:flex;flex-direction:column;gap:7px}
+.a2 .kv{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.a2 .kv div{background:#F2F2F7;border-radius:9px;padding:5px 7px}
+.a2 .kv b{display:block;font-size:11px}
+.a2 .kv span{font-size:8.5px;color:#6c6c70}
+/* A3 filtri */
+@keyframes a3type{0%,10%{width:0}40%,85%{width:46px}100%{width:0}}
+@keyframes a3res{0%,38%{opacity:.25}45%,85%{opacity:1}100%{opacity:.25}}
+.a3 .typed{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;animation:a3type 5s steps(7) infinite}
+.a3 .res{animation:a3res 5s ease infinite}
+.seg2{display:flex;background:#e3e3e8;border-radius:9px;padding:2px}
+.seg2 span{flex:1;text-align:center;padding:4px 0;font-weight:600;font-size:10.5px;border-radius:7px}
+.seg2 span.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:5px;overflow:hidden}
+.chips span{white-space:nowrap;background:#fff;border-radius:99px;padding:3px 8px;font-size:9.5px;font-weight:600}
+.chips span.on{background:#0E2240;color:#fff}
+/* A4 crediti */
+@keyframes a4roll{0%,20%{transform:translateY(0)}30%,100%{transform:translateY(-50%)}}
+@keyframes a4shake{0%,55%,75%,100%{transform:translateX(0)}59%{transform:translateX(-6px)}63%{transform:translateX(6px)}67%{transform:translateX(-4px)}71%{transform:translateX(3px)}}
+@keyframes a4warn{0%,55%{opacity:0;transform:translateY(-4px)}60%,92%{opacity:1;transform:none}100%{opacity:0}}
+.a4 .digits{display:inline-block;height:20px;overflow:hidden;vertical-align:bottom}
+.a4 .digits span{display:flex;flex-direction:column;animation:a4roll 4s cubic-bezier(.3,1.3,.5,1) infinite}
+.a4 .digits span i{font-style:normal;height:20px;line-height:20px}
+.a4 .cbar{animation:a4shake 4s ease infinite}
+.a4 .warn{animation:a4warn 4s ease infinite;opacity:0}
+/* A5 slot */
+@keyframes a5spin{0%{transform:translateY(0)}100%{transform:translateY(-75%)}}
+.a5 .reel{width:31px;height:42px;border-radius:10px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px #e5e5ea}
+.a5 .reel div{display:flex;flex-direction:column;animation:a5spin 3.6s cubic-bezier(.2,.7,.25,1) infinite}
+.a5 .reel i{font-style:normal;height:42px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;flex-shrink:0}
+/* A7 presentazione */
+@keyframes a7beam{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes a7in{0%,8%{opacity:0;transform:translateY(24px) scale(.8)}16%,88%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes a7type{0%,55%{width:0}75%,90%{width:120px}100%{width:0}}
+@keyframes a7conf{0%,60%{transform:translateY(-30px);opacity:0}62%{opacity:1}92%{transform:translateY(420px);opacity:1}100%{opacity:0}}
+.a7 .scr{background:#060B16;color:#fff}
+.a7 .beam{position:absolute;top:-40px;width:90px;height:360px;background:linear-gradient(rgba(143,211,244,.45),rgba(143,211,244,0));transform-origin:top center;animation:a7beam 4s ease-in-out infinite;filter:blur(6px)}
+.a7 .gate{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;animation:a7in 7s cubic-bezier(.3,1.4,.5,1) infinite}
+.a7 .tname{overflow:hidden;white-space:nowrap;font-weight:800;font-size:17px;width:0;animation:a7type 7s steps(14) infinite;margin:0 auto;font-family:'Outfit',sans-serif}
+.a7 .cf{position:absolute;top:0;width:5px;height:5px;border-radius:50%;background:#fff;animation:a7conf 7s linear infinite;opacity:0}
+/* A8 stemma */
+@keyframes a8c1{0%,30%{fill:#D62839}33%,63%{fill:#0E2240}66%,96%{fill:#1E8E4E}100%{fill:#D62839}}
+.a8 .sh1{animation:a8c1 6s steps(1) infinite}
+@keyframes a8i{0%,30%{opacity:1}33%,100%{opacity:0}}
+@keyframes a8i2{0%,30%{opacity:0}33%,63%{opacity:1}66%,100%{opacity:0}}
+@keyframes a8i3{0%,63%{opacity:0}66%,96%{opacity:1}100%{opacity:0}}
+.a8 .ic1{animation:a8i 6s steps(1) infinite}.a8 .ic2{animation:a8i2 6s steps(1) infinite;opacity:0}.a8 .ic3{animation:a8i3 6s steps(1) infinite;opacity:0}
+/* B1 pista */
+@keyframes b1glow{0%,100%{box-shadow:0 0 0 2px #E8B023,0 0 0 4px rgba(232,176,35,.2)}50%{box-shadow:0 0 0 2px #E8B023,0 0 0 8px rgba(232,176,35,.35)}}
+.b1 .tok{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;width:56px;text-align:center}
+.b1 .tok .av{width:32px;height:32px;font-size:10px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.b1 .tok.c .av{animation:b1glow 2s ease infinite}
+.b1 .tok.grey{opacity:.45}
+/* B2 anello */
+@keyframes b2ring{0%{stroke-dashoffset:0;stroke:#0E2240}60%{stroke:#FF9500}85%{stroke:#FF3B30}100%{stroke-dashoffset:276;stroke:#FF3B30}}
+@keyframes b2lock{0%,88%{transform:translateY(-4px)}94%,100%{transform:translateY(0)}}
+.b2 .ring{animation:b2ring 8s linear infinite}
+.b2 .shackle{animation:b2lock 8s ease infinite}
+/* B3 fascia */
+@keyframes b3fly{0%,25%{transform:translate(0,0)}45%,85%{transform:translate(0,92px)}100%{transform:translate(0,0)}}
+.b3 .fly{position:absolute;left:28px;top:10px;animation:b3fly 4.5s cubic-bezier(.5,-0.3,.4,1.4) infinite;z-index:3}
+/* B4 storie */
+@keyframes b4p1{0%{width:0}25%,100%{width:100%}}
+@keyframes b4p2{0%,25%{width:0}50%,100%{width:100%}}
+@keyframes b4p3{0%,50%{width:0}75%,100%{width:100%}}
+@keyframes b4p4{0%,75%{width:0}100%{width:100%}}
+@keyframes b4s1{0%,24%{opacity:1}25%,100%{opacity:0}}
+@keyframes b4s2{0%,24%{opacity:0}25%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes b4s3{0%,49%{opacity:0}50%,74%{opacity:1}75%,100%{opacity:0}}
+@keyframes b4s4{0%,74%{opacity:0}75%,100%{opacity:1}}
+.b4 .prog{position:absolute;top:40px;left:10px;right:10px;display:flex;gap:3px;z-index:41}
+.b4 .prog span{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.b4 .prog span i{display:block;height:100%;background:#fff;width:0}
+.b4 .prog span:nth-child(1) i{animation:b4p1 14s linear infinite}.b4 .prog span:nth-child(2) i{animation:b4p2 14s linear infinite}.b4 .prog span:nth-child(3) i{animation:b4p3 14s linear infinite}.b4 .prog span:nth-child(4) i{animation:b4p4 14s linear infinite}
+.b4 .story{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:30px 18px;opacity:0}
+.b4 .story:nth-of-type(1){background:linear-gradient(160deg,#0E2240,#2C5C99);animation:b4s1 14s steps(1) infinite}
+.b4 .story:nth-of-type(2){background:linear-gradient(160deg,#1E8E4E,#0E2240);animation:b4s2 14s steps(1) infinite}
+.b4 .story:nth-of-type(3){background:linear-gradient(160deg,#5B6474,#22262E);animation:b4s3 14s steps(1) infinite}
+.b4 .story:nth-of-type(4){background:linear-gradient(160deg,#D62839,#6C1420);animation:b4s4 14s steps(1) infinite}
+.b4 .big{font-family:'Outfit',sans-serif;font-weight:800;font-size:44px;line-height:1}
+/* B6 trofei */
+@keyframes b6drop{0%,15%{transform:translateY(-140px)}28%{transform:translateY(0)}34%{transform:translateY(-14px)}40%{transform:translateY(0)}44%{transform:translateY(-5px)}48%,85%{transform:translateY(0)}100%{transform:translateY(-140px)}}
+.b6 .drop{animation:b6drop 5s ease-in infinite}
+.b6 .tr{background:#fff;border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8.5px;font-weight:600;text-align:center}
+.b6 .tr.lk{opacity:.4}
+/* B7 gare */
+@keyframes b7slide{0%,25%{transform:translateX(0)}35%,60%{transform:translateX(-150px)}70%,100%{transform:translateX(0)}}
+.b7 .rail{display:flex;gap:8px;animation:b7slide 7s cubic-bezier(.3,1.2,.5,1) infinite}
+.b7 .day{width:142px;height:84px;border-radius:14px;flex-shrink:0;color:#fff;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
+/* C1 oggi */
+@keyframes c1pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.c1 .live{animation:c1pulse 1.4s ease infinite}
+/* C2 punti */
+@keyframes c2float{0%,20%{opacity:0;transform:translateY(0)}25%{opacity:1}55%{opacity:0;transform:translateY(-40px)}100%{opacity:0}}
+@keyframes c2toast{0%,18%{transform:translateY(-90px)}26%,70%{transform:translateY(0)}80%,100%{transform:translateY(-90px)}}
+@keyframes c2roll{0%,22%{transform:translateY(0)}32%,100%{transform:translateY(-50%)}}
+@keyframes c2conf{0%,24%{transform:translateY(-20px);opacity:0}26%{opacity:1}60%{transform:translateY(380px);opacity:1}62%,100%{opacity:0}}
+.c2 .toast{position:absolute;top:36px;left:8px;right:8px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:45;animation:c2toast 6s cubic-bezier(.3,1.3,.5,1) infinite}
+.c2 .plus{position:absolute;right:28px;top:118px;color:#248A3D;font-weight:800;font-size:16px;animation:c2float 6s ease infinite;opacity:0}
+.c2 .tot{display:inline-block;height:40px;overflow:hidden;vertical-align:bottom}
+.c2 .tot span{display:flex;flex-direction:column;animation:c2roll 6s cubic-bezier(.3,1.3,.5,1) infinite}
+.c2 .tot i{font-style:normal;height:40px;line-height:40px}
+.c2 .cf{position:absolute;top:0;width:5px;height:5px;border-radius:50%;background:#8FD3F4;animation:c2conf 6s linear infinite;opacity:0;z-index:44}
+/* C3 reazioni */
+@keyframes c3pop{0%,30%{transform:scale(1)}36%{transform:scale(1.35)}44%,100%{transform:scale(1)}}
+@keyframes c3n{0%,32%{transform:translateY(0)}38%,100%{transform:translateY(-50%)}}
+.c3 .re{display:flex;align-items:center;gap:3px;background:#F2F2F7;border-radius:99px;padding:4px 8px;font-weight:700;font-size:10px}
+.c3 .re.hit{animation:c3pop 3s ease infinite}
+.c3 .n{display:inline-block;height:13px;overflow:hidden;vertical-align:bottom}
+.c3 .n span{display:flex;flex-direction:column;animation:c3n 3s ease infinite}
+.c3 .n i{font-style:normal;height:13px;line-height:13px}
+/* D1 podio */
+@keyframes d1up{0%,10%{transform:scaleY(0)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.d1 .step{transform-origin:bottom;animation:d1up 6s cubic-bezier(.3,1.3,.5,1) infinite;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-weight:800;color:#fff}
+/* D2 chat */
+@keyframes d2in{0%,10%{opacity:0;transform:translateY(10px)}18%,90%{opacity:1;transform:none}100%{opacity:0}}
+.d2 .msg{max-width:78%;padding:6px 9px;border-radius:14px;font-size:10px;animation:d2in 8s ease infinite;opacity:0}
+/* D4 invito */
+@keyframes d4in{0%,12%{opacity:0;transform:translateY(14px) scale(.96)}22%,88%{opacity:1;transform:none}100%{opacity:0}}
+.d4 .bub{animation:d4in 6s cubic-bezier(.3,1.3,.5,1) infinite;opacity:0}
+/* D6 condivisione */
+@keyframes d6share{0%,40%{transform:translateY(100%)}50%,85%{transform:translateY(0)}95%,100%{transform:translateY(100%)}}
+.d6 .ss{position:absolute;left:0;right:0;bottom:0;height:150px;background:#F2F2F7;border-radius:20px 20px 0 0;z-index:42;padding:10px 12px;animation:d6share 6s cubic-bezier(.3,1.1,.5,1) infinite;transform:translateY(100%);box-shadow:0 -6px 20px rgba(0,0,0,.15)}
+/* E1 benvenuto */
+@keyframes e1slide{0%,20%{transform:translateX(0)}25%,45%{transform:translateX(-25%)}50%,70%{transform:translateX(-50%)}75%,95%{transform:translateX(-75%)}100%{transform:translateX(0)}}
+@keyframes e1dot1{0%,20%{background:#0E2240;width:16px}25%,100%{background:#c7c7cc;width:6px}}
+@keyframes e1dot2{0%,20%{background:#c7c7cc;width:6px}25%,45%{background:#0E2240;width:16px}50%,100%{background:#c7c7cc;width:6px}}
+@keyframes e1dot3{0%,45%{background:#c7c7cc;width:6px}50%,70%{background:#0E2240;width:16px}75%,100%{background:#c7c7cc;width:6px}}
+@keyframes e1dot4{0%,70%{background:#c7c7cc;width:6px}75%,95%{background:#0E2240;width:16px}100%{background:#c7c7cc;width:6px}}
+.e1 .track{display:flex;width:400%;height:100%;animation:e1slide 12s cubic-bezier(.4,1.2,.5,1) infinite}
+.e1 .slide{width:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 18px;text-align:center}
+.e1 .dots{display:flex;gap:4px;justify-content:center}
+.e1 .dots i{height:6px;border-radius:3px;display:block}
+.e1 .dots i:nth-child(1){animation:e1dot1 12s infinite}.e1 .dots i:nth-child(2){animation:e1dot2 12s infinite}.e1 .dots i:nth-child(3){animation:e1dot3 12s infinite}.e1 .dots i:nth-child(4){animation:e1dot4 12s infinite}
+/* E5 home */
+@keyframes e5sheet{0%,30%{transform:translateY(100%)}40%,90%{transform:translateY(0)}100%{transform:translateY(100%)}}
+@keyframes e5hi{0%,55%{background:#fff}62%,90%{background:#DCEBFA}100%{background:#fff}}
+@keyframes e5tap1{0%,15%{opacity:0;transform:scale(.5)}20%,28%{opacity:1;transform:scale(1)}32%,100%{opacity:0}}
+@keyframes e5tap2{0%,52%{opacity:0;transform:scale(.5)}57%,66%{opacity:1;transform:scale(1)}70%,100%{opacity:0}}
+.e5 .sheet{position:absolute;left:0;right:0;bottom:0;height:230px;background:#F2F2F7;border-radius:20px 20px 0 0;z-index:42;padding:10px;animation:e5sheet 7s cubic-bezier(.3,1.1,.5,1) infinite;transform:translateY(100%)}
+.e5 .hi{animation:e5hi 7s ease infinite}
+.e5 .t1,.e5 .t2{position:absolute;width:26px;height:26px;border-radius:50%;border:2.5px solid #0E2240;background:rgba(143,211,244,.5);z-index:48;opacity:0}
+.e5 .t1{animation:e5tap1 7s ease infinite}.e5 .t2{animation:e5tap2 7s ease infinite}
+/* F1 notifiche */
+@keyframes f1n{0%,8%{opacity:0;transform:translateY(-12px) scale(.96)}14%,92%{opacity:1;transform:none}100%{opacity:0}}
+.f1 .scr,.f2 .scr,.f3 .scr,.f6 .scr{background:linear-gradient(170deg,#2C5C99,#0E2240 55%,#091527)}
+.f1 .n{background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:16px;padding:8px 10px;display:flex;gap:8px;animation:f1n 9s cubic-bezier(.3,1.3,.5,1) infinite;opacity:0}
+.appic{width:24px;height:24px;border-radius:6px;background:#8FD3F4;flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+/* F2 isola */
+@keyframes f2isl{0%,15%{width:72px;height:21px}25%,85%{width:150px;height:28px}95%,100%{width:72px;height:21px}}
+@keyframes f2c{0%,20%{opacity:0}28%,82%{opacity:1}90%,100%{opacity:0}}
+.f2 .isl{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000;border-radius:16px;z-index:55;animation:f2isl 6s cubic-bezier(.3,1.3,.5,1) infinite;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-size:9px;font-weight:700;overflow:hidden}
+.f2 .isl span{animation:f2c 6s ease infinite;white-space:nowrap}
+/* F4 vibrazione */
+@keyframes f4buzz{0%,60%,100%{transform:translateX(0)}62%{transform:translateX(-2px)}64%{transform:translateX(2px)}66%{transform:translateX(-2px)}68%{transform:translateX(0)}}
+@keyframes f4wave{0%,58%{transform:scale(.5);opacity:0}62%{opacity:.8}80%,100%{transform:scale(1.8);opacity:0}}
+.f4 .ph{animation:f4buzz 3s ease infinite}
+.f4 .wave{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:2px solid #34C759;animation:f4wave 3s ease-out infinite;opacity:0;z-index:5}
+/* F6 avvio */
+@keyframes f6splash{0%,30%{opacity:0}35%,75%{opacity:1}82%,100%{opacity:0}}
+@keyframes f6roll{0%,35%{transform:translateX(-90px) rotate(-360deg)}55%,100%{transform:translateX(0) rotate(0)}}
+@keyframes f6tap{0%,20%{transform:scale(1)}25%{transform:scale(.88)}30%,100%{transform:scale(1)}}
+.f6 .splash{position:absolute;inset:0;background:#fff;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:f6splash 6s ease infinite;opacity:0}
+.f6 .roll{animation:f6roll 6s cubic-bezier(.3,1.2,.5,1) infinite}
+.f6 .myicon{animation:f6tap 6s ease infinite}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;padding:50px 14px 0}
+.hgrid div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:8px}
+.hgrid i{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.22);display:block}
+/* G1 podio pronostico */
+@keyframes g1a{0%,10%{transform:translate(0,0)}25%,85%{transform:translate(70px,-118px)}100%{transform:translate(0,0)}}
+@keyframes g1b{0%,25%{transform:translate(0,0)}40%,85%{transform:translate(-8px,-104px)}100%{transform:translate(0,0)}}
+@keyframes g1c{0%,40%{transform:translate(0,0)}55%,85%{transform:translate(-86px,-94px)}100%{transform:translate(0,0)}}
+.g1 .dr{position:relative;z-index:4}
+.g1 .d1{animation:g1a 7s cubic-bezier(.4,1.3,.5,1) infinite}.g1 .d2{animation:g1b 7s cubic-bezier(.4,1.3,.5,1) infinite}.g1 .d3{animation:g1c 7s cubic-bezier(.4,1.3,.5,1) infinite}
+/* G2 poteri */
+@keyframes g2glow{0%,100%{box-shadow:0 0 0 1px rgba(143,211,244,.6),0 0 10px rgba(143,211,244,.3)}50%{box-shadow:0 0 0 1px rgba(143,211,244,1),0 0 18px rgba(143,211,244,.7)}}
+@keyframes g2act{0%,30%{transform:none;background:#13203A}36%,80%{transform:scale(1.04);background:#2C5C99}90%,100%{transform:none;background:#13203A}}
+.g2 .pw{border-radius:14px;padding:9px 10px;color:#fff;background:#13203A;animation:g2glow 2.5s ease infinite;display:flex;gap:8px;align-items:center}
+.g2 .pw.act{animation:g2glow 2.5s ease infinite, g2act 6s ease infinite}
+/* G4 quiz */
+@keyframes g4timer{0%{width:100%}55%{width:35%}100%{width:35%}}
+@keyframes g4ok{0%,55%{background:#fff;color:#000}60%,100%{background:#34C759;color:#fff}}
+@keyframes g4no{0%,45%{background:#fff;color:#000}50%,100%{background:#FF3B30;color:#fff}}
+.g4 .tb{height:5px;border-radius:3px;background:#0E2240;animation:g4timer 6s linear infinite}
+.g4 .ans{background:#fff;border-radius:12px;padding:9px 10px;font-weight:600;font-size:10.5px}
+.g4 .ans.ok{animation:g4ok 6s steps(1) infinite}.g4 .ans.no{animation:g4no 6s steps(1) infinite}
+/* G5 mondiali */
+@keyframes g5lock{0%,30%{background:#fff}36%,100%{background:#E9EEF4}}
+@keyframes g5tag{0%,30%{opacity:0}36%,100%{opacity:1}}
+@keyframes g5open{0%,30%{opacity:1}36%,100%{opacity:0}}
+.g5 .lk{animation:g5lock 6s steps(1) infinite}
+.g5 .tagc{animation:g5tag 6s steps(1) infinite;opacity:0}
+.g5 .tago{animation:g5open 6s steps(1) infinite}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b>fanta</b>valanga</div>
+    <h1>Le 49 proposte, una per una</h1>
+    <p class="lead">Per ogni proposta trovi cosa vedresti nell'app, una schermata d'esempio che si muove da sola e i pulsanti Sì, No, Forse e Dopo. Le risposte che mi hai già dato sono segnate: puoi cambiarle quando vuoi. Le schede con il bordo blu sono quelle ancora da decidere.</p>
+    <div class="progress">
+      <div class="prow"><span class="pnum" id="pnum">–</span><span class="save" id="save" role="status">Collego il salvataggio…</span></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="prow">
+        <div class="filters" role="group" aria-label="Mostra">
+          <button type="button" class="chip" data-f="tutte" aria-pressed="true">Tutte <i></i></button>
+          <button type="button" class="chip" data-f="todo" aria-pressed="false">Da decidere <i></i></button>
+          <button type="button" class="chip" data-f="si" aria-pressed="false">Sì <i></i></button>
+          <button type="button" class="chip" data-f="no" aria-pressed="false">No <i></i></button>
+          <button type="button" class="chip" data-f="forse" aria-pressed="false">Forse <i></i></button>
+          <button type="button" class="chip" data-f="dopo" aria-pressed="false">Dopo <i></i></button>
+        </div>
+        <button type="button" class="replay" id="gonext">Vai alla prossima da decidere</button>
+      </div>
+    </div>
+  </header>
+  <main id="app"></main>
+  <section class="sum" id="riepilogo">
+    <h2>Riepilogo</h2>
+    <div class="sumgrid" id="sumgrid"></div>
+    <button type="button" class="copy" id="copy">Copia il riepilogo</button>
+    <span class="save" id="copied" role="status"></span>
+    <textarea id="copybox" hidden rows="8" style="width:100%;font:inherit;font-size:13px" aria-label="Riepilogo da copiare"></textarea>
+    <p class="foot">Nelle schermate i nomi degli atleti sono reali, mentre numeri, date e chat sono d'esempio. Logo e colori sono provvisori finché non scegliete il logo.</p>
+  </section>
+</div>
+<script>
+// ---------- helper per le illustrazioni ----------
+const sb=(w)=>`<div class="sb ${w?'w':''}"><span>9:41</span><i>▮▮▮ ◔ ▬</i></div><div class="di"></div>`;
+const hb=(w)=>`<div class="homebar ${w?'w':''}"></div>`;
+const tab=(n)=>`<div class="tabbar">${[0,1,2,3,4].map(i=>`<span class="${i==n?'on':''}"></span>`).join('')}</div>`;
+const A={
+  MO:{n:'Marco Odermatt',f:'sui',p:30,d:'GS · SG · DH',col:'#D52B1E'},
+  MS:{n:'Mikaela Shiffrin',f:'usa',p:30,d:'SL · GS',col:'#1F3A93'},
+  FB:{n:'Federica Brignone',f:'ita',p:20,d:'GS · SG · DH',col:'#0B6BC9'},
+  SG:{n:'Sofia Goggia',f:'ita',p:16,d:'SG · DH',col:'#0B6BC9'},
+  HK:{n:'Henrik Kristoffersen',f:'nor',p:14,d:'SL · GS',col:'#BA0C2F'},
+  LM:{n:'Loïc Meillard',f:'sui',p:15,d:'SL · GS',col:'#D52B1E'}
+};
+const row=(k,extra='',right='')=>{const a=A[k];return `<div class="r"><div class="av">${k}</div><div class="grow"><div class="nm">${a.n}</div><div class="sub"><span class="flag f-${a.f}"></span>${a.d}</div></div>${right||`<div class="pr">${a.p}</div>`}${extra}</div>`};
+const skier=(suit='#fff',bib='',helm='#0E2240')=>`<svg viewBox="0 0 60 82" width="100%" aria-hidden="true"><g class="bd">
+<line x1="15" y1="46" x2="9" y2="76" stroke="#3a3a3c" stroke-width="1.6" stroke-linecap="round"/><line x1="45" y1="46" x2="51" y2="76" stroke="#3a3a3c" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M24 50 L21 62 L23 72 L29 72 L28 62 L30 52 Z" fill="${suit}" stroke="#0E2240" stroke-width=".8"/><path d="M31 52 L33 62 L32 72 L38 72 L39 62 L36 50 Z" fill="${suit}" stroke="#0E2240" stroke-width=".8"/>
+<rect x="21" y="68" width="9" height="6" rx="2" fill="#1c1c1e"/><rect x="31" y="68" width="9" height="6" rx="2" fill="#1c1c1e"/>
+<path d="M22 31 Q30 26 38 31 L37 52 L23 52 Z" fill="${suit}" stroke="#0E2240" stroke-width=".8"/>
+<path d="M23 33 L14 45 L17 47 L25 38 Z" fill="${suit}" stroke="#0E2240" stroke-width=".8"/><path d="M37 33 L46 45 L43 47 L35 38 Z" fill="${suit}" stroke="#0E2240" stroke-width=".8"/>
+${bib?`<rect x="25" y="36" width="10" height="9" rx="1.5" fill="#fff" stroke="#0E2240" stroke-width=".5"/><text x="30" y="42.6" text-anchor="middle" font-size="5" font-weight="800" fill="#0E2240" font-family="system-ui">${bib}</text>`:''}
+<circle cx="30" cy="20" r="8.5" fill="${helm}"/><rect x="22.5" y="17.5" width="15" height="5.5" rx="2.7" fill="#FFB300" stroke="#1c1c1e" stroke-width=".8"/></g>
+<path d="M4 76 L56 76 Q59 76 58 73" fill="none" stroke="#1c1c1e" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const mtn=`<svg viewBox="0 0 220 120" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:70%"><path d="M0 70 L40 30 L70 55 L110 15 L150 50 L180 28 L220 60 L220 120 L0 120Z" fill="#B9D7EE"/><path d="M0 90 L50 55 L90 80 L130 50 L170 78 L220 62 L220 120 L0 120Z" fill="#DCEBF7"/><path d="M0 104 L220 98 L220 120 L0 120Z" fill="#fff"/></svg>`;
+const mark=(s=40)=>`<svg width="${s}" height="${s*0.83}" viewBox="0 0 120 100" aria-hidden="true"><line x1="50" y1="72" x2="36" y2="8" stroke="#D62839" stroke-width="7" stroke-linecap="round"/><line x1="60" y1="72" x2="76" y2="6" stroke="#D62839" stroke-width="7" stroke-linecap="round"/><line x1="80" y1="72" x2="98" y2="22" stroke="#0E2240" stroke-width="4" stroke-linecap="round"/><path d="M0 98 L0 76 Q14 58 28 64 Q38 46 54 54 Q66 38 80 50 Q94 42 102 58 Q118 58 120 76 L120 98 Z" fill="#fff" stroke="#0E2240" stroke-width="5" stroke-linejoin="round"/><path d="M16 80 Q32 70 48 76 Q64 66 80 74 Q94 68 106 78" stroke="#8FD3F4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const phone=(cls,inner,o={})=>`<div class="mock ${cls}" data-mock="${cls}"><div class="ph"><div class="scr">${inner}</div></div></div>`;
+
+const GROUPS={
+ S:{t:'Lo stile iPhone',p:'Le regole di base che fanno sembrare FantaValanga un\'app nata su iPhone. Le hai già approvate tutte.'},
+ A:{t:'Scelta della squadra',p:'Il primo momento in cui un amico decide se l\'app gli piace: deve somigliare alla scelta del personaggio di un videogioco.'},
+ B:{t:'La mia squadra, punti e risultati',p:'La schermata che si apre ogni giorno: chi gareggia, quanto manca al blocco, come sta andando.'},
+ C:{t:'Giorno di gara',p:'Le emozioni del giorno di gara, usando solo liste di partenza e risultati che l\'app legge già dalla FIS.'},
+ D:{t:'Classifiche, leghe e amici',p:'La classifica è il palco, la lega è il bar.'},
+ E:{t:'Primo accesso e regole',p:'Gli amici arrivano da un link su WhatsApp: devono capire il gioco senza leggere il regolamento.'},
+ F:{t:'Notifiche e funzioni iPhone',p:'Notifiche e calendario riportano i giocatori nell\'app al momento giusto. Widget, Dynamic Island e vibrazioni arrivano solo con l\'app nativa.'},
+ G:{t:'Nuove meccaniche di gioco',p:'Queste cambiano le regole, quindi toccano regolamento e calcolo dei punti. Meglio sceglierne al massimo una o due.'}
+};
+
+const P=[];
+// ================= S =================
+P.push({c:'S1',g:'S',t:'La base grafica di iOS',
+ vedi:'L\'app usa lo stesso carattere, le stesse dimensioni e gli stessi grigi delle app di Apple. Su iPhone sembra nata lì.',
+ come:['Carattere di sistema (il San Francisco di Apple su iPhone), gratuito.','Fondo grigio chiarissimo e schede bianche, come in Impostazioni; in scuro nero e grigio scuro.','Un solo colore del marchio per pulsanti, selezioni e capitano. Rosso solo per errori e malus, verde solo per punti guadagnati.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Elenco "come Impostazioni": titolo grande, gruppi bianchi su fondo grigio.',
+ m:phone('s1',`${sb()}<div class="pad"><div class="lt">Squadra</div><div class="sh">Donne · 3 di 3</div><div class="grpb">${row('MS','',`<div class="cap-c">C</div>`)}${row('FB')}${row('SG')}</div><div class="sh">Uomini · 3 di 3</div><div class="grpb">${row('MO')}${row('HK')}${row('LM')}</div><div class="sub" style="padding:0 4px">Restano 5 crediti · si chiude sab alle 9:30</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'S2',g:'S',t:'Titoli grandi che si rimpiccioliscono',
+ vedi:'In cima a ogni schermata il titolo è grande. Scorrendo verso il basso sale e diventa piccolo al centro di una barra traslucida.',
+ come:['Il passaggio segue il dito e si completa in pochi millimetri di scorrimento.','Ricerca e filtri stanno sotto il titolo grande e scompaiono con lui.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'Scorri: il titolo grande sfuma e compare piccolo nella barra in alto.',
+ m:phone('s2',`${sb()}<div class="navsmall">La mia squadra</div><div class="pad" style="overflow:hidden"><div class="content" style="display:flex;flex-direction:column;gap:8px"><div class="lt big">La mia squadra</div><div style="background:#e3e3e8;border-radius:9px;padding:6px 8px;color:#8e8e93">⌕ Cerca atleta</div><div class="grpb">${row('MS')}${row('FB')}${row('SG')}${row('MO')}${row('HK')}${row('LM')}</div><div class="grpb">${row('MO')}${row('FB')}${row('MS')}</div></div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'S3',g:'S',t:'Barra delle schede "di vetro"',
+ vedi:'La barra in basso diventa una capsula sospesa e traslucida (il "Liquid Glass" di iOS 26). Il contenuto le scorre sotto, sfocato.',
+ come:['Scorrendo la capsula si restringe alle sole icone; risalendo torna intera.','Una pillola colorata scivola sotto la scheda toccata.','Schede: Squadra, Gare, Classifiche, Leghe, Profilo. Punti entra in Squadra.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'Le schede colorate passano sotto il vetro; la pillola si sposta di scheda in scheda.',
+ m:phone('s3',`${sb()}<div class="pad" style="overflow:hidden"><div class="lt">Gare</div><div class="feed" style="display:flex;flex-direction:column;gap:8px">${['#2C5C99','#D62839','#1E8E4E','#0E2240','#8FD3F4','#E8B023'].map((c,i)=>`<div style="height:74px;border-radius:14px;background:${c};color:#fff;padding:8px;font-weight:700">${['Levi · SL','Gurgl · SL','Copper · GS','Beaver Creek','Val d\'Isère','Val Gardena'][i]}</div>`).join('')}</div></div><div class="tabbar"><div class="pillx"></div>${[0,1,2,3].map(i=>`<span class="${i==1?'on':''}" style="position:relative;z-index:2"></span>`).join('')}</div>${hb()}`)});
+
+P.push({c:'S4',g:'S',t:'Pannelli dal basso e zoom tra schermate',
+ vedi:'I dettagli (un atleta, una gara, il regolamento) si aprono in un pannello che sale dal basso con la maniglia in alto, e si chiudono trascinandolo giù.',
+ come:['Il pannello si ferma a metà o a tutto schermo; il fondo si scurisce leggermente.','Una scheda atleta si "allarga" dal punto toccato fino a diventare la pagina di dettaglio.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Tocchi un atleta e sale il pannello con la maniglia.',
+ m:phone('s4',`${sb()}<div class="pad"><div class="lt">Listino</div><div class="grpb"><div class="tapme">${row('MO')}</div>${row('LM')}${row('HK')}${row('MS')}${row('FB')}</div></div><div class="dim"></div><div class="sheet"><div class="grab"></div><div style="display:flex;gap:8px;align-items:center"><div class="av" style="width:40px;height:40px;font-size:13px">MO</div><div><div class="nm" style="font-size:14px">Marco Odermatt</div><div class="sub"><span class="flag f-sui"></span>Svizzera · GS · SG · DH</div></div></div><div style="display:flex;gap:6px;margin:10px 0"><div style="flex:1;background:#F2F2F7;border-radius:10px;padding:6px"><b>30</b><div class="sub">crediti</div></div><div style="flex:1;background:#F2F2F7;border-radius:10px;padding:6px"><b>412</b><div class="sub">punti</div></div><div style="flex:1;background:#F2F2F7;border-radius:10px;padding:6px"><b>38%</b><div class="sub">lo hanno</div></div></div><div class="btnp">Aggiungi alla squadra</div></div>${hb()}`)});
+
+P.push({c:'S5',g:'S',t:'Movimento a molla e risposta al tocco',
+ vedi:'Niente compare o scompare di colpo: ogni elemento si muove con una molla morbida, come su iPhone.',
+ come:['Al tocco pulsanti e schede si "schiacciano" un attimo e tornano su.','Le righe delle classifiche scivolano al loro nuovo posto.','Con "Riduci movimento" attivo diventano semplici dissolvenze.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Il pulsante si schiaccia; Anna supera Marco e le righe si scambiano con un piccolo rimbalzo.',
+ m:phone('s5',`${sb()}<div class="pad"><div class="lt">Classifica</div><div style="display:flex;flex-direction:column;gap:0;background:#fff;border-radius:12px;overflow:hidden">${['1 · Giulia · 412','2 · Marco · 398'].map(t=>`<div class="rk"><b>${t.split(' · ')[0]}</b><span class="grow">${t.split(' · ')[1]}</span><span class="pr">${t.split(' · ')[2]}</span></div>`).join('')}<div class="rk down"><b>3</b><span class="grow">Luca</span><span class="pr">391</span></div><div class="rk up"><b>4</b><span class="grow">Anna <span class="ok-t">▲</span></span><span class="pr">393</span></div><div class="rk"><b>5</b><span class="grow">Paolo</span><span class="pr">350</span></div></div><div class="btnp press" style="margin-top:6px">Salva la squadra</div></div>${tab(2)}${hb()}`)});
+
+P.push({c:'S6',g:'S',t:'Modalità scura automatica',
+ vedi:'Di sera, o se il telefono è in modalità scura, l\'app diventa scura. Il colore del marchio resta riconoscibile.',
+ come:['Ogni colore ha la versione chiara e scura, controllate per la leggibilità.','Si può forzare chiaro o scuro dal Profilo.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'La stessa schermata passa da chiara a scura.',
+ m:phone('s6',`${sb()}<div class="pad"><div class="lt">Squadra</div><div class="grpb">${row('MS')}${row('FB')}${row('MO')}</div><div class="btnp">Modifica squadra</div></div><div class="dark" style="background:#000;color:#fff">${sb(1)}<div class="pad"><div class="lt">Squadra</div><div class="grpb" style="background:#1C1C1E">${['MS','FB','MO'].map(k=>`<div class="r"><div class="av" style="background:#2C5C99;color:#fff">${k}</div><div class="grow"><div class="nm">${A[k].n}</div><div class="sub" style="color:#98989d">${A[k].d}</div></div><div class="pr">${A[k].p}</div></div>`).join('')}</div><div class="btnp" style="background:#8FD3F4;color:#0E2240">Modifica squadra</div></div>${hb(1)}</div>${tab(0)}${hb()}`)});
+
+P.push({c:'S7',g:'S',t:'Niente rotelline di attesa',
+ vedi:'Proposta di partenza: mentre i dati arrivano compare la sagoma grigia della schermata. Con la tua modifica, al posto delle sagome c\'è un\'animazione di caricamento disegnata con Chiara.',
+ come:['Quando salvi la squadra il salvataggio sembra istantaneo: l\'app mostra subito il risultato e lo conferma in sottofondo.','Se qualcosa va storto torna indietro e spiega perché.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',nota:'Al posto delle sagome grigie, un\'animazione di caricamento disegnata con Chiara.',
+ cap:'Segnaposto: una palla di neve che rotola. L\'animazione vera la disegnerete tu e Chiara.',
+ m:phone('s7',`${sb()}<div class="pad loader" style="align-items:center;justify-content:center;bottom:60px"><div class="ball"></div><div class="sub" style="margin-top:8px">Carico la tua squadra…</div></div><div class="loaded"><div class="lt">Squadra</div><div class="grpb">${row('MS')}${row('FB')}${row('SG')}${row('MO')}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'S8',g:'S',t:'Accessibilità',
+ vedi:'Chi ingrandisce il testo dalle impostazioni del telefono lo vede più grande anche in FantaValanga, senza che la pagina si rompa.',
+ come:['Testi che seguono la dimensione scelta, pulsanti di almeno 44 punti.','Contrasto sufficiente in chiaro e scuro, descrizioni per chi usa il lettore di schermo.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'Il testo cresce e le righe si adattano senza tagliare nulla.',
+ m:phone('s8',`${sb()}<div class="pad"><div class="lt">Squadra</div><div class="grpb big">${['MS','FB','MO'].map(k=>`<div class="r"><div class="av">${k}</div><div class="grow"><div style="font-weight:600">${A[k].n}</div><div style="color:#6c6c70;font-size:.85em">${A[k].d}</div></div><div class="pr">${A[k].p}</div></div>`).join('')}</div></div>${tab(0)}${hb()}`)});
+
+// ================= A =================
+P.push({c:'A1',g:'A',t:'Lo sciatore nel cancelletto',
+ vedi:'In cima alla scelta squadra c\'è una pedana di partenza con montagne e neve che cade. Nel cancelletto uno sciatore stilizzato "respira" e si muove.',
+ come:['Tocchi un atleta: la tuta prende i colori della sua nazione e compare il pettorale con le iniziali.','Scorri sulla pedana per passare all\'atleta successivo, come nella scelta del personaggio.','"Aggiungi": lo sciatore si spinge fuori, scende e atterra nella casella della squadra.','Lo sciatore è un personaggio di FantaValanga, non il ritratto dell\'atleta.'],
+ imp:'M (Base)',quando:'Subito',rec:'si',a:'si',nota:'Versione Base, fatta da Claude Code. Il Pro in Rive eventualmente dopo.',
+ cap:'Tocca un atleta o "Aggiungi". Da solo cambia atleta ogni pochi secondi.',
+ m:`<div class="mock a1" data-mock="a1"><div class="ph"><div class="scr">${sb()}<div class="pad"><div class="slots">${[0,1,2,3,4,5].map(i=>`<div class="slot" data-i="${i}"></div>`).join('')}</div><div class="stage">${mtn}${Array.from({length:14},(_,i)=>`<i class="flake" style="left:${(i*37)%210}px;animation-duration:${4+(i%5)}s;animation-delay:-${(i*0.7)%5}s"></i>`).join('')}<svg viewBox="0 0 100 40" style="position:absolute;left:50%;bottom:18px;width:120px;margin-left:-60px" aria-hidden="true"><rect x="8" y="0" width="5" height="40" fill="#0E2240"/><rect x="87" y="0" width="5" height="40" fill="#0E2240"/><rect x="8" y="0" width="84" height="6" fill="#D62839"/></svg><div class="skier">${skier()}</div></div><div class="who" style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:7px 10px"><div class="grow"><div class="nm wn">Scegli un atleta</div><div class="sub wd">Tocca qui sotto o scorri</div></div><div class="pr wp" style="font-size:15px">–</div></div><div style="display:flex;gap:5px">${['MO','MS','FB'].map(k=>`<button class="opt" data-k="${k}"><span class="flag f-${A[k].f}"></span>${A[k].n.split(' ')[1]}</button>`).join('')}</div><button class="btnp add" style="border:none;width:100%">Aggiungi</button></div>${hb()}</div></div></div>`});
+
+P.push({c:'A2',g:'A',t:'Scheda atleta con i dati principali',
+ vedi:'Come l\'hai chiesta tu: toccando un atleta si apre la sua scheda con i dati che contano, oltre a prezzo e punti FantaValanga.',
+ come:['Età e data di nascita, nazione, altezza, marca di sci.','Debutto in Coppa del Mondo, vittorie e podi, miglior risultato in carriera.','Coppe di cristallo e medaglie, poi risultati di stagione gara per gara.','I dati arrivano da fonti pubbliche (sito FIS, Wikidata); dove mancano la casella non compare.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',nota:'Al posto della figurina, una scheda atleta con i dati principali (età, nascita, nazione, altezza, sci, debutto, vittorie, podi, miglior risultato, coppe e medaglie, prezzo e punti).',
+ cap:'La riga si allarga nella scheda completa. Numeri d\'esempio.',
+ m:phone('a2',`${sb()}<div class="pad"><div class="lt">Listino</div><div class="grpb">${row('MO')}${row('LM')}${row('HK')}${row('MS')}${row('FB')}</div></div><div class="det"><div style="display:flex;gap:9px;align-items:center"><div class="av" style="width:46px;height:46px;font-size:14px">MO</div><div class="grow"><div class="nm" style="font-size:15px">Marco Odermatt</div><div class="sub"><span class="flag f-sui"></span>Svizzera · GS · SG · DH</div></div><div style="text-align:right"><div class="pr" style="font-size:18px">30</div><div class="sub">crediti</div></div></div><div class="kv"><div><span>Età</span><b>29 anni</b></div><div><span>Altezza</span><b>1,85 m</b></div><div><span>Sci</span><b>Stöckli</b></div><div><span>Debutto CdM</span><b>2016</b></div><div><span>Vittorie</span><b>50+</b></div><div><span>Podi</span><b>90+</b></div><div><span>Miglior risultato</span><b>1°</b></div><div><span>Coppe generali</span><b>4</b></div></div><div class="sh" style="padding:2px 0 0">Stagione</div><div class="grpb" style="background:#F2F2F7"><div class="r"><span class="grow">Sölden · GS</span><b class="ok-t">+100</b></div><div class="r"><span class="grow">Beaver Creek · SG</span><b class="ok-t">+80</b></div></div><div class="btnp">Aggiungi</div></div>${hb()}`)});
+
+P.push({c:'A3',g:'A',t:'Listino più veloce da filtrare',
+ vedi:'In alto un interruttore Uomini | Donne e una fila di etichette: Slalom, Gigante, SuperG, Discesa, Italiani, Fino a 10, In forma.',
+ come:['Ordinamento per popolarità, prezzo, punti, forma o punti per credito.','Ricerca che perdona gli errori: "odermat" trova Odermatt.','Chi non puoi prendere resta visibile ma attenuato, con il motivo.'],
+ imp:'S',quando:'Subito',rec:'si',a:'no',
+ cap:'Scrivi "odermat" e lo trova lo stesso.',
+ m:phone('a3',`${sb()}<div class="pad"><div class="lt">Listino</div><div class="seg2"><span class="on">Uomini</span><span>Donne</span></div><div class="chips"><span class="on">Tutti</span><span>Slalom</span><span>Gigante</span><span>SuperG</span><span>Italiani</span></div><div style="background:#e3e3e8;border-radius:9px;padding:6px 8px">⌕ <span class="typed">odermat</span><span style="color:#8e8e93">|</span></div><div class="grpb res">${row('MO')}</div><div class="grpb" style="opacity:.45">${row('LM','',`<div class="sub" style="text-align:right">Ti mancano<br>4 crediti</div>`)}${row('HK')}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'A4',g:'A',t:'Barra dei crediti viva',
+ vedi:'La barra dei crediti resta sempre visibile in alto, con le cifre che ruotano come un contachilometri quando cambiano.',
+ come:['Arancione sotto i 5 crediti.','Se sfori il budget trema e compare "Sfori di 6 crediti" in rosso.','Tenendo il dito su un atleta vedi quanto resterebbe.'],
+ imp:'S',quando:'Subito',rec:'si',a:'no',
+ cap:'Da 28 a 13 crediti; poi una scelta troppo cara fa tremare la barra.',
+ m:phone('a4',`${sb()}<div class="pad"><div class="cbar" style="background:rgba(255,255,255,.8);border-radius:14px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.08)"><span>Restano</span><span style="font-size:17px;font-weight:800"><span class="digits"><span><i>28</i><i>13</i></span></span> crediti</span></div><div class="warn no-t" style="font-weight:700;text-align:center">Sfori di 6 crediti</div><div class="grpb">${row('MO')}${row('MS')}${row('SG')}${row('HK')}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'A5',g:'A',t:'"Fammi una squadra"',
+ vedi:'Un pulsante sopra le caselle vuote: lo tocchi e le 6 caselle girano come i rulli di una slot machine, poi si fermano una dopo l\'altra.',
+ come:['Tre stili: Equilibrata, Tutta Italia, Azzardo.','Squadre già pronte da copiare, come "La squadra di Luca".','Pensato per chi non segue lo sci.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'I rulli girano e si fermano uno dopo l\'altro.',
+ m:phone('a5',`${sb()}<div class="pad"><div class="lt">Nuova squadra</div><div style="display:flex;gap:4px;justify-content:center;margin-top:6px">${['MS','FB','SG','MO','HK','LM'].map((k,i)=>`<div class="reel"><div style="animation-delay:${i*0.12}s;animation-duration:${2.4+i*0.12}s">${['MO','HK','FB','MS','LM','SG','HK','MO'].slice(0,3).map(x=>`<i>${x}</i>`).join('')}<i style="color:${A[k].col}">${k}</i></div></div>`).join('')}</div><div class="seg2"><span class="on">Equilibrata</span><span>Tutta Italia</span><span>Azzardo</span></div><div class="btnp">🎲 Fammi una squadra</div><div class="sh">Squadre pronte</div><div class="grpb"><div class="r"><div class="av">LG</div><div class="grow"><div class="nm">La squadra di Luca</div><div class="sub">98 crediti · copiata 12 volte</div></div><b style="color:#0E2240">Copia</b></div></div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'A6',g:'A',t:'Confronto tra due atleti',
+ vedi:'Con "Confronta" su due atleti si apre un pannello con le due schede affiancate.',
+ come:['Riga per riga: prezzo, punti, forma, gare rimaste, punti per credito.','Il valore migliore di ogni riga è evidenziato.','In fondo "Prendi" per l\'uno o per l\'altro.'],
+ imp:'S',quando:'Subito',rec:'dopo',a:'dopo',
+ cap:'Kristoffersen contro Meillard, il migliore in verde. Numeri d\'esempio.',
+ m:phone('a6',`${sb()}<div class="pad"><div class="lt">Confronta</div><div style="display:flex;gap:6px">${['HK','LM'].map(k=>`<div style="flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center"><div class="av" style="margin:0 auto 4px;width:34px;height:34px">${k}</div><div class="nm">${A[k].n.split(' ')[1]}</div><div class="sub"><span class="flag f-${A[k].f}"></span>${A[k].d}</div></div>`).join('')}</div><div class="grpb">${[['Prezzo','14','15',0],['Punti','288','301',1],['Forma','▲','▬',0],['Gare rimaste','9','9',-1],['Punti/credito','20,6','20,1',0]].map(r=>`<div class="r" style="justify-content:space-between"><b class="${r[3]===0?'ok-t':''}" style="width:40px">${r[1]}</b><span class="sub">${r[0]}</span><b class="${r[3]===1?'ok-t':''}" style="width:40px;text-align:right">${r[2]}</b></div>`).join('')}</div><div style="display:flex;gap:6px"><div class="btnp" style="flex:1">Prendi HK</div><div class="btnp" style="flex:1">Prendi LM</div></div></div>${hb()}`)});
+
+P.push({c:'A7',g:'A',t:'Presentazione della squadra',
+ vedi:'Quando salvi la squadra lo schermo diventa scuro con luci da stadio e i 6 sciatori entrano uno alla volta nei cancelletti. Il capitano entra per ultimo con la fascia dorata.',
+ come:['Poi il nome della squadra si scrive lettera per lettera e cadono coriandoli di neve.','"Condividi" crea l\'immagine per le storie.','Dura al massimo 4 secondi e si salta con un tocco.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Luci, entrata degli sciatori, capitano con la fascia, nome della squadra.',
+ m:phone('a7',`${sb(1)}<div class="beam" style="left:10px"></div><div class="beam" style="right:10px;animation-delay:-2s"></div>${Array.from({length:16},(_,i)=>`<i class="cf" style="left:${(i*29)%220}px;animation-delay:${(i%6)*0.08}s;background:${['#fff','#8FD3F4','#E8B023'][i%3]}"></i>`).join('')}<div class="pad" style="justify-content:center;gap:14px;padding-bottom:40px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 4px">${['MS','FB','SG','MO','HK','LM'].map((k,i)=>`<div class="gate" style="animation-delay:${i*0.3}s"><div style="width:44px">${skier(A[k].col,k,i==3?'#E8B023':'#0E2240')}</div><div style="font-size:8.5px;font-weight:700">${A[k].n.split(' ')[1]}${i==3?' · C':''}</div></div>`).join('')}</div><div class="tname">I Travolti FC</div><div style="display:flex;gap:6px"><div class="btnp" style="flex:1;background:#fff;color:#0E2240">Condividi</div><div class="btnp" style="flex:1;background:rgba(255,255,255,.15)">Fatto</div></div></div>${hb(1)}`)});
+
+P.push({c:'A8',g:'A',t:'Stemma di squadra',
+ vedi:'Creando la squadra scegli uno stemma: forma di scudo, due colori, un\'icona a tema (stella alpina, fiocco, sci incrociati, bombardino) e le iniziali.',
+ come:['Lo stemma compare in classifiche, leghe e immagini da condividere.','Dà personalità senza mostrare dati personali.'],
+ imp:'M',quando:'Subito',rec:'dopo',a:'dopo',
+ cap:'Lo stemma cambia colore e icona mentre scegli.',
+ m:phone('a8',`${sb()}<div class="pad" style="align-items:center"><div class="lt" style="align-self:flex-start">Il tuo stemma</div><svg width="120" height="140" viewBox="0 0 120 140"><path class="sh1" d="M60 6 L110 22 L106 80 Q100 116 60 134 Q20 116 14 80 L10 22 Z" fill="#D62839" stroke="#0E2240" stroke-width="4"/><path d="M60 20 L96 32 L93 78 Q88 106 60 120 Q32 106 27 78 L24 32Z" fill="#fff" opacity=".9"/><g class="ic1"><path d="M60 44 l5 13 14 1 -11 9 4 14 -12 -8 -12 8 4 -14 -11 -9 14 -1z" fill="#0E2240"/></g><g class="ic2"><line x1="42" y1="48" x2="78" y2="92" stroke="#0E2240" stroke-width="6" stroke-linecap="round"/><line x1="78" y1="48" x2="42" y2="92" stroke="#0E2240" stroke-width="6" stroke-linecap="round"/></g><g class="ic3"><path d="M50 50 h20 l-3 34 h-14z" fill="#E8B023" stroke="#0E2240" stroke-width="3"/><ellipse cx="60" cy="50" rx="12" ry="5" fill="#fff" stroke="#0E2240" stroke-width="3"/></g><text x="60" y="108" text-anchor="middle" font-family="Outfit,system-ui" font-weight="800" font-size="16" fill="#0E2240">LG</text></svg><div class="sh" style="align-self:flex-start">Forma · Colori · Icona</div><div style="display:flex;gap:6px;align-self:stretch;justify-content:space-between">${['#D62839','#0E2240','#1E8E4E','#E8B023','#8FD3F4','#6C3BB5'].map(c=>`<i style="width:26px;height:26px;border-radius:50%;background:${c};display:block"></i>`).join('')}</div><div class="btnp" style="align-self:stretch">Usa questo stemma</div></div>${hb()}`)});
+// ================= B =================
+P.push({c:'B1',g:'B',t:'La squadra disegnata sulla pista',
+ vedi:'Nella vista Pista i 6 atleti sono gettoni rotondi lungo una pista con porte blu e rosse: donne a sinistra, uomini a destra. Resta anche la vista Elenco.',
+ come:['Capitano con fascia dorata e alone, vice con fascia argento.','Accanto a ogni gettone la prossima gara; chi non gareggia è grigio.','A giornata in corso, sotto ogni gettone i punti fatti.'],
+ imp:'M',quando:'Subito',rec:'si',a:'no',
+ cap:'La squadra come gettoni sulla pista; il capitano brilla, chi non gareggia è grigio.',
+ m:phone('b1',`${sb()}<div class="pad"><div class="lt">Squadra</div><div class="seg2"><span class="on">Pista</span><span>Elenco</span></div><div style="position:relative;flex:1;margin:0 -12px;background:linear-gradient(#fff,#EAF4FB)"><svg viewBox="0 0 220 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M70 0 Q40 150 90 300 L130 300 Q180 150 150 0Z" fill="#fff" stroke="#DCEBF7" stroke-width="2"/>${[30,90,150,210,270].map((y,i)=>`<rect x="${i%2?140:62}" y="${y}" width="16" height="4" rx="2" fill="${i%2?'#D62839':'#2C5C99'}"/>`).join('')}</svg>${[['MS',10,8,'c','+100'],['FB',4,96,'','+45'],['SG',12,184,'grey','Non gareggia'],['MO',150,30,'','+80'],['HK',156,118,'','+12'],['LM',148,206,'','+60']].map(t=>`<div class="tok ${t[3]}" style="left:${t[1]}px;top:${t[2]}px"><div class="av">${t[0]}</div><div style="font-weight:700;font-size:8.5px">${A[t[0]].n.split(' ')[1]}</div><div class="${t[4][0]=='+'?'ok-t':'sub'}" style="font-size:8.5px;font-weight:700">${t[4]}</div></div>`).join('')}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'B2',g:'B',t:'Il conto alla rovescia del cancelletto',
+ vedi:'In cima alla squadra un anello che si svuota man mano che si avvicina il blocco, con giorni, ore e minuti al centro.',
+ come:['Normale oltre le 24 ore, arancione sotto le 24, rosso nell\'ultima ora.','Al blocco un lucchetto si chiude: "Squadra bloccata, buona gara!".','Una barra ricorda le modifiche non salvate.'],
+ imp:'S',quando:'Subito',rec:'si',a:'no',
+ cap:'L\'anello si svuota, cambia colore e alla fine il lucchetto si chiude.',
+ m:phone('b2',`${sb()}<div class="pad"><div class="lt">Squadra</div><div style="background:#fff;border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center"><svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#E5E5EA" stroke-width="9"/><circle class="ring" cx="50" cy="50" r="44" fill="none" stroke="#0E2240" stroke-width="9" stroke-linecap="round" stroke-dasharray="276" transform="rotate(-90 50 50)"/><g transform="translate(38 36)"><path class="shackle" d="M5 10 V6 a7 7 0 0 1 14 0 V10" fill="none" stroke="#0E2240" stroke-width="3"/><rect x="2" y="10" width="20" height="15" rx="3" fill="#0E2240"/></g></svg><div><div style="font-size:19px;font-weight:800;font-variant-numeric:tabular-nums">1g 04h 12m</div><div class="sub">Si chiude sab alle 9:30</div><div class="sub">Prima gara: slalom femminile</div></div></div><div class="grpb">${row('MS')}${row('MO')}${row('FB')}</div></div><div style="position:absolute;left:12px;right:12px;bottom:66px;background:#0E2240;color:#fff;border-radius:14px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;z-index:31"><span>Hai modifiche non salvate</span><b style="background:#fff;color:#0E2240;border-radius:8px;padding:3px 8px">Salva</b></div>${tab(0)}${hb()}`)});
+
+P.push({c:'B3',g:'B',t:'Capitano con un gesto',
+ vedi:'Toccando "C" su un altro atleta, la fascia dorata vola dal vecchio capitano al nuovo con un piccolo arco.',
+ come:['Se scegli il vice come capitano, i ruoli si scambiano da soli.','Accanto a ogni atleta vedi quante gare ha nella giornata ("2 gare: SL, GS").'],
+ imp:'S',quando:'Subito',rec:'si',a:'no',
+ cap:'La fascia C vola da Shiffrin a Odermatt.',
+ m:phone('b3',`${sb()}<div class="pad"><div class="lt">Capitano</div><div class="grpb" style="position:relative"><div class="cap-c fly" style="width:20px;height:20px;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,.25)">C</div>${['MS','FB','MO','HK'].map((k,i)=>`<div class="r" style="min-height:46px"><div class="av" style="width:30px;height:30px">${k}</div><div class="grow"><div class="nm">${A[k].n}</div><div class="sub">${['2 gare: SL, GS','1 gara: GS','2 gare: GS, SG','1 gara: SL'][i]}</div></div><div style="width:20px;height:20px;border-radius:50%;border:1.5px solid #c7c7cc;font-size:9px;display:flex;align-items:center;justify-content:center;color:#8e8e93;font-weight:700">C</div></div>`).join('')}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'B4',g:'B',t:'La giornata raccontata a storie',
+ vedi:'Quando una giornata si chiude, alla prima apertura parte "La tua giornata": schermate a tutto schermo come le storie di Instagram.',
+ come:['Il totale con il numero che sale, e la posizione in classifica.','Il tuo eroe e il flop, con tono ironico.','Il bonus più pazzo della giuria e le posizioni nelle leghe.','Alla fine "Condividi" per WhatsApp e Instagram.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Quattro storie una dopo l\'altra, con le barrette in alto.',
+ m:phone('b4',`<div class="story"><div style="opacity:.8">La tua giornata a Levi</div><div class="big">+212</div><div>12° in classifica generale <b>▲ 5</b></div></div><div class="story"><div style="opacity:.8">Il tuo eroe</div><div class="av" style="width:60px;height:60px;font-size:18px">MS</div><div class="big" style="font-size:26px">Shiffrin</div><div>1ª a Levi, +100, capitano ×2 = 200</div></div><div class="story"><div style="opacity:.8">Il flop</div><div class="av" style="width:60px;height:60px;font-size:18px">HK</div><div class="big" style="font-size:26px">Kristoffersen</div><div>Fuori nella prima manche, −10. Capita.</div></div><div class="story"><div style="opacity:.8">Nelle tue leghe</div><div style="background:rgba(255,255,255,.15);border-radius:12px;padding:8px 12px;width:100%;text-align:left;display:flex;flex-direction:column;gap:4px"><div>Amici del Bar · <b>2° ▲1</b></div><div>Ufficio · <b>5° ▼2</b></div></div><div style="background:#fff;color:#D62839;border-radius:12px;padding:8px 16px;font-weight:800">Condividi</div></div><div class="prog"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>${sb(1)}${hb(1)}`)});
+
+P.push({c:'B5',g:'B',t:'Punti spiegati a colpo d\'occhio',
+ vedi:'Nel dettaglio di ogni gara, al posto delle righe di testo, etichette colorate: verdi i guadagni, rosse le perdite, color marchio i moltiplicatori.',
+ come:['Toccando un\'etichetta vedi la spiegazione e il link al risultato FIS o al post della giuria.','Per 48 ore la gara ha l\'etichetta "Provvisorio".'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'Ogni punto ha la sua etichetta.',
+ m:phone('b5',`${sb()}<div class="pad"><div class="lt">Levi · Slalom</div><div><span class="pill" style="background:#FFF4D6;color:#9A6A00">Provvisorio</span></div>${[['MS',[['1ª · +100','#E3F5E8','#248A3D'],['Capitano ×2','#E3ECF7','#0E2240']]],['SG',[['Non gareggia','#F2F2F7','#6c6c70']]],['HK',[['Fuori · −10','#FDE7EA','#D70015']]],['LM',[['4° · +50','#E3F5E8','#248A3D'],['Balletto, giuria · +10','#E3F5E8','#248A3D']]]].map(r=>`<div style="background:#fff;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:5px"><div style="display:flex;justify-content:space-between"><b>${A[r[0]].n}</b></div><div style="display:flex;flex-wrap:wrap;gap:4px">${r[1].map(t=>`<span class="pill" style="background:${t[1]};color:${t[2]}">${t[0]}</span>`).join('')}</div></div>`).join('')}</div>${tab(0)}${hb()}`)});
+
+P.push({c:'B6',g:'B',t:'Bacheca dei trofei',
+ vedi:'Nel Profilo una bacheca di trofei da sbloccare, quelli mancanti grigi con il lucchetto. Quando ne sblocchi uno cade dall\'alto e rimbalza.',
+ come:['Prima serie di 12: Re della giornata, En plein, Podio azzurro, Kamikaze, Bombardino, Rimonta, Mondiale e altri.'],
+ imp:'M',quando:'Subito',rec:'dopo',a:'dopo',
+ cap:'"Podio azzurro" sbloccato: cade e rimbalza.',
+ m:phone('b6',`${sb()}<div class="pad"><div class="lt">Trofei</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${[['🏆','Prima squadra',0],['👑','Re della giornata',0],['🇮🇹','Podio azzurro',2],['🎯','En plein',1],['💥','Kamikaze',1],['🍹','Bombardino',1],['📈','Rimonta',1],['🤝','Fedele',1],['🌍','Mondiale',1]].map(t=>`<div class="tr ${t[2]==1?'lk':''} ${t[2]==2?'drop':''}"><span style="font-size:22px">${t[2]==1?'🔒':t[0]}</span>${t[1]}</div>`).join('')}</div></div>${tab(4)}${hb()}`)});
+
+P.push({c:'B7',g:'B',t:'La scheda Gare',
+ vedi:'Una nuova scheda con le giornate in fila orizzontale (località, bandiera, date, discipline). La giornata in corso è al centro.',
+ come:['Tocchi una giornata: elenco delle gare con l\'orario italiano.','Prima della gara la lista di partenza con i tuoi atleti e il pettorale; dopo, la classifica con i loro punti FantaValanga.','Pulsante "Aggiungi al calendario".'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Scorri le giornate; sotto, le gare con i tuoi atleti evidenziati. Date d\'esempio.',
+ m:phone('b7',`${sb()}<div class="pad" style="overflow:hidden"><div class="lt">Gare</div><div class="rail">${[['Levi','#2C5C99','15–16 nov','SL · SL'],['Gurgl','#1E8E4E','22–23 nov','SL · SL'],['Copper','#D62839','28–30 nov','GS · SG'],['Val d\'Isère','#0E2240','13–14 dic','GS · SL']].map(d=>`<div class="day" style="background:${d[1]}"><div style="font-weight:800;font-size:13px">${d[0]}</div><div><div>${d[2]}</div><div style="opacity:.85">${d[3]}</div></div></div>`).join('')}</div><div class="sh">Slalom femminile · 10:00 / 13:00</div><div class="grpb"><div class="r" style="background:#EAF4FB"><b style="width:18px">7</b><div class="grow nm">Mikaela Shiffrin</div><span class="pill" style="background:#0E2240;color:#fff">Tua · C</span></div><div class="r"><b style="width:18px">8</b><div class="grow">Atleta</div></div><div class="r" style="background:#EAF4FB"><b style="width:18px">12</b><div class="grow nm">Federica Brignone</div><span class="pill" style="background:#0E2240;color:#fff">Tua</span></div></div><div class="btnp" style="background:#fff;color:#0E2240">Aggiungi al calendario</div></div>${tab(1)}${hb()}`)});
+
+// ================= C =================
+P.push({c:'C1',g:'C',t:'La modalità gara',
+ vedi:'Nei giorni di gara, in cima alla Squadra compare la scheda "Oggi" con la gara, gli orari delle manche e i tuoi atleti in gara con il pettorale.',
+ come:['"Tocca a Shiffrin tra circa 12 minuti": stima di circa un minuto a pettorale.','Dopo la 1ª manche: "Shiffrin 2ª dopo la prima manche".','A fine gara diventa il riepilogo dei punti.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'La scheda "Oggi" con il pallino della diretta.',
+ m:phone('c1',`${sb()}<div class="pad"><div class="lt">Squadra</div><div style="background:#0E2240;color:#fff;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:7px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Oggi · Slalom femminile</b><span class="live" style="background:#FF3B30;border-radius:99px;padding:1px 7px;font-size:9px;font-weight:800">IN GARA</span></div><div style="opacity:.8;font-size:10px">1ª manche 10:00 · 2ª manche 13:00</div>${[['MS','7','Tocca a lei tra circa 12 min'],['FB','12','Tra circa 17 min']].map(r=>`<div style="display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:10px;padding:6px 8px"><div class="av">${r[0]}</div><div class="grow"><b>${A[r[0]].n}</b><div style="font-size:9.5px;opacity:.85">${r[2]}</div></div><div style="background:#fff;color:#0E2240;border-radius:6px;padding:2px 6px;font-weight:800">${r[1]}</div></div>`).join('')}</div><div class="sh">Gli altri</div><div class="grpb">${row('SG','',`<span class="sub">Non gareggia</span>`)}${row('MO','',`<span class="sub">Dom · GS</span>`)}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'C2',g:'C',t:'Punti quasi in diretta, con festa',
+ vedi:'Quando arrivano nuovi risultati il tuo totale sale con le cifre che ruotano e un "+80" che vola. In cima un avviso: "Shiffrin vince! +100, capitano ×2 = +200".',
+ come:['Se il capitano vince o un tuo atleta va sul podio, cadono coriandoli di neve.','Se un atleta esce, avviso grigio e ironico.','Nelle ore di gara i risultati si controllano ogni 5 minuti invece che ogni ora.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Arriva il risultato: avviso, numero che sale, coriandoli.',
+ m:phone('c2',`${sb()}<div class="toast"><div class="av">MS</div><div><b>Shiffrin vince!</b><div class="sub">+100, capitano ×2 = +200</div></div></div>${Array.from({length:14},(_,i)=>`<i class="cf" style="left:${(i*31)%220}px;animation-delay:${(i%5)*0.07}s;background:${['#8FD3F4','#fff','#E8B023','#D62839'][i%4]}"></i>`).join('')}<div class="pad"><div class="lt">Squadra</div><div style="background:#fff;border-radius:16px;padding:12px;text-align:center;position:relative"><div class="sub">Punti di oggi</div><div style="font-size:34px;font-weight:800;font-variant-numeric:tabular-nums"><span class="tot"><span><i>12</i><i>212</i></span></span></div><div class="plus">+200</div></div><div class="grpb">${row('MS','',`<b class="ok-t">+200</b>`)}${row('FB','',`<b class="ok-t">+22</b>`)}${row('HK','',`<b class="no-t">−10</b>`)}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'C3',g:'C',t:'I momenti della giuria',
+ vedi:'Quando la giuria assegna un bonus compare una scheda "Momento": atleta, bonus, link al video o al post e quattro reazioni da toccare.',
+ come:['Reazioni: risata, fuoco, applauso, fiocco di neve; il contatore sale con un rimbalzo.','Chi ha quell\'atleta in squadra riceve una notifica.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Il momento della giuria e le reazioni degli amici.',
+ m:phone('c3',`${sb()}<div class="pad"><div class="lt">Momenti</div>${[['LM','Balletto al traguardo','+10',true],['SG','Sciata con la bandiera','+5',false]].map(m=>`<div style="background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:7px"><div style="display:flex;gap:8px;align-items:center"><div class="av">${m[0]}</div><div class="grow"><b>${A[m[0]].n}</b><div class="sub">${m[1]}</div></div><span class="pill" style="background:#E3F5E8;color:#248A3D;font-size:11px">${m[2]}</span></div><div style="height:70px;border-radius:10px;background:linear-gradient(135deg,#2C5C99,#8FD3F4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">▶ Guarda il video</div><div style="display:flex;gap:5px">${m[3]?`<span class="re hit">😂 <span class="n"><span><i>12</i><i>13</i></span></span></span>`:`<span class="re">😂 4</span>`}<span class="re">🔥 ${m[3]?8:2}</span><span class="re">👏 5</span><span class="re">❄️ 3</span></div></div>`).join('')}</div>${tab(1)}${hb()}`)});
+
+P.push({c:'C4',g:'C',t:'Per chi tifare oggi',
+ vedi:'Nella scheda "Oggi" una riga per ogni lega: "Tifa contro: Marco ha Odermatt capitano".',
+ come:['Le formazioni degli altri si vedono solo dopo il blocco e solo ai membri della stessa lega.'],
+ imp:'S',quando:'Subito',rec:'si',a:'no',
+ cap:'Chi ha chi, lega per lega.',
+ m:phone('c4',`${sb()}<div class="pad"><div class="lt">Oggi</div><div style="background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px"><b>Amici del Bar</b>${['Tifa contro: Marco ha Odermatt capitano','Giulia non ha nessuno in gara oggi','Anna ha i tuoi stessi 3 uomini'].map(t=>`<div style="display:flex;gap:6px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:#D62839"></span><span>${t}</span></div>`).join('')}</div><div style="background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px"><b>Ufficio</b><div style="display:flex;gap:6px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:#D62839"></span>Tifa contro: Paolo ha Shiffrin capitano</div></div></div>${tab(3)}${hb()}`)});
+
+// ================= D =================
+P.push({c:'D1',g:'D',t:'Classifiche animate con il podio',
+ vedi:'In alto Generale | Giornata | Mese | Mondiali. Sotto, un podio con i primi tre che sale quando apri la schermata, poi l\'elenco.',
+ come:['Ogni riga con la freccia della variazione (+3 verde, −2 rosso).','Le righe scivolano al nuovo posto quando arrivano punti.','La tua riga sempre evidenziata e fissata in basso.'],
+ imp:'M',quando:'Subito',rec:'si',a:'no',
+ cap:'Il podio sale, poi l\'elenco con le variazioni.',
+ m:phone('d1',`${sb()}<div class="pad"><div class="lt">Classifiche</div><div class="seg2"><span class="on">Generale</span><span>Giornata</span><span>Mese</span></div><div style="display:flex;align-items:flex-end;justify-content:center;gap:5px;height:118px">${[['Marco','#A8B2BD',70,'2'],['Giulia','#E8B023',95,'1'],['Anna','#C4834F',52,'3']].map((s,i)=>`<div style="width:62px;display:flex;flex-direction:column;align-items:center;gap:3px"><b style="font-size:10px">${s[0]}</b><div class="step" style="width:100%;height:${s[2]}px;background:${s[1]};animation-delay:${[0.15,0,0.3][i]}s">${s[3]}</div></div>`).join('')}</div><div class="grpb">${[['4','Paolo','350','+3','ok-t'],['5','Sara','341','−2','no-t'],['6','Davide','330','+1','ok-t']].map(r=>`<div class="r"><b style="width:14px">${r[0]}</b><span class="grow">${r[1]}</span><span class="${r[4]}" style="font-size:9.5px;font-weight:700">${r[3]}</span><span class="pr">${r[2]}</span></div>`).join('')}</div></div><div style="position:absolute;left:12px;right:12px;bottom:64px;background:#0E2240;color:#fff;border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;z-index:31"><b>Tu · 12°</b><span>298 punti</span></div>${tab(2)}${hb()}`)});
+
+P.push({c:'D2',g:'D',t:'La lega come chat di gruppo',
+ vedi:'Ogni lega ha Classifica e Chat. Scrivono gli amici e il gioco, con i messaggi del "Valangabot".',
+ come:['"Mancano 2 ore al blocco", "Marco ha superato Giulia".','Reazioni e adesivi disegnati apposta.','Serve moderazione e aggiornare l\'informativa privacy. È la proposta più lunga.'],
+ imp:'L',quando:'Subito',rec:'dopo',a:'no',
+ cap:'Messaggi degli amici e del Valangabot.',
+ m:phone('d2',`${sb()}<div class="pad"><div class="lt">Amici del Bar</div><div class="seg2"><span>Classifica</span><span class="on">Chat</span></div><div style="display:flex;flex-direction:column;gap:6px"><div class="msg" style="background:#DCEBF7;align-self:center;text-align:center;animation-delay:0s">❄️ Valangabot: mancano 2 ore al blocco</div><div class="msg" style="background:#fff;animation-delay:.8s"><b>Marco</b><br>Odermatt capitano, ciao a tutti</div><div class="msg" style="background:#0E2240;color:#fff;align-self:flex-end;animation-delay:1.6s">Vedremo domenica 😏</div><div class="msg" style="background:#DCEBF7;align-self:center;text-align:center;animation-delay:2.4s">❄️ Valangabot: Marco ha superato Giulia</div></div></div>${tab(3)}${hb()}`)});
+
+P.push({c:'D3',g:'D',t:'Il rivale',
+ vedi:'In una lega scegli un amico come rivale. Nella Squadra compare "Tu contro Marco: 345 a 332 (+13)".',
+ come:['Notifica quando il rivale ti supera.','Lui non sa di esserlo.'],
+ imp:'S',quando:'Subito',rec:'dopo',a:'no',
+ cap:'Il confronto con il tuo rivale, giornata per giornata.',
+ m:phone('d3',`${sb()}<div class="pad"><div class="lt">Squadra</div><div style="background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><b>Tu contro Marco</b><b class="ok-t">+13</b></div><div style="font-size:22px;font-weight:800">345 <span class="sub" style="font-size:12px">a</span> 332</div>${[[60,52],[40,58],[72,44],[55,61]].map((v,i)=>`<div style="display:flex;gap:4px;align-items:center"><span class="sub" style="width:42px">${['Levi','Gurgl','Copper','Beaver'][i]}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><i style="display:block;height:5px;border-radius:3px;width:${v[0]}%;background:#0E2240"></i><i style="display:block;height:5px;border-radius:3px;width:${v[1]}%;background:#D62839"></i></div></div>`).join('')}</div></div>${tab(0)}${hb()}`)});
+
+P.push({c:'D4',g:'D',t:'Inviti che si fanno notare',
+ vedi:'Il link d\'invito su WhatsApp mostra un\'anteprima con il nome della lega e "8 squadre · si parte dai Mondiali". Nella lega c\'è anche un codice QR per chi è al tavolo con te.',
+ come:['Chi apre il link vede l\'anteprima e il pulsante "Entra".','Se non ha un account si registra ed entra in automatico nella lega.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'L\'anteprima del link in una chat e il codice QR. Chat e codice inventati.',
+ m:phone('d4',`${sb()}<div class="pad" style="background:#E9E2D7;inset:38px 0 0 0"><div style="text-align:center;font-weight:600">Gruppo sci 🎿</div><div class="bub" style="align-self:flex-end;background:#DCF8C6;border-radius:12px;padding:5px;max-width:86%"><div style="background:#fff;border-radius:9px;overflow:hidden"><div style="height:62px;background:linear-gradient(135deg,#0E2240,#2C5C99);display:flex;align-items:center;justify-content:center">${mark(44)}</div><div style="padding:6px 8px"><b>Amici del Bar · FantaValanga</b><div class="sub">8 squadre · si parte dai Mondiali</div></div></div><div style="padding:4px 4px 0;font-size:10px">Entrate! 👇</div></div><div style="background:#fff;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;margin-top:auto;margin-bottom:22px"><svg width="64" height="64" viewBox="0 0 21 21" shape-rendering="crispEdges">${Array.from({length:21*21},(_,i)=>{const x=i%21,y=(i/21|0);const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const fin=f&&((x%14==0||x%14==6||y%14==0||y%14==6)||((x%14>1&&x%14<5)&&(y%14>1&&y%14<5)));const r=!f&&((x*7+y*13+x*y)%3==0);return (fin||r)?`<rect x="${x}" y="${y}" width="1" height="1" fill="#0E2240"/>`:''}).join('')}</svg><div><b>Inquadra per entrare</b><div class="sub">Amici del Bar</div></div></div></div>${hb()}`)});
+
+P.push({c:'D5',g:'D',t:'Il profilo di ogni squadra',
+ vedi:'Toccando una squadra in classifica vedi nome, posizione e punti giornata per giornata in un piccolo grafico.',
+ come:['Avendo detto No a C4, la formazione degli altri non si vedrebbe.'],
+ imp:'S',quando:'Subito',rec:'dopo',a:'no',
+ cap:'Il profilo della squadra di un amico.',
+ m:phone('d5',`${sb()}<div class="pad"><div class="lt">Classifica</div><div class="grpb" style="opacity:.5">${['Giulia','Marco','Anna'].map((n,i)=>`<div class="r"><b>${i+1}</b><span class="grow">${n}</span></div>`).join('')}</div></div><div style="position:absolute;left:0;right:0;bottom:0;height:58%;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:36;padding:8px 14px;display:flex;flex-direction:column;gap:8px"><div class="grab"></div><b style="font-size:15px">I Travolti di Marco</b><div class="sub">2° · 398 punti</div><svg viewBox="0 0 200 70" width="100%"><polyline points="0,60 40,48 80,52 120,30 160,24 200,12" fill="none" stroke="#0E2240" stroke-width="3" stroke-linejoin="round"/><circle cx="200" cy="12" r="4" fill="#0E2240"/></svg><div class="sub">Punti giornata per giornata</div></div>${hb()}`)});
+
+P.push({c:'D6',g:'D',t:'Immagini da condividere',
+ vedi:'Un pulsante "Condividi" crea un\'immagine pronta, verticale per le storie o quadrata per WhatsApp, con logo e link per giocare.',
+ come:['Modelli: La mia squadra, Re della giornata, La mia giornata, Classifica della lega.','Si apre subito il menu di condivisione del telefono.','Per gli atleti solo nomi e avatar approvati, mai foto prese altrove.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'L\'immagine pronta e il menu di condivisione che sale. Il logo è provvisorio.',
+ m:phone('d6',`${sb(1)}<div style="position:absolute;inset:0;background:#1c1c1e"></div><div style="position:absolute;left:22px;right:22px;top:46px;height:300px;border-radius:16px;background:linear-gradient(170deg,#0E2240,#2C5C99);color:#fff;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:2">${mark(50)}<b style="font-family:Outfit,sans-serif;font-size:15px">La mia squadra</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%">${['MS','FB','SG','MO','HK','LM'].map(k=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div class="av" style="width:34px;height:34px;${k=='MS'?'box-shadow:0 0 0 2px #E8B023':''}">${k}</div><span style="font-size:8px">${A[k].n.split(' ')[1]}</span></div>`).join('')}</div><div style="margin-top:auto;font-size:9px;opacity:.85">Gioca anche tu · fantavalanga</div></div><div class="ss"><b>Condividi</b><div style="display:flex;gap:10px;margin-top:10px">${['WhatsApp','Instagram','Messaggi','Salva'].map((n,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8.5px"><i style="width:40px;height:40px;border-radius:11px;display:block;background:${['#25D366','#C13584','#34C759','#8e8e93'][i]}"></i>${n}</div>`).join('')}</div></div>${hb(1)}`)});
+// ================= E =================
+P.push({c:'E1',g:'E',t:'Benvenuto in quattro schermate animate',
+ vedi:'Al primo accesso quattro schermate da scorrere, ognuna con una piccola animazione e una frase sola.',
+ come:['"Scegli 6 sciatori: 3 uomini e 3 donne", "Hai 100 crediti", "Il capitano vale doppio", "E ci sono bonus pazzi".','Sempre "Salta" in alto; alla fine si va dritti alla scelta della squadra.','Si rivede dal Profilo.'],
+ imp:'M',quando:'Subito',rec:'si',a:'si',
+ cap:'Le quattro schermate scorrono da sole.',
+ m:phone('e1',`${sb()}<div style="position:absolute;top:44px;right:16px;font-weight:600;color:#0E2240;z-index:41">Salta</div><div style="position:absolute;inset:60px 0 70px 0;overflow:hidden"><div class="track">${[['Scegli 6 sciatori','3 uomini e 3 donne',`<div style="display:flex;gap:2px">${['#0B6BC9','#D52B1E','#1F3A93'].map(c=>`<div style="width:46px">${skier(c)}</div>`).join('')}</div>`],['Hai 100 crediti','Spendili bene: i campioni costano',`<div style="width:150px;height:14px;border-radius:7px;background:#E5E5EA;overflow:hidden"><i style="display:block;height:100%;width:72%;background:#0E2240;border-radius:7px"></i></div><b style="font-size:24px">100</b>`],['Il capitano vale doppio','Scegli bene chi porta la fascia',`<div style="width:70px;position:relative">${skier('#0B6BC9','C','#E8B023')}</div><b style="font-size:20px">×2</b>`],['E ci sono bonus pazzi','Un balletto al traguardo vale +10',`<div style="width:70px">${skier('#D52B1E')}</div><span class="pill" style="background:#E3F5E8;color:#248A3D;font-size:14px">+10</span>`]].map(s=>`<div class="slide">${s[2]}<b style="font-size:17px">${s[0]}</b><div class="sub" style="font-size:11px">${s[1]}</div></div>`).join('')}</div></div><div style="position:absolute;left:16px;right:16px;bottom:24px;display:flex;flex-direction:column;gap:10px"><div class="dots"><i></i><i></i><i></i><i></i></div><div class="btnp">Avanti</div></div>${hb()}`)});
+
+P.push({c:'E2',g:'E',t:'Accesso con Google (e poi Apple)',
+ vedi:'Nella schermata di accesso, sopra la mail, il pulsante "Continua con Google": un tocco e si entra, senza aspettare la mail.',
+ come:['Il link via mail resta per chi lo preferisce.','Google è gratuito. "Continua con Apple" arriva con l\'app iPhone, perché richiede il programma sviluppatori Apple (a pagamento).'],
+ imp:'S',quando:'Subito (Google)',rec:'si',a:'si',nota:'Solo Google ora; Apple quando si farà l\'app iPhone.',
+ cap:'Come hai scelto: Google subito, Apple più avanti.',
+ m:phone('e2',`${sb()}<div class="pad" style="align-items:center;justify-content:center;gap:12px;padding:0 18px 60px">${mark(70)}<b style="font-family:Outfit,sans-serif;font-size:20px"><span style="color:#D62839">fanta</span>valanga</b><div style="width:100%;display:flex;flex-direction:column;gap:8px;margin-top:10px"><div style="height:38px;border-radius:12px;background:#fff;border:1px solid #d1d1d6;display:flex;align-items:center;justify-content:center;font-weight:600">Continua con Google</div><div style="height:38px;border-radius:12px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;opacity:.25">Continua con Apple</div><div class="sub" style="text-align:center;margin-top:-4px">Apple: con l'app iPhone</div><div class="sub" style="text-align:center">oppure</div><div style="height:36px;border-radius:12px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#8e8e93">La tua email</div><div class="btnp">Mandami il link</div></div></div>${hb()}`)});
+
+P.push({c:'E3',g:'E',t:'Regolamento interattivo',
+ vedi:'Il regolamento diventa una pagina di domande con la ricerca in alto e risposte brevi con un esempio. In fondo "Prova i punti".',
+ come:['"Prova i punti": scegli atleta, risultato e capitano e vedi il calcolo passo per passo.','Usa lo stesso calcolo dell\'app, quindi i conti sono quelli veri.'],
+ imp:'M',quando:'Subito',rec:'dopo',a:'no',
+ cap:'Domande con ricerca e il simulatore dei punti.',
+ m:phone('e3',`${sb()}<div class="pad"><div class="lt">Regole</div><div style="background:#e3e3e8;border-radius:9px;padding:6px 8px">⌕ capitano non gareggia</div><div style="background:#fff;border-radius:12px;padding:10px"><b>Cosa succede se il capitano non gareggia?</b><div class="sub" style="margin-top:4px;font-size:10px">Il doppio non passa a nessuno: quella giornata il capitano non porta punti.</div></div><div style="background:#fff;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px"><b>Prova i punti</b><div style="display:flex;gap:4px"><span class="pill" style="background:#0E2240;color:#fff">Shiffrin</span><span class="pill" style="background:#F2F2F7">2° posto</span><span class="pill" style="background:#F2F2F7">Balletto</span><span class="pill" style="background:#E8B023;color:#fff">C</span></div><div style="font-variant-numeric:tabular-nums">80 + 10 = 90 → capitano ×2 = <b>180</b></div></div></div>${tab(4)}${hb()}`)});
+
+P.push({c:'E4',g:'E',t:'Schermate vuote con personalità',
+ vedi:'Dove oggi c\'è una schermata vuota compare un\'illustrazione dello sciatore con una frase ironica e un pulsante che porta avanti.',
+ come:['Nessuna lega: "Gli amici non si sfottono da soli." → Crea una lega.','Nessun punto: "La neve è fresca, i punti arrivano con la prima gara."'],
+ imp:'S',quando:'Subito',rec:'si',a:'no',
+ cap:'Una schermata vuota che invita ad agire.',
+ m:phone('e4',`${sb()}<div class="pad"><div class="lt">Leghe</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding-bottom:70px"><div style="width:90px">${skier('#fff')}</div><b style="font-size:14px">Gli amici non si sfottono da soli.</b><div class="btnp" style="padding:0 16px">Crea una lega</div></div></div>${tab(3)}${hb()}`)});
+
+P.push({c:'E5',g:'E',t:'"Aggiungi alla schermata Home"',
+ vedi:'Dopo il primo salvataggio sale un pannello che mostra, con passaggi animati, come mettere FantaValanga sulla schermata Home dell\'iPhone.',
+ come:['Dalla Home l\'app ha la sua icona e si apre a tutto schermo, senza la barra di Safari.','È l\'unico modo per ricevere notifiche su iPhone prima dell\'app nativa (serve iOS 16.4 o successivo).','Il pannello non compare a chi l\'ha già aggiunta.'],
+ imp:'S',quando:'Subito, prima dei Mondiali',rec:'si',a:'si',
+ cap:'Tocco su Condividi in Safari, poi "Aggiungi alla schermata Home".',
+ m:phone('e5',`${sb()}<div class="pad"><div class="lt">Squadra</div><div class="grpb">${row('MS')}${row('MO')}${row('FB')}</div></div><div style="position:absolute;left:0;right:0;bottom:0;height:62px;background:rgba(248,248,248,.95);border-top:.5px solid #d1d1d6;display:flex;justify-content:space-around;align-items:center;padding-bottom:14px;z-index:30;font-size:15px;color:#007AFF"><span>‹</span><span>›</span><span style="position:relative">⬆︎</span><span>▢</span><span>⧉</span></div><i class="t1" style="left:97px;bottom:20px"></i><div class="sheet"><div class="grab"></div><div style="display:flex;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:6px 8px"><div class="appic">${mark(22)}</div><div><b>FantaValanga</b><div class="sub">fantavalanga.expo.app</div></div></div><div style="background:#fff;border-radius:12px;margin-top:8px;overflow:hidden;position:relative">${['Copia','Aggiungi ai preferiti','Aggiungi alla schermata Home','Trova nella pagina'].map((t,i)=>`<div class="r ${i==2?'hi':''}" style="min-height:32px;padding:5px 10px">${t}</div>`).join('')}<i class="t2" style="right:20px;top:68px"></i></div></div>${hb()}`)});
+
+// ================= F =================
+P.push({c:'F1',g:'F',t:'Notifiche push, poche e giuste',
+ vedi:'Notifiche brevi, con il tono di FantaValanga, solo quando serve. Nel Profilo un interruttore per ogni tipo.',
+ come:['"Tra un\'ora si chiude la squadra", "Kilde non gareggia: lo cambi?", "Levi è finita: +156", "Il tuo capitano ha vinto!", bonus della giuria, "Sei il Re della giornata".','Niente dalle 23 alle 8, tranne il promemoria del blocco; al massimo tre al giorno.','Il permesso si chiede dopo il salvataggio della squadra, mai all\'apertura.'],
+ imp:'M',quando:'Subito, con E5',rec:'si',a:'si',
+ cap:'Le notifiche arrivano sulla schermata di blocco.',
+ m:phone('f1',`${sb(1)}<div style="position:absolute;top:48px;left:0;right:0;text-align:center;color:#fff"><div style="font-size:11px;opacity:.85">sabato 14 novembre</div><div style="font-size:52px;font-weight:300;line-height:1.05">9:41</div></div><div style="position:absolute;left:8px;right:8px;top:150px;display:flex;flex-direction:column;gap:6px">${[['Tra un\'ora si chiude la squadra','Controlla il capitano prima delle 9:30',0],['Il tuo capitano ha vinto!','Shiffrin 1ª a Levi: +200 punti',1.6],['Balletto di Meillard','+10 per te dalla giuria',3.2]].map(n=>`<div class="n" style="animation-delay:${n[2]}s"><div class="appic">${mark(22)}</div><div class="grow"><div style="display:flex;justify-content:space-between"><b>FantaValanga</b><span class="sub">ora</span></div><div style="font-weight:600">${n[0]}</div><div class="sub" style="color:#3a3a3c">${n[1]}</div></div></div>`).join('')}</div>${hb(1)}`)});
+
+P.push({c:'F2',g:'F',t:'Attività in diretta e Dynamic Island',
+ vedi:'Nei giorni di gara, sulla schermata di blocco una striscia FantaValanga con i tuoi punti e la posizione; sugli iPhone con la Dynamic Island restano sempre visibili in alto.',
+ come:['Si apre da sola mezz\'ora prima della prima gara e si chiude a fine gara.','Toccandola si apre la modalità gara.','Funziona solo con l\'app iPhone nativa.'],
+ imp:'L',quando:'Con l\'app iPhone',rec:'dopo',a:'dopo',
+ cap:'La Dynamic Island si allarga con i tuoi punti.',
+ m:phone('f2',`<div class="isl"><span>❄️ Levi SL</span><span>+156 · 3°</span></div><div class="sb w"><span>9:41</span><i>▮▮▮ ◔ ▬</i></div><div style="position:absolute;top:56px;left:0;right:0;text-align:center;color:#fff"><div style="font-size:52px;font-weight:300">9:41</div></div><div style="position:absolute;left:8px;right:8px;bottom:60px;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:10px;color:#fff;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><b>Levi · Slalom</b><span style="color:#8FD3F4;font-weight:700">2ª manche</span></div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-size:24px;font-weight:800">+156</div><div style="font-size:9.5px;opacity:.8">3° nella lega Amici del Bar</div></div><div style="font-size:9.5px;text-align:right;opacity:.9">Prossima:<br><b>Shiffrin, pettorale 7</b></div></div></div>${hb(1)}`)});
+
+P.push({c:'F3',g:'F',t:'Widget per la schermata Home',
+ vedi:'Tre widget: piccolo con il conto alla rovescia al blocco, medio con la squadra e la prossima gara di ciascuno, uno per la schermata di blocco con la tua posizione.',
+ come:['Solo con l\'app iPhone nativa.'],
+ imp:'L',quando:'Con l\'app iPhone',rec:'dopo',a:'dopo',
+ cap:'I widget tra le icone della Home.',
+ m:phone('f3',`${sb(1)}<div style="position:absolute;top:50px;left:14px;right:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px"><div style="aspect-ratio:1;border-radius:20px;background:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between"><b style="font-size:9px;color:#6c6c70">BLOCCO</b><div style="font-size:20px;font-weight:800">4h 12m</div><div class="sub">sab 9:30</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[0,1,2,3].map(()=>`<i style="aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.22);display:block"></i>`).join('')}</div><div style="grid-column:1/3;border-radius:20px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:5px"><b style="font-size:9px;color:#6c6c70">LA MIA SQUADRA</b>${['MS','MO','FB'].map((k,i)=>`<div style="display:flex;justify-content:space-between"><b>${A[k].n.split(' ')[1]}</b><span class="sub">${['Sab SL 10:00','Dom GS 10:30','Sab SL 10:00'][i]}</span></div>`).join('')}</div></div>${hb(1)}`)});
+
+P.push({c:'F4',g:'F',t:'Vibrazioni al tocco',
+ vedi:'Piccoli colpetti del telefono che confermano le azioni, come nelle app di Apple: leggera al tocco, "successo" quando salvi, "errore" quando sbagli.',
+ come:['Safari su iPhone non permette alle pagine web di far vibrare il telefono: arrivano con l\'app nativa.'],
+ imp:'S',quando:'Con l\'app iPhone',rec:'dopo',a:'dopo',
+ cap:'Salvi la squadra e il telefono dà un colpetto di conferma.',
+ m:`<div class="mock f4" data-mock="f4" style="position:relative"><i class="wave"></i><div class="ph"><div class="scr">${sb()}<div class="pad"><div class="lt">Squadra</div><div class="grpb">${row('MS')}${row('MO')}${row('FB')}</div><div class="btnp">Salvata ✓</div></div>${tab(0)}${hb()}</div></div></div>`});
+
+P.push({c:'F5',g:'F',t:'Scadenze nel calendario del telefono',
+ vedi:'Un pulsante "Aggiungi al calendario" e nel calendario compaiono tutte le giornate con l\'orario del blocco e le gare in ora italiana.',
+ come:['È un calendario a cui ci si iscrive: se la FIS sposta un orario, l\'evento si aggiorna da solo.','Promemoria un\'ora prima di ogni blocco.','Funziona già sul web, anche con Google Calendar e Outlook.'],
+ imp:'S',quando:'Subito',rec:'si',a:'si',
+ cap:'Gli eventi FantaValanga nel calendario. Date d\'esempio.',
+ m:phone('f5',`${sb()}<div class="pad"><div class="lt" style="color:#D62839">Novembre</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:9px">${['L','M','M','G','V','S','D'].map(d=>`<b class="sub">${d}</b>`).join('')}${Array.from({length:21},(_,i)=>`<span style="padding:3px 0;${i+9==14?'background:#D62839;color:#fff;border-radius:50%;font-weight:700':''}">${i+9}</span>`).join('')}</div><div class="sh">Sabato 14</div><div class="grpb">${[['9:30','Si chiude la squadra','#D62839'],['10:00','Levi · SL femminile 1ª manche','#0E2240'],['13:00','Levi · SL femminile 2ª manche','#0E2240']].map(e=>`<div class="r"><span style="width:3px;align-self:stretch;border-radius:2px;background:${e[2]}"></span><b style="width:30px">${e[0]}</b><span class="grow">${e[1]}</span></div>`).join('')}</div></div>${hb()}`)});
+
+P.push({c:'F6',g:'F',t:'Icona, avvio e icona d\'oro',
+ vedi:'L\'icona dell\'app nasce dal logo che sceglierete. All\'apertura, per meno di un secondo, la valanga del logo rotola e si ferma, poi si apre la squadra.',
+ come:['L\'animazione d\'avvio potrebbe essere la stessa di caricamento che farai con Chiara (S7).','Nell\'app nativa chi diventa Re del mese sblocca un\'icona dorata da mettere sulla Home, finché qualcuno non lo spodesta.','Consiglio: l\'avvio subito, l\'icona d\'oro con l\'app iPhone.'],
+ imp:'S',quando:'Avvio subito, icona d\'oro con l\'app iPhone',rec:'si',a:'',
+ cap:'Tocchi l\'icona, la valanga rotola e si ferma. Logo provvisorio.',
+ m:phone('f6',`${sb(1)}<div class="hgrid">${Array.from({length:11},(_,i)=>i==5?`<div class="myicon"><i style="background:#8FD3F4;display:flex;align-items:flex-end;justify-content:center;overflow:hidden">${mark(36)}</i>FantaValanga</div>`:`<div><i></i>App</div>`).join('')}<div><i style="background:linear-gradient(135deg,#F7D774,#C8961E);display:flex;align-items:flex-end;justify-content:center;overflow:hidden">${mark(36)}</i>Icona d'oro</div></div><div class="splash"><div class="roll">${mark(90)}</div><b style="font-family:Outfit,sans-serif;font-size:20px"><span style="color:#D62839">fanta</span>valanga</b></div>${hb(1)}`)});
+
+// ================= G =================
+P.push({c:'G1',g:'G',t:'Pronostico del podio',
+ vedi:'Prima di ogni gara, nella scheda Gare, tre gradini vuoti: trascini sopra tre atleti della lista di partenza.',
+ come:['10 punti per ogni posizione esatta, 5 se è sul podio ma al posto sbagliato, 10 in più se le indovini tutte e tre.','Classifica "Pronostici" separata: non tocca quella del fantasy.','Si chiude all\'inizio della gara.'],
+ imp:'M',quando:'Subito',rec:'dopo',a:'',
+ cap:'Trascini tre atleti sui gradini.',
+ m:phone('g1',`${sb()}<div class="pad"><div class="lt">Pronostico</div><div class="sub">Levi · Slalom femminile · si chiude alle 10:00</div><div style="display:flex;align-items:flex-end;justify-content:center;gap:5px;height:130px;margin-top:4px">${[['2',70,'#A8B2BD'],['1',95,'#E8B023'],['3',52,'#C4834F']].map(s=>`<div style="width:62px;height:${s[1]}px;background:${s[2]};border-radius:8px 8px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:800;color:#fff;font-size:15px">${s[0]}</div>`).join('')}</div><div class="sh">Lista di partenza</div><div style="display:flex;gap:6px;flex-wrap:wrap">${[['MS','d1'],['LM','x'],['FB','d2'],['SG','d3'],['HK','x']].map(t=>`<div class="dr ${t[1]}" style="display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:3px 8px 3px 3px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><div class="av" style="width:22px;height:22px;font-size:8px">${t[0]}</div><b style="font-size:9.5px">${A[t[0]].n.split(' ')[1]}</b></div>`).join('')}</div><div class="sub">Esatto +10 · sul podio +5 · tutti e tre +10</div></div>${tab(1)}${hb()}`)});
+
+P.push({c:'G2',g:'G',t:'Poteri speciali, oltre al jolly',
+ vedi:'Sotto il jolly, tre carte "potere" con un leggero bagliore. Toccandone una vedi l\'effetto e confermi.',
+ come:['Triplo capitano: per una giornata il capitano vale ×3.','Niente malus: per una giornata i malus non contano.','Cambio last minute: dopo la prima gara cambi con un atleta che non ha ancora gareggiato.','Ognuno una volta a stagione, mai due nella stessa giornata. Va deciso prima della lega di prova.'],
+ imp:'M',quando:'Da decidere prima della lega di prova',rec:'dopo',a:'',
+ cap:'Le tre carte potere; "Triplo capitano" si attiva.',
+ m:phone('g2',`${sb(1)}<div style="position:absolute;inset:0;background:#0A1424"></div><div class="pad" style="color:#fff"><div class="lt">Poteri</div><div style="background:rgba(255,255,255,.08);border-radius:14px;padding:9px 10px;display:flex;justify-content:space-between"><b>Jolly</b><span style="opacity:.7">1 rimasto</span></div>${[['×3','Triplo capitano','Il capitano vale tre volte',1],['0','Niente malus','I malus di una giornata non contano',0],['⇄','Cambio last minute','Dopo la prima gara',0]].map(p=>`<div class="pw ${p[3]?'act':''}"><div style="width:34px;height:34px;border-radius:10px;background:#8FD3F4;color:#0E2240;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px">${p[0]}</div><div><b>${p[1]}</b><div style="font-size:9.5px;opacity:.75">${p[2]}</div></div></div>`).join('')}<div class="sub" style="color:#A3B5CA">Uno per giornata, una volta a stagione</div></div>${hb(1)}`)});
+
+P.push({c:'G3',g:'G',t:'Testa a testa nelle leghe',
+ vedi:'Creando una lega l\'admin può scegliere la modalità "Testa a testa": ogni giornata sfidi un avversario della lega.',
+ come:['Vince la giornata chi fa più punti: 3 punti la vittoria, 1 il pareggio.','Due classifiche: a punti e a testa a testa.','Abbinamenti con un calendario all\'italiana.'],
+ imp:'M',quando:'Subito',rec:'dopo',a:'',
+ cap:'La sfida della settimana e la classifica a testa a testa.',
+ m:phone('g3',`${sb()}<div class="pad"><div class="lt">Testa a testa</div><div style="background:#0E2240;color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="opacity:.8">Questa giornata</div><div style="display:flex;align-items:center;gap:14px"><div style="text-align:center"><div class="av" style="width:38px;height:38px">TU</div><b>Tu</b></div><div style="font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap">212 – 198</div><div style="text-align:center"><div class="av" style="width:38px;height:38px">MA</div><b>Marco</b></div></div></div><div class="grpb">${[['1','Giulia','4-0-1','12'],['2','Tu','3-1-1','10'],['3','Marco','3-0-2','9'],['4','Anna','1-1-3','4']].map(r=>`<div class="r"><b style="width:12px">${r[0]}</b><span class="grow">${r[1]}</span><span class="sub" style="width:42px">${r[2]}</span><b class="pr">${r[3]}</b></div>`).join('')}</div><div class="sub" style="padding:0 4px">V-P-S · punti</div></div>${tab(3)}${hb()}`)});
+
+P.push({c:'G4',g:'G',t:'Quiz della settimana',
+ vedi:'Ogni lunedì un quiz di 5 domande sulla tappa della settimana (storia della pista, atleti, curiosità). Più rispondi in fretta, più punti fai.',
+ come:['Ha la sua classifica e dà solo trofei, non crediti: non altera il fantasy.','Domande preparate dall\'admin, o da Claude partendo dal calendario, con la tua approvazione.'],
+ imp:'M',quando:'Dopo i Mondiali',rec:'dopo',a:'',
+ cap:'Il tempo scorre, la risposta giusta diventa verde. Domanda d\'esempio.',
+ m:phone('g4',`${sb()}<div class="pad"><div class="lt">Quiz</div><div class="sub">Domanda 2 di 5</div><div style="background:#E5E5EA;border-radius:3px"><div class="tb"></div></div><div style="background:#fff;border-radius:14px;padding:12px;font-weight:700;font-size:13px">In quale paese si trova Levi?</div><div class="ans no">Svezia</div><div class="ans ok">Finlandia</div><div class="ans">Norvegia</div><div class="ans">Austria</div></div>${hb()}`)});
+
+P.push({c:'G5',g:'G',t:'Mondiali gara per gara',
+ vedi:'Durante i Mondiali di Crans-Montana ogni gara è una mini-giornata, con il suo blocco 30 minuti prima della partenza. Tra una gara e l\'altra cambi la squadra senza limiti.',
+ come:['Vale per la classifica speciale Mondiali.','Gli amici della lega di prova hanno un motivo per aprire l\'app ogni giorno per due settimane.','Va deciso entro dicembre, perché cambia il modo in cui si formano le giornate.'],
+ imp:'M',quando:'Da decidere entro dicembre',rec:'si',a:'',
+ cap:'Ogni gara si blocca da sola mezz\'ora prima. Gare e orari d\'esempio.',
+ m:phone('g5',`${sb()}<div class="pad"><div class="lt">Mondiali</div><div class="sub">Crans-Montana · 1–14 febbraio</div><div class="grpb">${[['Super-G donne','10:00','x'],['Super-G uomini','11:00','lk'],['Discesa donne','10:30','o'],['Discesa uomini','11:00','o']].map((g,i)=>`<div class="r ${g[2]=='lk'?'lk':''}" style="${g[2]=='x'?'background:#E9EEF4':''}"><div class="grow"><b>${g[0]}</b><div class="sub">Si chiude alle ${g[1]}</div></div>${g[2]=='x'?`<span class="pill" style="background:#0E2240;color:#fff">🔒 Bloccata</span>`:g[2]=='lk'?`<span class="pill tago" style="background:#E3F5E8;color:#248A3D">Aperta</span><span class="pill tagc" style="background:#0E2240;color:#fff;position:absolute;right:10px">🔒 Bloccata</span>`:`<span class="pill" style="background:#E3F5E8;color:#248A3D">Aperta</span>`}</div>`).join('')}</div><div class="btnp">Cambia per la prossima gara</div><div class="sub" style="padding:0 4px">Cambi illimitati tra una gara e l'altra</div></div>${tab(1)}${hb()}`)});
+const SPR={"red": "data:image/png;base64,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", "sui": "data:image/png;base64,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", "sui_cap": "data:image/png;base64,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", "ita": "data:image/png;base64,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", "ita_cap": "data:image/png;base64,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", "usa": "data:image/png;base64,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", "usa_cap": "data:image/png;base64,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", "nor": "data:image/png;base64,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", "nor_cap": "data:image/png;base64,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", "aut": "data:image/png;base64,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", "aut_cap": "data:image/png;base64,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", "fra": "data:image/png;base64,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", "fra_cap": "data:image/png;base64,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", "flag_sui": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAAAr0lEQVR42rVUMQ4DIQwz6N5B96ZPuLn/H5ru5SPclBNClxDaxltAdpyAjH1/NihgKo2pqPcAMPI9nB6bkOSAuKZRQGrimqzaw+n7nAauiABwf30AAO/HDVqjGTQOU2nENWUEQgawkKMbz0xkTWAU8UxjTa/xQzYgf8azhawJ9CJj/Y0Jjb+tiPxrI+FPsDKAaYC4JgkML0bO1MRVlK5EsxXlVjSfZzOBGX7lh/4BDw7FWmvrWiPDDwAAAABJRU5ErkJggg==", "flag_ita": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAAAp0lEQVR42u2UIQ7DMBAE15WZnxIW0JCgAn8kPI/xR8rzg5CwgD5k8RVUttI6viaoquSlpzmvLWvQ915QCEkhWZwDQMYHLwheZbaxCYoZJ4PghcP9rQgAOOcMACxNJwDQrrPJ+AJDUh7XW5pH1maVlPbx4DMpveDSdNKus7ngx6kFaoFawGrDrUQObxynl5wGHGN2VaqI6FNGmso1nac93xacvsC//YEnOm1UOYDcB9IAAAAASUVORK5CYII=", "flag_usa": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAABHklEQVR42s2SIXLDMBAA150UCeQPQSVmYdGMQTqGZckz8oQAP8dmYQUG5mHmgcYhwiroSKOe5UiZglbIJ92e7lZG69qysC6brb1stovnAJLXu5OdpvtDZlZgmu42BF1sjLHGGCsbCWPJu2+9O0UZWavQurbYN9qu4Xg4+8baruGq3wHYjwMAfVn9iJVSUb7tGgDW69cZ41ZfVnzcrkV0giUDMSMpA5IJawGsAI6Hc9SA7H42jVLE+FwDLE3wGwMuJ9cAWtc+yYGpi10c41NMuO+fwOsAPschqT7Ml3Eusx8HUOq7gfB9+rJKFpH/gOQfMiJvFZvg3xhQShUA7r1zDCSZmAEHOTCMY0WXzp9hjDHWG0gVyzl7lnH7L/zx+gI2e+bjlcR3BwAAAABJRU5ErkJggg==", "flag_nor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAABDUlEQVR42sVUuxWDMAyUeJRkhzABGYA2XiKMR5YgS8AEGQL6S5GIZwlkcJVrAEl3MtaH2jaAHADAUDWun4jI8oeqAYAkJ0YpJDGEZWIA4LpTouJLfStcH8C7J2bejRFuaXmpPz66jRzOUDUIy8TFkcB9HrMS5saXlvS63NZ3KQN+fvGt8d/bVfy4dKmDiVZpSZjHjYg9iOe34LpzOZhHIuZtD6jDvHtl8xIp4ZOc1d62ATHo+lBPGSuxiV1GzfLXMYx0Yo7SkhLEdcdOE4nf9sJe33g3YmMwj8T83Jbgdbm5nZxK5MHjiD05hszMsjDOIiwTy/I5hb1Vmloq1p9a5R5H5TkSyP2BXBT0Z3wA85zk+B45UVkAAAAASUVORK5CYII=", "flag_aut": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAAAzElEQVR42sWUMQ7DIAxFPxVDJEZOkT1LpIyop2Znyc4p2LOlkyNKsYOlqv2bjZ6xDfrYtucJRmVezzKv7DkAtPwIU8sSRAmfk2kLUOxzMlI8wtT3XA30QG4jUIpjyryePifzwJ8lNjDtEdMeVQW1jCWIdCzhowDFxxLeYjiHlr9lqnu6f0DqXrsNiZn2CDgnP8GxhKvTUWkZW6+DOmsLtGvkzjUM5S0HctNpxTGUF5/A52TIMEalZnpWqrFmycola75ydwW0A3zViH6hF8JThRcudbrvAAAAAElFTkSuQmCC", "flag_fra": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAAAp0lEQVR42u2UIQ7DMBAE15WZUR4TFtCQopICszwuwCyPyAPymKAlJVdQ2Urr+pqgqpKXnua8tqxB110EhZAUksU5AGS8DwIfVGYbm6CYaTDwQTjeXooAgHPOAMDatwIAzbyYjC8wJOV+Pad5ZG1WSWkfDz6S0guufSvNvJgTfpxaoBaoBaw23Epk98ZpeMpp3Ml8VKkioncZaSrXdJ72fFtw+AL/9gcef1ZWw0XQgEgAAAAASUVORK5CYII=", "tile": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAcCAIAAADqTdgKAAAAU0lEQVR42mOs2PSEgTLAxEAxGDVi1IihY4QRzw/8GjAVMGFK4zEFqwImrMZjNQWXAiZcetBE8ChgwuNyuDh+BYyr9t0ZFumC8c2nX6N5ZNQIdAAAABEdLJBmURwAAAAASUVORK5CYII=", "w": 44, "h": 56};
+// ================= Pixel art: A1 (selezione verticale) e A7 (presentazione) =================
+Object.assign(A,{
+  CR:{n:'Camille Rast',f:'sui',p:12,d:'SL · GS',col:'#D52B1E'},
+  VK:{n:'Vincent Kriechmayr',f:'aut',p:13,d:'SG · DH',col:'#ED2939'},
+  CN:{n:'Clément Noël',f:'fra',p:9,d:'SL',col:'#0055A4'}
+});
+const SEX={MS:'F',FB:'F',SG:'F',CR:'F',MO:'M',HK:'M',LM:'M',VK:'M',CN:'M'};
+(function injectCss(){
+  let c=`.spr{background-repeat:no-repeat;image-rendering:pixelated;width:var(--sw);height:var(--sh);background-size:calc(var(--sw)*8) var(--sh);animation:sprrun .96s steps(8) infinite}
+@keyframes sprrun{from{background-position-x:0}to{background-position-x:calc(var(--sw)*-8)}}
+.flg{background-repeat:no-repeat;image-rendering:pixelated;width:var(--fw);height:var(--fh);background-size:calc(var(--fw)*2) var(--fh);animation:flgw .6s steps(2) infinite}
+@keyframes flgw{from{background-position-x:0}to{background-position-x:calc(var(--fw)*-2)}}
+.pxf{font-family:'Press Start 2P',ui-monospace,monospace;letter-spacing:0}
+.a1p .sgw{display:flex;gap:8px;justify-content:center}
+.a1p .sg{display:flex;flex-direction:column;gap:3px;align-items:center}
+.a1p .sgl{font-size:6px;color:#0E2240}
+.a1p .srow{display:flex;gap:3px}
+.a1p .tile{position:relative;width:32px;height:44px;border:2px solid #0E2240;background:url(${SPR.tile}) center/cover;image-rendering:pixelated;overflow:hidden;box-shadow:2px 2px 0 #0E2240}
+.a1p .tile .spr{position:absolute;left:50%;bottom:1px;margin-left:calc(var(--sw)/-2);--sw:24.2px;--sh:30.8px}
+.a1p .tile .flg{position:absolute;left:50%;top:6px;margin-left:-13px;--fw:26px;--fh:22.75px;display:none}
+.a1p .tile .tn{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:6px;color:#0E2240;display:none}
+.a1p .tile.full{background:#F2F6FB}
+.a1p .tile.full .spr{display:none}.a1p .tile.full .flg,.a1p .tile.full .tn{display:block}
+.a1p .tile.full{animation:tpop .3s steps(3)}
+@keyframes tpop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.a1p .tile.go .spr{animation:sprrun .96s steps(8) infinite, sgo .45s steps(5) forwards}
+@keyframes sgo{to{transform:translate(34px,-4px);opacity:0}}
+.a1p .budget{display:flex;align-items:center;gap:6px}
+.a1p .btrack{flex:1;height:10px;border:2px solid #0E2240;background:#fff;position:relative;box-shadow:2px 2px 0 #0E2240}
+.a1p .bfill{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,#8FD3F4 0 6px,#5BB7E6 6px 8px);transition:width .4s steps(6)}
+.a1p .lst{background:#fff;border-radius:12px;overflow:hidden;flex:1}
+.a1p .lst .r{min-height:33px;padding:4px 9px}
+.a1p .lst .r.pk{background:#EAF4FB}
+.a1p .plus{width:22px;height:22px;border:2px solid #0E2240;background:#fff;color:#0E2240;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;padding:0;box-shadow:2px 2px 0 #0E2240}
+.a1p .r.pk .plus{background:#0E2240;color:#fff}
+.a1p .r.hl{animation:rhl .5s steps(2)}
+@keyframes rhl{0%,100%{background:#fff}50%{background:#DCEBF7}}
+.a1p .gt{display:flex;justify-content:space-between;font-size:9px;color:#6c6c70;padding:0 2px}
+/* A7 pixel */
+.a7p .scr{background:#0b1430}
+.a7p canvas.bgc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.a7p .ttl{position:absolute;top:54px;left:0;right:0;text-align:center;color:#fff;font-size:8px;line-height:1.6}
+.a7p .gs{position:absolute;width:48px;height:58px;display:flex;align-items:flex-end;justify-content:center}
+.a7p .gs .spr{--sw:33px;--sh:42px;opacity:0;animation:sprrun .96s steps(8) infinite, a7pin 9s steps(4) infinite;animation-delay:0s,var(--d)}
+.a7p .gs .tag{position:absolute;bottom:-12px;left:-6px;right:-6px;text-align:center;font-size:5.5px;color:#0E2240;opacity:0;animation:a7pin 9s steps(2) infinite;animation-delay:var(--d)}
+@keyframes a7pin{0%{transform:translateY(-34px);opacity:0}6%{transform:translateY(0);opacity:1}88%{transform:none;opacity:1}94%,100%{opacity:0}}
+.a7p .cbadge{position:absolute;top:-4px;right:2px;width:12px;height:12px;background:#F2C14E;border:2px solid #0E2240;font-size:6px;display:flex;align-items:center;justify-content:center;color:#0E2240;opacity:0;animation:a7pin 9s steps(2) infinite;animation-delay:var(--d)}
+.a7p .tname{position:absolute;top:356px;left:50%;transform:translateX(-50%);white-space:nowrap;overflow:hidden;color:#0E2240;font-size:10px;width:0;animation:a7ptype 9s steps(13) infinite}
+@keyframes a7ptype{0%,42%{width:0}58%,92%{width:13.2em}100%{width:0}}
+.a7p .btns{position:absolute;left:16px;right:16px;bottom:22px;display:flex;gap:8px;opacity:0;animation:a7pbtn 9s steps(2) infinite}
+@keyframes a7pbtn{0%,58%{opacity:0}62%,92%{opacity:1}100%{opacity:0}}
+.a7p .pbtn{flex:1;height:30px;border:2px solid #0E2240;box-shadow:3px 3px 0 #0E2240;display:flex;align-items:center;justify-content:center;font-size:7px}
+.a7p .cf{position:absolute;top:0;width:4px;height:4px;opacity:0;animation:a7pcf 9s steps(14) infinite}
+@keyframes a7pcf{0%,56%{transform:translateY(-10px);opacity:0}57%{opacity:1}86%{transform:translateY(470px);opacity:1}87%,100%{opacity:0}}
+.a4p .btrack{height:14px;border:2px solid #0E2240;background:#fff;position:relative;box-shadow:2px 2px 0 #0E2240}
+.a4p .bfill{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,#8FD3F4 0 6px,#5BB7E6 6px 8px);animation:a4pf 6s steps(8) infinite}
+@keyframes a4pf{0%{width:10%}50%{width:85%}62%,80%{width:100%;background:#D62839}100%{width:10%}}
+.a4p .bwrap{animation:a4ps 6s steps(4) infinite}
+@keyframes a4ps{0%,62%,72%,100%{transform:none}64%{transform:translateX(-4px)}66%{transform:translateX(4px)}68%{transform:translateX(-3px)}70%{transform:translateX(2px)}}
+
+@media (prefers-reduced-motion: reduce){ .a7p .gs .spr,.a7p .gs .tag,.a7p .cbadge,.a7p .btns{opacity:1} .a7p .tname{width:13.2em} }
+`;
+  for(const k of Object.keys(SPR)){ if(k.startsWith('flag_')) c+=`.fl-${k.slice(5)}{background-image:url(${SPR[k]})}`; else if(typeof SPR[k]==='string'&&k!=='tile') c+=`.sp-${k}{background-image:url(${SPR[k]})}`; }
+  const st=document.createElement('style'); st.textContent=c; document.head.appendChild(st);
+})();
+const LIST=['MS','FB','SG','CR','MO','HK','LM','VK','CN'];
+function a1pMock(){
+  const tiles=(from)=>[0,1,2].map(j=>`<div class="tile" data-i="${from+j}"><div class="spr sp-red"></div><div class="flg"></div><span class="tn pxf"></span></div>`).join('');
+  const rows=LIST.map(k=>`<div class="r" data-k="${k}"><div class="av">${k}</div><div class="grow"><div class="nm">${A[k].n}</div><div class="sub"><span class="flag f-${A[k].f}"></span>${A[k].d}</div></div><div class="pr" style="margin-right:6px">${A[k].p}</div><button type="button" class="plus" aria-label="Aggiungi ${A[k].n}">+</button></div>`).join('');
+  return `<div class="mock a1p" data-mock="a1p"><div class="ph"><div class="scr">${sb()}<div class="pad" style="gap:7px"><div class="lt" style="font-size:20px">La tua squadra</div><div class="sgw"><div class="sg"><span class="sgl pxf">DONNE</span><div class="srow">${tiles(0)}</div></div><div class="sg"><span class="sgl pxf">UOMINI</span><div class="srow">${tiles(3)}</div></div></div><div class="budget"><span class="sgl pxf">BUDGET</span><div class="btrack"><div class="bfill"></div></div></div><div class="gt"><span>Tutti gli atleti</span><span>Crediti</span></div><div class="lst">${rows}</div></div>${tab(0)}${hb()}</div></div></div>`;
+}
+function a7pMock(){
+  const team=[['MS','usa',0],['FB','ita',1],['SG','ita',2],['MO','sui',3],['HK','nor',4],['CN','fra',5]];
+  const order=[0,1,2,4,5,3]; // il capitano entra per ultimo
+  const pos=[[37,150],[111,150],[185,150],[37,250],[111,250],[185,250]];
+  const g=team.map((t,i)=>{const d=(order.indexOf(i)*0.45+0.3).toFixed(2);const cap=t[0]==='MO';return `<div class="gs" style="left:${pos[i][0]-24}px;top:${pos[i][1]}px;--d:${d}s"><div class="spr sp-${t[1]}${cap?'_cap':''}"></div>${cap?'<div class="cbadge pxf">C</div>':''}<div class="tag pxf">${A[t[0]].n.split(' ').slice(-1)[0].toUpperCase()}</div></div>`}).join('');
+  const cf=Array.from({length:18},(_,i)=>`<i class="cf" style="left:${(i*41)%218}px;animation-delay:${(i%6)*0.09}s;background:${['#fff','#8FD3F4','#F2C14E','#D62839'][i%4]}"></i>`).join('');
+  return `<div class="mock a7p" data-mock="a7p"><div class="ph"><div class="scr"><canvas class="bgc" width="74" height="157"></canvas>${sb(1)}<div class="ttl pxf">LA TUA SQUADRA<br>È PRONTA!</div>${g}${cf}<div class="tname pxf">I TRAVOLTI FC</div><div class="btns"><div class="pbtn pxf" style="background:#fff;color:#0E2240">CONDIVIDI</div><div class="pbtn pxf" style="background:#8FD3F4;color:#0E2240">FATTO</div></div>${hb()}</div></div></div>`;
+}
+window.initA7p=function(){
+  document.querySelectorAll('.a7p canvas.bgc').forEach(cv=>{
+    const x=cv.getContext('2d'); const W=74,H=157;
+    const band=['#0b1430','#0e1a3d','#122149','#172a57'];
+    for(let y=0;y<62;y++){x.fillStyle=band[Math.min(3,Math.floor(y/16))];x.fillRect(0,y,W,1);}
+    x.fillStyle='#fff'; [[5,6],[14,20],[26,9],[40,15],[52,5],[63,18],[69,8],[33,26],[8,32],[58,30],[20,38],[47,36]].forEach(p=>x.fillRect(p[0],p[1],1,1));
+    // fasci di luce a gradini
+    x.fillStyle='rgba(143,211,244,0.16)';
+    for(let y=0;y<60;y++){const w=Math.floor(3+y*0.35);x.fillRect(Math.floor(2+y*0.22),y,w,1);x.fillRect(Math.floor(W-2-y*0.22-w),y,w,1);}
+    // montagne
+    const m=[[0,52],[8,44],[14,48],[22,38],[30,46],[38,40],[46,47],[54,36],[62,45],[70,41],[74,46]];
+    for(let xx=0;xx<W;xx++){let i=0;while(i<m.length-1&&m[i+1][0]<=xx)i++;const a=m[i],b=m[Math.min(i+1,m.length-1)];const t=b[0]===a[0]?0:(xx-a[0])/(b[0]-a[0]);const top=Math.round(a[1]+(b[1]-a[1])*t);x.fillStyle='#22345f';x.fillRect(xx,top,1,62-top);x.fillStyle='#c9d6ea';x.fillRect(xx,top,1,2);}
+    // neve
+    for(let y=62;y<H;y++){x.fillStyle=y<66?'#cfdcef':'#e6eef9';x.fillRect(0,y,W,1);}
+    x.fillStyle='#d6e2f2';[[6,80],[30,96],[60,84],[18,120],[50,128],[66,110],[10,140],[40,146]].forEach(p=>x.fillRect(p[0],p[1],4,1));
+    // cancelletti
+    [[12,50],[37,50],[62,50],[12,83],[37,83],[62,83]].forEach(([cx,cy])=>{x.fillStyle='#0E2240';x.fillRect(cx-9,cy,2,20);x.fillRect(cx+7,cy,2,20);x.fillStyle='#D62839';x.fillRect(cx-9,cy,18,3);x.fillStyle='#b8c7dc';x.fillRect(cx-7,cy+20,14,1);});
+  });
+};
+window.initA1p=function(){
+  const r=document.querySelector('.a1p'); if(!r) return;
+  const tiles=[...r.querySelectorAll('.tile')], fill=r.querySelector('.bfill');
+  const picked={}; let pause=0, busy=false;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function budget(){const tot=Object.keys(picked).reduce((s,k)=>s+A[k].p,0); fill.style.width=Math.min(100,tot)+'%'; fill.style.background=tot>100?'#D62839':'';}
+  function toggle(k){
+    if(busy) return; const row=r.querySelector(`.r[data-k="${k}"]`);
+    if(picked[k]!==undefined){ const t=tiles[picked[k]]; t.classList.remove('full'); delete picked[k]; row.classList.remove('pk'); row.querySelector('.plus').textContent='+'; budget(); return; }
+    const base=SEX[k]==='F'?0:3; const free=[0,1,2].map(j=>base+j).find(i=>!Object.values(picked).includes(i));
+    if(free===undefined){ row.classList.remove('hl'); void row.offsetWidth; row.classList.add('hl'); return; }
+    busy=true; picked[k]=free; row.classList.add('pk'); row.querySelector('.plus').textContent='✓';
+    const t=tiles[free]; t.classList.add('go');
+    setTimeout(()=>{ t.classList.remove('go'); const fl=t.querySelector('.flg'); fl.className='flg fl-'+A[k].f; t.querySelector('.tn').textContent=k; t.classList.add('full'); budget(); busy=false; }, reduce?20:470);
+  }
+  r.addEventListener('click',e=>{ const b=e.target.closest('.plus'); if(!b) return; pause=Date.now()+10000; toggle(b.closest('.r').dataset.k); });
+  const seq=['MS','HK','FB','LM','CR','CN']; let s=0;
+  setInterval(()=>{
+    if(reduce||!r.classList.contains('on')||Date.now()<pause||busy) return;
+    if(s<seq.length){ const k=seq[s++]; if(picked[k]===undefined) toggle(k); }
+    else if(s<seq.length+2){ s++; }
+    else { Object.keys(picked).forEach(k=>toggle(k)); s=0; }
+  },1500);
+};
+// ---- aggiorno le schede A1, A4, A7, D6 con le tue indicazioni ----
+(function(){
+  const p1=P.find(p=>p.c==='A1');
+  Object.assign(p1,{t:'Lo sciatore nel cancelletto (versione pixel art, verticale)',
+    vedi:'Come l\'hai descritta tu: la scelta resta verticale, con tutta la lista degli atleti. In alto, al posto dei cerchi tratteggiati, sei caselle con il tuo sciatore in pixel art che si muove: tre per le donne e tre per gli uomini.',
+    come:['Quando scegli un atleta, lo sciatore della prima casella libera scappa via e al suo posto compare la bandierina della nazione che sventola, con le iniziali.','Togli l\'atleta e torna lo sciatore.','Sotto le caselle la barra del budget, senza numeri (A4).','Lo sciatore è la tua GIF, usata come segnaposto finché non decidiamo lo stile definitivo.'],
+    cap:'Tocca "+" su un atleta, oppure lascia girare la dimostrazione.', m:a1pMock()});
+  const p7=P.find(p=>p.c==='A7');
+  Object.assign(p7,{t:'Presentazione della squadra (pixel art)',
+    vedi:'Prova in pixel art, nello stile della tua GIF: notte in montagna con i fari, i 6 sciatori entrano uno alla volta nei cancelletti con la tuta della loro nazione. Il capitano entra per ultimo con il casco d\'oro e la C.',
+    come:['Poi il nome della squadra si scrive lettera per lettera e cadono coriandoli di neve.','Alla fine "Condividi" crea l\'immagine da mandare su WhatsApp o nelle storie (D6) e "Fatto" chiude.','Dura pochi secondi e si salta con un tocco.'],
+    cap:'Prova di stile: la tuta prende i colori della nazione, il capitano ha il casco d\'oro.', m:a7pMock()});
+  const p4=P.find(p=>p.c==='A4');
+  Object.assign(p4,{cap:'La barra si riempie scegliendo gli atleti; se sfori diventa rossa e trema. Tema neve da disegnare.',m:phone('a4p',`${sb()}<div class="pad"><div class="lt">Nuova squadra</div><div class="bwrap" style="display:flex;flex-direction:column;gap:5px;background:#fff;border-radius:14px;padding:10px 12px"><span class="pxf" style="font-size:7px;color:#0E2240">BUDGET</span><div class="btrack"><div class="bfill"></div></div></div><div class="grpb">${row('MS')}${row('HK')}${row('FB')}${row('LM')}</div></div>${tab(0)}${hb()}`),vedi:'Come l\'hai chiesta: solo una barra di avanzamento, senza numeri, che si riempie man mano che spendi i crediti. La vedi nella scheda A1.',come:['Se sfori il budget diventa rossa.','Il tema neve per "addobbarla" lo disegniamo dopo: è nella lista delle cose da fare.']});
+  const p6=P.find(p=>p.c==='D6');
+  Object.assign(p6,{vedi:'Come l\'hai chiesta: "Condividi" compare alla fine della presentazione in pixel art quando crei la squadra (A7) e crea un\'immagine pronta per WhatsApp o le storie.'});
+})();
+
+// ================= E4: seggiovia a sei posti in pixel art =================
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`.e4p .scene{position:relative;width:222px;height:216px;margin:0 -12px;overflow:hidden}
+.e4p canvas{display:block;width:222px;height:216px;image-rendering:pixelated}
+.e4p .bub{position:absolute;right:6px;top:92px;background:#fff;border:2px solid #0E2240;box-shadow:2px 2px 0 #0E2240;padding:4px 5px;font-size:6.5px;color:#0E2240;animation:e4b 1.6s steps(2) infinite}
+.e4p .bub::after{content:"";position:absolute;right:16px;bottom:-6px;width:6px;height:6px;background:#fff;border-right:2px solid #0E2240;border-bottom:2px solid #0E2240;transform:rotate(45deg)}
+@keyframes e4b{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion: reduce){.e4p .bub{animation:none}}`;
+  document.head.appendChild(st);
+  const p=P.find(x=>x.c==='E4');
+  Object.assign(p,{a:'si',
+    vedi:'Come l\'hai scelta tu, per "nessuna lega": una seggiovia a sei posti che dondola con un solo sciatore sopra, e l\'addetto degli impianti che sbraccia. Sotto la frase e il pulsante.',
+    come:['Testo: «Riempite le seggiole, c\'è coda!» Crea una lega e porta in quota anche i tuoi amici.','Nessun punto ancora: «La neve è ancora fresca: le prime tracce arriveranno con i punti della prima gara.»','Per ora tutto in pixel art, come lo sciatore di A1.'],
+    cap:'Prova in pixel art: la seggiola dondola, l\'addetto sbraccia.',
+    m:`<div class="mock e4p" data-mock="e4p"><div class="ph"><div class="scr">${sb()}<div class="pad" style="gap:6px"><div class="lt">Leghe</div><div class="scene"><canvas width="74" height="72"></canvas><div class="bub pxf">RIEMPITE!</div></div><div style="text-align:center;display:flex;flex-direction:column;gap:5px;padding:0 4px"><b style="font-size:13px">«Riempite le seggiole, c'è coda!»</b><div class="sub" style="font-size:10.5px">Crea una lega e porta in quota anche i tuoi amici.</div></div><div class="btnp" style="border-radius:0;border:2px solid #0E2240;box-shadow:3px 3px 0 #0E2240;font-family:'Press Start 2P',monospace;font-size:8px">CREA UNA LEGA</div></div>${tab(3)}${hb()}</div></div></div>`});
+})();
+window.initE4p=function(){
+  const r=document.querySelector('.e4p'); if(!r) return;
+  const cv=r.querySelector('canvas'), x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
+  const W=74,H=72, O='#181425';
+  const px=(c,X,Y,w=1,h=1,ctx=x)=>{ctx.fillStyle=c;ctx.fillRect(X,Y,w,h);};
+  function line(x0,y0,x1,y1,c,ctx=x){const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){px(c,x0,y0,1,1,ctx);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx;}if(e2<=dx){e+=dx;y0+=sy;}}}
+  // seggiola disegnata a parte, poi ruotata
+  const ch=document.createElement('canvas'); ch.width=46; ch.height=34; const c=ch.getContext('2d');
+  // asta
+  px(O,22,0,3,15,c); px('#8a93a6',23,0,1,15,c);
+  // telaio superiore
+  px(O,3,13,40,2,c);
+  // schienale con sei posti
+  px(O,2,14,42,8,c); for(let i=0;i<6;i++){px('#2c4c8a',3+i*7,15,6,6,c);px('#3d63ad',3+i*7,15,6,1,c);}
+  // seduta
+  px(O,2,22,42,3,c); px('#8a93a6',3,23,40,1,c);
+  // barra di sicurezza e poggiapiedi
+  px(O,2,25,1,6,c); px(O,43,25,1,6,c); px(O,2,30,42,1,c);
+  // sciatore seduto sul primo posto
+  const s=(col,X,Y,w=1,h=1)=>px(col,X,Y,w,h,c);
+  s(O,4,6,7,1); s(O,3,7,1,5); s(O,11,7,1,5); s('#f5f5fa',4,7,7,3); s('#ffffff',5,7,2,1); s('#ffaa28',6,10,5,2); s(O,6,10,1,2); s('#f0be96',4,10,2,2);
+  s(O,3,12,9,1); s('#dc3c32',3,13,9,7); s('#a02428',3,13,2,7); s('#fa785a',8,14,2,1); s(O,2,13,1,7); s(O,12,13,1,6);
+  s('#28345c',3,20,10,3); s('#46568c',9,20,3,1);
+  s('#28345c',11,23,3,5); s(O,14,23,1,5); s('#be8c1e',10,27,4,2);
+  s('#14829f',6,29,13,1); s('#28c8dc',6,28,13,1); s(O,5,29,1,1); s('#28c8dc',19,27,1,1);
+  // sfondo statico
+  const bg=document.createElement('canvas'); bg.width=W; bg.height=H; const b=bg.getContext('2d');
+  ['#78b2e4','#86bbe8','#94c4ec','#a2cdf0'].forEach((col,i)=>px(col,0,i*10,W,10,b)); px('#a2cdf0',0,40,W,20,b);
+  const m=[[0,40],[10,30],[18,36],[28,24],[38,34],[48,27],[58,35],[66,29],[74,36]];
+  for(let xx=0;xx<W;xx++){let i=0;while(i<m.length-1&&m[i+1][0]<=xx)i++;const a=m[i],bb=m[Math.min(i+1,m.length-1)];const t=bb[0]===a[0]?0:(xx-a[0])/(bb[0]-a[0]);const top=Math.round(a[1]+(bb[1]-a[1])*t);px('#aabedc',xx,top,1,52-top,b);px('#ecf2fa',xx,top,1,2,b);}
+  px('#ecf2fa',0,52,W,20,b); px('#dce6f4',0,52,W,1,b);
+  [[4,44],[12,46],[50,45]].forEach(([tx,ty])=>{px('#225c4a',tx+2,ty,1,1,b);px('#225c4a',tx+1,ty+1,3,2,b);px('#163e34',tx,ty+3,5,2,b);px('#225c4a',tx+1,ty+5,3,2,b);px('#50321e',tx+2,ty+7,1,2,b);});
+  // fune
+  line(0,13,73,3,'#3a3a4a',b);
+  // stazione e addetto
+  px(O,55,46,19,1,b); px('#ecf2fa',56,44,17,2,b); px('#8c5a32',57,47,15,11,b); px('#6e4426',57,47,15,1,b); px('#a2cdf0',60,50,4,3,b); px(O,59,49,6,1,b);
+  function liftie(up){
+    // addetto con giubbotto arancione
+    px(O,47,52,5,1); px('#d23c32',47,53,5,2); px('#f0be96',48,55,3,2); px(O,48,55,1,1);
+    px(O,46,57,7,1); px('#f28c28',46,58,7,6); px('#ffd23c',46,60,7,1); px('#28345c',47,64,2,5); px('#28345c',50,64,2,5); px(O,46,69,3,1); px(O,50,69,3,1);
+    if(up){ px('#f28c28',44,53,2,5); px('#f0be96',44,51,2,2); } else { px('#f28c28',43,58,3,2); px('#f0be96',41,57,2,2); }
+    px('#f28c28',53,58,2,5); px('#f0be96',53,63,2,1);
+  }
+  let f=0, last=0;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(){
+    x.clearRect(0,0,W,H); x.drawImage(bg,0,0);
+    const ang=Math.sin(f/4)*0.10; const gx=31, gy=10;
+    x.save(); x.translate(gx,gy); x.rotate(Math.round(ang*40)/40); x.drawImage(ch,-23,0); x.restore();
+    px(O,gx-2,gy-1,4,2); // morsa sulla fune
+    liftie(Math.floor(f/3)%2===0);
+  }
+  function loop(t){ if(!reduce&&r.classList.contains('on')&&t-last>125){ f++; last=t; draw(); } requestAnimationFrame(loop); }
+  draw(); requestAnimationFrame(loop);
+};
+
+// ================= E4 bis: gatto delle nevi che batte la pista =================
+(function(){
+  const p=P.find(x=>x.c==='E4');
+  p.cap='Due prove in pixel art: la seggiola che dondola (nessuna lega) e il gatto delle nevi che batte la pista (nessun punto).';
+  p.m=p.m+`<div class="mock e4q" data-mock="e4q" style="margin-top:14px"><div class="ph"><div class="scr">${sb()}<div class="pad" style="gap:6px"><div class="lt">Punti</div><div style="position:relative;width:222px;height:216px;margin:0 -12px;overflow:hidden"><canvas width="74" height="72" style="display:block;width:222px;height:216px;image-rendering:pixelated"></canvas></div><div style="text-align:center;display:flex;flex-direction:column;gap:5px;padding:0 4px"><b style="font-size:13px">La neve è ancora fresca</b><div class="sub" style="font-size:10.5px">Le prime tracce arriveranno con i punti della prima gara.</div></div></div>${tab(0)}${hb()}</div></div></div>`;
+})();
+window.initE4q=function(){
+  const r=document.querySelector('.e4q'); if(!r) return;
+  const x=r.querySelector('canvas').getContext('2d'); const W=74,H=72,O='#181425';
+  const px=(c,X,Y,w=1,h=1)=>{x.fillStyle=c;x.fillRect(X,Y,w,h);};
+  const bumps=[[3,48],[9,55],[15,50],[22,60],[27,53],[33,47],[38,58],[44,51],[49,63],[55,49],[60,56],[66,61],[70,50],[6,64],[18,67],[30,65],[42,68],[57,66],[68,68],[12,59],[36,52],[51,57],[63,46]];
+  function scene(cx){
+    ['#78b2e4','#86bbe8','#94c4ec','#a2cdf0'].forEach((c,i)=>px(c,0,i*9,W,9)); px('#a2cdf0',0,36,W,8);
+    const m=[[0,34],[9,24],[17,30],[27,18],[37,28],[46,21],[56,29],[65,22],[74,30]];
+    for(let xx=0;xx<W;xx++){let i=0;while(i<m.length-1&&m[i+1][0]<=xx)i++;const a=m[i],b=m[Math.min(i+1,m.length-1)];const t=b[0]===a[0]?0:(xx-a[0])/(b[0]-a[0]);const top=Math.round(a[1]+(b[1]-a[1])*t);px('#aabedc',xx,top,1,44-top);px('#ecf2fa',xx,top,1,2);}
+    [[2,36],[9,38],[60,37],[67,35]].forEach(([tx,ty])=>{px('#225c4a',tx+2,ty,1,1);px('#225c4a',tx+1,ty+1,3,2);px('#163e34',tx,ty+3,5,2);px('#50321e',tx+2,ty+5,1,2);});
+    // pista: neve fresca davanti, velluto battuto dietro
+    const g=Math.max(0,Math.min(W,Math.round(cx)));
+    px('#f6f9fd',0,44,W,28); px('#e4ecf7',0,44,W,1);
+    bumps.forEach(([bx,by])=>{ if(bx>=g){px('#ffffff',bx,by,3,1);px('#d4dfee',bx,by+1,3,1);} });
+    for(let y=45;y<H;y++){ if(y%2===0) px('#dfe8f5',0,y,g,1); else px('#f0f5fb',0,y,g,1); }
+    if(g>0) px('#c9d6ea',0,44,g,1);
+  }
+  function cat(cx,f){
+    const X=Math.round(cx), Y=50;
+    // fresa dietro
+    px(O,X-5,Y+8,5,6); px('#8a93a6',X-4,Y+9,3,4);
+    // cingoli
+    px(O,X,Y+10,22,6); px('#3a3a4a',X+1,Y+11,20,4); for(let i=0;i<5;i++) px('#8a93a6',X+2+i*4+((f%2)?1:0),Y+12,2,2);
+    // corpo rosso
+    px(O,X+1,Y+3,20,8); px('#d62839',X+2,Y+4,18,6); px('#ff6b76',X+2,Y+4,18,1);
+    // cabina
+    px(O,X+9,Y-4,11,8); px('#d62839',X+10,Y-3,9,7); px('#a2d8f4',X+11,Y-2,7,3); px('#ffffff',X+11,Y-2,2,1);
+    // lampeggiante
+    px((f%4<2)?'#ffaa28':'#be8c1e',X+13,Y-6,3,2);
+    // lama davanti
+    px(O,X+21,Y+5,3,10); px('#c9ced8',X+22,Y+6,1,8);
+    // scarico
+    px('#3a3a4a',X+6,Y-1,2,4);
+    const pf=f%6; px('#ffffff',X+5-pf,Y-3-pf,3,2); px('#e4ecf7',X+2-pf,Y-6-pf,2,2);
+  }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let f=0,last=0;
+  function draw(){ const cycle=90; const t=f%cycle; const cx=t<70? -26+t*1.5 : 120; scene(t<70?cx:W); if(t<70) cat(cx,f); }
+  if(reduce){ scene(W); return; }
+  draw(); (function loop(tm){ if(r.classList.contains('on')&&tm-last>110){f++;last=tm;draw();} requestAnimationFrame(loop); })(0);
+};
+// ---------- stato e salvataggio ----------
+const LAB={si:'Sì',no:'No',forse:'Forse',dopo:'Dopo','':'Da decidere'};
+const ORDER=['si','no','forse','dopo'];
+const state={};
+P.forEach(p=>{state[p.c]={a:p.a||'',nota:p.nota||''}});
+try{const d=JSON.parse(localStorage.getItem('fv-scelte-bozza')||'null'); if(d) for(const k in d){ if(state[k]) state[k]=d[k]; }}catch(e){}
+let db=null, filter='tutte';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function statusPill(a){return `<span class="st ${a||'vuoto'}">${a?('Hai scelto: '+LAB[a]):'Da decidere'}</span>`}
+function cardHTML(p){
+  const s=state[p.c];
+  return `<article class="card ${s.a?'':'todo'}" id="p-${p.c}" data-c="${p.c}">
+  <div class="ct">
+    <div class="ctop"><span class="code">${p.c}</span><span class="stw">${statusPill(s.a)}</span></div>
+    <h3>${esc(p.t)}</h3>
+    <p><span class="lbl">Cosa vedi:</span> ${esc(p.vedi)}</p>
+    <ul>${p.come.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="meta"><span>Impegno <strong>${esc(p.imp)}</strong></span><span>Quando <strong>${esc(p.quando)}</strong></span><span>Il mio consiglio <strong>${LAB[p.rec]}</strong></span></div>
+    <div class="choice">
+      <div class="seg" role="group" aria-label="La tua scelta per ${p.c}">${ORDER.map(v=>`<button type="button" id="b-${p.c}-${v}" data-v="${v}" class="${p.rec===v?'rec':''}" aria-pressed="${s.a===v}">${LAB[v]}</button>`).join('')}</div>
+      <div class="note"><label for="n-${p.c}">Modifiche o idee (facoltativo)</label><textarea id="n-${p.c}" rows="2" placeholder="Es. la voglio ma senza…">${esc(s.nota)}</textarea></div>
+    </div>
+  </div>
+  <div class="cm">${p.m}<p class="cap">${esc(p.cap)}</p></div>
+</article>`;
+}
+function render(){
+  const app=$('#app');
+  let h='';
+  for(const g of Object.keys(GROUPS)){
+    h+=`<section class="grp" id="g-${g}"><h2>${GROUPS[g].t}</h2><p>${GROUPS[g].p}</p>${P.filter(p=>p.g===g).map(cardHTML).join('')}</section>`;
+  }
+  app.innerHTML=h;
+  app.addEventListener('click',onClick);
+  app.addEventListener('input',onInput);
+  observe(); initA1(); if(window.initA1p) window.initA1p(); if(window.initA7p) window.initA7p(); if(window.initE4p) window.initE4p(); if(window.initE4q) window.initE4q(); updateTop(); applyFilter();
+}
+function onClick(e){
+  const b=e.target.closest('.seg button'); if(!b) return;
+  const card=b.closest('.card'); const c=card.dataset.c; const v=b.dataset.v;
+  state[c].a = state[c].a===v ? '' : v;
+  card.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===state[c].a)));
+  card.querySelector('.stw').innerHTML=statusPill(state[c].a);
+  card.classList.toggle('todo',!state[c].a);
+  updateTop(); persist(c);
+}
+const timers={};
+function onInput(e){
+  const t=e.target; if(t.tagName!=='TEXTAREA') return;
+  const c=t.closest('.card').dataset.c; state[c].nota=t.value;
+  clearTimeout(timers[c]); timers[c]=setTimeout(()=>persist(c),900);
+}
+const chains={};
+function persist(c){
+  try{localStorage.setItem('fv-scelte-bozza',JSON.stringify(state))}catch(e){}
+  if(!db){ setSave(false); return; }
+  const data={scelta:state[c].a,nota:state[c].nota,ts:new Date().toISOString()};
+  setSave('saving');
+  chains[c]=(chains[c]||Promise.resolve()).then(()=>db.collection('scelte').doc(c).set(data)).then(()=>setSave(true)).catch(err=>{ setSave('err'); });
+}
+function setSave(v){
+  const el=$('#save'); if(!el) return;
+  el.className='save'+(v===true?' okk':'');
+  el.textContent = v===true?'Salvataggio attivo: ogni scelta mi arriva da sola.'
+    : v==='saving'?'Salvo…'
+    : v==='err'?'Non sono riuscito a salvare l\'ultima scelta. Riprova o usa "Copia il riepilogo".'
+    : v==='wait'?'Collego il salvataggio…'
+    : 'Il salvataggio non è disponibile in questa vista: alla fine usa "Copia il riepilogo" e incollamelo in chat.';
+}
+function updateTop(){
+  const cnt={si:0,no:0,forse:0,dopo:0,'':0};
+  P.forEach(p=>cnt[state[p.c].a]++);
+  const done=P.length-cnt[''];
+  $('#pnum').textContent=`${done} su ${P.length} decise`;
+  $('#bar').innerHTML=ORDER.map(v=>`<span style="width:${cnt[v]/P.length*100}%;background:var(--${v==='si'?'ok':v==='no'?'no':v==='forse'?'maybe':'later'})"></span>`).join('');
+  document.querySelectorAll('.filters .chip').forEach(ch=>{
+    const f=ch.dataset.f; const n=f==='tutte'?P.length:f==='todo'?cnt['']:cnt[f];
+    ch.querySelector('i').textContent=n;
+  });
+  const todo=P.filter(p=>!state[p.c].a);
+  const go=$('#gonext'); go.hidden=!todo.length; go.textContent=todo.length?`Vai alla prossima da decidere (${todo[0].c})`:'';
+  renderSummary(cnt);
+}
+function renderSummary(){
+  const by={si:[],no:[],forse:[],dopo:[],'':[]};
+  P.forEach(p=>by[state[p.c].a].push(p));
+  $('#sumgrid').innerHTML=['si','forse','dopo','no',''].map(v=>`<div class="sumcol"><h4>${LAB[v]} · ${by[v].length}</h4><p>${by[v].map(p=>`<b>${p.c}</b> ${esc(p.t)}${state[p.c].nota?' <em>(con nota)</em>':''}`).join('<br>')||'—'}</p></div>`).join('');
+}
+function summaryText(){
+  const lines=['FantaValanga · scelte sulle proposte',''];
+  for(const g of Object.keys(GROUPS)){
+    lines.push(GROUPS[g].t.toUpperCase());
+    P.filter(p=>p.g===g).forEach(p=>{const s=state[p.c];lines.push(`${p.c} ${p.t}: ${LAB[s.a]}${s.nota?' — nota: '+s.nota:''}`)});
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+function applyFilter(){
+  document.querySelectorAll('.card').forEach(card=>{
+    const a=state[card.dataset.c].a;
+    card.hidden = !(filter==='tutte' || (filter==='todo'&&!a) || filter===a);
+  });
+  document.querySelectorAll('section.grp').forEach(s=>{ s.hidden=![...s.querySelectorAll('.card')].some(c=>!c.hidden) });
+  document.querySelectorAll('.filters .chip').forEach(ch=>ch.setAttribute('aria-pressed',String(ch.dataset.f===filter)));
+}
+function observe(){
+  const io=new IntersectionObserver(es=>es.forEach(en=>en.target.classList.toggle('on',en.isIntersecting)),{rootMargin:'80px'});
+  document.querySelectorAll('.mock').forEach(m=>io.observe(m));
+}
+// ---------- A1: lo sciatore interattivo ----------
+function initA1(){
+  const r=$('.a1'); if(!r) return;
+  const keys=['MO','MS','FB','SG','HK','LM']; let i=-1, filled=0, pause=0, busy=false;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sk=r.querySelector('.skier'), wn=r.querySelector('.wn'), wd=r.querySelector('.wd'), wp=r.querySelector('.wp'), who=r.querySelector('.who');
+  function select(k){
+    const a=A[k]; sk.innerHTML=skier(a.col,k,'#0E2240');
+    wn.textContent=a.n; wd.innerHTML=`<span class="flag f-${a.f}"></span>${a.d}`; wp.textContent=a.p;
+    who.style.animation='none'; void who.offsetWidth; who.style.animation='';
+    r.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o.dataset.k===k));
+    r.dataset.k=k;
+  }
+  function add(){
+    if(busy||!r.dataset.k) return; busy=true;
+    const k=r.dataset.k; r.classList.add('going');
+    setTimeout(()=>{
+      const slots=r.querySelectorAll('.slot');
+      if(filled>=6){ slots.forEach(s=>{s.className='slot';s.textContent='';s.style.background=''}); filled=0; }
+      const s=slots[filled++]; s.className='slot full'; s.style.background=A[k].col; s.textContent=k;
+      r.classList.remove('going'); sk.innerHTML=skier(); wn.textContent='Scegli un atleta'; wd.textContent='Tocca qui sotto o scorri'; wp.textContent='–'; delete r.dataset.k;
+      r.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel')); busy=false;
+    }, reduce?50:1100);
+  }
+  r.addEventListener('click',e=>{
+    const o=e.target.closest('.opt'); if(o){ pause=Date.now()+9000; select(o.dataset.k); return; }
+    if(e.target.closest('.add')){ pause=Date.now()+9000; add(); }
+  });
+  let sx=null; const st=r.querySelector('.stage');
+  st.addEventListener('pointerdown',e=>{sx=e.clientX}); st.addEventListener('pointerup',e=>{ if(sx==null) return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>25){ pause=Date.now()+9000; i=(i+(dx<0?1:keys.length-1))%keys.length; select(keys[i]); } });
+  let step=0;
+  setInterval(()=>{
+    if(reduce||!r.classList.contains('on')||Date.now()<pause||busy) return;
+    if(step%2===0){ i=(i+1)%keys.length; select(keys[i]); } else { add(); }
+    step++;
+  },2400);
+}
+// ---------- avvio ----------
+document.addEventListener('DOMContentLoaded',()=>{
+  render();
+  document.querySelector('.filters').addEventListener('click',e=>{const ch=e.target.closest('.chip'); if(!ch) return; filter=ch.dataset.f; applyFilter();});
+  $('#gonext').addEventListener('click',()=>{ const p=P.find(p=>!state[p.c].a); if(!p) return; if(filter!=='tutte'&&filter!=='todo'){filter='tutte';applyFilter();} $('#p-'+p.c).scrollIntoView({behavior:'smooth',block:'start'}); });
+  $('#copy').addEventListener('click',async()=>{
+    const t=summaryText(); const out=$('#copied');
+    try{ await navigator.clipboard.writeText(t); out.textContent='Copiato. Incollalo in chat.'; }
+    catch(e){ const ta=$('#copybox'); ta.hidden=false; ta.value=t; ta.focus(); ta.select(); out.textContent='Seleziona il testo qui sotto e copialo.'; }
+  });
+  setSave('wait');
+  const to=setTimeout(()=>{ if(!db) setSave(false); },10000);
+  waitClaude(8000).then(cl=>{ if(!cl){ clearTimeout(to); setSave(false); return; }
+    cl.use('db').then(d=>{
+      if(!d){ clearTimeout(to); setSave(false); return; }
+      db=d;
+      db.collection('scelte').onSnapshot(snap=>{
+        clearTimeout(to);
+        snap.docs.forEach(doc=>{
+          const x=doc.data(); const c=doc.id; if(!state[c]||!x) return;
+          state[c]={a:typeof x.scelta==='string'&&(x.scelta in LAB)?x.scelta:'',nota:typeof x.nota==='string'?x.nota:''};
+          const card=$('#p-'+c); if(!card) return;
+          card.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===state[c].a)));
+          card.querySelector('.stw').innerHTML=statusPill(state[c].a); card.classList.toggle('todo',!state[c].a);
+          const ta=card.querySelector('textarea'); if(document.activeElement!==ta) ta.value=state[c].nota;
+        });
+        updateTop(); applyFilter(); if(!snap.metadata.fromCache) setSave(true);
+      },err=>{ clearTimeout(to); setSave('err'); });
+    }).catch(()=>{ clearTimeout(to); setSave(false); });
+  });
+});
+function waitClaude(ms){return new Promise(res=>{const t0=Date.now();(function chk(){ if(window.claude&&typeof window.claude.use==='function') return res(window.claude); if(Date.now()-t0>ms) return res(null); setTimeout(chk,200); })();});}
+
+</script>
+</body>
+</html>

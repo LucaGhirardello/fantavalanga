@@ -28,6 +28,8 @@ type ErrorCode = keyof typeof strings.team.errors;
 
 interface TeamContextValue {
   state: TeamState | null;
+  /** Crest code of the team (A8), null until read or before the migration. */
+  crest: string | null;
   status: 'idle' | 'loading' | 'ready' | 'error';
   draft: Draft;
   dirty: boolean;
@@ -38,6 +40,8 @@ interface TeamContextValue {
   add: (athleteId: number) => void;
   remove: (athleteId: number) => void;
   setCaptain: (athleteId: number) => void;
+  /** Replaces the whole lineup (e.g. "Fammi una squadra"); the captain is kept if still in it. */
+  setLineup: (athleteIds: number[]) => void;
   reset: () => void;
   save: () => Promise<boolean>;
 }
@@ -68,6 +72,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
+  const [crest, setCrest] = useState<string | null>(null);
 
   const apply = useCallback((next: TeamState) => {
     setState(next);
@@ -108,7 +113,17 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     [apply],
   );
 
+  // Optimistic save (S7): the saved team shows at once; if the server says no,
+  // the previous team and the unsaved changes come back with a clear message.
   const save = useCallback(async () => {
+    if (!state) return false;
+    const before = state;
+    const prices = new Map(before.lineup?.map((l) => [l.athlete_id, l.purchase_price]) ?? []);
+    setState({
+      ...before,
+      lineup: draft.athleteIds.map((id) => ({ athlete_id: id, purchase_price: prices.get(id) ?? 0 })),
+      captain_id: draft.captainId,
+    });
     setSaving(true);
     setError(null);
     const { data, error: rpcError } = await supabase.rpc('save_lineup', {
@@ -122,16 +137,34 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     });
     setSaving(false);
     if (rpcError) {
-      setError(errorCode(rpcError.message));
+      setState(before);
+      setError(errorCode(rpcError.message) === 'unknown' ? 'save_failed' : errorCode(rpcError.message));
       return false;
     }
     apply(data as unknown as TeamState);
     return true;
-  }, [draft, apply]);
+  }, [state, draft, apply]);
+
+  // The crest is read apart: my_team_state() does not return it (A8, 11/11/2026).
+  const teamId = state?.team?.id ?? null;
+  useEffect(() => {
+    if (teamId === null) return;
+    let active = true;
+    supabase
+      .from('teams')
+      .select('crest')
+      .eq('id', teamId)
+      .maybeSingle()
+      .then(({ data }) => active && setCrest(data?.crest ?? null));
+    return () => {
+      active = false;
+    };
+  }, [teamId]);
 
   const value = useMemo<TeamContextValue>(
     () => ({
       state,
+      crest,
       status,
       draft,
       dirty: !sameDraft(draft, draftFrom(state)),
@@ -148,12 +181,13 @@ export function TeamProvider({ children }: { children: ReactNode }) {
           captainId: d.captainId === id ? null : d.captainId,
         })),
       setCaptain: (id) => setDraft((d) => ({ ...d, captainId: id })),
+      setLineup: (ids) => setDraft((d) => ({ athleteIds: ids, captainId: d.captainId !== null && ids.includes(d.captainId) ? d.captainId : null })),
       reset: () => {
         setDraft(draftFrom(state));
         setError(null);
       },
     }),
-    [state, status, draft, saving, error, reload, createTeam, save],
+    [state, crest, status, draft, saving, error, reload, createTeam, save],
   );
 
   return <TeamContext.Provider value={value}>{children}</TeamContext.Provider>;

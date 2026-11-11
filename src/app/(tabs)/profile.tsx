@@ -28,7 +28,7 @@ export default function ProfileScreen() {
   const { session } = useAuth();
   const { state } = useTeam();
   const admin = useIsAdmin();
-  const { resetIntro } = useTour();
+  const { resetIntro, start } = useTour();
   const name = state?.team?.name ?? null;
   const go = (href: Href) => router.push(href);
 
@@ -56,6 +56,7 @@ export default function ProfileScreen() {
         {session && <Item icon="stats-chart-outline" label={t.points} onPress={() => go('/points')} />}
         <Item icon="pricetags-outline" label={t.prices} onPress={() => go('/prices')} />
         <Item icon="book-outline" label={t.rules} onPress={() => go('/rules')} />
+        <Item icon="compass-outline" label={t.tour} onPress={() => setTimeout(start, 50)} />
         <Item
           icon="help-circle-outline"
           label={t.tutorial}

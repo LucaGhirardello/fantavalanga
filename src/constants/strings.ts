@@ -31,44 +31,19 @@ export const strings = {
     profile: 'Profilo',
   },
   intro: {
-    slides: [
-      {
-        title: 'Come si gioca?',
-        text: [
-          `${APP_NAME} è il fantasy game gratuito della Coppa del Mondo di sci alpino: compri 6 atleti veri e guadagni punti con i loro risultati, più bonus e malus.`,
-          'Ti bastano due minuti: in questo breve tour ti spieghiamo cosa fare, a partire dalla tua prima squadra.',
-        ],
-      },
-      {
-        title: 'Come creo la mia squadra?',
-        text: [
-          'Scegli 6 atleti: 3 uomini e 3 donne.',
-          'Ogni settimana nomini un capitano, che prende i punti doppi.',
-          'In base ai risultati dei tuoi atleti in ogni gara guadagnerai o perderai punti.',
-        ],
-      },
-      {
-        title: `Cosa sono i ${CURRENCY.many}?`,
-        text: [
-          `Sono la moneta di ${APP_NAME}: hai 100 ${CURRENCY.many} per comprare i tuoi 6 atleti.`,
-        ],
-      },
-      {
-        title: 'Sfida i tuoi amici',
-        text: [
-          'Crea una lega o entra in quella dei tuoi amici con un codice, fino a 10 leghe.',
-        ],
-      },
+    pages: [
+      { title: 'Scegli 6 sciatori', text: '3 uomini e 3 donne della Coppa del Mondo: guadagnano punti con i loro risultati, gara dopo gara.' },
+      { title: `Hai 100 ${CURRENCY.many}`, text: `Ogni atleta ha un prezzo: con 100 ${CURRENCY.many} componi la tua squadra.` },
+      { title: 'Il capitano vale doppio', text: 'Scegli il tuo capitano: prende i punti ×2, bonus e malus compresi.' },
+      { title: 'E ci sono bonus pazzi', text: 'Rimonte, pettorali alti, la giuria che premia i momenti più belli… e qualche malus.' },
     ],
+    bonusTags: ['+30 SORPRESA', '+10 RIMONTA', '-10 USCITA'],
+    pageOf: (n: number, total: number) => `Pagina ${n} di ${total}`,
     next: 'Avanti',
     back: 'Indietro',
-    finalTitle: 'Pronto a partire?',
-    finalText: 'Crea la tua squadra: ti mostriamo anche, in pochi secondi, a cosa serve ogni sezione dell’app.',
-    createTeam: 'Crea la tua squadra',
-    skip: 'Salta il tutorial',
-    rules: 'Regolamento',
-    prices: 'Quotazioni',
-    replay: 'Rivedi il tutorial',
+    pickTeam: 'Scegli la tua squadra',
+    skip: 'Salta',
+    replay: 'Rivedi il benvenuto',
   },
   tour: {
     steps: {
@@ -166,7 +141,8 @@ export const strings = {
     races: 'Calendario e risultati',
     rules: 'Regolamento',
     admin: 'Pannello admin',
-    tutorial: 'Rivedi il tutorial',
+    tutorial: 'Rivedi il benvenuto',
+    tour: 'Giro delle sezioni',
     logout: 'Esci',
     privacy: 'Informativa privacy',
     superLeague: 'Super Lega',

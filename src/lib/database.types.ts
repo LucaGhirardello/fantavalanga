@@ -324,6 +324,39 @@ export type Database = {
         }
         Relationships: []
       }
+      preset_teams: {
+        Row: {
+          active: boolean
+          athlete_ids: number[]
+          captain_id: number | null
+          created_at: string
+          id: number
+          name: string
+          season: string
+          sort: number
+        }
+        Insert: {
+          active?: boolean
+          athlete_ids: number[]
+          captain_id?: number | null
+          created_at?: string
+          id?: never
+          name: string
+          season: string
+          sort?: number
+        }
+        Update: {
+          active?: boolean
+          athlete_ids?: number[]
+          captain_id?: number | null
+          created_at?: string
+          id?: never
+          name?: string
+          season?: string
+          sort?: number
+        }
+        Relationships: []
+      }
       race_results: {
         Row: {
           athlete_id: number
@@ -615,6 +648,7 @@ export type Database = {
       teams: {
         Row: {
           created_at: string
+          crest: string
           first_round_id: number | null
           free_transfers: number
           id: number
@@ -625,6 +659,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          crest?: string
           first_round_id?: number | null
           free_transfers?: number
           id?: never
@@ -635,6 +670,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          crest?: string
           first_round_id?: number | null
           free_transfers?: number
           id?: never

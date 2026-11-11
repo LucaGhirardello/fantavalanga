@@ -1,18 +1,28 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/chip';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+import { PressableScale } from '@/components/pressable-scale';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { Simulator } from '@/features/rules/simulator';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { supabase } from '@/lib/supabase';
 import { AUTO_BONUS_POINTS, FINALS_MAX_SCORING_RANK, MALUS_POINTS, WORLD_CUP_POINTS } from '@/scoring';
 
 const t = strings.rules;
+type Tab = 'faq' | 'rules' | 'bonus' | 'sim';
+const TABS: { tab: Tab; label: string }[] = [
+  { tab: 'faq', label: t.faqTab },
+  { tab: 'rules', label: t.rulesTab },
+  { tab: 'bonus', label: t.bonusTab },
+  { tab: 'sim', label: t.simTab },
+];
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 interface Line {
@@ -29,7 +39,7 @@ interface Section {
 /** Rules (SPEC 3) in two parts, Regole and Bonus e Malus, with search. Points come from the scoring module and the jury catalog. */
 export default function RulesScreen() {
   const theme = useTheme();
-  const [tab, setTab] = useState<'rules' | 'bonus'>('rules');
+  const [tab, setTab] = useState<Tab>('faq');
   const [query, setQuery] = useState('');
   const loadJury = useCallback(async () => {
     const { data } = await supabase.from('jury_bonus_types').select('label, description, points').eq('active', true).order('sort_order');
@@ -63,18 +73,45 @@ export default function RulesScreen() {
   ];
 
   const q = query.trim().toLowerCase();
-  const visible = (tab === 'rules' ? rules : bonus)
+  // A search looks everywhere: questions, rules and bonuses.
+  const faq = t.faq.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
+  const visible = (q ? [...rules, ...bonus] : tab === 'rules' ? rules : tab === 'bonus' ? bonus : [])
     .map((s) => ({ ...s, lines: q ? s.lines.filter((l) => l.text.toLowerCase().includes(q)) : s.lines }))
     .filter((s) => s.lines.length > 0);
+  const showFaq = q ? faq.length > 0 : tab === 'faq';
 
   return (
     <Screen keyboardShouldPersistTaps="handled">
-      <View style={styles.tabs}>
-        <Chip label={t.rulesTab} selected={tab === 'rules'} onPress={() => setTab('rules')} />
-        <Chip label={t.bonusTab} selected={tab === 'bonus'} onPress={() => setTab('bonus')} />
+      <View accessibilityRole="tablist" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
+        {TABS.map((x) => {
+          const on = tab === x.tab && !q;
+          return (
+            <PressableScale
+              key={x.tab}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                setTab(x.tab);
+                setQuery('');
+              }}
+              style={[styles.segment, on && { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText type={on ? 'smallBold' : 'footnote'} numberOfLines={1}>
+                {x.label}
+              </ThemedText>
+            </PressableScale>
+          );
+        })}
       </View>
-      <TextField value={query} onChangeText={setQuery} placeholder={t.search} autoCorrect={false} />
-      {visible.length === 0 && <ThemedText>{t.noMatch}</ThemedText>}
+      {tab !== 'sim' || q ? <TextField value={query} onChangeText={setQuery} placeholder={t.search} autoCorrect={false} /> : null}
+      {tab === 'sim' && !q && <Simulator />}
+      {q && !showFaq && visible.length === 0 && <ThemedText>{t.noMatch}</ThemedText>}
+      {showFaq && (
+        <View style={[styles.faqList, { backgroundColor: theme.backgroundElement }]}>
+          {faq.map((f, i) => (
+            <Faq key={f.q} q={f.q} a={f.a} separator={i > 0} open={!!q} />
+          ))}
+        </View>
+      )}
       {visible.map((section) => (
         <View key={section.title} style={styles.section}>
           <ThemedText type="smallBold">{section.title}</ThemedText>
@@ -96,6 +133,33 @@ export default function RulesScreen() {
         </View>
       ))}
     </Screen>
+  );
+}
+
+/** One question; tap to show the answer. */
+function Faq({ q, a, separator, open: forced }: { q: string; a: string; separator: boolean; open: boolean }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const shown = open || forced;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityState={{ expanded: shown }}
+      onPress={() => setOpen(!open)}
+      pressedScale={0.99}
+      style={[styles.faq, separator && { borderTopColor: theme.backgroundSelected, borderTopWidth: StyleSheet.hairlineWidth }]}>
+      <View style={styles.line}>
+        <ThemedText type="smallBold" style={styles.flex}>
+          {q}
+        </ThemedText>
+        <Ionicons name={shown ? 'chevron-up' : 'chevron-down'} size={16} color={theme.textSecondary} />
+      </View>
+      {shown && (
+        <ThemedText type="small" themeColor="textSecondary">
+          {a}
+        </ThemedText>
+      )}
+    </PressableScale>
   );
 }
 
@@ -149,9 +213,26 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
   },
-  tabs: {
+  segments: {
     flexDirection: 'row',
-    gap: Spacing.two,
+    padding: Spacing.half,
+    borderRadius: Radius.small,
+  },
+  segment: {
+    flex: 1,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.small - 2,
+    paddingHorizontal: 2,
+  },
+  faqList: {
+    borderRadius: Radius.card,
+    overflow: 'hidden',
+  },
+  faq: {
+    padding: Spacing.three,
+    gap: Spacing.one,
   },
   section: {
     gap: Spacing.two,

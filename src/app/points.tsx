@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -9,10 +9,12 @@ import { EmptyState, SnowcatScene } from '@/features/pixel/empty-states';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
-import type { AthleteRoundView, RoundView } from '@/features/points/breakdown';
+import { labelKind, type AthleteRoundView, type RoundView } from '@/features/points/breakdown';
+import { PointsLabel } from '@/features/points/points-label';
 import { loadTeamPoints } from '@/features/points/load-points';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime } from '@/lib/format';
 
@@ -69,6 +71,7 @@ function TeamPoints({ teamId }: { teamId: number }) {
           open={open === round.roundId || (open === null && round === data.rounds[0])}
           onToggle={() => setOpen(open === round.roundId ? -1 : round.roundId)}
           label={label}
+          evidence={data.evidence}
         />
       ))}
     </Screen>
@@ -80,9 +83,10 @@ interface RoundCardProps {
   open: boolean;
   onToggle: () => void;
   label: (code: string) => string;
+  evidence: Record<string, string>;
 }
 
-function RoundCard({ round, open, onToggle, label }: RoundCardProps) {
+function RoundCard({ round, open, onToggle, label, evidence }: RoundCardProps) {
   return (
     <Card onPress={onToggle} style={styles.round}>
       <View style={styles.line}>
@@ -99,7 +103,7 @@ function RoundCard({ round, open, onToggle, label }: RoundCardProps) {
             </ThemedText>
           )}
           {round.athletes.map((a) => (
-            <AthleteLines key={a.athleteId} athlete={a} label={label} />
+            <AthleteLines key={a.athleteId} athlete={a} label={label} evidence={evidence} />
           ))}
         </>
       )}
@@ -107,7 +111,8 @@ function RoundCard({ round, open, onToggle, label }: RoundCardProps) {
   );
 }
 
-function AthleteLines({ athlete, label }: { athlete: AthleteRoundView; label: (code: string) => string }) {
+function AthleteLines({ athlete, label, evidence }: { athlete: AthleteRoundView; label: (code: string) => string; evidence: Record<string, string> }) {
+  const theme = useTheme();
   const role = athlete.role === 'captain' ? ` (${t.captain})` : '';
   return (
     <View style={styles.athlete}>
@@ -126,24 +131,41 @@ function AthleteLines({ athlete, label }: { athlete: AthleteRoundView; label: (c
           {t.notStarted}
         </ThemedText>
       )}
+      {athlete.doubled && (
+        <View style={styles.labels}>
+          <PointsLabel code="CAPTAIN" text={label('CAPTAIN')} points={athlete.total - athlete.points} kind="captain" />
+        </View>
+      )}
       {athlete.races.map((race) => (
-        <Pressable
-          key={race.raceId}
-          accessibilityRole="link"
-          onPress={() => router.push({ pathname: '/race', params: { id: String(race.raceId) } })}
-          style={styles.race}>
+        <View key={race.raceId} style={styles.race}>
           <View style={styles.line}>
             <ThemedText type="small" style={styles.flex}>
               {race.label} · {race.rank !== null ? `${race.rank}°` : strings.resultStatus[race.status] || race.status}
             </ThemedText>
+            {race.provisional && (
+              <View style={[styles.provisional, { borderColor: theme.warning }]}>
+                <ThemedText type="caption" style={{ color: theme.warning, fontWeight: 600 }}>
+                  {t.provisionalTag}
+                </ThemedText>
+              </View>
+            )}
             <ThemedText type="small">{race.total}</ThemedText>
           </View>
-          {race.items.map((item, i) => (
-            <ThemedText key={i} type="small" themeColor="textSecondary">
-              {label(item.code)} {signed(item.points)}
-            </ThemedText>
-          ))}
-        </Pressable>
+          <View style={styles.labels}>
+            {race.items.map((item, i) => (
+              <PointsLabel
+                key={i}
+                code={item.code}
+                text={label(item.code)}
+                points={item.points}
+                kind={labelKind(item.code, item.points)}
+                rank={race.rank}
+                raceId={race.raceId}
+                url={evidence[`${race.raceId}:${athlete.athleteId}:${item.code}`]}
+              />
+            ))}
+          </View>
+        </View>
       ))}
       {athlete.double > 0 && (
         <ThemedText type="small" themeColor="textSecondary">
@@ -172,5 +194,16 @@ const styles = StyleSheet.create({
   },
   race: {
     paddingLeft: Spacing.three,
+    gap: Spacing.one,
+  },
+  labels: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
+  },
+  provisional: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 5,
   },
 });

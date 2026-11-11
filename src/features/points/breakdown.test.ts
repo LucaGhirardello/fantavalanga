@@ -63,3 +63,21 @@ describe('buildRounds', () => {
     expect(a.total).toBe(-10);
   });
 });
+
+describe('points labels (B5)', () => {
+  it('sorts codes into colour families', async () => {
+    const { labelKind } = await import('./breakdown');
+    expect(labelKind('BASE', 60)).toBe('position');
+    expect(labelKind('CAPTAIN', 60)).toBe('captain');
+    expect(labelKind('COMEBACK', 10)).toBe('bonus');
+    expect(labelKind('DNF', -10)).toBe('malus');
+    expect(labelKind('SAMBA', 10)).toBe('jury');
+  });
+
+  it('keeps a race provisional until official and for 48 hours', async () => {
+    const { isProvisional } = await import('./breakdown');
+    expect(isProvisional('2026-11-15', false, '2026-11-30')).toBe(true);
+    expect(isProvisional('2026-11-15', true, '2026-11-16')).toBe(true);
+    expect(isProvisional('2026-11-15', true, '2026-11-17')).toBe(false);
+  });
+});

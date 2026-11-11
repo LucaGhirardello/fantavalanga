@@ -34,6 +34,8 @@ export async function loadTeamPoints(teamId: number) {
   const raceIds = races.map((r) => r.id);
   let scores: PointsScore[] = [];
   let updatedAt: string | null = null;
+  /** Link to the post or video of each jury bonus, by race, athlete and code. */
+  const evidence: Record<string, string> = {};
   if (athleteIds.length > 0 && raceIds.length > 0) {
     const [scoreRows, resultRows] = await Promise.all([
       supabase
@@ -43,6 +45,8 @@ export async function loadTeamPoints(teamId: number) {
         .in('race_id', raceIds),
       supabase.from('race_results').select('race_id, athlete_id, status, rank').in('athlete_id', athleteIds).in('race_id', raceIds),
     ]).then(([a, b]) => [must(a, 'read scores'), must(b, 'read results')] as const);
+    const jury = await supabase.from('jury_bonuses').select('race_id, athlete_id, code, evidence_url').in('athlete_id', athleteIds).in('race_id', raceIds);
+    for (const j of jury.data ?? []) if (j.evidence_url) evidence[`${j.race_id}:${j.athlete_id}:${j.code}`] = j.evidence_url;
     const results = new Map(resultRows.map((r) => [`${r.race_id}:${r.athlete_id}`, r]));
     scores = scoreRows.map((s) => {
       const result = results.get(`${s.race_id}:${s.athlete_id}`);
@@ -76,11 +80,13 @@ export async function loadTeamPoints(teamId: number) {
     })),
     teamRounds,
     scores,
+    today: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' }),
   });
   return {
     rounds: rows,
     total: rows.reduce((sum, r) => sum + r.points, 0),
     updatedAt: updatedAt as string | null,
     juryLabels: Object.fromEntries(catalog.map((c) => [c.code, c.label])) as Record<string, string>,
+    evidence,
   };
 }

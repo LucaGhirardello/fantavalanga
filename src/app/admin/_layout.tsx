@@ -20,6 +20,7 @@ export default function AdminLayout() {
       <Stack.Screen name="catalog" options={{ title: strings.admin.catalog }} />
       <Stack.Screen name="athletes" options={{ title: strings.admin.athletes }} />
       <Stack.Screen name="runs" options={{ title: strings.admin.runs }} />
+      <Stack.Screen name="presets" options={{ title: strings.admin.presetsLink }} />
     </Stack>
   );
 }

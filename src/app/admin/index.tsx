@@ -12,6 +12,7 @@ import { useTheme } from '@/hooks/use-theme';
 const SECTIONS: { label: string; href: Href }[] = [
   { label: strings.admin.races, href: '/admin/races' },
   { label: strings.admin.catalog, href: '/admin/catalog' },
+  { label: strings.admin.presetsLink, href: '/admin/presets' },
   { label: strings.admin.athletes, href: '/admin/athletes' },
   { label: strings.admin.runs, href: '/admin/runs' },
 ];

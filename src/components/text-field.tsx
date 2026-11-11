@@ -20,7 +20,7 @@ export function TextField({ label, style, ...rest }: TextFieldProps) {
       )}
       <TextInput
         placeholderTextColor={theme.textSecondary}
-        style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }, style]}
+        style={[styles.input, { backgroundColor: theme.background, borderColor: theme.barBorder, color: theme.text }, style]}
         {...rest}
       />
     </View>
@@ -33,8 +33,9 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 44,
-    borderRadius: 10,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Spacing.three,
-    fontSize: 16,
+    fontSize: 17,
   },
 });

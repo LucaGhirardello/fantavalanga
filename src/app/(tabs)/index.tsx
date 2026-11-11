@@ -2,29 +2,36 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
 import { Screen } from '@/components/screen';
 import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { strings } from '@/constants/strings';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { AthletePicker } from '@/features/athletes/athlete-list';
 import type { ListedAthlete } from '@/features/athletes/filter';
+import { useSeasonStats } from '@/features/athletes/stats';
 import { useAthletes } from '@/features/athletes/use-athletes';
 import {
   BUDGET,
   countTransfers,
   lineupProblems,
-  PER_GENDER,
   summarizeLineup,
   tooManyTransfers,
 } from '@/features/team/rules';
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useTeam } from '@/features/team/team-context';
+import { Crest } from '@/features/team/crest';
+import { LockRing } from '@/features/team/lock-ring';
+import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team';
+import { PixelBudget, PixelSlots } from '@/features/team/pixel-team';
+import { PresetTeams } from '@/features/team/preset-teams';
 import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/team-builder';
-import { BudgetBar } from '@/features/team/team-summary';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 
@@ -136,17 +143,36 @@ function TeamEditor() {
   const team = useTeam();
   const { state, draft } = team;
   const { athletes } = useAthletes();
+  const { stats } = useSeasonStats();
+  const reduceMotion = useReducedMotion();
 
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
+  // Keep the order in which athletes were picked, so slots fill left to right.
   const lineup = draft.athleteIds.map((id) => byId.get(id)).filter((a): a is ListedAthlete => a !== undefined);
-  const summary = summarizeLineup(lineup);
   const problems = lineupProblems(lineup, draft.captainId);
   const complete = !problems.includes('incomplete') && !problems.includes('three_and_three') && !problems.includes('over_budget');
   const captainsOk = !problems.includes('captain');
 
   // Step 1 athletes, 2 captain, 3 summary. A complete saved team opens on the summary.
   const [step, setStep] = useState<number | null>(null);
-  const current = step ?? (complete && captainsOk ? 2 : complete ? 1 : 0);
+  const current = step ?? (complete && captainsOk && !team.dirty ? 2 : 0);
+
+  // "Fammi una squadra" (A5): the slots spin like reels and stop one after the other.
+  const [spinning, setSpinning] = useState<boolean[] | undefined>(undefined);
+  const [styleOpen, setStyleOpen] = useState(false);
+  const spin = (ids: number[]) => {
+    setStyleOpen(false);
+    setStep(0);
+    if (reduceMotion) return team.setLineup(ids);
+    setSpinning([true, true, true, true, true, true]);
+    team.setLineup(ids);
+    for (let i = 0; i < 6; i++) setTimeout(() => setSpinning((s) => s && s.map((v, j) => (j <= i ? false : v))), 500 + i * 260);
+    setTimeout(() => setSpinning(undefined), 500 + 6 * 260);
+  };
+  const makeOne = (style: TeamStyle) => {
+    const made = makeTeam(athletes, style, stats);
+    if (made) spin(made.map((a) => a.id));
+  };
 
   if (!state?.team) return null;
   const round = state.round;
@@ -159,170 +185,161 @@ function TeamEditor() {
   const first = state.team.first_round_number;
   const hasPlayed = first !== null && (round === null || round.number > first);
   const b = strings.team.builder;
-
-  const slots = (gender: 'M' | 'F') => {
-    const picked = lineup.filter((a) => a.gender === gender);
-    return Array.from({ length: PER_GENDER }, (_, i) => picked[i] ?? null).map((athlete, i) => (
-      <View key={athlete?.id ?? `${gender}${i}`}>
-        {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}
-        <AthleteSlot
-          athlete={athlete}
-          gender={gender}
-          editable={editable}
-          onSelect={() => router.push({ pathname: '/pick', params: { gender } })}
-          onRemove={team.remove}
-          badge={athlete && draft.captainId === athlete.id ? b.captainBadge : null}
-        />
-      </View>
-    ));
-  };
+  const summary = summarizeLineup(lineup);
 
   const nextEnabled = current === 0 ? complete : current === 1 ? captainsOk : false;
+
+  const save = () => {
+    void team.save();
+    // The presentation starts at once (optimistic save); a failure shows here afterwards.
+    router.push('/presentation');
+  };
 
   return (
     <Screen
       title={state.team.name}
+      headerRight={<Crest crest={team.crest} teamId={state.team.id} size={40} />}
+      keyboardShouldPersistTaps="handled"
       footer={
-        <StepBar
-          step={current}
-          steps={3}
-          onBack={() => setStep(Math.max(0, current - 1))}
-          onNext={() => setStep(Math.min(2, current + 1))}
-          nextEnabled={nextEnabled}
-        />
-      }>
-        <CompetitionCard teamId={state.team.id} />
-
-        {hasPlayed && (
-          <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')}>
-            {strings.competition.points}
-          </ThemedText>
-        )}
-
-        {/* Matchday details are in the rules and in the Races tab (decided by Luca, 06/11/2026). */}
-        {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
-
-        {!editable && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
-
-        {/* Step title with the credits left, like a scoreboard. */}
-        <View style={styles.stepHead}>
-          <ThemedText type="smallBold" style={styles.flex}>
-            {current === 0 ? b.athletesTitle : current === 1 ? b.captainTitle : b.summaryTitle}
-          </ThemedText>
-          <View style={styles.credits}>
-            <ThemedText type="subtitle" style={[styles.creditsValue, { color: summary.remaining < 0 ? theme.danger : theme.highlight }]}>
-              {summary.remaining}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {strings.athletes.credits} {b.left}
-            </ThemedText>
+        <View style={[styles.footer, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
+          {team.dirty && editable && (
+            <View style={[styles.unsaved, { backgroundColor: theme.warning }]} accessibilityLiveRegion="polite">
+              <Ionicons name="alert-circle" size={16} color="#FFFFFF" />
+              <ThemedText type="footnote" style={styles.unsavedText}>
+                {strings.lock.unsaved}
+              </ThemedText>
+            </View>
+          )}
+          <View style={styles.footerInner}>
+            <PixelBudget lineup={lineup} />
+            <StepBar
+              step={current}
+              steps={3}
+              onBack={() => setStep(Math.max(0, current - 1))}
+              onNext={() => setStep(Math.min(2, current + 1))}
+              nextEnabled={nextEnabled}
+            />
           </View>
         </View>
+      }>
+      {round && <LockRing round={round} editable={editable} unlockAt={state.unlock_at ?? null} />}
 
-        {current === 0 && (
-          <>
-            <BudgetBar lineup={lineup} barOnly />
-            <SlotGroup title={b.men} count={`${summary.men}/${PER_GENDER}`}>
-              {slots('M')}
-            </SlotGroup>
-            <SlotGroup title={b.women} count={`${summary.women}/${PER_GENDER}`}>
-              {slots('F')}
-            </SlotGroup>
-            {!complete && lineup.length === 6 && problems.map((p) => (
-              <ThemedText key={p} type="small" style={{ color: theme.danger }}>
-                {strings.team.problems[p]}
-              </ThemedText>
+      {hasPlayed && (
+        <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')}>
+          {strings.competition.points}
+        </ThemedText>
+      )}
+
+      {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
+      {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
+      {team.error && (
+        <View style={[styles.errorBox, { borderColor: theme.danger }]} accessibilityLiveRegion="assertive">
+          <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>
+        </View>
+      )}
+
+      <ThemedText type="smallBold">{current === 0 ? b.athletesTitle : current === 1 ? b.captainTitle : b.summaryTitle}</ThemedText>
+
+      {current === 0 && (
+        <>
+          <PixelSlots lineup={lineup} captainId={draft.captainId} editable={editable} onRemove={team.remove} spinning={spinning} />
+          {editable && (
+            <View style={styles.makeRow}>
+              {styleOpen ? (
+                TEAM_STYLES.map((s) => <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => makeOne(s)} />)
+              ) : (
+                <Button label={strings.makeTeam.button} variant="secondary" onPress={() => setStyleOpen(true)} />
+              )}
+            </View>
+          )}
+          {editable && styleOpen && <PresetTeams onPick={(ids) => spin(ids)} />}
+          {!complete && lineup.length === 6 &&
+            problems
+              .filter((p) => p !== 'captain')
+              .map((p) => (
+                <ThemedText key={p} type="small" style={{ color: theme.danger }}>
+                  {strings.team.problems[p]}
+                </ThemedText>
+              ))}
+          <AthletePicker lineup={lineup} editable={editable} onAdd={(a) => team.add(a.id)} onRemove={team.remove} />
+        </>
+      )}
+
+      {current === 1 && (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            {b.captainText}
+          </ThemedText>
+          <SlotGroup title={strings.team.title} count="">
+            {lineup.map((a, i) => (
+              <View key={a.id}>
+                {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}
+                <CaptainRow athlete={a} captain={draft.captainId === a.id} editable={editable} onCaptain={() => team.setCaptain(a.id)} />
+              </View>
             ))}
-            {!complete && lineup.length < 6 && (
-              <ThemedText type="small" themeColor="textSecondary">
-                {b.needAthletes}
-              </ThemedText>
-            )}
-          </>
-        )}
-
-        {current === 1 && (
-          <>
+          </SlotGroup>
+          {!captainsOk && (
             <ThemedText type="small" themeColor="textSecondary">
-              {b.captainText}
+              {b.needCaptain}
             </ThemedText>
-            <SlotGroup title={strings.team.title} count="">
-              {lineup.map((a, i) => (
-                <View key={a.id}>
-                  {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}
-                  <CaptainRow
-                    athlete={a}
-                    captain={draft.captainId === a.id}
-                    editable={editable}
-                    onCaptain={() => team.setCaptain(a.id)}
-                  />
-                </View>
-              ))}
-            </SlotGroup>
-            {!captainsOk && (
-              <ThemedText type="small" themeColor="textSecondary">
-                {b.needCaptain}
-              </ThemedText>
-            )}
-          </>
-        )}
+          )}
+        </>
+      )}
 
-        {current === 2 && (
-          <>
-            <SlotGroup title={strings.team.title} count={`${summary.spent}/${BUDGET} ${strings.athletes.credits}`}>
-              {[...lineup.filter((a) => a.gender === 'M'), ...lineup.filter((a) => a.gender === 'F')].map((a, i) => (
-                <View key={a.id}>
-                  {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}
-                  <AthleteSlot
-                    athlete={a}
-                    gender={a.gender as 'M' | 'F'}
-                    editable={false}
-                    onSelect={() => {}}
-                    onRemove={() => {}}
-                    badge={draft.captainId === a.id ? b.captainBadge : null}
-                  />
-                </View>
-              ))}
-            </SlotGroup>
+      {current === 2 && (
+        <>
+          <PixelSlots lineup={lineup} captainId={draft.captainId} editable={false} onRemove={() => {}} />
+          <SlotGroup title={strings.team.title} count={`${summary.spent}/${BUDGET} ${strings.athletes.credits}`}>
+            {[...lineup.filter((a) => a.gender === 'F'), ...lineup.filter((a) => a.gender === 'M')].map((a, i) => (
+              <View key={a.id}>
+                {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}
+                <AthleteSlot
+                  athlete={a}
+                  gender={a.gender as 'M' | 'F'}
+                  editable={false}
+                  onSelect={() => {}}
+                  onRemove={() => {}}
+                  badge={draft.captainId === a.id ? b.captainBadge : null}
+                />
+              </View>
+            ))}
+          </SlotGroup>
 
-            <ThemedText type="small" themeColor="textSecondary">
-              {firstRound ? strings.team.firstRound : strings.team.transfers(used)}
-            </ThemedText>
-            {overTransfers && <ThemedText style={{ color: theme.danger }}>{strings.team.noFreeTransfers}</ThemedText>}
+          <ThemedText type="small" themeColor="textSecondary">
+            {firstRound ? strings.team.firstRound : strings.team.transfers(used)}
+          </ThemedText>
+          {overTransfers && <ThemedText style={{ color: theme.danger }}>{strings.team.noFreeTransfers}</ThemedText>}
 
-            {editable && (
-              <View style={styles.block}>
-                {team.dirty && problems.map((p) => (
+          {editable && (
+            <View style={styles.block}>
+              {team.dirty &&
+                problems.map((p) => (
                   <ThemedText key={p} type="small" style={{ color: theme.danger }}>
                     {strings.team.problems[p]}
                   </ThemedText>
                 ))}
-                {team.error && <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>}
-                {team.dirty ? (
-                  <Button
-                    label={strings.team.save}
-                    onPress={() => void team.save()}
-                    loading={team.saving}
-                    disabled={problems.length > 0 || overTransfers}
-                  />
-                ) : (
-                  // Nothing changed since the last save: say so instead of a greyed-out button.
-                  <View style={[styles.savedBox, { backgroundColor: theme.backgroundElement }]}>
-                    <ThemedText type="smallBold">{strings.team.savedState}</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
-                      {strings.team.savedHint}
-                    </ThemedText>
-                  </View>
-                )}
-                {team.dirty && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
-              </View>
-            )}
-          </>
-        )}
+              {team.dirty ? (
+                <Button label={strings.team.save} onPress={save} disabled={problems.length > 0 || overTransfers} />
+              ) : (
+                // Nothing changed since the last save: say so instead of a greyed-out button.
+                <View style={[styles.savedBox, { backgroundColor: theme.backgroundElement }]}>
+                  <ThemedText type="smallBold">{strings.team.savedState}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {strings.team.savedHint}
+                  </ThemedText>
+                </View>
+              )}
+              {team.dirty && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
+              {!team.dirty && lineup.length === 6 && (
+                <Button label={strings.presentation.replay} variant="secondary" onPress={() => router.push('/presentation')} />
+              )}
+            </View>
+          )}
+        </>
+      )}
     </Screen>
   );
 }
-
 
 const styles = StyleSheet.create({
   container: {
@@ -401,6 +418,39 @@ const styles = StyleSheet.create({
   creditsValue: {
     fontSize: 28,
     lineHeight: 32,
+  },
+  footer: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
+    gap: Spacing.one,
+  },
+  unsaved: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.one,
+    paddingVertical: Spacing.one + 2,
+  },
+  unsavedText: {
+    color: '#FFFFFF',
+    fontWeight: 600,
+  },
+  makeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: Spacing.two,
+  },
+  errorBox: {
+    borderWidth: 1.5,
+    borderRadius: 12,
+    padding: Spacing.three,
   },
   separator: {
     height: StyleSheet.hairlineWidth,

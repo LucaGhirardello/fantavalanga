@@ -203,7 +203,7 @@ export function StepBar({
   const theme = useTheme();
   const last = step === steps - 1;
   return (
-    <View style={[styles.stepBar, { backgroundColor: theme.bar, borderTopColor: theme.accent }]}>
+    <View style={styles.stepBar}>
       <Pressable accessibilityRole="button" disabled={step === 0} onPress={onBack} style={[styles.stepButton, step === 0 && styles.hidden]}>
         <Ionicons name="chevron-back" size={18} color={theme.text} />
         <ThemedText type="smallBold">{t.back}</ThemedText>
@@ -306,15 +306,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    borderTopWidth: 2,
+    minHeight: 44,
   },
   stepButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
     minWidth: 96,
+    minHeight: 44,
   },
   stepNext: {
     justifyContent: 'flex-end',

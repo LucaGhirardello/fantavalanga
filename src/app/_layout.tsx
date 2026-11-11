@@ -1,3 +1,4 @@
+import { PressStart2P_400Regular, useFonts } from '@expo-google-fonts/press-start-2p';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
@@ -34,6 +35,8 @@ export default function RootLayout() {
 
 function Navigation() {
   const scheme = useColorScheme();
+  // Pixel font for the pixel art (SPEC 5b); the app does not wait for it.
+  useFonts({ PressStart2P: PressStart2P_400Regular });
   // Navigation colors (headers, screen background) from the app palette.
   const navigationTheme = useMemo<Theme>(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -58,7 +61,6 @@ function Navigation() {
       <Stack screenOptions={{ title: strings.appName, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
         <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="pick" options={{ title: strings.team.pick.title, presentation: 'modal' }} />
         <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
         <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
         <Stack.Screen name="super-league" options={{ title: strings.superLeague.title }} />
@@ -72,6 +74,8 @@ function Navigation() {
         <Stack.Screen name="prices" options={{ title: strings.prices.title }} />
         <Stack.Screen name="race" options={{ title: strings.race.title, ...sheet }} />
         <Stack.Screen name="athlete" options={{ title: strings.athleteCard.title, ...sheet }} />
+        <Stack.Screen name="compare" options={{ title: strings.compare.title, ...sheet }} />
+        <Stack.Screen name="presentation" options={{ title: strings.team.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="join" options={{ title: strings.leagues.league }} />
       </Stack>
     </ThemeProvider>

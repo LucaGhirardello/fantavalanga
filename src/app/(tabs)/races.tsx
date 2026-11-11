@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
 import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -38,15 +39,17 @@ export default function CalendarScreen() {
   const visible = showPast ? data : data.slice(first);
 
   return (
-    <Screen>
+    <Screen title={strings.tabs.races}>
       {!showPast && first > 0 && <Button label={t.showPast} variant="secondary" onPress={() => setShowPast(true)} />}
       {visible.map((round) => (
         <View key={round.id} style={styles.round}>
           <ThemedText type="smallBold" themeColor="textSecondary">
             {t.round(round.number, formatDay(round.start_date), formatDay(round.end_date)).toUpperCase()}
           </ThemedText>
-          {groupEvents(round.races).map((event) => (
-            <EventRow key={event.key} event={event} />
+          {groupEvents(round.races).map((event, index) => (
+            <Appear key={event.key} index={index}>
+              <EventRow event={event} />
+            </Appear>
           ))}
         </View>
       ))}

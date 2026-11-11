@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 07/11/2026, calendario corretto (Courchevel, Val di Fassa); proposte del 7/11 pianificate (SPEC 5b), Ondata 1 da iniziare.
+Aggiornato: 11/11/2026, Ondata 1 passo 1 fatto (base grafica e struttura a 5 schede), da provare da Luca con l'accesso.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -76,6 +76,14 @@ Aggiornato: 07/11/2026, calendario corretto (Courchevel, Val di Fassa); proposte
   - Nuovo workflow "DB migrate" su GitHub per applicare le migrazioni senza PC: senza spunta elenca soltanto cosa applicherebbe; con la spunta "apply" applica e poi esegue i test (annullati alla fine). Serve il secret `SUPABASE_DB_URL`.
 - **Calendario: Narvik → Kvitfjell (04/11):** Narvik ha rinunciato (19/10); le gare femminili passano a Kvitfjell (29/10): superG venerdì 12/3/2027, discesa sabato 13/3/2027 (ordine invertito rispetto al calendario provvisorio). Aggiornati `calendar.csv`, `seed.sql` e listino. Database corretto il 04/11 da Luca con Actions → "DB fix" → `2026-11-04-kvitfjell` (run #1, riuscito): gara 80 (12/3) ora F SG Kvitfjell, gara 81 (13/3) ora F DH Kvitfjell, stessi id. Correzioni future dello stesso tipo: nuovo script nella stessa cartella.
 
+- **Ondata 1, passo 1: base grafica e struttura (11/11, SPEC 5b S1–S8):**
+  - S1 stile iOS: fondo grigio chiaro con schede bianche, carattere di sistema, scala 34/22/17/15/13/12, angoli 16–20, un solo colore del marchio (blu); rosso solo per errori/malus, verde (`success`) per punti guadagnati. Colori tutti in `src/constants/theme.ts`.
+  - S6 modalità scura automatica; dal Profilo si sceglie Automatico/Chiaro/Scuro (ricordato sul dispositivo, `src/lib/appearance.tsx`). Anche l'app nativa ora segue il telefono (`app.json`).
+  - S3 schede Squadra · Gare · Classifiche · Leghe · Profilo in una capsula di vetro con pillola sulla scheda attiva; scorrendo verso il basso si restringe (solo icone). Super Lega dentro Leghe, Classifica atleti dentro Classifiche, Regolamento/Quotazioni/Punti/tutorial/admin/privacy/esci nel Profilo (il menu ☰ e la pagina Account non ci sono più). Classifiche visibili anche senza accesso. Tour guidato aggiornato alle 5 schede.
+  - S2 titoli grandi che si rimpiccioliscono nella barra traslucida in alto. S4 scheda atleta e dettaglio gara in pannelli dal basso (maniglia: tocco o trascinamento tra metà e tutto schermo, giù o fuori per chiudere). S5 pulsanti e schede si rimpiccioliscono al 97% con una molla; righe di classifiche, gare e leghe scivolano dentro; con "Riduci movimento" solo dissolvenze. S7 la palla di neve che rotola sostituisce le rotelline. S8 testi che seguono la dimensione del telefono, tocchi da 44 pt, etichette per i lettori di schermo.
+  - Provato nel browser (telefono, chiaro e scuro): Classifiche, Classifica atleti, pannello atleta, titolo che si rimpicciolisce, capsula che si restringe. Le schede che richiedono l'accesso (Squadra, Gare, Leghe, Profilo) le deve provare Luca. 114 test passano.
+  - Non ancora fatto in questo passo: salvataggio ottimistico della squadra (S7, arriva con A1 nel passo 2) e la maniglia trascinata non è stata provata con il dito (nel browser di prova funziona il tocco).
+
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
 - Listino automatico: nuovi atleti aggiunti leggendo le liste di partenza ufficiali FIS; prezzo = media delle ultime due stagioni, minimo 5, massimo 35 (SPEC §3.2).
@@ -101,10 +109,4 @@ Aggiornato: 07/11/2026, calendario corretto (Courchevel, Val di Fassa); proposte
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-Ondata 1 delle proposte del 7/11 (SPEC 5b), online entro metà gennaio (lega di prova dal 1/2/2027). Regole di gioco invariate (6/11). Ordine proposto:
-1. Base grafica e struttura: S1 tema iOS chiaro + S6 scuro automatico/forzato, S3 schede Squadra · Gare · Classifiche · Leghe · Profilo, S2 titoli grandi, S4 pannelli dal basso, S5 animazioni, S7 caricamenti con palla di neve, S8 accessibilità.
-2. Squadra: A1 scelta verticale con sciatori pixel e bandiere, A4 barra budget, A3 listino, A6 confronto, A5 "Fammi una squadra", B2 anello del blocco, A8 stemma di default.
-3. Presentazione e punti: A7+D6 presentazione pixel art e condivisione, B5 punti spiegati, A2 scheda atleta (import dati da FIS/Wikidata).
-4. Classifiche e leghe: D1, D4 (anteprima link, QR, ingresso automatico).
-5. Benvenuto e contorno: E1, E3, E4 (seggiovia, gatto delle nevi), E5.
-Sprite pixel art in `assets/pixel/` (caricati il 7/11, vedi LEGGIMI.txt). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo.
+Luca prova la nuova struttura (online dopo la pubblicazione, o sul PC con `npm run web`) e dice cosa cambiare. Poi Ondata 1, passo 2 (Squadra): A1 scelta verticale con sciatori pixel e bandiere, A4 barra budget, A3 listino, A6 confronto, A5 "Fammi una squadra", B2 anello del blocco, A8 stemma di default; salvataggio ottimistico. Restano i passi 3–5 (presentazione e punti, classifiche e leghe, benvenuto e contorno: vedi SPEC 5b). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo.

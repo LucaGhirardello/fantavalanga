@@ -5,7 +5,7 @@ import type { View } from 'react-native';
 // First-time help: the intro slides (/intro) and the guided tour that lights up
 // one section at a time. What was seen is remembered on the device.
 
-export const TOUR_STEPS = ['team', 'leagues', 'superLeague', 'races', 'rules', 'standings', 'menu'] as const;
+export const TOUR_STEPS = ['team', 'races', 'standings', 'leagues', 'profile'] as const;
 export type TourStep = (typeof TOUR_STEPS)[number];
 
 export interface Rect {

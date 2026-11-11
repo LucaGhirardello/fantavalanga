@@ -1,7 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
@@ -86,12 +88,25 @@ function MyLeagues() {
   if (!data) return <Message />;
 
   return (
-    <Screen keyboardShouldPersistTaps="handled">
+    <Screen title={strings.tabs.leagues} keyboardShouldPersistTaps="handled">
       <CompetitionCard teamId={state?.team?.id ?? null} />
+      <Card onPress={() => router.push('/super-league')}>
+        <View style={styles.linkRow}>
+          <Ionicons name="ribbon" size={22} color={theme.accent} />
+          <View style={styles.flex}>
+            <ThemedText type="smallBold">{strings.menu.superLeague}</ThemedText>
+            <ThemedText type="footnote" themeColor="textSecondary">
+              {strings.menu.superLeagueText}
+            </ThemedText>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+        </View>
+      </Card>
       <ThemedText type="smallBold">{t.title}</ThemedText>
       {data.length === 0 && <ThemedText>{t.none}</ThemedText>}
-      {data.map((league) => (
-        <Card key={league.id} onPress={() => openLeague(league)}>
+      {data.map((league, index) => (
+        <Appear key={league.id} index={index}>
+        <Card onPress={() => openLeague(league)}>
           <View style={styles.line}>
             <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
               {league.name}
@@ -103,6 +118,7 @@ function MyLeagues() {
             {league.closed ? ` · ${t.closed}` : ''}
           </ThemedText>
         </Card>
+        </Appear>
       ))}
       {message && <ThemedText style={{ color: theme.danger }}>{message}</ThemedText>}
 
@@ -145,6 +161,11 @@ function MyLeagues() {
 }
 
 const styles = StyleSheet.create({
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
   line: {
     flexDirection: 'row',
     alignItems: 'baseline',

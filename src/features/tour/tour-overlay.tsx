@@ -9,7 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { TOUR_STEPS, useTour } from './tour-context';
 
 const t = strings.tour;
-const SHADE = 'rgba(0, 0, 0, 0.72)';
+const SHADE = 'rgba(0, 0, 0, 0.6)';
 // The spotlight is a circle with a huge border: the border is the shade around it.
 const BORDER = 3000;
 

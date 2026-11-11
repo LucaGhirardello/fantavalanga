@@ -1,22 +1,22 @@
-import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { PressableScale } from '@/components/pressable-scale';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 interface CardProps extends ViewProps {
   onPress?: () => void;
-  /** Page background with a border: for forms, so inputs and chips stand out. */
+  /** Kept for forms: a thin border around the white card. */
   outlined?: boolean;
 }
 
-/** A rounded box on the element background; pressable when onPress is given. */
+/** A white rounded card on the grey page (S1); pressable when onPress is given. */
 export function Card({ onPress, outlined, style, children, ...rest }: CardProps) {
   const theme = useTheme();
   const boxStyle = [
     styles.card,
-    outlined
-      ? { backgroundColor: theme.background, borderWidth: 1, borderColor: theme.backgroundSelected }
-      : { backgroundColor: theme.backgroundElement, borderWidth: 1, borderColor: theme.backgroundSelected },
+    { backgroundColor: theme.backgroundElement },
+    outlined && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.barBorder },
     style,
   ];
   if (!onPress) {
@@ -27,23 +27,16 @@ export function Card({ onPress, outlined, style, children, ...rest }: CardProps)
     );
   }
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [boxStyle, pressed && styles.pressed]}
-      {...rest}>
+    <PressableScale accessibilityRole="button" onPress={onPress} style={boxStyle} {...rest}>
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 14,
+    borderRadius: Radius.card,
     padding: Spacing.three,
     gap: Spacing.one,
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

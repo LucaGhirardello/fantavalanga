@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Screen } from '@/components/screen';
+import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { strings } from '@/constants/strings';
@@ -32,15 +34,13 @@ export default function TeamScreen() {
 
   if (!session) {
     return (
-      <ThemedView style={styles.fill}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <CompetitionCard teamId={null} />
-          <FirstTeamBox onPress={() => router.push('/login')} />
-          <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
-            {strings.team.loginNeeded}
-          </ThemedText>
-        </ScrollView>
-      </ThemedView>
+      <Screen title={strings.tabs.team}>
+        <CompetitionCard teamId={null} />
+        <FirstTeamBox onPress={() => router.push('/login')} />
+        <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
+          {strings.team.loginNeeded}
+        </ThemedText>
+      </Screen>
     );
   }
   if (status === 'error') {
@@ -54,7 +54,9 @@ export default function TeamScreen() {
   if (!state) {
     return (
       <Centered>
-        <ActivityIndicator />
+        <View style={styles.centerItems}>
+          <Snowball />
+        </View>
       </Centered>
     );
   }
@@ -75,8 +77,7 @@ function CreateTeam() {
   const [name, setName] = useState('');
   const [open, setOpen] = useState(false);
   return (
-    <ThemedView style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Screen title={strings.tabs.team} keyboardShouldPersistTaps="handled">
         <CompetitionCard teamId={null} />
         {open ? (
           <View style={[styles.firstTeam, styles.firstTeamOpen, { borderColor: theme.accent }]}>
@@ -106,8 +107,7 @@ function CreateTeam() {
         ) : (
           <FirstTeamBox onPress={() => setOpen(true)} />
         )}
-      </ScrollView>
-    </ThemedView>
+    </Screen>
   );
 }
 
@@ -180,22 +180,24 @@ function TeamEditor() {
   const nextEnabled = current === 0 ? complete : current === 1 ? captainsOk : false;
 
   return (
-    <ThemedView style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <Screen
+      title={state.team.name}
+      footer={
+        <StepBar
+          step={current}
+          steps={3}
+          onBack={() => setStep(Math.max(0, current - 1))}
+          onNext={() => setStep(Math.min(2, current + 1))}
+          nextEnabled={nextEnabled}
+        />
+      }>
         <CompetitionCard teamId={state.team.id} />
 
-        <View style={styles.titleRow}>
-          <View style={styles.flex}>
-            <ThemedText type="subtitle" numberOfLines={1}>
-              {state.team.name}
-            </ThemedText>
-            {hasPlayed && (
-              <ThemedText type="small" themeColor="accent" onPress={() => router.push('/points')}>
-                {strings.competition.points}
-              </ThemedText>
-            )}
-          </View>
-        </View>
+        {hasPlayed && (
+          <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')}>
+            {strings.competition.points}
+          </ThemedText>
+        )}
 
         {/* Matchday details are in the rules and in the Races tab (decided by Luca, 06/11/2026). */}
         {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
@@ -317,15 +319,7 @@ function TeamEditor() {
             )}
           </>
         )}
-      </ScrollView>
-      <StepBar
-        step={current}
-        steps={3}
-        onBack={() => setStep(Math.max(0, current - 1))}
-        onNext={() => setStep(Math.min(2, current + 1))}
-        nextEnabled={nextEnabled}
-      />
-    </ThemedView>
+    </Screen>
   );
 }
 
@@ -385,6 +379,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  centerItems: {
+    alignItems: 'center',
   },
   centerText: {
     textAlign: 'center',

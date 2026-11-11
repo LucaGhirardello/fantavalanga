@@ -1,26 +1,117 @@
-import { ActivityIndicator, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { StyleSheet, View, type ScrollViewProps } from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useChrome } from '@/components/chrome';
+import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { webBlur } from '@/lib/web-style';
+
+const BAR_HEIGHT = 44;
+/** Height of the large title block; past it the small title shows in the bar. */
+const LARGE_TITLE = 52;
+
+interface ScreenProps extends ScrollViewProps {
+  /**
+   * Large title (S2) for screens without a navigator header (the tabs): it
+   * shrinks into a translucent bar when the page scrolls.
+   */
+  title?: string;
+  /** Button next to the large title and in the bar (e.g. an icon). */
+  headerRight?: React.ReactNode;
+  /** Fixed at the bottom, outside the scrolling content. */
+  footer?: React.ReactNode;
+}
 
 /** Scrollable page with the content centered and limited in width. */
-export function Screen({ children, contentContainerStyle, ...rest }: ScrollViewProps) {
+export function Screen({ children, contentContainerStyle, title, headerRight, footer, ...rest }: ScreenProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const chrome = useChrome();
+  const scrollY = useSharedValue(0);
+  const lastY = useSharedValue(0);
+
+  const onScroll = useAnimatedScrollHandler((e) => {
+    const y = e.contentOffset.y;
+    scrollY.set(y);
+    if (chrome) {
+      // Shrink the tab bar when scrolling down, bring it back when scrolling up.
+      if (y < 40 || lastY.value - y > 8) {
+        if (chrome.compact.value !== 0) chrome.compact.set(withTiming(0, { duration: 220 }));
+      } else if (y - lastY.value > 8) {
+        if (chrome.compact.value !== 1) chrome.compact.set(withTiming(1, { duration: 220 }));
+      }
+      if (Math.abs(y - lastY.value) > 8) lastY.set(y);
+    }
+  });
+
+  const barStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [LARGE_TITLE - 16, LARGE_TITLE], [0, 1], Extrapolation.CLAMP),
+  }));
+  const smallTitleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [LARGE_TITLE - 6, LARGE_TITLE + 6], [0, 1], Extrapolation.CLAMP),
+  }));
+  // Pulling down grows the large title a little, as on iOS.
+  const largeTitleStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: interpolate(scrollY.value, [-120, 0], [1.12, 1], Extrapolation.CLAMP) }],
+  }));
+
+  const top = title ? insets.top + BAR_HEIGHT : 0;
+  const bottom = (chrome ? chrome.bottomSpace : insets.bottom) + Spacing.three;
+
   return (
     <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={[styles.content, contentContainerStyle]} {...rest}>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: footer ? Spacing.three : bottom }, contentContainerStyle]}
+        {...rest}>
+        {title && (
+          <View style={styles.largeTitleRow}>
+            <Animated.View style={[styles.flex, styles.largeTitleOrigin, largeTitleStyle]}>
+              <ThemedText type="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
+                {title}
+              </ThemedText>
+            </Animated.View>
+            {headerRight}
+          </View>
+        )}
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
+      {title && (
+        <View pointerEvents="box-none" style={[styles.bar, { height: top, paddingTop: insets.top }]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { backgroundColor: theme.bar, borderBottomColor: theme.barBorder }, styles.barFill, webBlur, barStyle]}
+          />
+          <Animated.View style={[styles.smallTitle, smallTitleStyle]} pointerEvents="none">
+            <ThemedText type="smallBold" style={styles.smallTitleText} numberOfLines={1} importantForAccessibility="no">
+              {title}
+            </ThemedText>
+          </Animated.View>
+        </View>
+      )}
+      {footer && <View style={{ paddingBottom: bottom - Spacing.three }}>{footer}</View>}
     </ThemedView>
   );
 }
 
-/** Full-page message (or spinner when no text is given). */
+/** Full-page message (or the snowball while loading when no text is given). */
 export function Message({ text, children }: { text?: string; children?: React.ReactNode }) {
   return (
     <ThemedView style={[styles.container, styles.center]}>
       <View style={styles.message}>
-        {text ? <ThemedText>{text}</ThemedText> : <ActivityIndicator />}
+        {text ? <ThemedText>{text}</ThemedText> : <View style={styles.center}><Snowball /></View>}
         {children}
       </View>
     </ThemedView>
@@ -33,6 +124,7 @@ const styles = StyleSheet.create({
   },
   center: {
     alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     width: '100%',
@@ -40,6 +132,37 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: Spacing.three,
     gap: Spacing.three,
+  },
+  flex: {
+    flex: 1,
+  },
+  largeTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: LARGE_TITLE - Spacing.three,
+  },
+  largeTitleOrigin: {
+    transformOrigin: 'left center',
+  },
+  bar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    justifyContent: 'center',
+  },
+  barFill: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  smallTitle: {
+    height: BAR_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.five * 2,
+  },
+  smallTitleText: {
+    fontSize: 17,
   },
   message: {
     width: '100%',

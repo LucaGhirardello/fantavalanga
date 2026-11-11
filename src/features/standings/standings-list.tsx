@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { StandingRow } from './api';
@@ -20,16 +21,17 @@ interface StandingsListProps {
 export function StandingsList({ rows, myTeamId, king, action }: StandingsListProps) {
   const theme = useTheme();
   return (
-    <View>
-      {rows.map((row) => {
+    <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
+      {rows.map((row, index) => {
         const mine = row.team_id === myTeamId;
         return (
-          <View
+          <Appear
             key={row.team_id}
+            index={index}
             style={[
               styles.row,
-              { borderBottomColor: theme.backgroundSelected },
-              mine && { backgroundColor: theme.backgroundElement },
+              index < rows.length - 1 && { borderBottomColor: theme.backgroundSelected, borderBottomWidth: StyleSheet.hairlineWidth },
+              mine && { backgroundColor: theme.backgroundSelected },
             ]}>
             <ThemedText type="smallBold" style={styles.rank}>
               {row.rank}
@@ -48,7 +50,7 @@ export function StandingsList({ rows, myTeamId, king, action }: StandingsListPro
             </View>
             <ThemedText type="smallBold">{strings.standings.points(row.points)}</ThemedText>
             {action?.(row)}
-          </View>
+          </Appear>
         );
       })}
     </View>
@@ -56,14 +58,17 @@ export function StandingsList({ rows, myTeamId, king, action }: StandingsListPro
 }
 
 const styles = StyleSheet.create({
+  list: {
+    borderRadius: Radius.card,
+    overflow: 'hidden',
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+    minHeight: 48,
     paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.two,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderRadius: 8,
+    paddingHorizontal: Spacing.three,
   },
   rank: {
     width: 28,

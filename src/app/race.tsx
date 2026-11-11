@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Message, Screen } from '@/components/screen';
+import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
@@ -20,6 +21,14 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /** One race: results, the points of every athlete and the bonuses (readable by everyone). */
 export default function RaceScreen() {
+  return (
+    <Sheet title={t.title}>
+      <RaceDetails />
+    </Sheet>
+  );
+}
+
+function RaceDetails() {
   const theme = useTheme();
   const raceId = Number(useLocalSearchParams<{ id: string }>().id);
   const { state } = useTeam();

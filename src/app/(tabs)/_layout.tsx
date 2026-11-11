@@ -1,55 +1,37 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
-import { useEffect } from 'react';
-import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Wordmark } from '@/components/wordmark';
+import { ChromeContext } from '@/components/chrome';
+import { TabBar, type TabMeta } from '@/components/tab-bar';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
-import { useTour, useTourTarget, type TourStep } from '@/features/tour/tour-context';
+import { Spacing, TabBarSpace } from '@/constants/theme';
+import { useTour } from '@/features/tour/tour-context';
 import { TourOverlay } from '@/features/tour/tour-overlay';
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 
-interface TabIconProps {
-  name: React.ComponentProps<typeof Ionicons>['name'];
-  color: ColorValue;
-  size: number;
-  /** Section the guided tour lights up on this icon. */
-  tour: TourStep;
-}
+// Five tabs (SPEC 5b, S3, chosen by Luca on 07/11/2026): team (with points),
+// races, standings, leagues (with Super Lega), profile.
+const META: Record<string, TabMeta> = {
+  index: { icon: 'shield-outline', iconActive: 'shield', tour: 'team' },
+  races: { icon: 'flag-outline', iconActive: 'flag', tour: 'races' },
+  standings: { icon: 'podium-outline', iconActive: 'podium', tour: 'standings' },
+  leagues: { icon: 'people-outline', iconActive: 'people', tour: 'leagues' },
+  profile: { icon: 'person-circle-outline', iconActive: 'person-circle', tour: 'profile' },
+};
+const TAB_PATHS = ['/', '/races', '/standings', '/leagues', '/profile'];
 
-// The tab bar passes a generic ColorValue; the icon font only takes strings.
-function TabIcon({ name, color, size, tour }: TabIconProps) {
-  const { ref, onLayout } = useTourTarget(tour);
-  return (
-    <View ref={ref} onLayout={onLayout}>
-      <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />
-    </View>
-  );
-}
-
-function HeaderButton({ icon, label, onPress, tour }: { icon: TabIconProps['name']; label: string; onPress: () => void; tour: TourStep }) {
-  const theme = useTheme();
-  const { ref, onLayout } = useTourTarget(tour);
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={styles.headerButton}>
-      <View ref={ref} onLayout={onLayout}>
-        <Ionicons name={icon} size={24} color={theme.text} />
-      </View>
-    </Pressable>
-  );
-}
-
-// Five tabs (structure modelled on FantaSanremo's app, decided by Luca on 05/11/2026):
-// team, leagues, Super Lega, races, rules. Header: standings on the left, menu on the right.
 export default function TabsLayout() {
-  const theme = useTheme();
   const { introSeen } = useTour();
+  const insets = useSafeAreaInsets();
+  const compact = useSharedValue(0);
+  const chrome = useMemo(() => ({ compact, bottomSpace: TabBarSpace + Math.max(insets.bottom, Spacing.three) }), [compact, insets.bottom]);
 
   const pathname = usePathname();
-  const onTab = ['/', '/leagues', '/super-league', '/races', '/rules'].includes(pathname);
+  const onTab = TAB_PATHS.includes(pathname);
 
   const { session, loading } = useAuth();
 
@@ -59,59 +41,30 @@ export default function TabsLayout() {
     if (session && introSeen === false && onTab) router.push('/intro');
   }, [session, introSeen, onTab]);
 
-  // Sign in first, as in FantaSanremo's app (decided by Luca, 06/11/2026). The rules
-  // stay readable from the sign-in page.
-  if (!loading && !session && pathname !== '/rules') return <Redirect href="/login" />;
+  // Sign in first, as in FantaSanremo's app (decided by Luca, 06/11/2026).
+  // Standings stay readable without an account.
+  if (!loading && !session && pathname !== '/standings') return <Redirect href="/login" />;
 
   return (
-    <View style={styles.fill}>
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: theme.accent,
-        headerTitle: () => <Wordmark />,
-        headerTitleAlign: 'center',
-        headerLeft: () => (
-          <HeaderButton icon="trophy-outline" label={strings.header.standings} tour="standings" onPress={() => router.push('/standings')} />
-        ),
-        headerRight: () => (
-          <HeaderButton icon="menu" label={strings.header.menu} tour="menu" onPress={() => router.push('/menu')} />
-        ),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{ title: strings.team.title, tabBarLabel: strings.tabs.team, tabBarIcon: (p) => <TabIcon name="shield" tour="team" {...p} /> }}
-      />
-      <Tabs.Screen
-        name="leagues"
-        options={{ title: strings.leagues.title, tabBarLabel: strings.tabs.leagues, tabBarIcon: (p) => <TabIcon name="people" tour="leagues" {...p} /> }}
-      />
-      <Tabs.Screen
-        name="super-league"
-        options={{
-          title: strings.superLeague.title,
-          tabBarLabel: strings.tabs.superLeague,
-          tabBarIcon: (p) => <TabIcon name="ribbon" tour="superLeague" {...p} />,
-        }}
-      />
-      <Tabs.Screen
-        name="races"
-        options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races, tabBarIcon: (p) => <TabIcon name="flag" tour="races" {...p} /> }}
-      />
-      <Tabs.Screen
-        name="rules"
-        options={{ title: strings.rules.title, tabBarLabel: strings.tabs.rules, tabBarIcon: (p) => <TabIcon name="book" tour="rules" {...p} /> }}
-      />
-    </Tabs>
-    <TourOverlay />
-    </View>
+    <ChromeContext.Provider value={chrome}>
+      <View style={styles.fill}>
+        <Tabs
+          tabBar={(props) => <TabBar {...props} meta={META} compact={compact} />}
+          screenOptions={{ headerShown: false }}>
+          <Tabs.Screen name="index" options={{ title: strings.team.title, tabBarLabel: strings.tabs.team }} />
+          <Tabs.Screen name="races" options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races }} />
+          <Tabs.Screen name="standings" options={{ title: strings.standings.title, tabBarLabel: strings.tabs.standings }} />
+          <Tabs.Screen name="leagues" options={{ title: strings.leagues.title, tabBarLabel: strings.tabs.leagues }} />
+          <Tabs.Screen name="profile" options={{ title: strings.tabs.profile, tabBarLabel: strings.tabs.profile }} />
+        </Tabs>
+        <TourOverlay />
+      </View>
+    </ChromeContext.Provider>
   );
 }
 
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
-  },
-  headerButton: {
-    paddingHorizontal: Spacing.three,
   },
 });

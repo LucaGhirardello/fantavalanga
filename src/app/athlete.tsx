@@ -5,6 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
+import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
@@ -20,6 +21,14 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /** Athlete card: photo with its credits, data, price and this season's points. */
 export default function AthleteScreen() {
+  return (
+    <Sheet title={t.title}>
+      <AthleteDetails />
+    </Sheet>
+  );
+}
+
+function AthleteDetails() {
   const theme = useTheme();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const load = useCallback(() => loadAthleteCard(id), [id]);

@@ -1,45 +1,64 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-// One look for the whole app, whatever the phone's light/dark setting (decided
-// with Luca on 05/11/2026): an alpine night, deep navy with ice-blue details.
-const Alpine = {
-  text: '#F2F6FC',
-  background: '#0A1324',
-  backgroundElement: '#14213A',
-  backgroundSelected: '#24365A',
-  textSecondary: '#9AABC6',
-  accent: '#5CC8FF',
-  onAccent: '#04101F',
-  danger: '#FF6B6B',
-  /** Credits and points, so numbers stand out. */
-  highlight: '#7FE0FF',
-  /** Header and tab bar. */
-  bar: '#0E1A30',
+// iOS-style look chosen by Luca on 07/11/2026 (SPEC 5b, S1 and S6): light grey
+// background with white cards, a dark version that follows the phone (or the
+// choice in Profile), one brand color. Red only for errors and maluses, green
+// only for points gained.
+const Light = {
+  text: '#000000',
+  textSecondary: '#6C6C70',
+  /** Page background. */
+  background: '#F2F2F7',
+  /** Cards and grouped lists. */
+  backgroundElement: '#FFFFFF',
+  /** Separators, fills and the selected state. */
+  backgroundSelected: '#E3E3E8',
+  /** The one brand color: buttons, links, the active tab. */
+  accent: '#0A6CDB',
+  onAccent: '#FFFFFF',
+  danger: '#D70015',
+  success: '#1E8E3E',
+  /** Credits and prices: the brand color, so there is only one. */
+  highlight: '#0A6CDB',
+  /** Translucent bars (header and tab bar) over the content. */
+  bar: 'rgba(249, 249, 251, 0.82)',
+  barBorder: 'rgba(0, 0, 0, 0.12)',
+  /** Shade behind bottom sheets and the guided tour. */
+  shade: 'rgba(0, 0, 0, 0.4)',
+} as const;
+
+const Dark = {
+  text: '#FFFFFF',
+  textSecondary: '#A1A1A8',
+  background: '#000000',
+  backgroundElement: '#1C1C1E',
+  backgroundSelected: '#38383A',
+  accent: '#4C9DFF',
+  onAccent: '#000000',
+  danger: '#FF6961',
+  success: '#4CD964',
+  highlight: '#4C9DFF',
+  bar: 'rgba(22, 22, 24, 0.8)',
+  barBorder: 'rgba(255, 255, 255, 0.14)',
+  shade: 'rgba(0, 0, 0, 0.6)',
 } as const;
 
 export const Colors = {
-  light: Alpine,
-  dark: Alpine,
-} as const;
+  light: Light,
+  dark: Dark,
+} satisfies Record<'light' | 'dark', Record<keyof typeof Light, string>>;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Light;
+export type Palette = Record<ThemeColor, string>;
 
+// The phone's own typeface (San Francisco on iPhone, Roboto on Android).
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -56,6 +75,17 @@ export const Fonts = Platform.select({
   },
 });
 
+/** Type scale (S1): large title, title, body, callout, footnote, caption. */
+export const TypeScale = {
+  largeTitle: 34,
+  title: 22,
+  body: 17,
+  callout: 15,
+  footnote: 13,
+  caption: 12,
+} as const;
+
+// An 8-point grid (half steps for fine adjustments).
 export const Spacing = {
   half: 2,
   one: 4,
@@ -66,5 +96,19 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const Radius = {
+  /** Cards, sheets and boxes. */
+  card: 18,
+  /** Buttons and text fields. */
+  control: 16,
+  /** Small inner tiles. */
+  small: 10,
+  pill: 999,
+} as const;
+
+/** Smallest touch area (S8). */
+export const MinTouch = 44;
+
+/** Room the floating tab bar takes at the bottom of tab screens (bar + gap), without the safe area. */
+export const TabBarSpace = 84;
 export const MaxContentWidth = 800;

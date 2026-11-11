@@ -1,7 +1,10 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -12,6 +15,7 @@ import { loadPeriods, loadStandings, type StandingKind } from '@/features/standi
 import { monthLabel } from '@/features/standings/periods';
 import { StandingsList } from '@/features/standings/standings-list';
 import { useAsync } from '@/hooks/use-async';
+import { useTheme } from '@/hooks/use-theme';
 
 const t = strings.standings;
 const KINDS: { kind: StandingKind; label: string }[] = [
@@ -23,6 +27,7 @@ const KINDS: { kind: StandingKind; label: string }[] = [
 
 /** General, round, month and World Championship standings (readable without signing in). */
 export default function StandingsScreen() {
+  const theme = useTheme();
   const { state } = useTeam();
   const periods = useAsync(loadPeriods, { refreshOnFocus: true });
   const [kind, setKind] = useState<StandingKind>('general');
@@ -44,7 +49,7 @@ export default function StandingsScreen() {
   const ref = kind === 'round' ? roundNumber : kind === 'month' ? monthValue : null;
 
   return (
-    <Screen>
+    <Screen title={strings.tabs.standings}>
       <View style={styles.wrap}>
         {KINDS.map((k) => (
           <Chip key={k.kind} label={k.label} selected={kind === k.kind} onPress={() => setKind(k.kind)} />
@@ -71,9 +76,18 @@ export default function StandingsScreen() {
         myTeamId={state?.team?.id ?? null}
         king={kind === 'round' ? t.kingRound : kind === 'month' ? t.kingMonth : undefined}
       />
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="footnote" themeColor="textSecondary">
         {t.tieBreak}
       </ThemedText>
+      <Card onPress={() => router.push('/athletes')}>
+        <View style={styles.linkRow}>
+          <Ionicons name="trending-up" size={22} color={theme.accent} />
+          <ThemedText type="smallBold" style={styles.flex}>
+            {strings.menu.athletes}
+          </ThemedText>
+          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+        </View>
+      </Card>
     </Screen>
   );
 }
@@ -106,6 +120,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.one,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  flex: {
+    flex: 1,
   },
   block: {
     gap: Spacing.two,

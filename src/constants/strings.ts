@@ -20,13 +20,15 @@ export const LEGAL = {
 
 export const strings = {
   appName: APP_NAME,
+  loading: 'Caricamento in corso',
+  sheet: { close: 'Chiudi', handleHint: 'Trascina per allargare o chiudere il pannello' },
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
   tabs: {
     team: 'Squadra',
-    leagues: 'Leghe',
-    superLeague: 'Super Lega',
     races: 'Gare',
-    rules: 'Regolamento',
+    standings: 'Classifiche',
+    leagues: 'Leghe',
+    profile: 'Profilo',
   },
   intro: {
     slides: [
@@ -70,13 +72,11 @@ export const strings = {
   },
   tour: {
     steps: {
-      team: { title: 'Sezione "Squadra"', text: 'Qui crei la tua squadra, scegli il capitano e fai i cambi prima del blocco della giornata.' },
-      leagues: { title: 'Sezione "Leghe"', text: 'Crea una lega o entra con il codice di un amico. In alto trovi la tua posizione in classifica generale.' },
-      superLeague: { title: 'Sezione "Super Lega"', text: 'La classifica delle leghe: vince la lega con la media punti più alta.' },
+      team: { title: 'Sezione "Squadra"', text: 'Qui crei la tua squadra, scegli il capitano, fai il cambio prima del blocco e guardi i tuoi punti.' },
       races: { title: 'Sezione "Gare"', text: 'Il calendario della Coppa del Mondo e i risultati di ogni gara, con i punti di ogni atleta.' },
-      rules: { title: 'Sezione "Regolamento"', text: 'Vuoi sapere come i tuoi atleti guadagnano o perdono punti? Trovi tutto qui, con la ricerca.' },
-      standings: { title: 'Classifiche', text: 'Da qui vedi la classifica generale, di giornata, del mese e dei Mondiali.' },
-      menu: { title: 'Menu', text: 'Il tuo profilo, i tuoi punti, la classifica degli atleti, le quotazioni e questo tutorial, da rivedere quando vuoi.' },
+      standings: { title: 'Sezione "Classifiche"', text: 'La classifica generale, di giornata, del mese e dei Mondiali, più quella degli atleti.' },
+      leagues: { title: 'Sezione "Leghe"', text: 'Crea una lega o entra con il codice di un amico. Qui trovi anche la Super Lega, la classifica delle leghe.' },
+      profile: { title: 'Sezione "Profilo"', text: 'Il regolamento, le quotazioni, l’aspetto chiaro o scuro e questo tutorial, da rivedere quando vuoi.' },
     },
     next: 'Avanti',
     done: 'Fine',
@@ -168,6 +168,14 @@ export const strings = {
     admin: 'Pannello admin',
     tutorial: 'Rivedi il tutorial',
     logout: 'Esci',
+    privacy: 'Informativa privacy',
+    superLeague: 'Super Lega',
+    superLeagueText: 'La classifica delle leghe, per media punti',
+    gameSection: 'Il gioco',
+    appSection: 'App',
+    appearance: 'Aspetto',
+    appearanceChoices: { system: 'Automatico', light: 'Chiaro', dark: 'Scuro' },
+    appearanceHint: 'Automatico segue l’impostazione del telefono.',
   },
   competition: {
     title: 'Campionato FantaValanga',

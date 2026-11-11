@@ -1,0 +1,178 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { useCallback, useEffect } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { ThemedText } from '@/components/themed-text';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { strings } from '@/constants/strings';
+
+const SPRING = { damping: 26, stiffness: 260, mass: 0.8 } as const;
+
+interface SheetProps {
+  title?: string;
+  /** Opens at half height (the default) or already full. */
+  startFull?: boolean;
+  children: React.ReactNode;
+}
+
+/**
+ * Details in a panel that slides up from the bottom (S4): a handle to drag it
+ * between half and full screen, down to close; a tap on the shade closes it.
+ * Used by routes presented as transparent modals.
+ */
+export function Sheet({ title, startFull = false, children }: SheetProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
+
+  const full = height - insets.top - Spacing.three;
+  const stops = { full: 0, half: full / 2, closed: full };
+  const y = useSharedValue(stops.closed);
+
+  const move = useCallback(
+    (to: number, after?: () => void) => {
+      'worklet';
+      const done = (finished?: boolean) => {
+        'worklet';
+        if (finished && after) scheduleOnRN(after);
+      };
+      // Closing is a quick slide: waiting for a spring to settle feels slow.
+      y.set(reduceMotion || after ? withTiming(to, { duration: reduceMotion ? 180 : 240 }, done) : withSpring(to, SPRING, done));
+    },
+    [y, reduceMotion],
+  );
+
+  const close = useCallback(() => move(stops.closed, () => (router.canGoBack() ? router.back() : router.replace('/'))), [move, stops.closed]);
+
+  useEffect(() => {
+    move(startFull ? stops.full : stops.half);
+    // Opening only once, on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const start = useSharedValue(0);
+  const pan = Gesture.Pan()
+    .onBegin(() => {
+      start.set(y.value);
+    })
+    .onUpdate((e) => {
+      y.set(Math.max(0, start.value + e.translationY));
+    })
+    .onEnd((e) => {
+      const projected = y.value + e.velocityY * 0.15;
+      if (projected > stops.half + (stops.closed - stops.half) / 2) {
+        move(stops.closed, () => (router.canGoBack() ? router.back() : router.replace('/')));
+      } else if (projected > stops.half / 2) move(stops.half);
+      else move(stops.full);
+    });
+  const tap = Gesture.Tap().onEnd(() => {
+    move(y.value > stops.half / 2 ? stops.full : stops.half);
+  });
+
+  const panelStyle = useAnimatedStyle(() =>
+    reduceMotion
+      ? { opacity: interpolate(y.value, [stops.half, stops.closed], [1, 0]), transform: [{ translateY: y.value > stops.half ? stops.half : y.value }] }
+      : { transform: [{ translateY: y.value }] },
+  );
+  const shadeStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [stops.half, stops.closed], [1, 0], 'clamp') }));
+
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.shade }, shadeStyle]}>
+        <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={strings.sheet.close} onPress={close} />
+      </Animated.View>
+      <Animated.View
+        accessibilityViewIsModal
+        style={[styles.panel, { height: full, backgroundColor: theme.background }, panelStyle]}>
+        <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+          <View style={styles.head} accessibilityHint={strings.sheet.handleHint}>
+            <View style={[styles.handle, { backgroundColor: theme.textSecondary }]} />
+            <View style={styles.titleRow}>
+              <ThemedText type="smallBold" style={styles.title} numberOfLines={1} accessibilityRole="header">
+                {title ?? ''}
+              </ThemedText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={strings.sheet.close}
+                onPress={close}
+                hitSlop={8}
+                style={[styles.closeButton, { backgroundColor: theme.backgroundSelected }]}>
+                <Ionicons name="close" size={18} color={theme.textSecondary} />
+              </Pressable>
+            </View>
+          </View>
+        </GestureDetector>
+        <View style={[styles.body, { paddingBottom: 0 }]}>{children}</View>
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  panel: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    borderTopLeftRadius: Radius.card + 4,
+    borderTopRightRadius: Radius.card + 4,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 16,
+  },
+  head: {
+    paddingTop: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingBottom: Spacing.one,
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  handle: {
+    width: 36,
+    height: 5,
+    borderRadius: 3,
+    opacity: 0.5,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: MinTouch - 8,
+    width: '100%',
+  },
+  title: {
+    flex: 1,
+    fontSize: 17,
+    textAlign: 'center',
+    paddingLeft: 30,
+  },
+  closeButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: {
+    flex: 1,
+  },
+});

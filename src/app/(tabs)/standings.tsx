@@ -10,6 +10,7 @@ import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { EmptyState, SnowcatScene } from '@/features/pixel/empty-states';
 import { useTeam } from '@/features/team/team-context';
 import { loadPeriods, loadStandings, type StandingKind } from '@/features/standings/api';
 import { monthLabel } from '@/features/standings/periods';
@@ -111,7 +112,13 @@ function Standings({ kind, ref_, myTeamId, king }: StandingsProps) {
     );
   }
   if (!data) return <ThemedText type="small">{strings.admin.loading}</ThemedText>;
-  if (data.length === 0) return <ThemedText>{kind === 'worlds' ? t.worldsEmpty : t.empty}</ThemedText>;
+  if (data.length === 0) {
+    return kind === 'worlds' ? (
+      <ThemedText>{t.worldsEmpty}</ThemedText>
+    ) : (
+      <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
+    );
+  }
   return <StandingsList rows={data} myTeamId={myTeamId} king={king} />;
 }
 

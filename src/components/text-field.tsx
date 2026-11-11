@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 interface TextFieldProps extends TextInputProps {
   label?: string;
+  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
 }
 
 /** A text input with an optional label above it. */

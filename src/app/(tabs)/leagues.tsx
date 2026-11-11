@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View, type TextInput } from 'react-native';
 
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
@@ -14,6 +14,7 @@ import { Spacing } from '@/constants/theme';
 import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
+import { ChairliftScene, EmptyState } from '@/features/pixel/empty-states';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,6 +48,7 @@ function MyLeagues() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const nameField = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   // An invite link opened before the team existed: join that league now.
   useEffect(() => {
@@ -103,7 +105,11 @@ function MyLeagues() {
         </View>
       </Card>
       <ThemedText type="smallBold">{t.title}</ThemedText>
-      {data.length === 0 && <ThemedText>{t.none}</ThemedText>}
+      {data.length === 0 && (
+        <EmptyState scene={<ChairliftScene />} title={strings.empty.noLeaguesTitle} text={strings.empty.noLeaguesText}>
+          <Button label={strings.empty.noLeaguesButton} onPress={() => nameField.current?.focus()} />
+        </EmptyState>
+      )}
       {data.map((league, index) => (
         <Appear key={league.id} index={index}>
         <Card onPress={() => openLeague(league)}>
@@ -145,7 +151,7 @@ function MyLeagues() {
         <ThemedText type="small" themeColor="textSecondary">
           {t.createHint}
         </ThemedText>
-        <TextField value={name} onChangeText={setName} placeholder={t.namePlaceholder} maxLength={40} />
+        <TextField ref={nameField} value={name} onChangeText={setName} placeholder={t.namePlaceholder} maxLength={40} />
         <Button
           label={t.createButton}
           onPress={() => run('create', () => createLeague(name))}

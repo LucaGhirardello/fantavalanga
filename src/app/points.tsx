@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
+import { EmptyState, SnowcatScene } from '@/features/pixel/empty-states';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
@@ -60,7 +61,7 @@ function TeamPoints({ teamId }: { teamId: number }) {
           {t.updated(formatDateTime(data.updatedAt))}
         </ThemedText>
       )}
-      {data.rounds.length === 0 && <ThemedText>{t.none}</ThemedText>}
+      {data.rounds.length === 0 && <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />}
       {data.rounds.map((round) => (
         <RoundCard
           key={round.roundId}

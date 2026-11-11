@@ -296,6 +296,16 @@ export const strings = {
     estimated: 'orario da confermare',
     loadError: 'Impossibile caricare il calendario. Riprova.',
   },
+  empty: {
+    fillUp: 'RIEMPITE!',
+    noLeaguesTitle: '«Riempite le seggiole, c’è coda!»',
+    noLeaguesText: 'Crea una lega e porta in quota anche i tuoi amici.',
+    noLeaguesButton: 'Crea una lega',
+    noPointsTitle: 'La neve è ancora fresca',
+    noPointsText: 'Le prime tracce arriveranno con i punti della prima gara.',
+    chairliftLabel: 'Una seggiovia a sei posti con un solo sciatore, l’addetto sbraccia: riempite!',
+    snowcatLabel: 'Un gatto delle nevi rosso batte la pista.',
+  },
   compare: {
     title: 'Confronto',
     price: 'Prezzo',

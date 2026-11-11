@@ -1,6 +1,11 @@
-import { AthleteList } from '@/features/athletes/athlete-list';
+import { Screen } from '@/components/screen';
+import { AthletePicker } from '@/features/athletes/athlete-list';
 
-/** Quotazioni: the whole price list with search and filters, read-only. */
+/** The price list, readable by everyone. */
 export default function PricesScreen() {
-  return <AthleteList />;
+  return (
+    <Screen keyboardShouldPersistTaps="handled">
+      <AthletePicker />
+    </Screen>
+  );
 }

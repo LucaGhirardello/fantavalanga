@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { filterAthletes, nationsOf, NO_FILTERS, type ListedAthlete } from './filter';
+import { filterAthletes, fuzzyMatch, NO_FILTERS, type AthleteStats, type ListedAthlete } from './filter';
 
 const athlete = (overrides: Partial<ListedAthlete>): ListedAthlete => ({
   id: 0,
@@ -20,38 +20,83 @@ const list = [
   athlete({ id: 3, first_name: 'Loïc', last_name: 'Meillard', nation: 'SUI', disciplines: ['GS', 'SL'], price: 22, popularity: 4000 }),
   athlete({ id: 4, first_name: 'Asja', last_name: 'Zenere', gender: 'F', disciplines: ['GS'], price: 8, popularity: 600 }),
   athlete({ id: 5, first_name: 'Lindsey', last_name: 'Vonn', gender: 'F', nation: 'USA', disciplines: ['DH', 'SG'], price: 13, popularity: 100000 }),
+  athlete({ id: 6, first_name: 'Alex', last_name: 'Vinatzer', disciplines: ['SL', 'GS'], price: 10, popularity: 900 }),
 ];
 const ids = (result: ListedAthlete[]) => result.map((a) => a.id);
+const women = { ...NO_FILTERS, gender: 'F' as const };
+const men = { ...NO_FILTERS, gender: 'M' as const };
+
+const stats = new Map<number, AthleteStats>([
+  [1, { points: 300, form: 80, races: 4 }],
+  [3, { points: 90, form: 20, races: 4 }],
+  [6, { points: 120, form: 45, races: 4 }],
+]);
 
 describe('filterAthletes', () => {
-  it('sorts by popularity when no filter is set', () => {
-    expect(ids(filterAthletes(list, NO_FILTERS))).toEqual([5, 1, 2, 3, 4]);
+  it('lists one gender at a time, most popular first', () => {
+    expect(ids(filterAthletes(list, women))).toEqual([5, 2, 4]);
+    expect(ids(filterAthletes(list, men))).toEqual([1, 3, 6]);
   });
 
-  it('filters by gender, discipline and nation', () => {
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, gender: 'F' }))).toEqual([5, 2, 4]);
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, discipline: 'SL' }))).toEqual([3]);
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, nation: 'SUI' }))).toEqual([1, 3]);
+  it('keeps athletes in any of the chosen disciplines', () => {
+    expect(ids(filterAthletes(list, { ...men, quick: ['SL'] }))).toEqual([3, 6]);
+    expect(ids(filterAthletes(list, { ...women, quick: ['DH', 'GS'] }))).toEqual([5, 2, 4]);
   });
 
-  it('filters by price range', () => {
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, priceRange: 'low' }))).toEqual([4]);
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, priceRange: 'mid' }))).toEqual([5]);
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, priceRange: 'high' }))).toEqual([1, 2, 3]);
+  it('applies Italians, up to 10 and in form together', () => {
+    expect(ids(filterAthletes(list, { ...men, quick: ['italians'] }))).toEqual([6]);
+    expect(ids(filterAthletes(list, { ...women, quick: ['upTo10'] }))).toEqual([4]);
+    expect(ids(filterAthletes(list, { ...men, quick: ['inForm'] }, stats))).toEqual([1, 6]);
+    expect(ids(filterAthletes(list, { ...men, quick: ['inForm', 'italians'] }, stats))).toEqual([6]);
   });
 
-  it('searches by name ignoring accents and case', () => {
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, search: 'loic' }))).toEqual([3]);
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, search: 'GOGG' }))).toEqual([2]);
+  it('sorts by price, points, form and points per credit', () => {
+    expect(ids(filterAthletes(list, { ...men, sort: 'price' }, stats))).toEqual([1, 3, 6]);
+    expect(ids(filterAthletes(list, { ...men, sort: 'points' }, stats))).toEqual([1, 6, 3]);
+    expect(ids(filterAthletes(list, { ...men, sort: 'form' }, stats))).toEqual([1, 6, 3]);
+    // 300/35 = 8.6, 120/10 = 12, 90/22 = 4.1
+    expect(ids(filterAthletes(list, { ...men, sort: 'value' }, stats))).toEqual([6, 1, 3]);
   });
 
-  it('combines filters', () => {
-    expect(ids(filterAthletes(list, { ...NO_FILTERS, gender: 'M', discipline: 'GS', priceRange: 'high' }))).toEqual([1, 3]);
+  it('finds names with accents, case and small typos ignored', () => {
+    expect(ids(filterAthletes(list, { ...men, search: 'loic' }))).toEqual([3]);
+    expect(ids(filterAthletes(list, { ...men, search: 'odermat' }))).toEqual([1]);
+    expect(ids(filterAthletes(list, { ...women, search: 'GOGIA' }))).toEqual([2]);
   });
 });
 
-describe('nationsOf', () => {
-  it('lists nations with more athletes first', () => {
-    expect(nationsOf(list)).toEqual(['ITA', 'SUI', 'USA']);
+describe('fuzzyMatch', () => {
+  it('forgives one typo in short searches and two in long ones', () => {
+    expect(fuzzyMatch('odermat', 'Marco Odermatt')).toBe(true);
+    expect(fuzzyMatch('shifrin', 'Mikaela Shiffrin')).toBe(true);
+    expect(fuzzyMatch('brignnoe', 'Federica Brignone')).toBe(true);
+    expect(fuzzyMatch('kristofersen', 'Henrik Kristoffersen')).toBe(true);
+  });
+
+  it('does not match unrelated names or very short wrong searches', () => {
+    expect(fuzzyMatch('odermatt', 'Federica Brignone')).toBe(false);
+    expect(fuzzyMatch('abc', 'Marco Odermatt')).toBe(false);
+    expect(fuzzyMatch('mar', 'Marco Odermatt')).toBe(true);
+  });
+});
+
+describe('computeStats', () => {
+  it('sums the points and averages the last three races', async () => {
+    const { computeStats, racesLeft } = await import('./stats-core');
+    const s = computeStats([
+      { athlete_id: 1, total: 100, date: '2026-10-25' },
+      { athlete_id: 1, total: 10, date: '2026-11-15' },
+      { athlete_id: 1, total: 40, date: '2026-11-22' },
+      { athlete_id: 1, total: 70, date: '2026-11-29' },
+      { athlete_id: 2, total: 5, date: '2026-11-29' },
+    ]);
+    expect(s.get(1)).toEqual({ points: 220, form: 40, races: 4 });
+    expect(s.get(2)).toEqual({ points: 5, form: 5, races: 1 });
+    expect(racesLeft({ gender: 'M', disciplines: ['SL', 'GS'] }, [
+      { gender: 'M', discipline: 'SL' },
+      { gender: 'M', discipline: 'DH' },
+      { gender: 'F', discipline: 'SL' },
+      { gender: 'M', discipline: 'GS' },
+    ])).toBe(2);
   });
 });

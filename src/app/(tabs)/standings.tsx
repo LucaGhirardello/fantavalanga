@@ -1,20 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
+import { PressableScale } from '@/components/pressable-scale';
 import { Message, Screen } from '@/components/screen';
+import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { EmptyState, SnowcatScene } from '@/features/pixel/empty-states';
-import { useTeam } from '@/features/team/team-context';
 import { loadPeriods, loadStandings, type StandingKind } from '@/features/standings/api';
+import { rankChanges } from '@/features/standings/movement';
 import { monthLabel } from '@/features/standings/periods';
-import { StandingsList } from '@/features/standings/standings-list';
+import { Podium, StandingRowView, StandingsList } from '@/features/standings/standings-list';
+import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -26,14 +29,31 @@ const KINDS: { kind: StandingKind; label: string }[] = [
   { kind: 'worlds', label: t.worlds },
 ];
 
-/** General, round, month and World Championship standings (readable without signing in). */
+/**
+ * General, round, month and World Championship standings (D1), readable without
+ * signing in: podium, arrows with the change, your row pinned at the bottom.
+ */
 export default function StandingsScreen() {
   const theme = useTheme();
   const { state } = useTeam();
+  const myTeamId = state?.team?.id ?? null;
   const periods = useAsync(loadPeriods, { refreshOnFocus: true });
   const [kind, setKind] = useState<StandingKind>('general');
   const [round, setRound] = useState<number | null>(null);
   const [month, setMonth] = useState<string | null>(null);
+
+  const rounds = periods.data?.rounds ?? [];
+  const months = periods.data?.months ?? [];
+  const roundNumber = round ?? rounds.at(-1)?.number ?? null;
+  const monthValue = month ?? months.at(-1) ?? null;
+  const ref = kind === 'round' ? roundNumber : kind === 'month' ? monthValue : null;
+
+  const load = useCallback(() => loadStandings(kind, ref), [kind, ref]);
+  const standings = useAsync(load, { refreshOnFocus: true });
+  const rows = standings.data;
+  const changes = useMemo(() => (kind === 'general' && rows ? rankChanges(rows) : undefined), [kind, rows]);
+  const mine = rows?.find((r) => r.team_id === myTeamId);
+  const king = kind === 'round' ? t.kingRound : kind === 'month' ? t.kingMonth : undefined;
 
   if (periods.error) {
     return (
@@ -42,19 +62,35 @@ export default function StandingsScreen() {
       </Message>
     );
   }
-  if (!periods.data) return <Message />;
-
-  const { rounds, months } = periods.data;
-  const roundNumber = round ?? rounds.at(-1)?.number ?? null;
-  const monthValue = month ?? months.at(-1) ?? null;
-  const ref = kind === 'round' ? roundNumber : kind === 'month' ? monthValue : null;
 
   return (
-    <Screen title={strings.tabs.standings}>
-      <View style={styles.wrap}>
-        {KINDS.map((k) => (
-          <Chip key={k.kind} label={k.label} selected={kind === k.kind} onPress={() => setKind(k.kind)} />
-        ))}
+    <Screen
+      title={strings.tabs.standings}
+      footer={
+        mine ? (
+          <View style={[styles.pinned, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
+            <View style={styles.pinnedInner}>
+              <StandingRowView row={mine} mine change={changes?.get(mine.team_id) ?? 0} king={king && mine.rank === 1 ? king : undefined} />
+            </View>
+          </View>
+        ) : undefined
+      }>
+      <View accessibilityRole="tablist" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
+        {KINDS.map((k) => {
+          const on = kind === k.kind;
+          return (
+            <PressableScale
+              key={k.kind}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => setKind(k.kind)}
+              style={[styles.segment, on && { backgroundColor: theme.backgroundElement }]}>
+              <ThemedText type={on ? 'smallBold' : 'small'} numberOfLines={1}>
+                {k.label}
+              </ThemedText>
+            </PressableScale>
+          );
+        })}
       </View>
       {kind === 'round' && rounds.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wrap}>
@@ -70,13 +106,29 @@ export default function StandingsScreen() {
           ))}
         </View>
       )}
-      <Standings
-        key={`${kind}:${ref}`}
-        kind={kind}
-        ref_={ref}
-        myTeamId={state?.team?.id ?? null}
-        king={kind === 'round' ? t.kingRound : kind === 'month' ? t.kingMonth : undefined}
-      />
+
+      {standings.error ? (
+        <View style={styles.block}>
+          <ThemedText>{t.loadError}</ThemedText>
+          <Button label={strings.athletes.retry} variant="secondary" onPress={standings.reload} />
+        </View>
+      ) : !rows ? (
+        <View style={styles.center}>
+          <Snowball />
+        </View>
+      ) : rows.length === 0 ? (
+        kind === 'worlds' ? (
+          <ThemedText>{t.worldsEmpty}</ThemedText>
+        ) : (
+          <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
+        )
+      ) : (
+        <>
+          <Podium key={`${kind}:${ref}`} rows={rows} myTeamId={myTeamId} />
+          <StandingsList rows={rows} myTeamId={myTeamId} king={king} changes={changes} />
+        </>
+      )}
+
       <ThemedText type="footnote" themeColor="textSecondary">
         {t.tieBreak}
       </ThemedText>
@@ -93,40 +145,30 @@ export default function StandingsScreen() {
   );
 }
 
-interface StandingsProps {
-  kind: StandingKind;
-  ref_: number | string | null;
-  myTeamId: number | null;
-  king?: string;
-}
-
-function Standings({ kind, ref_, myTeamId, king }: StandingsProps) {
-  const load = useCallback(() => loadStandings(kind, ref_), [kind, ref_]);
-  const { data, error, reload } = useAsync(load, { refreshOnFocus: true });
-  if (error) {
-    return (
-      <View style={styles.block}>
-        <ThemedText>{t.loadError}</ThemedText>
-        <Button label={strings.athletes.retry} variant="secondary" onPress={reload} />
-      </View>
-    );
-  }
-  if (!data) return <ThemedText type="small">{strings.admin.loading}</ThemedText>;
-  if (data.length === 0) {
-    return kind === 'worlds' ? (
-      <ThemedText>{t.worldsEmpty}</ThemedText>
-    ) : (
-      <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
-    );
-  }
-  return <StandingsList rows={data} myTeamId={myTeamId} king={king} />;
-}
-
 const styles = StyleSheet.create({
+  segments: {
+    flexDirection: 'row',
+    padding: Spacing.half,
+    borderRadius: Radius.small,
+  },
+  segment: {
+    flex: 1,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.small - 2,
+  },
   wrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.one,
+  },
+  block: {
+    gap: Spacing.two,
+  },
+  center: {
+    alignItems: 'center',
+    padding: Spacing.four,
   },
   linkRow: {
     flexDirection: 'row',
@@ -136,7 +178,12 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  block: {
-    gap: Spacing.two,
+  pinned: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  pinnedInner: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
   },
 });

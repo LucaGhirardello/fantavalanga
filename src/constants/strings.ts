@@ -318,6 +318,9 @@ export const strings = {
     you: 'la tua squadra',
     kingRound: 'Re della giornata',
     kingMonth: 'Re del mese',
+    rowLabel: (rank: number, team: string, points: number, change: number, mine: boolean) =>
+      `${rank}°, ${team}${mine ? ' (la tua squadra)' : ''}, ${points} punti${change > 0 ? `, sale di ${change}` : change < 0 ? `, scende di ${-change}` : ''}`,
+    podiumLabel: (teams: string[]) => `Podio: ${teams.map((t, i) => `${i + 1}° ${t}`).join(', ')}`,
     tieBreak: 'A pari punti: più giornate vinte, poi più punti nell’ultima giornata, poi la squadra iscritta prima.',
   },
   leagues: {

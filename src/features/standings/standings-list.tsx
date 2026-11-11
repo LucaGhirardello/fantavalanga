@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
@@ -12,47 +14,126 @@ import type { StandingRow } from './api';
 interface StandingsListProps {
   rows: StandingRow[];
   myTeamId: number | null;
-  /** Label next to the first team, e.g. "Re della giornata". */
+  /** Label next to the first team, e.g. "Re della giornata" (with a crown). */
   king?: string;
+  /** Positions gained or lost since the last round (D1), by team. */
+  changes?: Map<number, number>;
   /** Extra control at the end of a row (e.g. "Togli" for the league admin). */
   action?: (row: StandingRow) => ReactNode;
 }
 
-export function StandingsList({ rows, myTeamId, king, action }: StandingsListProps) {
+/** The standings: your row highlighted, arrows with the change, rows sliding to their new place. */
+export function StandingsList({ rows, myTeamId, king, changes, action }: StandingsListProps) {
   const theme = useTheme();
+  const reduceMotion = useReducedMotion();
   return (
     <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
-      {rows.map((row, index) => {
-        const mine = row.team_id === myTeamId;
-        return (
-          <Appear
-            key={row.team_id}
-            index={index}
-            style={[
-              styles.row,
-              index < rows.length - 1 && { borderBottomColor: theme.backgroundSelected, borderBottomWidth: StyleSheet.hairlineWidth },
-              mine && { backgroundColor: theme.backgroundSelected },
-            ]}>
-            <ThemedText type="smallBold" style={styles.rank}>
-              {row.rank}
-            </ThemedText>
-            <View style={styles.flex}>
-              <ThemedText type={mine ? 'smallBold' : 'small'} numberOfLines={1}>
-                {row.team_name}
-              </ThemedText>
-              {(mine || (king && row.rank === 1)) && (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {[king && row.rank === 1 ? `👑 ${king}` : null, mine ? strings.standings.you : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </ThemedText>
-              )}
-            </View>
-            <ThemedText type="smallBold">{strings.standings.points(row.points)}</ThemedText>
-            {action?.(row)}
+      {rows.map((row, index) => (
+        <Animated.View key={row.team_id} layout={reduceMotion ? undefined : LinearTransition.springify().damping(20)}>
+          <Appear index={index}>
+            <StandingRowView
+              row={row}
+              mine={row.team_id === myTeamId}
+              king={king && row.rank === 1 ? king : undefined}
+              change={changes?.get(row.team_id) ?? 0}
+              separator={index > 0}
+              action={action?.(row)}
+            />
           </Appear>
-        );
-      })}
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
+export function StandingRowView({ row, mine, king, change, separator, action }: { row: StandingRow; mine: boolean; king?: string; change: number; separator?: boolean; action?: ReactNode }) {
+  const theme = useTheme();
+  const t = strings.standings;
+  return (
+    <View
+      style={[
+        styles.row,
+        separator && { borderTopColor: theme.backgroundSelected, borderTopWidth: StyleSheet.hairlineWidth },
+        mine && { backgroundColor: theme.backgroundSelected },
+      ]}
+      accessible
+      accessibilityLabel={t.rowLabel(row.rank, row.team_name, row.points, change, mine)}>
+      <ThemedText type="smallBold" style={styles.rank}>
+        {row.rank}
+      </ThemedText>
+      <Change value={change} />
+      <View style={styles.flex}>
+        <ThemedText type={mine ? 'smallBold' : 'small'} numberOfLines={1}>
+          {king ? '👑 ' : ''}
+          {row.team_name}
+        </ThemedText>
+        {(mine || king) && (
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {[king ?? null, mine ? t.you : null].filter(Boolean).join(' · ')}
+          </ThemedText>
+        )}
+      </View>
+      <ThemedText type="smallBold">{t.points(row.points)}</ThemedText>
+      {action}
+    </View>
+  );
+}
+
+/** Green arrow up, red arrow down, nothing when unchanged. */
+function Change({ value }: { value: number }) {
+  const theme = useTheme();
+  if (value === 0) return <View style={styles.change} />;
+  const up = value > 0;
+  return (
+    <View style={styles.change}>
+      <Ionicons name={up ? 'caret-up' : 'caret-down'} size={12} color={up ? theme.success : theme.danger} />
+      <ThemedText type="caption" style={{ color: up ? theme.success : theme.danger, fontWeight: 600 }}>
+        {Math.abs(value)}
+      </ThemedText>
+    </View>
+  );
+}
+
+const PODIUM_HEIGHTS = [96, 70, 52];
+const MEDALS = ['🥇', '🥈', '🥉'];
+
+/** The first three on a podium that rises when the standings open (D1). */
+export function Podium({ rows, myTeamId }: { rows: StandingRow[]; myTeamId: number | null }) {
+  const top = rows.slice(0, 3);
+  if (top.length === 0) return null;
+  // Second, first, third, like a real podium.
+  const order = [1, 0, 2].filter((i) => i < top.length);
+  return (
+    <View style={styles.podium} accessibilityRole="summary" accessibilityLabel={strings.standings.podiumLabel(top.map((r) => r.team_name))}>
+      {order.map((i, pos) => (
+        <Step key={top[i].team_id} row={top[i]} place={i} delay={pos * 120} mine={top[i].team_id === myTeamId} />
+      ))}
+    </View>
+  );
+}
+
+function Step({ row, place, delay, mine }: { row: StandingRow; place: number; delay: number; mine: boolean }) {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const h = useSharedValue(reduceMotion ? PODIUM_HEIGHTS[place] : 0);
+  useEffect(() => {
+    if (!reduceMotion) h.set(withDelay(delay, withSpring(PODIUM_HEIGHTS[place], { damping: 14, stiffness: 140 })));
+  }, [h, delay, place, reduceMotion]);
+  const style = useAnimatedStyle(() => ({ height: h.value }));
+  return (
+    <View style={styles.step}>
+      <ThemedText style={styles.medal}>{MEDALS[place]}</ThemedText>
+      <ThemedText type={mine ? 'smallBold' : 'footnote'} numberOfLines={2} style={styles.stepName}>
+        {row.team_name}
+      </ThemedText>
+      <ThemedText type="caption" themeColor="textSecondary">
+        {strings.standings.points(row.points)}
+      </ThemedText>
+      <Animated.View style={[styles.block, { backgroundColor: place === 0 ? theme.accent : theme.backgroundSelected }, style]}>
+        <ThemedText type="smallBold" style={{ color: place === 0 ? theme.onAccent : theme.text }}>
+          {place + 1}
+        </ThemedText>
+      </Animated.View>
     </View>
   );
 }
@@ -72,9 +153,43 @@ const styles = StyleSheet.create({
   },
   rank: {
     width: 28,
-    textAlign: 'right',
+    textAlign: 'center',
+  },
+  change: {
+    width: 26,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   flex: {
     flex: 1,
+  },
+  podium: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    paddingTop: Spacing.two,
+  },
+  step: {
+    flex: 1,
+    maxWidth: 120,
+    alignItems: 'center',
+    gap: 2,
+  },
+  medal: {
+    fontSize: 24,
+    lineHeight: 30,
+  },
+  stepName: {
+    textAlign: 'center',
+  },
+  block: {
+    width: '100%',
+    marginTop: Spacing.one,
+    borderTopLeftRadius: Radius.small,
+    borderTopRightRadius: Radius.small,
+    alignItems: 'center',
+    paddingTop: Spacing.two,
+    overflow: 'hidden',
   },
 });

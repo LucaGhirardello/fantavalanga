@@ -19,6 +19,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { useAthletes } from '@/features/athletes/use-athletes';
+import { shouldOfferAddToHome } from '@/features/home-screen/add-to-home';
 import { drawNight, GATES, NIGHT } from '@/features/pixel/scenes';
 import { shareTeamImage, SITE_URL, type ShareFormat } from '@/features/team/share-image';
 import { useTeam } from '@/features/team/team-context';
@@ -78,7 +79,12 @@ export default function PresentationScreen() {
   const typed = Math.max(0, Math.min(teamName.length, Math.floor(((elapsed - NAME_START) / NAME_MS) * teamName.length)));
   const showButtons = elapsed >= BUTTONS_AT;
 
-  const done = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // After the first save, iPhone Safari users are offered the Home Screen (E5).
+  const done = async () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+    if (await shouldOfferAddToHome()) router.push('/add-to-home');
+  };
 
   async function share(format: ShareFormat) {
     setMessage(null);
@@ -152,7 +158,7 @@ export default function PresentationScreen() {
               <PixelButton label={`${t.share} · ${t.story}`} onPress={() => share('story')} light />
               <PixelButton label={`${t.share} · ${t.square}`} onPress={() => share('square')} light />
             </View>
-            <PixelButton label={t.done} onPress={done} />
+            <PixelButton label={t.done} onPress={() => void done()} />
             {message && <ThemedText style={styles.message}>{message}</ThemedText>}
           </Animated.View>
         )}

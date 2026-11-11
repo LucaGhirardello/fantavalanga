@@ -320,6 +320,12 @@ export const strings = {
     chairliftLabel: 'Una seggiovia a sei posti con un solo sciatore, l’addetto sbraccia: riempite!',
     snowcatLabel: 'Un gatto delle nevi rosso batte la pista.',
   },
+  addToHome: {
+    title: 'Aggiungi alla schermata Home',
+    why: `Metti ${APP_NAME} sulla schermata Home: si apre come un’app, a tutto schermo, e potrà mandarti gli avvisi.`,
+    steps: ['Tocca il pulsante Condividi in basso, il quadrato con la freccia.', 'Scorri e scegli «Aggiungi alla schermata Home».', 'Tocca «Aggiungi» in alto a destra.'],
+    done: 'Ho capito',
+  },
   compare: {
     title: 'Confronto',
     price: 'Prezzo',

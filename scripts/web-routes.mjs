@@ -1,4 +1,4 @@
-// After `expo export -p web` (single-page output), copy index.html to one HTML
+// After `expo export -p web` (single-page output), add the Home Screen tags and copy index.html to one HTML
 // file per screen (login.html, pick.html, ...), so that opening or reloading a
 // link such as /pick on the hosting works instead of showing "not found".
 // The privacy pages also get their text in the HTML itself, for crawlers that do
@@ -11,6 +11,14 @@ import { strings } from '../src/constants/strings.ts';
 
 const distDir = process.argv[2] ?? 'dist';
 const appDir = 'src/app';
+
+// Home Screen app (manifest, icons, iPhone launch screens; scripts/build-pwa.mjs):
+// its tags go in the <head> before index.html is copied to every page.
+const indexFile = join(distDir, 'index.html');
+const pwaHead = readFileSync('public/pwa/head.html', 'utf8');
+const index = readFileSync(indexFile, 'utf8');
+if (!index.includes('rel="manifest"')) writeFileSync(indexFile, index.replace('</head>', `${pwaHead}
+</head>`));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {

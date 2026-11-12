@@ -274,8 +274,11 @@ export interface FisCupHistory {
 
 const GLOBE_STANDINGS = ['Overall', 'Downhill', 'Super G', 'Giant Slalom', 'Slalom', 'Alpine Combined'];
 
-/** World Cup history from the athlete "cups" page (cupcode=WC). */
-export function parseCupHistory(html: string): FisCupHistory {
+/**
+ * World Cup history from the athlete "cups" page (cupcode=WC). Globes are counted
+ * only for finished seasons: a leader of the season in progress has not won yet.
+ */
+export function parseCupHistory(html: string, seasonInProgress: number | null = null): FisCupHistory {
   const selected = html.match(/<option value="([A-Z]+)" selected/)?.[1];
   if (selected !== undefined && selected !== 'WC') return { firstSeason: null, globes: 0 };
   const lines = textLines(html);
@@ -288,7 +291,7 @@ export function parseCupHistory(html: string): FisCupHistory {
     const rank = lines[i + 1];
     if (/^\d+$/.test(rank)) {
       if (firstSeason === null || season < firstSeason) firstSeason = season;
-      if (rank === '1') globes++;
+      if (rank === '1' && (seasonInProgress === null || season < seasonInProgress)) globes++;
     }
   }
   return { firstSeason, globes };

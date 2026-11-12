@@ -46,6 +46,9 @@ async function main() {
       'read athletes',
     ).filter((a) => !only || only.has(a.fis_competitor_id!));
     note(`bio: ${athletes.length} athletes with a FIS competitor ID`);
+    // Season in progress as a FIS code: "2026/27" → 2027.
+    const season = must(await db.from('rounds').select('season').order('season', { ascending: false }).limit(1), 'read season')[0].season;
+    const seasonInProgress = 2000 + Number(season.slice(-2));
     const heights = await wikidataHeights(athletes.map((a) => a.fis_competitor_id!));
     note(`bio: ${heights.size} heights on Wikidata`);
 
@@ -58,7 +61,7 @@ async function main() {
         const wc = parsePodiums(await fetchPodiums(id, 'WC'), 'WC');
         const wsc = parsePodiums(await fetchPodiums(id, 'WSC'), 'WSC');
         const owg = parsePodiums(await fetchPodiums(id, 'OWG'), 'OWG');
-        const cups = parseCupHistory(await fetchCupPoints(id));
+        const cups = parseCupHistory(await fetchCupPoints(id), seasonInProgress);
         const podiums = wc ? wc.first + wc.second + wc.third : null;
         const best = !wc ? null : wc.first > 0 ? 1 : wc.second > 0 ? 2 : wc.third > 0 ? 3 : null;
         const medals = (p: typeof wsc) => (p && p.first + p.second + p.third > 0 ? [p.first, p.second, p.third] : null);

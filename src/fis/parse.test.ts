@@ -160,6 +160,10 @@ describe('athlete biography (A2)', () => {
     expect(parsePodiums(fixture('hirscher-podiums-wc.html'), 'OWG')).toBeNull();
   });
 
+  it('does not count the leader of the season in progress as a globe', () => {
+    expect(parseCupHistory(fixture('moltzan-cups.html'), 2027)).toEqual({ firstSeason: 2016, globes: 0 });
+  });
+
   it('counts crystal globes and the first World Cup season', () => {
     const h = parseCupHistory(fixture('hirscher-cups.html'));
     expect(h.globes).toBeGreaterThanOrEqual(15);

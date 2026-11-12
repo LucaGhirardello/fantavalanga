@@ -21,6 +21,9 @@ const t = strings.admin.raceEdit;
 const formFrom = (race: RaceRecord | null): RaceForm => ({
   race_date: race ? formatDateIt(race.race_date) : '',
   time: race?.start_time ? isoToRomeTime(race.start_time) : '',
+  time2: race?.run2_time ? isoToRomeTime(race.run2_time) : '',
+  watch_channel: race?.watch_channel ?? '',
+  watch_url: race?.watch_url ?? '',
   location: race?.location ?? '',
   country: race?.country ?? '',
   discipline: race?.discipline ?? '',
@@ -102,6 +105,7 @@ function RaceEditor({ race, rounds, hasResults }: Awaited<ReturnType<typeof load
       <Card outlined style={styles.form}>
         <TextField label={t.date} value={form.race_date} onChangeText={(race_date) => set({ race_date })} placeholder="12/03/2027" />
         <TextField label={t.time} value={form.time} onChangeText={(time) => set({ time })} placeholder="10:30" />
+        <TextField label={t.time2} value={form.time2} onChangeText={(time2) => set({ time2 })} placeholder="13:30" />
         <TextField label={t.location} value={form.location} onChangeText={(location) => set({ location })} />
         <TextField
           label={t.country}
@@ -132,6 +136,15 @@ function RaceEditor({ race, rounds, hasResults }: Awaited<ReturnType<typeof load
           <Chip label={t.finals} selected={form.is_finals} onPress={() => set({ is_finals: !form.is_finals })} />
           <Chip label={t.official} selected={form.results_official} onPress={() => set({ results_official: !form.results_official })} />
         </View>
+        <TextField label={t.watchChannel} value={form.watch_channel} maxLength={40} onChangeText={(watch_channel) => set({ watch_channel })} placeholder="Rai 2" />
+        <TextField
+          label={t.watchUrl}
+          value={form.watch_url}
+          autoCapitalize="none"
+          keyboardType="url"
+          onChangeText={(watch_url) => set({ watch_url })}
+          placeholder="https://www.raiplay.it/dirette/rai2"
+        />
         <ThemedText type="small" themeColor="textSecondary">
           {t.lockHint}
         </ThemedText>

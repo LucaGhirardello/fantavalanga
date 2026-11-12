@@ -10,6 +10,7 @@ export interface CalendarRace {
   round_id: number;
   race_date: string;
   start_time: string | null;
+  run2_time: string | null;
   location: string;
   country: string;
   discipline: string;
@@ -30,7 +31,7 @@ export async function loadCalendar() {
   const races: CalendarRace[] = must(
     await supabase
       .from('races')
-      .select('id, round_id, race_date, start_time, location, country, discipline, gender, status, results_official, is_world_champs, is_finals')
+      .select('id, round_id, race_date, start_time, run2_time, location, country, discipline, gender, status, results_official, is_world_champs, is_finals')
       .in('round_id', rounds.map((r) => r.id))
       .order('race_date')
       .order('start_time', { nullsFirst: false }),
@@ -39,12 +40,14 @@ export async function loadCalendar() {
   return rounds.map((round) => ({ ...round, races: races.filter((r) => r.round_id === round.id) }));
 }
 
-/** One race: details, results with points, jury bonuses (public data). */
+/** One race: details, start list, results with points, jury bonuses (public data). */
 export async function loadRaceDetail(raceId: number) {
-  const [race, results, scores, jury] = await Promise.all([
+  const [race, results, scores, jury, startList] = await Promise.all([
     supabase
       .from('races')
-      .select('id, race_date, start_time, location, discipline, gender, status, results_official, is_world_champs, is_finals, rounds(number)')
+      .select(
+        'id, race_date, start_time, run2_time, watch_channel, watch_url, location, discipline, gender, status, results_official, is_world_champs, is_finals, rounds(number)',
+      )
       .eq('id', raceId)
       .single(),
     supabase
@@ -53,6 +56,7 @@ export async function loadRaceDetail(raceId: number) {
       .eq('race_id', raceId),
     supabase.from('athlete_race_scores').select('athlete_id, total, breakdown').eq('race_id', raceId),
     supabase.from('jury_bonus_types').select('code, label'),
+    supabase.from('race_start_list').select('athlete_id, bib, athletes(first_name, last_name, nation)').eq('race_id', raceId).order('bib'),
   ]);
   const raceRow = must(race, 'read race');
   return {
@@ -69,6 +73,12 @@ export async function loadRaceDetail(raceId: number) {
       })),
       must(scores, 'read scores').map((s) => ({ ...s, breakdown: s.breakdown as unknown as ScoreItem[] })),
     ),
+    startList: must(startList, 'read start list').map((r) => ({
+      athlete_id: r.athlete_id,
+      bib: r.bib,
+      name: r.athletes ? `${r.athletes.first_name} ${r.athletes.last_name}` : '?',
+      nation: r.athletes?.nation ?? '',
+    })),
     juryLabels: Object.fromEntries(must(jury, 'read bonus names').map((c) => [c.code, c.label])) as Record<string, string>,
   };
 }

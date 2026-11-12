@@ -390,6 +390,39 @@ export type Database = {
         }
         Relationships: []
       }
+      race_start_list: {
+        Row: {
+          athlete_id: number
+          bib: number
+          race_id: number
+        }
+        Insert: {
+          athlete_id: number
+          bib: number
+          race_id: number
+        }
+        Update: {
+          athlete_id?: number
+          bib?: number
+          race_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "race_start_list_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "race_start_list_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       race_results: {
         Row: {
           athlete_id: number
@@ -458,9 +491,12 @@ export type Database = {
           race_date: string
           results_official: boolean
           round_id: number
+          run2_time: string | null
           start_time: string | null
           status: string
           synced_at: string | null
+          watch_channel: string | null
+          watch_url: string | null
         }
         Insert: {
           country: string
@@ -475,9 +511,12 @@ export type Database = {
           race_date: string
           results_official?: boolean
           round_id: number
+          run2_time?: string | null
           start_time?: string | null
           status?: string
           synced_at?: string | null
+          watch_channel?: string | null
+          watch_url?: string | null
         }
         Update: {
           country?: string
@@ -492,9 +531,12 @@ export type Database = {
           race_date?: string
           results_official?: boolean
           round_id?: number
+          run2_time?: string | null
           start_time?: string | null
           status?: string
           synced_at?: string | null
+          watch_channel?: string | null
+          watch_url?: string | null
         }
         Relationships: [
           {

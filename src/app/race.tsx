@@ -1,8 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
@@ -44,13 +45,17 @@ function RaceDetails() {
   }
   if (!data) return <Message />;
 
-  const { race, rows, juryLabels } = data;
+  const { race, rows, juryLabels, startList } = data;
   const mine = new Set(state?.lineup?.map((l) => l.athlete_id) ?? []);
   const label = (code: string) => strings.scoreCodes[code] ?? juryLabels[code] ?? code;
   const info = [
     race.round_number ? strings.points.round(race.round_number) : null,
     formatWeekday(race.race_date),
-    race.start_time ? isoToRomeTime(race.start_time) : null,
+    race.start_time
+      ? race.run2_time
+        ? t.runs(isoToRomeTime(race.start_time), isoToRomeTime(race.run2_time))
+        : isoToRomeTime(race.start_time)
+      : null,
     race.is_world_champs ? strings.calendar.worlds : null,
     race.is_finals ? strings.calendar.finals : null,
   ].filter(Boolean);
@@ -62,7 +67,29 @@ function RaceDetails() {
         {info.join(' · ')}
       </ThemedText>
       {race.status === 'cancelled' && <ThemedText>{t.cancelled}</ThemedText>}
-      {race.status !== 'cancelled' && rows.length === 0 && <ThemedText>{t.noResults}</ThemedText>}
+      {race.status !== 'cancelled' && (race.watch_channel || race.watch_url) && (
+        <Card style={styles.watch}>
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {t.whereToWatch}
+          </ThemedText>
+          {race.watch_channel && <ThemedText type="smallBold">{race.watch_channel}</ThemedText>}
+          {race.watch_url && (
+            <Button
+              label={race.watch_channel ? t.watchLiveOn(race.watch_channel) : t.watchLive}
+              variant="secondary"
+              onPress={() => void Linking.openURL(race.watch_url!)}
+            />
+          )}
+        </Card>
+      )}
+      {race.status !== 'cancelled' && rows.length === 0 && (
+        <StartList entries={startList} mine={mine} />
+      )}
+      {rows.length > 0 && (
+        <ThemedText type="smallBold" accessibilityRole="header">
+          {t.results}
+        </ThemedText>
+      )}
       {rows.length > 0 && !race.results_official && (
         <ThemedText type="small" themeColor="textSecondary">
           {t.provisional}
@@ -110,7 +137,77 @@ function RaceDetails() {
   );
 }
 
+interface StartEntry {
+  athlete_id: number;
+  bib: number;
+  name: string;
+  nation: string;
+}
+
+/** Before the race: who starts and with which bib, your athletes first (SPEC 5b, B7). */
+function StartList({ entries, mine }: { entries: StartEntry[]; mine: Set<number> }) {
+  const theme = useTheme();
+  if (entries.length === 0) {
+    return (
+      <>
+        <ThemedText>{t.noResults}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t.startListSoon}
+        </ThemedText>
+      </>
+    );
+  }
+  const yours = entries.filter((e) => mine.has(e.athlete_id));
+  const line = (e: StartEntry, highlight: boolean) => (
+    <Pressable
+      key={e.athlete_id}
+      accessibilityRole="link"
+      accessibilityLabel={`${e.name}, ${t.bib(e.bib)}`}
+      onPress={() => router.push({ pathname: '/athlete', params: { id: String(e.athlete_id) } })}
+      style={[styles.row, { borderBottomColor: theme.backgroundSelected }]}>
+      <View style={[styles.bib, { backgroundColor: highlight ? theme.accent : theme.backgroundSelected }]}>
+        <ThemedText type="smallBold" style={{ color: highlight ? theme.onAccent : theme.text }}>
+          {e.bib}
+        </ThemedText>
+      </View>
+      <ThemedText type={highlight ? 'smallBold' : 'small'} style={styles.flex} numberOfLines={1}>
+        {e.name} ({e.nation})
+      </ThemedText>
+    </Pressable>
+  );
+  return (
+    <>
+      <ThemedText type="smallBold" accessibilityRole="header">
+        {t.startList}
+      </ThemedText>
+      {mine.size > 0 && (
+        <Card style={styles.yours}>
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {t.yours}
+          </ThemedText>
+          {yours.length === 0 ? <ThemedText type="small">{t.yoursNone}</ThemedText> : yours.map((e) => line(e, true))}
+        </Card>
+      )}
+      <View>{entries.map((e) => line(e, false))}</View>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
+  watch: {
+    gap: Spacing.two,
+  },
+  yours: {
+    gap: 0,
+  },
+  bib: {
+    minWidth: 34,
+    height: 28,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

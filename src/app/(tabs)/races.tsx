@@ -1,30 +1,51 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { PressableScale } from '@/components/pressable-scale';
 import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
-import { loadCalendar, type CalendarRace } from '@/features/races/api';
-import { currentRoundIndex } from '@/features/races/race-detail';
-import { eventDates, groupEvents, type RaceEvent } from '@/features/races/events';
 import { WIDE_FLAGS } from '@/constants/flags.generated';
+import { strings } from '@/constants/strings';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
+import { loadCalendar, type CalendarRace } from '@/features/races/api';
+import { eventDates, groupEvents, type RaceEvent } from '@/features/races/events';
+import { currentRoundIndex } from '@/features/races/race-detail';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDay, formatWeekday } from '@/lib/format';
+import { formatDateTime, formatWeekday } from '@/lib/format';
 import { isoToRomeTime } from '@/lib/rome-time';
 
 const t = strings.calendar;
 const todayInItaly = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
 
-/** Every round of the season with its races; from the current round on, past ones on request. */
+type Round = Awaited<ReturnType<typeof loadCalendar>>[number];
+
+const CARD_WIDTH = 132;
+const CARD_GAP = Spacing.two;
+
+/**
+ * The season as a row of round cards, all the same colour, each with the flags of
+ * its venues (SPEC 5b, B7); below, the races of the chosen round in Italian time.
+ */
 export default function CalendarScreen() {
   const { data, error, reload } = useAsync(loadCalendar, { refreshOnFocus: true });
-  const [showPast, setShowPast] = useState(false);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const strip = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  const current = data ? currentRoundIndex(data, todayInItaly()) : 0;
+  // Bring the current round into view once, when the calendar arrives.
+  const ready = data !== null && data !== undefined;
+  useEffect(() => {
+    if (!ready) return;
+    const x = Math.max(0, current * (CARD_WIDTH + CARD_GAP) - Spacing.three);
+    const id = setTimeout(() => strip.current?.scrollTo({ x, animated: false }), 0);
+    return () => clearTimeout(id);
+  }, [ready, current]);
 
   if (error) {
     return (
@@ -35,152 +56,235 @@ export default function CalendarScreen() {
   }
   if (!data) return <Message />;
 
-  const first = currentRoundIndex(data, todayInItaly());
-  const visible = showPast ? data : data.slice(first);
+  const index = chosen ?? current;
+  const round = data[index];
 
   return (
     <Screen title={strings.tabs.races}>
-      {!showPast && first > 0 && <Button label={t.showPast} variant="secondary" onPress={() => setShowPast(true)} />}
-      {visible.map((round) => (
-        <View key={round.id} style={styles.round}>
-          <ThemedText type="smallBold" themeColor="textSecondary">
-            {t.round(round.number, formatDay(round.start_date), formatDay(round.end_date)).toUpperCase()}
-          </ThemedText>
-          {groupEvents(round.races).map((event, index) => (
-            <Appear key={event.key} index={index}>
-              <EventRow event={event} />
-            </Appear>
-          ))}
-        </View>
-      ))}
+      <ScrollView
+        ref={strip}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityLabel={t.roundsLabel}
+        style={styles.strip}
+        contentContainerStyle={styles.stripContent}>
+        {data.map((r, i) => (
+          <RoundCard key={r.id} round={r} selected={i === index} current={i === current} onPress={() => setChosen(i)} />
+        ))}
+      </ScrollView>
+      {round && <RoundRaces key={round.id} round={round} />}
     </Screen>
   );
 }
 
-const GOLD = '#E8C66A';
-
-/** One venue, like a row of the FIS calendar: flag, dates, VENUE, its races. */
-function EventRow({ event }: { event: RaceEvent<CalendarRace> }) {
+/** One round in the strip: number, flags, venues, dates. Same colour for every round. */
+function RoundCard({ round, selected, current, onPress }: { round: Round; selected: boolean; current: boolean; onPress: () => void }) {
   const theme = useTheme();
-  const flag = WIDE_FLAGS[event.country];
-  const special = event.worlds ? theme.accent : event.finals ? GOLD : null;
+  const events = groupEvents(round.races);
+  const venues = events.map((e) => e.location).join(', ');
+  const dates = events.length > 0 ? eventDates(events[0].from, events[events.length - 1].to) : eventDates(round.start_date, round.end_date);
   return (
-    <View style={[styles.event, { borderColor: special ?? theme.backgroundSelected }]}>
-      <View style={[styles.flag, { backgroundColor: theme.backgroundSelected }]}>
-        {flag ? (
-          <Image source={flag} style={styles.flagImage} contentFit="cover" accessibilityLabel={event.country} />
-        ) : (
-          <ThemedText type="smallBold">{event.country}</ThemedText>
-        )}
-      </View>
-      <View style={[styles.eventBody, { backgroundColor: theme.backgroundElement }]}>
-        <View style={styles.eventHead}>
-          <ThemedText type="small" style={[styles.dates, { color: theme.highlight }]}>
-            {eventDates(event.from, event.to)}
-          </ThemedText>
-          {special && (
-            <ThemedText type="small" style={[styles.badge, { color: special }]}>
-              {event.worlds ? t.worldsBadge : t.finalsBadge}
-            </ThemedText>
-          )}
-        </View>
-        <ThemedText style={styles.venue} numberOfLines={1}>
-          {event.location.toUpperCase()}
+    <PressableScale
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      accessibilityLabel={t.roundCardLabel(round.number, venues, dates)}
+      onPress={onPress}
+      style={[styles.roundCard, { backgroundColor: theme.backgroundElement, borderColor: selected ? theme.accent : 'transparent' }]}>
+      <View style={styles.roundHead}>
+        <ThemedText type="caption" themeColor={selected ? 'accent' : 'textSecondary'} style={styles.roundNumber}>
+          {t.roundShort(round.number).toUpperCase()}
         </ThemedText>
-        {event.races.map((race) => (
-          <RaceLine key={race.id} race={race} />
+        {current && <View style={[styles.nowDot, { backgroundColor: theme.accent }]} accessibilityLabel={t.now} />}
+      </View>
+      <View style={styles.flags}>
+        {events.slice(0, 3).map((e) => (
+          <Flag key={e.key} country={e.country} />
         ))}
       </View>
+      <ThemedText type="smallBold" numberOfLines={2} style={styles.venues}>
+        {venues || '–'}
+      </ThemedText>
+      <ThemedText type="caption" themeColor="textSecondary">
+        {dates}
+      </ThemedText>
+    </PressableScale>
+  );
+}
+
+function Flag({ country, large }: { country: string; large?: boolean }) {
+  const theme = useTheme();
+  const flag = WIDE_FLAGS[country];
+  const size = large ? styles.flagLarge : styles.flagSmall;
+  if (!flag) {
+    return (
+      <View style={[size, styles.flagBox, { backgroundColor: theme.backgroundSelected }]}>
+        <ThemedText type="caption">{country}</ThemedText>
+      </View>
+    );
+  }
+  return <Image source={flag} style={[size, styles.flagBox, { borderColor: theme.barBorder }]} contentFit="cover" accessibilityLabel={country} />;
+}
+
+/** The races of the chosen round, grouped by venue. */
+function RoundRaces({ round }: { round: Round }) {
+  const events = groupEvents(round.races);
+  return (
+    <View style={styles.round}>
+      <View>
+        <ThemedText type="subtitle" accessibilityRole="header">
+          {t.roundShort(round.number)}
+        </ThemedText>
+        {round.lock_at && (
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {t.lockAt(formatDateTime(round.lock_at))}
+          </ThemedText>
+        )}
+      </View>
+      {events.length === 0 && <ThemedText themeColor="textSecondary">{t.noRaces}</ThemedText>}
+      {events.map((event, i) => (
+        <Appear key={event.key} index={i}>
+          <EventCard event={event} />
+        </Appear>
+      ))}
     </View>
   );
 }
 
+function EventCard({ event }: { event: RaceEvent<CalendarRace> }) {
+  const badge = event.worlds ? t.worldsBadge : event.finals ? t.finalsBadge : null;
+  return (
+    <Card style={styles.event}>
+      <View style={styles.eventHead}>
+        <Flag country={event.country} large />
+        <View style={styles.flex}>
+          <ThemedText type="smallBold" style={styles.venue} numberOfLines={1}>
+            {event.location}
+          </ThemedText>
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {[eventDates(event.from, event.to), badge].filter(Boolean).join(' · ')}
+          </ThemedText>
+        </View>
+      </View>
+      {event.races.map((race) => (
+        <RaceLine key={race.id} race={race} />
+      ))}
+    </Card>
+  );
+}
+
 function RaceLine({ race }: { race: CalendarRace }) {
+  const theme = useTheme();
   const cancelled = race.status === 'cancelled';
   const discipline = strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
-  const details = [
-    `${discipline} ${race.gender}`,
-    formatWeekday(race.race_date),
-    race.start_time ? isoToRomeTime(race.start_time) : null,
-    cancelled ? t.cancelled : race.status === 'completed' ? (race.results_official ? t.official : t.provisional) : null,
-  ].filter(Boolean);
+  const time = race.start_time
+    ? race.run2_time
+      ? t.twoRuns(isoToRomeTime(race.start_time), isoToRomeTime(race.run2_time))
+      : isoToRomeTime(race.start_time)
+    : null;
+  const status = cancelled ? t.cancelled : race.status === 'completed' ? (race.results_official ? t.official : t.provisional) : null;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="link"
       onPress={() => router.push({ pathname: '/race', params: { id: String(race.id) } })}
-      style={({ pressed }) => [styles.raceLine, pressed && styles.pressed]}>
-      <ThemedText
-        type="small"
-        themeColor={cancelled ? 'textSecondary' : 'text'}
-        style={[styles.flexText, cancelled && styles.strike]}>
-        {details.join(' · ')}
-      </ThemedText>
-      <ThemedText type="small" themeColor="accent">
-        ›
-      </ThemedText>
-    </Pressable>
+      style={[styles.raceLine, { borderTopColor: theme.backgroundSelected }]}>
+      <View style={styles.flex}>
+        <ThemedText type="smallBold" themeColor={cancelled ? 'textSecondary' : 'text'} style={cancelled && styles.strike}>
+          {discipline} {strings.genders[race.gender as 'M' | 'F']?.toLowerCase() ?? race.gender}
+        </ThemedText>
+        <ThemedText type="footnote" themeColor="textSecondary">
+          {[formatWeekday(race.race_date), time, status].filter(Boolean).join(' · ')}
+        </ThemedText>
+      </View>
+      <ThemedText themeColor="textSecondary">›</ThemedText>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  round: {
-    gap: Spacing.two,
+  // The strip runs to the edges of the screen, past the page's side padding.
+  strip: {
+    marginHorizontal: -Spacing.three,
+    flexGrow: 0,
   },
-  event: {
+  stripContent: {
+    paddingHorizontal: Spacing.three,
+    gap: CARD_GAP,
+  },
+  roundCard: {
+    width: CARD_WIDTH,
+    minHeight: 132,
+    borderRadius: Radius.card,
+    borderWidth: 2,
+    padding: Spacing.two + Spacing.one,
+    gap: Spacing.one,
+  },
+  roundHead: {
     flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: 6,
-    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  flag: {
-    width: 76,
+  roundNumber: {
+    fontWeight: 700,
+    letterSpacing: 0.4,
+  },
+  nowDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  flags: {
+    flexDirection: 'row',
+    gap: Spacing.one,
+    minHeight: 21,
+  },
+  flagBox: {
+    borderRadius: 4,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
-  // Always 4:3, centred: tall rows (several races) do not stretch the flag.
-  flagImage: {
-    width: 76,
-    height: 57,
+  flagSmall: {
+    width: 28,
+    height: 21,
   },
-  eventBody: {
-    flex: 1,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    gap: Spacing.half,
+  flagLarge: {
+    width: 44,
+    height: 33,
+  },
+  venues: {
+    flexGrow: 1,
+  },
+  round: {
+    gap: Spacing.three,
+  },
+  event: {
+    gap: 0,
+    paddingBottom: Spacing.one,
   },
   eventHead: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  dates: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: 800,
-    letterSpacing: 0.5,
-  },
-  badge: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: 800,
-    letterSpacing: 1,
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingBottom: Spacing.two + Spacing.one,
   },
   venue: {
     fontSize: 20,
-    lineHeight: 24,
-    fontWeight: 800,
-    letterSpacing: 0.3,
+    lineHeight: 25,
+    fontWeight: 700,
   },
   raceLine: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    paddingVertical: 2,
+    minHeight: MinTouch + Spacing.two,
+    paddingVertical: Spacing.two,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  pressed: {
-    opacity: 0.6,
-  },
-  flexText: {
+  flex: {
     flex: 1,
+    minWidth: 0,
   },
   strike: {
     textDecorationLine: 'line-through',

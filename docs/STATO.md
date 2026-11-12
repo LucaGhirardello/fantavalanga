@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 11/11/2026, Ondata 1 passo 1 fatto (base grafica e struttura a 5 schede), da provare da Luca con l'accesso.
+Aggiornato: 12/11/2026, Ondata 1 completata nel codice (SPEC 5b) e pubblicata; da applicare 3 migrazioni del database (vedi Prossimo passo).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -84,6 +84,51 @@ Aggiornato: 11/11/2026, Ondata 1 passo 1 fatto (base grafica e struttura a 5 sch
   - Provato nel browser (telefono, chiaro e scuro): Classifiche, Classifica atleti, pannello atleta, titolo che si rimpicciolisce, capsula che si restringe. Le schede che richiedono l'accesso (Squadra, Gare, Leghe, Profilo) le deve provare Luca. 114 test passano.
   - Non ancora fatto in questo passo: salvataggio ottimistico della squadra (S7, arriva con A1 nel passo 2) e la maniglia trascinata non è stata provata con il dito (nel browser di prova funziona il tocco).
 
+## Ondate (SPEC 5b, file di Luca dell'11/11)
+Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
+
+### Ondata 1 – prima della lega di prova (online entro metà gennaio)
+- [x] S1 base grafica iOS, colori del marchio blu notte #0E2240 e ghiaccio #8FD3F4
+- [x] S2 titoli grandi che si rimpiccioliscono nella barra traslucida
+- [x] S3 barra delle schede a capsula di vetro (Squadra, Gare, Classifiche, Leghe, Profilo)
+- [x] S4 dettagli in pannelli dal basso (atleta, gara, confronto, schermata Home)
+- [x] S5 animazioni a molla, righe che scivolano; con "Riduci movimento" solo dissolvenze
+- [x] S6 modalità scura automatica + scelta nel Profilo
+- [x] S7 salvataggio ottimistico (torna indietro con un messaggio se fallisce); palla di neve al posto delle rotelline
+- [x] S8 accessibilità (testo che segue il telefono, tocchi ≥ 44 pt, etichette)
+- [x] A1 scelta verticale: 6 caselle DONNE/UOMINI con lo sciatore pixel che scappa e la bandiera che sventola; listino sempre visibile sotto
+- [x] A2 scheda atleta con età, nascita, altezza, sci, debutto, vittorie, podi, miglior risultato, coppe, medaglie (import settimanale "Athlete card data"; serve la migrazione)
+- [x] A3 listino: Donne/Uomini, filtri rapidi, 5 ordinamenti, ricerca che perdona gli errori, non prendibili attenuati con il motivo
+- [x] A4 barra del budget pixel senza numeri, rossa e tremante se sfori
+- [x] A5 "Fammi una squadra" (Equilibrata, Tutta Italia, Azzardo) con le caselle che girano; squadre pronte gestite dall'admin (serve la migrazione)
+- [x] A6 confronto tra due atleti ("Confronta" nel listino)
+- [x] A7 + D6 presentazione pixel al salvataggio, con "Condividi" (storie o WhatsApp) e "Fatto"
+- [x] A8 stemma di default con 6 segnaposto (serve la migrazione)
+- [x] B2 anello del conto alla rovescia, lucchetto, barra "Hai modifiche non salvate"
+- [x] B5 punti con etichette colorate, spiegazione e link, "Provvisorio" per 48 ore
+- [x] D1 classifiche: interruttore, podio che sale, frecce, la tua riga fissata in basso, corona
+- [~] D4 inviti: codice QR e ingresso automatico fatti; anteprima del link generica (vedi domande aperte)
+- [x] E1 benvenuto in 4 schermate con lo sciatore pixel, "Salta" sempre visibile
+- [~] E2 accesso con Google: pronto nell'app, va attivato da Luca (`docs/ACCESSO-GOOGLE-APPLE.md`)
+- [x] E3 regolamento: Domande con ricerca, Regole, Bonus e Malus, simulatore "Prova i punti"
+- [x] E4 schermate vuote: seggiovia (nessuna lega) e gatto delle nevi (nessun punto)
+- [x] E5 "Aggiungi alla schermata Home" su iPhone/Safari; manifest, icone e schermate d'avvio
+
+### Ondata 2 – prima dei Mondiali se c'è tempo
+- [ ] B4 "La tua giornata" a storie
+- [ ] B7 scheda Gare a carte, lista di partenza, "Dove vederla" con link RaiPlay
+- [ ] C1 modalità "Oggi" (partenza stimata, mai live timing FIS)
+- [ ] C2 punti quasi in diretta (import ogni 5 minuti nelle fasce di gara)
+- [ ] F1 notifiche push (max 2 al giorno, niente 23–8 tranne il blocco)
+- [ ] F5 calendario .ics
+- [ ] F6 animazione d'avvio
+
+### Con l'app iPhone nativa (non ora)
+F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il Re del mese, accesso con Apple.
+
+### Disegni in arrivo da Luca e Chiara (sostituiscono i segnaposto)
+Animazione di caricamento (oggi la palla di neve), stile definitivo dello sciatore, barra del budget a tema neve, stemmi di default, animazione d'avvio con il logo. Gli sprite si rigenerano con `npm run pixel`, icone e schermate d'avvio con `npm run pwa`.
+
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
 - Listino automatico: nuovi atleti aggiunti leggendo le liste di partenza ufficiali FIS; prezzo = media delle ultime due stagioni, minimo 5, massimo 35 (SPEC §3.2).
@@ -96,6 +141,9 @@ Aggiornato: 11/11/2026, Ondata 1 passo 1 fatto (base grafica e struttura a 5 sch
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Per ora li assegna Luca a mano (guardando la TV o Instagram), link o nota facoltativi (04/11). La proposta automatica dalle foto Instagram FIS è rimandata (04/11).
 
 ## Domande aperte
+- **G5 "Mondiali gara per gara"** (ogni gara dei Mondiali una mini-giornata, blocco 30 minuti prima, cambi illimitati tra una gara e l'altra): Luca decide entro dicembre. Non implementato.
+- **Anteprima del link d'invito con nome della lega e numero di squadre (D4):** con l'hosting attuale (sito di sole pagine) l'anteprima è uguale per tutti ("Entra nella mia lega su FantaValanga!"). Per mostrare nome e squadre serve un piccolo server che legga il database: si può fare passando EAS Hosting alla modalità "server" (gratis, ma cambia il modo in cui il sito viene costruito). Da decidere con Luca.
+- **Scelte fatte da Claude, da confermare:** "In forma" = media di almeno 40 punti nelle ultime 3 gare (40 = un 6° posto); "In Coppa del Mondo dal" = prima stagione con una classifica di Coppa (non la prima gara corsa); i 6 stemmi segnaposto (Valanga, Sci rotti, Birra, Bombardino, Fiocco, Vetta); su web "Condividi" scarica l'immagine quando il browser non permette di condividere file.
 - **Accesso con Google e Facebook:** Luca li attiva seguendo `docs/ACCESSO-GOOGLE-APPLE.md` (gratis). Per Facebook servono prima titolare ed email di contatto nell'informativa privacy. Utile anche per il limite delle email: chi entra con Google non ha bisogno dell'email di accesso. Apple: da decidere insieme alla pubblicazione su App Store (99 US$/anno).
 - **Nome della moneta** (oggi "crediti"): da decidere con Luca. Si cambia in un punto solo, `CURRENCY` in `src/constants/strings.ts`, e tutta l'app (introduzione compresa) si aggiorna.
 - **Import FIS meno frequente del previsto (visto il 04/11):** GitHub avvia l'import "ogni ora" solo ogni 3-8 ore (es. 01/11: 02:04, 09:05, 15:57, 20:25). Per gli orari di blocco non è un problema (calcolati in anticipo), ma nei giorni di gara risultati e punti possono arrivare con ore di ritardo. Soluzione proposta prima della lega pilota: un servizio esterno gratuito (es. cron-job.org) che ogni ora "preme" il pulsante Run workflow tramite le API di GitHub; serve un token GitHub con permesso solo su Actions di questo repository, creato da Luca. In alternativa, nei giorni di gara Luca può avviare "FIS sync" a mano.
@@ -109,4 +157,6 @@ Aggiornato: 11/11/2026, Ondata 1 passo 1 fatto (base grafica e struttura a 5 sch
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-Luca prova la nuova struttura (online dopo la pubblicazione, o sul PC con `npm run web`) e dice cosa cambiare. Poi Ondata 1, passo 2 (Squadra): A1 scelta verticale con sciatori pixel e bandiere, A4 barra budget, A3 listino, A6 confronto, A5 "Fammi una squadra", B2 anello del blocco, A8 stemma di default; salvataggio ottimistico. Restano i passi 3–5 (presentazione e punti, classifiche e leghe, benvenuto e contorno: vedi SPEC 5b). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo.
+1. **Luca applica le 3 migrazioni** da GitHub → Actions → "DB migrate" (prima senza spunta per controllare, poi con "apply"): `20261107090000_athlete_photos` e `…090100_athlete_photo_policies` se non già applicate, `20261111090000_crest_preset_teams` (stemma e squadre pronte), `20261112090000_athlete_bio` (dati della scheda atleta). Poi avvia a mano "Athlete card data" (circa 25 minuti la prima volta).
+2. Luca prova l'Ondata 1 sull'app online (elenco di cosa provare nel riepilogo del 12/11) e dice cosa cambiare.
+3. Poi Ondata 2, partendo da B7 e C1. Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5.

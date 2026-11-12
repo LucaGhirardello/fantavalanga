@@ -6,6 +6,7 @@
 // Writes assets/pixel/gen/* and src/constants/pixel.generated.ts. Run again after
 // changing the nations or the base sprites:
 //   node scripts/build-pixel.mjs
+import { Buffer } from 'node:buffer';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 

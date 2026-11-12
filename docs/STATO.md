@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 12/11/2026, Ondata 1 completata nel codice (SPEC 5b) e pubblicata; da applicare 3 migrazioni del database (vedi Prossimo passo).
+Aggiornato: 12/11/2026, Ondata 1 completata e online; migrazioni applicate da Luca e dati della scheda atleta importati.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -157,6 +157,7 @@ Animazione di caricamento (oggi la palla di neve), stile definitivo dello sciato
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-1. **Luca applica le 3 migrazioni** da GitHub → Actions → "DB migrate" (prima senza spunta per controllare, poi con "apply"): `20261107090000_athlete_photos` e `…090100_athlete_photo_policies` se non già applicate, `20261111090000_crest_preset_teams` (stemma e squadre pronte), `20261112090000_athlete_bio` (dati della scheda atleta). Poi avvia a mano "Athlete card data" (circa 25 minuti la prima volta).
-2. Luca prova l'Ondata 1 sull'app online (elenco di cosa provare nel riepilogo del 12/11) e dice cosa cambiare.
-3. Poi Ondata 2, partendo da B7 e C1. Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5.
+1.## Prossimo passo
+1. Fatto il 12/11: Luca ha applicato le migrazioni (foto, stemma e squadre pronte, scheda atleta) con "DB migrate" e avviato "Athlete card data". Verificato sul database: colonne e tabella presenti, 136 atleti su 136 con codice FIS importati (48 con altezza da Wikidata). Corretto un errore: chi è primo nella stagione in corso veniva contato come vincitore di una coppa di cristallo (es. Moltzan); ora contano solo le stagioni finite, import rilanciato.
+2. I 178 atleti senza codice FIS (es. Vonn, Brignone, Goggia, Kilde, Hirscher) ricevono il codice quando compaiono in una lista di partenza: i loro dati arrivano con l'import del lunedì successivo (i velocisti dopo Copper Mountain, 28/11). Chi non corre (infortunati) resta senza dati finché non rientra.
+3. Luca prova l'Ondata 1 sull'app online e dice cosa cambiare. Poi Ondata 2, partendo da B7 e C1. Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5.

@@ -369,6 +369,10 @@ export const strings = {
   },
   leagues: {
     title: 'Le mie leghe',
+    qrLabel: (name: string) => `Codice QR per entrare nella lega ${name}`,
+    qrHint: 'Fai inquadrare il codice con la fotocamera: si apre l’invito.',
+    ogTitle: `Entra nella mia lega su ${APP_NAME}!`,
+    ogDescription: 'Il fantasy game gratuito della Coppa del Mondo di sci alpino: scegli 6 sciatori e sfida gli amici.',
     loginNeeded: 'Accedi per creare una lega o entrare in quella dei tuoi amici.',
     noTeam: 'Crea prima la tua squadra, poi potrai entrare nelle leghe.',
     loadError: 'Impossibile caricare le leghe. Riprova.',

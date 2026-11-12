@@ -68,3 +68,25 @@ for (const [route, html] of Object.entries(staticPages)) {
   writeFileSync(file, filled);
   console.log(`/${route}: static text added`);
 }
+
+// --- Link previews (Open Graph) for WhatsApp and the social apps ---------------
+// The invite page gets its own title; per-league details (name, number of teams)
+// need a server that reads the database and are not available with this hosting yet.
+const og = (title, description) =>
+  [
+    `<meta property="og:site_name" content="${escape(strings.appName)}">`,
+    `<meta property="og:title" content="${escape(title)}">`,
+    `<meta property="og:description" content="${escape(description)}">`,
+    '<meta property="og:type" content="website">',
+    '<meta property="og:image" content="https://fantavalanga.expo.app/pwa/icon-512.png">',
+    '<meta name="twitter:card" content="summary">',
+  ].join('\n');
+for (const [file, title, description] of [
+  ['index.html', strings.appName, strings.tagline],
+  ['join.html', strings.leagues.ogTitle, strings.leagues.ogDescription],
+]) {
+  const path = join(distDir, file);
+  const page = readFileSync(path, 'utf8');
+  if (!page.includes('og:title')) writeFileSync(path, page.replace('</head>', `${og(title, description)}\n</head>`));
+  console.log(`/${file}: link preview added`);
+}

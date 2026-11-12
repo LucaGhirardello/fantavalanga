@@ -5,6 +5,7 @@ import { Linking, Share, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
+import { QrCode } from '@/components/qr-code';
 import { Message, Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -91,6 +92,14 @@ export default function LeagueScreen() {
               onPress={() => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(invite)}`)}
             />
             <Chip label={t.share} selected={false} onPress={() => Share.share({ message: invite }).catch(() => {})} />
+          </View>
+        )}
+        {!league.closed && (
+          <View style={styles.qr}>
+            <QrCode value={inviteLink(league.invite_code)} size={168} label={t.qrLabel(league.name)} />
+            <ThemedText type="footnote" themeColor="textSecondary" style={styles.qrText}>
+              {t.qrHint}
+            </ThemedText>
           </View>
         )}
       </Card>
@@ -196,6 +205,14 @@ function OwnerSettings({ league, lastRound, busy, run }: OwnerSettingsProps) {
 }
 
 const styles = StyleSheet.create({
+  qr: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
+  qrText: {
+    textAlign: 'center',
+  },
   block: {
     gap: Spacing.two,
   },

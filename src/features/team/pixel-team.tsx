@@ -1,5 +1,7 @@
-// Pixel-art pieces of the team screen (SPEC 5b): the six slots with the skiers (A1)
-// and the budget bar without numbers (A4).
+// Pieces of the team screen (SPEC 5b): the six slots with the pixel skiers (A1)
+// and the budget bar without numbers (A4). Since 12/11 (Luca) the pixel art stays
+// inside rounded frames and every label uses the app's own font; the budget bar
+// is a plain rounded bar.
 
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
@@ -13,13 +15,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { pixelated, pixelStyles, PixelFlag, Skier } from '@/components/pixel';
+import { pixelated, PixelFlag, Skier } from '@/components/pixel';
 import { ThemedText } from '@/components/themed-text';
 import { SLOT_BACKGROUND } from '@/constants/pixel.generated';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import type { ListedAthlete } from '@/features/athletes/filter';
 import { BUDGET, PER_GENDER, summarizeLineup } from '@/features/team/rules';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
 const t = strings.team.pixel;
@@ -32,9 +35,10 @@ export function usePixelScale() {
   return width >= 640 ? 2 : 1;
 }
 
-/** Outline colour of the pixel art: night blue, ice blue in dark mode. */
-function useInk() {
-  return useTheme().accent;
+/** Evening light over the pixel art in dark mode, so it does not glare on black. */
+export const DUSK = 'rgba(8, 16, 40, 0.38)';
+export function useDusk() {
+  return useColorScheme() === 'dark';
 }
 
 interface SlotsProps {
@@ -48,12 +52,13 @@ interface SlotsProps {
 
 /** Three slots for the women and three for the men, filled in the order the athletes were picked. */
 export function PixelSlots({ lineup, captainId, editable, onRemove, spinning }: SlotsProps) {
-  const ink = useInk();
   const group = (gender: 'F' | 'M', offset: number) => {
     const picked = lineup.filter((a) => a.gender === gender);
     return (
       <View style={styles.group}>
-        <ThemedText style={[pixelStyles.font, styles.groupLabel, { color: ink }]}>{gender === 'F' ? t.women : t.men}</ThemedText>
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.groupLabel}>
+          {(gender === 'F' ? t.women : t.men).toUpperCase()}
+        </ThemedText>
         <View style={styles.row}>
           {Array.from({ length: PER_GENDER }, (_, i) => (
             <Slot
@@ -84,7 +89,8 @@ const RUN_MS = 450;
 
 function Slot({ athlete, captain, editable, onRemove, spinning }: { athlete: ListedAthlete | null; captain: boolean; editable: boolean; onRemove: (id: number) => void; spinning: boolean }) {
   const scale = usePixelScale();
-  const ink = useInk();
+  const theme = useTheme();
+  const dusk = useDusk();
   const reduceMotion = useReducedMotion();
   // While the skier of a just-filled slot runs away, keep showing it.
   const [leaving, setLeaving] = useState(false);
@@ -116,7 +122,7 @@ function Slot({ athlete, captain, editable, onRemove, spinning }: { athlete: Lis
   const w = SLOT_W * scale;
   const h = SLOT_H * scale;
   const full = athlete && !leaving && !spinning;
-  const frame = [styles.slot, { width: w + 4, height: h + 4, borderColor: ink, shadowColor: ink }];
+  const frame = [styles.slot, { width: w + 4, height: h + 4, borderColor: theme.ice, backgroundColor: theme.backgroundElement }];
 
   return (
     <Pressable
@@ -128,18 +134,19 @@ function Slot({ athlete, captain, editable, onRemove, spinning }: { athlete: Lis
       {full ? (
         <Animated.View style={[styles.fullSlot, popStyle]}>
           <PixelFlag nation={athlete.nation} scale={2 * scale} />
-          <ThemedText style={[pixelStyles.font, styles.initials, { color: '#0E2240', fontSize: 8 * scale, lineHeight: 10 * scale }]} numberOfLines={1}>
+          <ThemedText type="caption" style={[styles.initials, { fontSize: 12 * scale, lineHeight: 15 * scale }]} numberOfLines={1}>
             {initials(athlete)}
           </ThemedText>
           {captain && (
-            <View style={[styles.captain, { borderColor: '#0E2240' }]}>
-              <ThemedText style={[pixelStyles.font, styles.captainText]}>C</ThemedText>
+            <View style={styles.captain}>
+              <ThemedText style={styles.captainText}>C</ThemedText>
             </View>
           )}
         </Animated.View>
       ) : (
         <View style={StyleSheet.absoluteFill}>
           <Image source={SLOT_BACKGROUND} contentFit="fill" style={[StyleSheet.absoluteFill, pixelated]} />
+          {dusk && <View style={[StyleSheet.absoluteFill, { backgroundColor: DUSK }]} />}
           {spinning ? (
             <SpinReel scale={scale} />
           ) : (
@@ -169,9 +176,8 @@ function SpinReel({ scale }: { scale: number }) {
   );
 }
 
-/** Budget as a progress bar only (A4): ice stripes, red and shaking when over the budget. */
+/** Budget as a progress bar only (A4): a rounded ice-blue bar, red and shaking when over the budget. */
 export function PixelBudget({ lineup }: { lineup: ListedAthlete[] }) {
-  const ink = useInk();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { spent, remaining } = summarizeLineup(lineup);
@@ -181,8 +187,7 @@ export function PixelBudget({ lineup }: { lineup: ListedAthlete[] }) {
   const width = useSharedValue(ratio);
   const shake = useSharedValue(0);
   useEffect(() => {
-    // Six visible steps, like the prototype.
-    width.set(reduceMotion ? ratio : withTiming(ratio, { duration: 400, easing: (x) => Math.ceil(x * 6) / 6 }));
+    width.set(reduceMotion ? ratio : withTiming(ratio, { duration: 350, easing: Easing.out(Easing.cubic) }));
   }, [ratio, width, reduceMotion]);
   useEffect(() => {
     if (!over || reduceMotion) return;
@@ -199,11 +204,11 @@ export function PixelBudget({ lineup }: { lineup: ListedAthlete[] }) {
       accessibilityRole="progressbar"
       accessibilityLabel={t.budgetLabel(spent, remaining)}
       accessibilityValue={{ min: 0, max: BUDGET, now: Math.min(spent, BUDGET) }}>
-      <ThemedText style={[pixelStyles.font, styles.groupLabel, { color: ink }]}>{t.budget}</ThemedText>
-      <View style={[styles.track, { borderColor: ink, shadowColor: ink, backgroundColor: '#FFFFFF' }]}>
-        <Animated.View style={[styles.fill, { backgroundColor: over ? theme.danger : '#8FD3F4' }, fillStyle]}>
-          {!over && <View style={styles.stripes}>{Array.from({ length: 80 }, (_, i) => <View key={i} style={styles.stripe} />)}</View>}
-        </Animated.View>
+      <ThemedText type="caption" themeColor="textSecondary" style={styles.groupLabel}>
+        {t.budget.toUpperCase()}
+      </ThemedText>
+      <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+        <Animated.View style={[styles.fill, { backgroundColor: over ? theme.danger : theme.ice }, fillStyle]} />
       </View>
     </Animated.View>
   );
@@ -221,8 +226,8 @@ const styles = StyleSheet.create({
     gap: Spacing.one + 2,
   },
   groupLabel: {
-    fontSize: 8,
-    lineHeight: 12,
+    fontWeight: 600,
+    letterSpacing: 0.6,
   },
   row: {
     flexDirection: 'row',
@@ -230,11 +235,8 @@ const styles = StyleSheet.create({
   },
   slot: {
     borderWidth: 2,
+    borderRadius: Radius.small,
     overflow: 'hidden',
-    backgroundColor: '#F2F6FB',
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
   },
   skier: {
     position: 'absolute',
@@ -251,21 +253,23 @@ const styles = StyleSheet.create({
   },
   initials: {
     textAlign: 'center',
+    fontWeight: 700,
   },
   captain: {
     position: 'absolute',
-    top: 2,
-    right: 2,
-    width: 12,
-    height: 12,
-    borderWidth: 1.5,
+    top: 3,
+    right: 3,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: '#F2C14E',
     alignItems: 'center',
     justifyContent: 'center',
   },
   captainText: {
-    fontSize: 6,
-    lineHeight: 8,
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: 800,
     color: '#0E2240',
   },
   reel: {
@@ -280,29 +284,15 @@ const styles = StyleSheet.create({
   },
   track: {
     flex: 1,
-    height: 14,
-    borderWidth: 2,
+    height: 10,
+    borderRadius: Radius.pill,
     overflow: 'hidden',
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
   },
   fill: {
     position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
-    overflow: 'hidden',
-  },
-  stripes: {
-    flexDirection: 'row',
-    height: '100%',
-    gap: 6,
-    paddingLeft: 6,
-  },
-  stripe: {
-    width: 2,
-    height: '100%',
-    backgroundColor: '#5BB7E6',
+    borderRadius: Radius.pill,
   },
 });

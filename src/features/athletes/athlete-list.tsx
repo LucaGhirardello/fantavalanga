@@ -6,7 +6,6 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
-import { pixelStyles } from '@/components/pixel';
 import { PressableScale } from '@/components/pressable-scale';
 import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
@@ -242,10 +241,10 @@ export function AthleteRow({ athlete, stats, lineup, editable, comparing, separa
           onPress={() => (picked ? onRemove?.(athlete.id) : onAdd?.(athlete))}
           style={[
             styles.plus,
-            { borderColor: theme.accent, shadowColor: theme.accent, backgroundColor: picked ? theme.accent : theme.backgroundElement },
+            { borderColor: theme.accent, backgroundColor: picked ? theme.accent : theme.backgroundElement },
             reason !== null && styles.faded,
           ]}>
-          <ThemedText style={[pixelStyles.font, styles.plusText, { color: picked ? theme.onAccent : theme.accent }]}>{picked ? '✓' : '+'}</ThemedText>
+          <ThemedText style={[styles.plusText, { color: picked ? theme.onAccent : theme.accent }]}>{picked ? '✓' : '+'}</ThemedText>
         </PressableScale>
       )}
     </View>
@@ -328,17 +327,16 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   plus: {
-    width: 30,
-    height: 30,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
   },
   plusText: {
-    fontSize: 12,
-    lineHeight: 14,
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: 700,
   },
 });

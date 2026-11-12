@@ -217,7 +217,7 @@ function Flake({ x, delay, colour, height, size }: { x: number; delay: number; c
 function PixelButton({ label, onPress, light }: { label: string; onPress: () => void; light?: boolean }) {
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.pbtn, { backgroundColor: light ? '#FFFFFF' : '#8FD3F4' }]}>
-      <Text style={[pixelStyles.font, styles.pbtnText]}>{label}</Text>
+      <Text style={styles.pbtnText}>{label}</Text>
     </PressableScale>
   );
 }
@@ -267,22 +267,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
+  // Buttons in the app's own style (rounded, system font): only the scene is pixel art.
   pbtn: {
     flex: 1,
-    minHeight: 44,
-    borderWidth: 2,
-    borderColor: '#0E2240',
+    minHeight: 48,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
-    shadowColor: '#0E2240',
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
+    paddingHorizontal: 8,
   },
   pbtnText: {
-    fontSize: 9,
-    lineHeight: 14,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: 600,
     color: '#0E2240',
     textAlign: 'center',
   },

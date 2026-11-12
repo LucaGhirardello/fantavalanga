@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 12/11/2026, Ondata 1 completata e online; migrazioni applicate da Luca e dati della scheda atleta importati.
+Aggiornato: 12/11/2026, Ondata 1 fatta e ritoccata (pixel art in cornice, ordine delle schede); Ondata 2 in corso.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -84,6 +84,8 @@ Aggiornato: 12/11/2026, Ondata 1 completata e online; migrazioni applicate da Lu
   - Provato nel browser (telefono, chiaro e scuro): Classifiche, Classifica atleti, pannello atleta, titolo che si rimpicciolisce, capsula che si restringe. Le schede che richiedono l'accesso (Squadra, Gare, Leghe, Profilo) le deve provare Luca. 114 test passano.
   - Non ancora fatto in questo passo: salvataggio ottimistico della squadra (S7, arriva con A1 nel passo 2) e la maniglia trascinata non è stata provata con il dito (nel browser di prova funziona il tocco).
 
+- **Ritocchi chiesti da Luca (12/11):** immagine quadrata da condividere con nome squadra e link sotto gli sciatori (prima si sovrapponevano), testo che si rimpicciolisce se lungo; tolto "controllo automatico ogni ora" dal pannello della gara; schede in ordine Squadra · Leghe · Classifiche · Gare · Profilo; pixel art "in cornice" (carattere pixel solo dentro i disegni, cornici arrotondate, luce serale in modalità scura, barra del budget normale): vedi SPEC 5b.
+
 ## Ondate (SPEC 5b, file di Luca dell'11/11)
 Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 
@@ -99,7 +101,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 - [x] A1 scelta verticale: 6 caselle DONNE/UOMINI con lo sciatore pixel che scappa e la bandiera che sventola; listino sempre visibile sotto
 - [x] A2 scheda atleta con età, nascita, altezza, sci, debutto, vittorie, podi, miglior risultato, coppe, medaglie (import settimanale "Athlete card data"; serve la migrazione)
 - [x] A3 listino: Donne/Uomini, filtri rapidi, 5 ordinamenti, ricerca che perdona gli errori, non prendibili attenuati con il motivo
-- [x] A4 barra del budget pixel senza numeri, rossa e tremante se sfori
+- [x] A4 barra del budget senza numeri (dal 12/11 barra normale arrotondata, non pixel), rossa e tremante se sfori
 - [x] A5 "Fammi una squadra" (Equilibrata, Tutta Italia, Azzardo) con le caselle che girano; squadre pronte gestite dall'admin (serve la migrazione)
 - [x] A6 confronto tra due atleti ("Confronta" nel listino)
 - [x] A7 + D6 presentazione pixel al salvataggio, con "Condividi" (storie o WhatsApp) e "Fatto"

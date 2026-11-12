@@ -5,7 +5,8 @@ import { useFrame, pixelStyles } from '@/components/pixel';
 import { PixelCanvas } from '@/components/pixel-canvas';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { DUSK, useDusk } from '@/features/team/pixel-team';
 
 import {
   CHAIR,
@@ -35,13 +36,15 @@ const drawLiftieDown = (px: Parameters<typeof drawLiftie>[0]) => drawLiftie(px, 
 /** No league yet: a six-seat chairlift swinging with a single skier, the liftie waving "RIEMPITE!". */
 export function ChairliftScene() {
   const s = useSceneScale();
+  const dusk = useDusk();
   // 8 frames a second, like the prototype; frame 0 is the still scene.
   const f = useFrame(10_000, 125);
   const angle = Math.round(Math.sin(f / 4) * 0.1 * 40) / 40;
   const up = Math.floor(f / 3) % 2 === 0;
   return (
-    <View style={{ width: CHAIRLIFT.width * s, height: CHAIRLIFT.height * s }} accessibilityRole="image" accessibilityLabel={t.chairliftLabel}>
+    <View style={[styles.frame, { width: CHAIRLIFT.width * s, height: CHAIRLIFT.height * s }]} accessibilityRole="image" accessibilityLabel={t.chairliftLabel}>
       <PixelCanvas width={CHAIRLIFT.width} height={CHAIRLIFT.height} scale={s} draw={drawChairliftBackground} />
+      {dusk && <View style={[StyleSheet.absoluteFill, { backgroundColor: DUSK }]} />}
       <View
         style={{
           position: 'absolute',
@@ -65,6 +68,7 @@ export function ChairliftScene() {
 /** No points yet: a red snowcat grooming the slope, then a perfect slope for a while. */
 export function SnowcatScene() {
   const s = useSceneScale();
+  const dusk = useDusk();
   const f = useFrame(SNOWCAT_CYCLE * 1000, 110);
   // Frame 0 ("Reduce motion"): the perfect, groomed slope.
   const cat = f === 0 ? null : snowcatAt(f);
@@ -76,11 +80,13 @@ export function SnowcatScene() {
     [cat, f],
   );
   return (
-    <View style={{ width: PISTE.width * s, height: PISTE.height * s }} accessibilityRole="image" accessibilityLabel={t.snowcatLabel}>
+    <View style={[styles.frame, { width: PISTE.width * s, height: PISTE.height * s }]} accessibilityRole="image" accessibilityLabel={t.snowcatLabel}>
       <PixelCanvas width={PISTE.width} height={PISTE.height} scale={s} draw={drawPisteBackground} />
+      {dusk && <View style={[StyleSheet.absoluteFill, { backgroundColor: DUSK }]} />}
       <View style={StyleSheet.absoluteFill}>
         <PixelCanvas width={PISTE.width} height={PISTE.height} scale={s} draw={draw} />
       </View>
+      {dusk && <View style={[StyleSheet.absoluteFill, styles.snowDim]} />}
     </View>
   );
 }
@@ -102,6 +108,14 @@ export function EmptyState({ scene, title, text, children }: { scene: React.Reac
 }
 
 const styles = StyleSheet.create({
+  // The scenes sit in rounded frames like the app's cards (Luca, 12/11).
+  frame: {
+    borderRadius: Radius.card,
+    overflow: 'hidden',
+  },
+  snowDim: {
+    backgroundColor: 'rgba(8, 16, 40, 0.18)',
+  },
   bubble: {
     position: 'absolute',
     backgroundColor: '#FFFFFF',

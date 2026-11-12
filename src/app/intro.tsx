@@ -15,11 +15,11 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { pixelStyles, Skier } from '@/components/pixel';
+import { Skier } from '@/components/pixel';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { strings } from '@/constants/strings';
-import { MaxContentWidth, MinTouch, Spacing } from '@/constants/theme';
+import { MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -89,7 +89,9 @@ function SixSkiers() {
     <View style={styles.sixWrap}>
       {(['F', 'M'] as const).map((g, row) => (
         <View key={g} style={styles.sixGroup}>
-          <Text style={[pixelStyles.font, styles.pixelLabel]}>{g === 'F' ? strings.team.pixel.women : strings.team.pixel.men}</Text>
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.label}>
+            {(g === 'F' ? strings.team.pixel.women : strings.team.pixel.men).toUpperCase()}
+          </ThemedText>
           <View style={styles.sixRow}>
             {[0, 1, 2].map((i) => (
               <Drop key={i} delay={(row * 3 + i) * 220}>
@@ -117,6 +119,7 @@ function Drop({ delay, style: extra, children }: { delay: number; style?: object
 
 /** Page 2: the budget bar fills up while 100 counts up. */
 function Credits() {
+  const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const [n, setN] = useState(reduceMotion ? 100 : 0);
   useEffect(() => {
@@ -127,9 +130,11 @@ function Credits() {
   return (
     <View style={styles.creditsWrap}>
       <Skier nation="ITA" scale={2} />
-      <Text style={[pixelStyles.font, styles.bigNumber]}>{n}</Text>
-      <View style={styles.track}>
-        <View style={[styles.fill2, { width: `${n}%` }]} />
+      <ThemedText themeColor="accent" style={styles.bigNumber}>
+        {n}
+      </ThemedText>
+      <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+        <View style={[styles.fill2, { width: `${n}%`, backgroundColor: theme.ice }]} />
       </View>
     </View>
   );
@@ -147,7 +152,7 @@ function Captain() {
     <View style={styles.captainWrap}>
       <Skier nation="SUI" captain scale={3} />
       <Animated.View style={[styles.times2, style]}>
-        <Text style={[pixelStyles.font, styles.times2Text]}>×2</Text>
+        <Text style={styles.times2Text}>×2</Text>
       </Animated.View>
     </View>
   );
@@ -161,7 +166,7 @@ function Bonuses() {
       {t.bonusTags.map((tag, i) => (
         <Drop key={tag} delay={300 + i * 350} style={[styles.tag1, styles.tag2, styles.tag3][i]}>
           <View style={styles.tag}>
-            <Text style={[pixelStyles.font, styles.tagText]}>{tag}</Text>
+            <Text style={styles.tagText}>{tag}</Text>
           </View>
         </Drop>
       ))}
@@ -237,13 +242,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
   },
-  pixelLabel: {
-    fontSize: 8,
-    color: '#5B7BA6',
+  label: {
+    fontWeight: 600,
+    letterSpacing: 0.6,
   },
+  // The pixel skiers live in rounded frames like the app's cards (Luca, 12/11).
   slot: {
     borderWidth: 2,
-    borderColor: INK,
+    borderColor: '#8FD3F4',
+    borderRadius: Radius.small,
+    overflow: 'hidden',
     backgroundColor: '#DCEBF7',
   },
   creditsWrap: {
@@ -252,20 +260,19 @@ const styles = StyleSheet.create({
     width: 240,
   },
   bigNumber: {
-    fontSize: 28,
-    lineHeight: 34,
-    color: '#5B7BA6',
+    fontSize: 40,
+    lineHeight: 46,
+    fontWeight: 800,
   },
   track: {
     width: '100%',
-    height: 16,
-    borderWidth: 2,
-    borderColor: INK,
-    backgroundColor: '#FFFFFF',
+    height: 10,
+    borderRadius: Radius.pill,
+    overflow: 'hidden',
   },
   fill2: {
     height: '100%',
-    backgroundColor: '#8FD3F4',
+    borderRadius: Radius.pill,
   },
   captainWrap: {
     width: 260,
@@ -278,21 +285,22 @@ const styles = StyleSheet.create({
     right: 30,
     top: 20,
     backgroundColor: '#F2C14E',
-    borderWidth: 2,
-    borderColor: INK,
-    paddingHorizontal: 8,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 12,
     paddingVertical: 6,
   },
   times2Text: {
-    fontSize: 16,
+    fontSize: 20,
+    fontWeight: 800,
     color: INK,
   },
   tag: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: INK,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    borderRadius: Radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(14, 34, 64, 0.25)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   tag1: {
     position: 'absolute',
@@ -310,7 +318,8 @@ const styles = StyleSheet.create({
     bottom: 20,
   },
   tagText: {
-    fontSize: 8,
+    fontSize: 13,
+    fontWeight: 600,
     color: INK,
   },
 });

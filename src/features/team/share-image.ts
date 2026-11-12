@@ -32,6 +32,16 @@ async function spriteImage(nation: string, captain: boolean) {
   return loadImage(asset.uri);
 }
 
+/** Sets the pixel font at the given size, smaller if the text would be wider than maxWidth. */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, size: number, maxWidth: number) {
+  let px = size;
+  for (;;) {
+    ctx.font = `${px}px PressStart2P, monospace`;
+    if (px <= 12 || ctx.measureText(text).width <= maxWidth) return;
+    px -= 2;
+  }
+}
+
 /** Draws the picture and returns it as a PNG blob (web only). */
 export async function teamImage(format: ShareFormat, teamName: string, skiers: ShareSkier[]): Promise<Blob> {
   const W = 1080;
@@ -43,10 +53,13 @@ export async function teamImage(format: ShareFormat, teamName: string, skiers: S
   ctx.imageSmoothingEnabled = false;
   await document.fonts?.ready;
 
-  // Whole-number zoom of the 74x157 scene; the square one shows its top part.
-  const s = format === 'story' ? Math.floor(Math.min(W / NIGHT.width, H / NIGHT.height)) : 10;
+  // Whole-number zoom of the 74x157 scene. The square one shows the part from the
+  // sky to the second row of names (scene rows 14-110), so the team name and the
+  // link sit on the snow below the skiers instead of over them.
+  const s = format === 'story' ? Math.floor(Math.min(W / NIGHT.width, H / NIGHT.height)) : 9;
   const ox = Math.floor((W - NIGHT.width * s) / 2);
-  const oy = format === 'story' ? Math.floor((H - NIGHT.height * s) / 2) : -20;
+  const oy = format === 'story' ? Math.floor((H - NIGHT.height * s) / 2) : 860 - 110 * s;
+  const sceneW = NIGHT.width * s;
   ctx.fillStyle = '#0b1430';
   ctx.fillRect(0, 0, W, H);
   drawNight((c, x, y, w = 1, h = 1) => {
@@ -81,19 +94,17 @@ export async function teamImage(format: ShareFormat, teamName: string, skiers: S
     }
   }
 
-  // Title on the sky, team name and link on the snow.
+  // Title on the sky, team name and link on the snow, always inside the scene.
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `${format === 'story' ? 44 : 36}px PressStart2P, monospace`;
-  ctx.fillText(APP_NAME.toUpperCase(), W / 2, format === 'story' ? oy + 20 * s : 90);
+  fitFont(ctx, APP_NAME.toUpperCase(), format === 'story' ? 44 : 36, sceneW - 48);
+  ctx.fillText(APP_NAME.toUpperCase(), W / 2, format === 'story' ? oy + 20 * s : oy + 26 * s);
   ctx.fillStyle = '#0E2240';
-  const nameSize = Math.min(56, Math.floor((W - 80) / Math.max(8, teamName.length)));
-  ctx.font = `${nameSize}px PressStart2P, monospace`;
-  const nameY = format === 'story' ? oy + 125 * s : H - 120;
-  ctx.fillText(teamName.toUpperCase(), W / 2, nameY);
-  ctx.font = '28px PressStart2P, monospace';
+  fitFont(ctx, teamName.toUpperCase(), 56, sceneW - 48);
+  ctx.fillText(teamName.toUpperCase(), W / 2, format === 'story' ? oy + 125 * s : 965);
   ctx.fillStyle = '#2C4C8A';
-  ctx.fillText(SITE_URL, W / 2, format === 'story' ? oy + 140 * s : H - 50);
+  fitFont(ctx, SITE_URL, 28, sceneW - 48);
+  ctx.fillText(SITE_URL, W / 2, format === 'story' ? oy + 140 * s : 1035);
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'));
 }

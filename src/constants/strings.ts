@@ -355,7 +355,7 @@ export const strings = {
   },
   race: {
     title: 'Gara',
-    noResults: 'I risultati arrivano poco dopo la gara (controllo automatico ogni ora).',
+    noResults: 'I risultati compariranno qui dopo la gara.',
     cancelled: 'Gara annullata: nessun punto.',
     provisional: 'Risultati provvisori: diventano definitivi dopo la conferma FIS.',
     points: (n: number) => (n === 1 ? '1 pt' : `${n} pt`),

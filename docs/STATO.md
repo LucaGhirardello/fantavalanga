@@ -79,7 +79,7 @@ Aggiornato: 12/11/2026, Ondata 1 completata e online; migrazioni applicate da Lu
 - **Ondata 1, passo 1: base grafica e struttura (11/11, SPEC 5b S1–S8):**
   - S1 stile iOS: fondo grigio chiaro con schede bianche, carattere di sistema, scala 34/22/17/15/13/12, angoli 16–20, un solo colore del marchio (blu); rosso solo per errori/malus, verde (`success`) per punti guadagnati. Colori tutti in `src/constants/theme.ts`.
   - S6 modalità scura automatica; dal Profilo si sceglie Automatico/Chiaro/Scuro (ricordato sul dispositivo, `src/lib/appearance.tsx`). Anche l'app nativa ora segue il telefono (`app.json`).
-  - S3 schede Squadra · Gare · Classifiche · Leghe · Profilo in una capsula di vetro con pillola sulla scheda attiva; scorrendo verso il basso si restringe (solo icone). Super Lega dentro Leghe, Classifica atleti dentro Classifiche, Regolamento/Quotazioni/Punti/tutorial/admin/privacy/esci nel Profilo (il menu ☰ e la pagina Account non ci sono più). Classifiche visibili anche senza accesso. Tour guidato aggiornato alle 5 schede.
+  - S3 schede Squadra · Leghe · Classifiche · Gare · Profilo (ordine del 12/11) in una capsula di vetro con pillola sulla scheda attiva; scorrendo verso il basso si restringe (solo icone). Super Lega dentro Leghe, Classifica atleti dentro Classifiche, Regolamento/Quotazioni/Punti/tutorial/admin/privacy/esci nel Profilo (il menu ☰ e la pagina Account non ci sono più). Classifiche visibili anche senza accesso. Tour guidato aggiornato alle 5 schede.
   - S2 titoli grandi che si rimpiccioliscono nella barra traslucida in alto. S4 scheda atleta e dettaglio gara in pannelli dal basso (maniglia: tocco o trascinamento tra metà e tutto schermo, giù o fuori per chiudere). S5 pulsanti e schede si rimpiccioliscono al 97% con una molla; righe di classifiche, gare e leghe scivolano dentro; con "Riduci movimento" solo dissolvenze. S7 la palla di neve che rotola sostituisce le rotelline. S8 testi che seguono la dimensione del telefono, tocchi da 44 pt, etichette per i lettori di schermo.
   - Provato nel browser (telefono, chiaro e scuro): Classifiche, Classifica atleti, pannello atleta, titolo che si rimpicciolisce, capsula che si restringe. Le schede che richiedono l'accesso (Squadra, Gare, Leghe, Profilo) le deve provare Luca. 114 test passano.
   - Non ancora fatto in questo passo: salvataggio ottimistico della squadra (S7, arriva con A1 nel passo 2) e la maniglia trascinata non è stata provata con il dito (nel browser di prova funziona il tocco).
@@ -90,7 +90,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 ### Ondata 1 – prima della lega di prova (online entro metà gennaio)
 - [x] S1 base grafica iOS, colori del marchio blu notte #0E2240 e ghiaccio #8FD3F4
 - [x] S2 titoli grandi che si rimpiccioliscono nella barra traslucida
-- [x] S3 barra delle schede a capsula di vetro (Squadra, Gare, Classifiche, Leghe, Profilo)
+- [x] S3 barra delle schede a capsula di vetro (Squadra, Leghe, Classifiche, Gare, Profilo)
 - [x] S4 dettagli in pannelli dal basso (atleta, gara, confronto, schermata Home)
 - [x] S5 animazioni a molla, righe che scivolano; con "Riduci movimento" solo dissolvenze
 - [x] S6 modalità scura automatica + scelta nel Profilo

@@ -192,7 +192,7 @@ Le regole di gioco restano quelle decise il 6/11 (solo capitano ×2, 1 cambio a 
 Stile iPhone, per tutta l'app:
 - **S1 Base grafica iOS:** carattere di sistema, scala 34/22/17/15/13/12, fondo #F2F2F7 con schede bianche, griglia da 8, margini laterali 16, angoli 16–20. Un solo colore del marchio, provvisorio fino al logo: blu notte #0E2240 con ghiaccio #8FD3F4. Rosso solo per errori e malus, verde solo per punti guadagnati.
 - **S2 Titoli grandi** che scorrendo si rimpiccioliscono al centro di una barra traslucida.
-- **S3 Barra delle schede** a capsula di vetro sospesa (sfocatura) con pillola che scivola sulla scheda attiva; scorrendo si restringe alle sole icone. Schede: Squadra, Gare, Classifiche, Leghe, Profilo. I punti stanno in Squadra.
+- **S3 Barra delle schede** a capsula di vetro sospesa (sfocatura) con pillola che scivola sulla scheda attiva; scorrendo si restringe alle sole icone. Schede: Squadra, Leghe, Classifiche, Gare, Profilo (Gare e Leghe invertite da Luca il 12/11). I punti stanno in Squadra.
 - **S4 Dettagli in pannelli dal basso** (maniglia, metà o tutto schermo, si chiudono trascinando giù), fondo che si scurisce.
 - **S5 Animazioni a molla:** pulsanti e schede al 97% al tocco, righe che scivolano al nuovo posto. Con "Riduci movimento" solo dissolvenze.
 - **S6 Modalità scura automatica** più scelta chiaro/scuro/automatico nel Profilo.

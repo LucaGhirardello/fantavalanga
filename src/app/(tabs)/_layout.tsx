@@ -13,8 +13,8 @@ import { useTour } from '@/features/tour/tour-context';
 import { TourOverlay } from '@/features/tour/tour-overlay';
 import { useAuth } from '@/lib/auth';
 
-// Five tabs (SPEC 5b, S3, chosen by Luca on 07/11/2026): team (with points),
-// races, standings, leagues (with Super Lega), profile.
+// Five tabs (SPEC 5b, S3, chosen by Luca on 07/11/2026; leagues and races swapped
+// on 12/11): team (with points), leagues (with Super Lega), standings, races, profile.
 const META: Record<string, TabMeta> = {
   index: { icon: 'shield-outline', iconActive: 'shield', tour: 'team' },
   races: { icon: 'flag-outline', iconActive: 'flag', tour: 'races' },
@@ -52,9 +52,9 @@ export default function TabsLayout() {
           tabBar={(props) => <TabBar {...props} meta={META} compact={compact} />}
           screenOptions={{ headerShown: false }}>
           <Tabs.Screen name="index" options={{ title: strings.team.title, tabBarLabel: strings.tabs.team }} />
-          <Tabs.Screen name="races" options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races }} />
-          <Tabs.Screen name="standings" options={{ title: strings.standings.title, tabBarLabel: strings.tabs.standings }} />
           <Tabs.Screen name="leagues" options={{ title: strings.leagues.title, tabBarLabel: strings.tabs.leagues }} />
+          <Tabs.Screen name="standings" options={{ title: strings.standings.title, tabBarLabel: strings.tabs.standings }} />
+          <Tabs.Screen name="races" options={{ title: strings.calendar.title, tabBarLabel: strings.tabs.races }} />
           <Tabs.Screen name="profile" options={{ title: strings.tabs.profile, tabBarLabel: strings.tabs.profile }} />
         </Tabs>
         <TourOverlay />

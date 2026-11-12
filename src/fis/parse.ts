@@ -11,6 +11,8 @@ export interface FisRace {
   date: string | null;
   /** Start of the first run, ISO 8601 with offset (e.g. 2026-10-24T10:30:00+02:00). */
   start: string | null;
+  /** Start of the second run (slalom and giant slalom), when FIS has published it. */
+  run2Start: string | null;
   discipline: FisDiscipline;
   gender: FisGender;
   /** FIS category, e.g. WC (World Cup) or WSC (World Championships). */
@@ -117,11 +119,14 @@ export function parseEvent(html: string): FisRace[] {
     const gender = lines[c + 1];
     if (gender !== 'M' && gender !== 'W') continue;
     const titles = [...row.matchAll(/title="([^"]+)"/g)].map((m) => m[1]);
+    // The row repeats the start of the first run and, for two-run races, shows the second.
+    const starts = [...new Set([...row.matchAll(/data-iso-date="([^"]+)"/g)].map((m) => m[1]))];
     const runStatuses = lines.filter((l) => /results$|^Scheduled$|^Start list$|^Cancelled$/i.test(l));
     races.push({
       raceId,
       date: row.match(/data-date="(\d{4}-\d{2}-\d{2})"/)?.[1] ?? null,
-      start: row.match(/data-iso-date="([^"]+)"/)?.[1] ?? null,
+      start: starts[0] ?? null,
+      run2Start: starts.find((x) => Date.parse(x) > Date.parse(starts[0])) ?? null,
       discipline: DISCIPLINES[lines[d]],
       gender: gender === 'W' ? 'F' : 'M',
       category,

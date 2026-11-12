@@ -92,6 +92,8 @@ async function applyFisRace(eventId: string, fisRace: FisRace, races: DbRace[], 
     results_official: fisRace.official,
   };
   if (fisRace.start) update.start_time = new Date(fisRace.start).toISOString();
+  // Second run (SL, GS). The column arrives with the race-day migration: skipped until then.
+  if (fisRace.run2Start && 'run2_time' in race) update.run2_time = new Date(fisRace.run2Start).toISOString();
   if (fisRace.cancelled) update.status = 'cancelled';
   if (date && date !== race.race_date) {
     // Rescheduled race: it counts in the week it is actually run (SPEC 3.9).
@@ -189,6 +191,24 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
     if (entries.length === 0) continue;
     const ids = new Map<string, number>();
     for (const entry of entries) ids.set(entry.competitorId, (await resolveAthlete(entry, race, seasonCode, athletes)).id);
+
+    // Bib numbers for the Races tab and the "Oggi" card (SPEC 5b, B7 and C1). Kept
+    // after the race too. Never stops the import (e.g. before the migration is applied).
+    const startList = entries
+      .filter((e) => e.bib !== null && e.bib > 0)
+      .map((e) => ({ race_id: race.id, athlete_id: ids.get(e.competitorId)!, bib: e.bib! }));
+    if (startList.length > 0) {
+      const saved = await db.from('race_start_list').upsert(startList, { onConflict: 'race_id,athlete_id' });
+      if (saved.error) note(`  ! race ${race.id}: start list not saved (${saved.error.message})`);
+      else {
+        const gone = await db
+          .from('race_start_list')
+          .delete()
+          .eq('race_id', race.id)
+          .not('athlete_id', 'in', `(${startList.map((r) => r.athlete_id).join(',')})`);
+        if (gone.error) note(`  ! race ${race.id}: old start list rows not removed (${gone.error.message})`);
+      }
+    }
 
     if (!hasResults(entries)) {
       note(`  race ${race.id}: start list with ${entries.length} athletes`);

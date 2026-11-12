@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   hasResults,
+  parseBiography,
+  parseCupHistory,
+  parsePodiums,
   parseCalendar,
   parseCupPoints,
   parseEvent,
@@ -141,5 +144,25 @@ describe('parseCupPoints', () => {
       '<select><option value="FEC" selected="selected">Far East Cup</option></select>' +
       '<div>2026</div><div>Overall</div><div>1</div><div>763</div>';
     expect(parseCupPoints(farEastCup).size).toBe(0);
+  });
+});
+
+describe('athlete biography (A2)', () => {
+  it('reads birth date and skis', () => {
+    expect(parseBiography(fixture('moltzan-bio.html'))).toEqual({ birthDate: '1994-04-07', skis: 'Van Deer' });
+    expect(parseBiography(fixture('hirscher-bio.html'))).toEqual({ birthDate: '1989-03-02', skis: 'Van Deer' });
+  });
+
+  it('adds up World Cup, World Championships and Olympic podiums', () => {
+    expect(parsePodiums(fixture('hirscher-podiums-wc.html'), 'WC')).toEqual({ first: 67, second: 47, third: 24 });
+    expect(parsePodiums(fixture('hirscher-podiums-wsc.html'), 'WSC')).toEqual({ first: 5, second: 4, third: 0 });
+    expect(parsePodiums(fixture('hirscher-podiums-owg.html'), 'OWG')).toEqual({ first: 2, second: 1, third: 0 });
+    expect(parsePodiums(fixture('hirscher-podiums-wc.html'), 'OWG')).toBeNull();
+  });
+
+  it('counts crystal globes and the first World Cup season', () => {
+    const h = parseCupHistory(fixture('hirscher-cups.html'));
+    expect(h.globes).toBeGreaterThanOrEqual(15);
+    expect(h.firstSeason).toBeLessThanOrEqual(2008);
   });
 });

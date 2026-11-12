@@ -22,6 +22,11 @@ export function formatDay(date: string): string {
   });
 }
 
+/** "7 aprile 1994" from a calendar date. */
+export function formatLongDate(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 /** "sab 14 nov" from a calendar date. */
 export function formatWeekday(date: string): string {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', {

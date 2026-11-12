@@ -42,6 +42,26 @@ export async function wikidataImages(competitorIds: string[]): Promise<Map<strin
   return result;
 }
 
+/** FIS competitor ID → height in centimetres, from Wikidata (P2772 → P2048). */
+export async function wikidataHeights(competitorIds: string[]): Promise<Map<string, number>> {
+  const result = new Map<string, number>();
+  for (let i = 0; i < competitorIds.length; i += 200) {
+    const values = competitorIds.slice(i, i + 200).map((id) => `"${id}"`).join(' ');
+    // Normalised value: always in metres, whatever unit was entered.
+    const query = `SELECT ?fis ?m WHERE { VALUES ?fis { ${values} } ?item wdt:P2772 ?fis . ?item p:P2048/psn:P2048/wikibase:quantityAmount ?m . }`;
+    const response = await politeFetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}`, {
+      headers: { Accept: 'application/sparql-results+json' },
+    });
+    if (!response.ok) throw new Error(`Wikidata: HTTP ${response.status}`);
+    const json = (await response.json()) as { results: { bindings: { fis: { value: string }; m: { value: string } }[] } };
+    for (const b of json.results.bindings) {
+      const cm = Math.round(Number(b.m.value) * 100);
+      if (cm >= 120 && cm <= 230 && !result.has(b.fis.value)) result.set(b.fis.value, cm);
+    }
+  }
+  return result;
+}
+
 /** Credits and thumbnail URL of Commons files (50 per request). */
 export async function commonsCredits(files: string[]): Promise<Map<string, PhotoCredits>> {
   const result = new Map<string, PhotoCredits>();

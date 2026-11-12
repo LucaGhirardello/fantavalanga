@@ -14,7 +14,8 @@ import { loadAthleteCard } from '@/features/athletes/athlete-detail';
 import { Avatar, Price } from '@/features/team/team-builder';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
-import { formatWeekday } from '@/lib/format';
+import { bioFacts } from '@/features/athletes/bio';
+import { formatLongDate, formatWeekday } from '@/lib/format';
 
 const t = strings.athleteCard;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -42,7 +43,9 @@ function AthleteDetails() {
     );
   }
   if (!data) return <Message />;
-  const { athlete, races, points } = data;
+  const { athlete, bio, races, points } = data;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
+  const facts = bioFacts({ nation: athlete.nation, ...bio }, t.labels(athlete.gender), today, formatLongDate);
   const name = `${athlete.first_name} ${athlete.last_name}`;
   const disciplines = athlete.disciplines.map((d) => strings.disciplines[d as keyof typeof strings.disciplines] ?? d).join(', ');
   const label = (code: string) => strings.scoreCodes[code] ?? code;
@@ -102,6 +105,24 @@ function AthleteDetails() {
         </Card>
       </View>
 
+      {facts.length > 1 && (
+        <View style={[styles.facts, { backgroundColor: theme.backgroundElement }]}>
+          {facts.map((f, i) => (
+            <View key={f.label} style={[styles.fact, i > 0 && { borderTopColor: theme.backgroundSelected, borderTopWidth: StyleSheet.hairlineWidth }]}>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+                {f.label}
+              </ThemedText>
+              <ThemedText type="smallBold">{f.value}</ThemedText>
+            </View>
+          ))}
+        </View>
+      )}
+      {facts.length > 1 && (
+        <ThemedText type="caption" themeColor="textSecondary">
+          {t.sources}
+        </ThemedText>
+      )}
+
       <ThemedText type="smallBold">{t.races}</ThemedText>
       {races.length === 0 && <ThemedText type="small" themeColor="textSecondary">{t.noRaces}</ThemedText>}
       {races.map((r) => (
@@ -137,6 +158,17 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     alignItems: 'center',
+  },
+  facts: {
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
+  fact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 44,
+    paddingHorizontal: Spacing.three,
   },
   race: {
     flexDirection: 'row',

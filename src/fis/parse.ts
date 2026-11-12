@@ -213,3 +213,83 @@ export function parseCupPoints(html: string): Map<number, number> {
   }
   return points;
 }
+
+// --- Athlete biography (SPEC 5b, A2) -----------------------------------------
+
+export interface FisBiography {
+  /** YYYY-MM-DD. */
+  birthDate: string | null;
+  /** Ski brand, e.g. "Van Deer". */
+  skis: string | null;
+}
+
+/** Birth date and ski brand from the athlete page (missing data come back null). */
+export function parseBiography(html: string): FisBiography {
+  const lines = textLines(html);
+  const after = (label: string) => {
+    const i = lines.indexOf(label);
+    const value = i === -1 ? undefined : lines[i + 1];
+    // Empty fields show placeholder symbols: keep only real words.
+    return value && /[A-Za-z0-9]/.test(value) && !lines.includes(value + ':') ? value : null;
+  };
+  const date = after('Birthdate')?.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  const skis = after('Skis');
+  return {
+    birthDate: date ? `${date[3]}-${date[2]}-${date[1]}` : null,
+    skis: skis && skis !== 'Boots' ? skis : null,
+  };
+}
+
+export interface FisPodiums {
+  first: number;
+  second: number;
+  third: number;
+}
+
+/**
+ * Individual podiums of the category shown on the "podiums" page (WC, WSC or OWG),
+ * added up over all seasons. Null when the page shows another category.
+ */
+export function parsePodiums(html: string, category: 'WC' | 'WSC' | 'OWG'): FisPodiums | null {
+  const selected = html.match(/<option value="([A-Z]+)" selected/)?.[1];
+  if (selected !== undefined && selected !== category) return null;
+  const lines = textLines(html);
+  const start = lines.indexOf('Podiums', lines.indexOf('Position 3'));
+  const total: FisPodiums = { first: 0, second: 0, third: 0 };
+  if (start === -1) return total;
+  for (let i = start + 1; i + 4 < lines.length && /^\d{4}$/.test(lines[i]); i += 5) {
+    total.first += toInt(lines[i + 1]) ?? 0;
+    total.second += toInt(lines[i + 2]) ?? 0;
+    total.third += toInt(lines[i + 3]) ?? 0;
+  }
+  return total;
+}
+
+export interface FisCupHistory {
+  /** First season (e.g. 2008 = 2007/08) with a World Cup ranking. */
+  firstSeason: number | null;
+  /** Crystal globes: first places in the overall and discipline standings. */
+  globes: number;
+}
+
+const GLOBE_STANDINGS = ['Overall', 'Downhill', 'Super G', 'Giant Slalom', 'Slalom', 'Alpine Combined'];
+
+/** World Cup history from the athlete "cups" page (cupcode=WC). */
+export function parseCupHistory(html: string): FisCupHistory {
+  const selected = html.match(/<option value="([A-Z]+)" selected/)?.[1];
+  if (selected !== undefined && selected !== 'WC') return { firstSeason: null, globes: 0 };
+  const lines = textLines(html);
+  let firstSeason: number | null = null;
+  let globes = 0;
+  let season: number | null = null;
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (/^\d{4}$/.test(lines[i]) && lines[i + 1] === 'Overall') season = Number(lines[i]);
+    if (season === null || !GLOBE_STANDINGS.includes(lines[i])) continue;
+    const rank = lines[i + 1];
+    if (/^\d+$/.test(rank)) {
+      if (firstSeason === null || season < firstSeason) firstSeason = season;
+      if (rank === '1') globes++;
+    }
+  }
+  return { firstSeason, globes };
+}

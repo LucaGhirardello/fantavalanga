@@ -17,6 +17,12 @@ export async function loadAthleteCard(id: number) {
     found = (await supabase.from('athletes').select(base).eq('id', id).single()) as unknown as typeof found;
   }
   const athlete = must(found, 'read athlete');
+  // Card data (A2), read apart so the card still works before the migration is applied.
+  const bio = await supabase
+    .from('athletes')
+    .select('birth_date, height_cm, skis, wc_first_season, wc_wins, wc_podiums, wc_best_rank, crystal_globes, wsc_medals, owg_medals')
+    .eq('id', id)
+    .maybeSingle();
   const [scores, results] = await Promise.all([
     supabase
       .from('athlete_race_scores')
@@ -39,5 +45,5 @@ export async function loadAthleteCard(id: number) {
       status: resultOf.get(s.race_id)?.status ?? 'OK',
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
-  return { athlete, races, points: races.reduce((sum, r) => sum + r.total, 0) };
+  return { athlete, bio: bio.error ? null : bio.data, races, points: races.reduce((sum, r) => sum + r.total, 0) };
 }

@@ -64,6 +64,17 @@ export type Database = {
       }
       athletes: {
         Row: {
+          birth_date: string | null
+          bio_updated_at: string | null
+          crystal_globes: number | null
+          height_cm: number | null
+          owg_medals: number[] | null
+          skis: string | null
+          wc_best_rank: number | null
+          wc_first_season: number | null
+          wc_podiums: number | null
+          wc_wins: number | null
+          wsc_medals: number[] | null
           active: boolean
           disciplines: string[]
           first_name: string
@@ -88,6 +99,17 @@ export type Database = {
           price_note: string | null
         }
         Insert: {
+          birth_date?: string | null
+          bio_updated_at?: string | null
+          crystal_globes?: number | null
+          height_cm?: number | null
+          owg_medals?: number[] | null
+          skis?: string | null
+          wc_best_rank?: number | null
+          wc_first_season?: number | null
+          wc_podiums?: number | null
+          wc_wins?: number | null
+          wsc_medals?: number[] | null
           active?: boolean
           disciplines?: string[]
           first_name: string
@@ -112,6 +134,17 @@ export type Database = {
           price_note?: string | null
         }
         Update: {
+          birth_date?: string | null
+          bio_updated_at?: string | null
+          crystal_globes?: number | null
+          height_cm?: number | null
+          owg_medals?: number[] | null
+          skis?: string | null
+          wc_best_rank?: number | null
+          wc_first_season?: number | null
+          wc_podiums?: number | null
+          wc_wins?: number | null
+          wsc_medals?: number[] | null
           active?: boolean
           disciplines?: string[]
           first_name?: string

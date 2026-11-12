@@ -45,3 +45,11 @@ export const fetchRace = (raceId: string) => get(`${BASE}/general/results.html?s
  */
 export const fetchCupPoints = (competitorId: string) =>
   get(`${BASE}/general/athlete-biography.html?sectorcode=al&competitorid=${competitorId}&type=cups&cupcode=WC`);
+
+/** The athlete page: birth date, equipment (SPEC 5b, A2). */
+export const fetchBiography = (competitorId: string) =>
+  get(`${BASE}/general/athlete-biography.html?sectorcode=al&competitorid=${competitorId}`);
+
+/** Individual podiums by season in one category (WC, WSC = World Championships, OWG = Olympics). */
+export const fetchPodiums = (competitorId: string, category: 'WC' | 'WSC' | 'OWG') =>
+  get(`${BASE}/general/athlete-biography.html?sectorcode=al&competitorid=${competitorId}&type=podiums&categorycode=${category}`);

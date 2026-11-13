@@ -19,7 +19,7 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
         run: |
-          if [ -z "$DISPATCH_TOKEN" ]; then echo "Missing repository secret GH_DISPATCH_TOKEN"; exit 1; fi
+          if [ -z "$DISPATCH_TOKEN" ]; then echo "No repository secret GH_DISPATCH_TOKEN yet: only checking the scheduler."; exit 0; fi
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -v token="$DISPATCH_TOKEN" <<'SQL'
           select vault.update_secret(id, :'token') from vault.secrets where name = 'github_dispatch_token';
           select vault.create_secret(:'token', 'github_dispatch_token')
@@ -34,6 +34,13 @@ jobs:
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -t <<'SQL'
           select 'scheduled jobs: ' || string_agg(jobname || ' (' || schedule || ')', ', ') from cron.job;
           select 'due now: ' || coalesce(public.fis_sync_due(), 'nothing');
+          select 'last scheduler runs: ' || coalesce(string_agg(status || ' ' || coalesce(return_message, ''), '; '), 'none yet')
+          from (select status, return_message from cron.job_run_details order by runid desc limit 3) r;
+          SQL
+          if ! psql "$SUPABASE_DB_URL" -q -t -c "select 1 from vault.secrets where name = 'github_dispatch_token'" | grep -q 1; then
+            echo "No token in Vault yet: add the repository secret GH_DISPATCH_TOKEN and run this again."; exit 0
+          fi
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -t <<'SQL'
           -- One test start, as a normal (not live) import.
           select 'request ' || net.http_post(
             url := 'https://api.github.com/repos/LucaGhirardello/fantavalanga/actions/workflows/sync-fis.yml/dispatches',

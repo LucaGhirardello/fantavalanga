@@ -119,7 +119,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 ### Ondata 2 – prima dei Mondiali se c'è tempo
 - [ ] B4 "La tua giornata" a storie
 - [x] B7 scheda Gare: carte delle giornate in fila (stesso colore, bandierine), orari italiani con 1ª e 2ª manche, lista di partenza con i tuoi atleti in evidenza, "Dove vederla" (canale e link che l'admin scrive nella modifica della gara). Migrazione `race_day` applicata il 12/11; le liste di partenza arrivano dall'import FIS (di solito il giorno prima)
-- [ ] C1 modalità "Oggi" (partenza stimata, mai live timing FIS)
+- [x] C1 modalità "Oggi": nei giorni di gara, in cima alla Squadra, orari delle manche e i tuoi atleti con pettorale e partenza stimata ("tra circa 12 minuti", 1 minuto a pettorale, sempre "circa"); tra le manche un avviso. Mai il live timing FIS. La notifica facoltativa "Tra circa 5 minuti scende X" arriva con F1
 - [ ] C2 punti quasi in diretta (import ogni 5 minuti nelle fasce di gara)
 - [ ] F1 notifiche push (max 2 al giorno, niente 23–8 tranne il blocco)
 - [ ] F5 calendario .ics

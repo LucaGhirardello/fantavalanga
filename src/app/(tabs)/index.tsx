@@ -32,6 +32,7 @@ import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team
 import { PixelBudget, PixelSlots } from '@/features/team/pixel-team';
 import { PresetTeams } from '@/features/team/preset-teams';
 import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/team-builder';
+import { TodayCard } from '@/features/today/today-card';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 
@@ -184,6 +185,8 @@ function TeamEditor() {
   // season is over): only then there are points to look at.
   const first = state.team.first_round_number;
   const hasPlayed = first !== null && (round === null || round.number > first);
+  // The saved lineup (not the draft being edited) is the one racing today.
+  const savedLineup = (state.lineup ?? []).map((l) => byId.get(l.athlete_id)).filter((a): a is ListedAthlete => a !== undefined);
   const b = strings.team.builder;
   const summary = summarizeLineup(lineup);
 
@@ -222,6 +225,7 @@ function TeamEditor() {
           </View>
         </View>
       }>
+      <TodayCard lineup={savedLineup} captainId={state.captain_id ?? null} firstRound={first} />
       {round && <LockRing round={round} editable={editable} unlockAt={state.unlock_at ?? null} />}
 
       {hasPlayed && (

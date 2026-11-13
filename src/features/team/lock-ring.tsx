@@ -23,7 +23,7 @@ const STROKE = 8;
 /** The ring is full a week before the lock and empties until then. */
 const RING_SPAN = 7 * DAY;
 
-function useNow(everyMs: number) {
+export function useNow(everyMs: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), everyMs);

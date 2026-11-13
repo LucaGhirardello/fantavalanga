@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { Screen } from '@/components/screen';
 import { Snowball } from '@/components/snowball';
@@ -185,6 +186,8 @@ function TeamEditor() {
   // season is over): only then there are points to look at.
   const first = state.team.first_round_number;
   const hasPlayed = first !== null && (round === null || round.number > first);
+  // The last round already played: the one before the open round (null after the season: the latest).
+  const lastPlayed = round ? round.number - 1 : null;
   // The saved lineup (not the draft being edited) is the one racing today.
   const savedLineup = (state.lineup ?? []).map((l) => byId.get(l.athlete_id)).filter((a): a is ListedAthlete => a !== undefined);
   const b = strings.team.builder;
@@ -228,6 +231,19 @@ function TeamEditor() {
       <TodayCard lineup={savedLineup} captainId={state.captain_id ?? null} firstRound={first} />
       {round && <LockRing round={round} editable={editable} unlockAt={state.unlock_at ?? null} />}
 
+      {hasPlayed && (
+        <Card onPress={() => router.push(lastPlayed ? { pathname: '/story', params: { round: String(lastPlayed) } } : '/story')} style={styles.storyCard}>
+          <View style={[styles.storyRing, { borderColor: theme.accent }]}>
+            <Ionicons name="play" size={18} color={theme.accent} />
+          </View>
+          <View style={styles.flex}>
+            <ThemedText type="smallBold">{strings.story.ready(lastPlayed ?? state.team.first_round_number ?? 1)}</ThemedText>
+            <ThemedText type="footnote" themeColor="textSecondary">
+              {strings.story.readyText}
+            </ThemedText>
+          </View>
+        </Card>
+      )}
       {hasPlayed && (
         <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')}>
           {strings.competition.points}
@@ -346,6 +362,19 @@ function TeamEditor() {
 }
 
 const styles = StyleSheet.create({
+  storyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  storyRing: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   container: {
     flex: 1,
     alignItems: 'center',

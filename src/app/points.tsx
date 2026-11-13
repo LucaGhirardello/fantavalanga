@@ -102,6 +102,12 @@ function RoundCard({ round, open, onToggle, label, evidence }: RoundCardProps) {
               {t.provisional}
             </ThemedText>
           )}
+          <ThemedText
+            type="linkPrimary"
+            accessibilityRole="link"
+            onPress={() => router.push({ pathname: '/story', params: { round: String(round.number) } })}>
+            {strings.story.open(round.number)}
+          </ThemedText>
           {round.athletes.map((a) => (
             <AthleteLines key={a.athleteId} athlete={a} label={label} evidence={evidence} />
           ))}

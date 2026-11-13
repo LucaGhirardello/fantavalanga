@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 12/11/2026, Ondata 1 fatta e ritoccata (pixel art in cornice, ordine delle schede); Ondata 2 in corso.
+Aggiornato: 13/11/2026, Ondata 2: B7, C1, F5, B4, F6 fatti; C2 pronto (manca il token GitHub di Luca); F1 notifiche da fare.
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -159,7 +159,6 @@ Animazione di caricamento (oggi la palla di neve), stile definitivo dello sciato
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-1.## Prossimo passo
-1. Fatto il 12/11: Luca ha applicato le migrazioni (foto, stemma e squadre pronte, scheda atleta) con "DB migrate" e avviato "Athlete card data". Verificato sul database: colonne e tabella presenti, 136 atleti su 136 con codice FIS importati (48 con altezza da Wikidata). Corretto un errore: chi è primo nella stagione in corso veniva contato come vincitore di una coppa di cristallo (es. Moltzan); ora contano solo le stagioni finite, import rilanciato.
-2. I 178 atleti senza codice FIS (es. Vonn, Brignone, Goggia, Kilde, Hirscher) ricevono il codice quando compaiono in una lista di partenza: i loro dati arrivano con l'import del lunedì successivo (i velocisti dopo Copper Mountain, 28/11). Chi non corre (infortunati) resta senza dati finché non rientra.
-3. Luca prova l'Ondata 1 sull'app online e dice cosa cambiare. Poi Ondata 2, partendo da B7 e C1. Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5.
+1. **Luca (prima di sabato 14/11, Levi):** creare il token GitHub per i punti quasi in diretta (C2). GitHub › foto profilo › Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token: nome "FantaValanga import", scadenza 1 anno, Repository access "Only select repositories" › fantavalanga, Permissions › Repository › Actions: "Read and write". Copiarlo (si vede una volta sola, mai in chat) e salvarlo nel repository: Settings › Secrets and variables › Actions › New repository secret, nome `GH_DISPATCH_TOKEN`. Poi Actions › "Live setup" › Run workflow (oppure dirlo a Claude, che lo avvia e controlla la risposta 204). Il token scade tra un anno: va rinnovato e rimesso con lo stesso nome.
+2. Minuti GitHub (repository privato, 2000 gratis al mese): ogni tanto controllare Settings › Billing › Usage. Se finiscono, gli import si fermano fino al mese dopo (nessun costo, salvo che Luca abbia impostato un budget di spesa). Alternativa: rendere pubblico il repository (minuti illimitati): decide Luca.
+3. Claude: F1 notifiche push (ultima voce dell'Ondata 2). Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5, titolare ed email nell'informativa privacy.

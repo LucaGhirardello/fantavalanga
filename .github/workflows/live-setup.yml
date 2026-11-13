@@ -1,0 +1,49 @@
+# Points almost live (SPEC 5b, C2): Supabase's scheduler starts the "FIS sync"
+# workflow every 5 minutes while races are on. To do it, it needs a GitHub token,
+# kept in Supabase Vault. This workflow copies the token there from the repository
+# secret GH_DISPATCH_TOKEN, then tries one start and shows GitHub's answer.
+# Run it by hand from the "Actions" tab ("Run workflow") once, and again only if
+# the token changes. Needs the secrets GH_DISPATCH_TOKEN and SUPABASE_DB_URL.
+name: Live setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Save the token in Supabase Vault
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then echo "Missing repository secret GH_DISPATCH_TOKEN"; exit 1; fi
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -v token="$DISPATCH_TOKEN" <<'SQL'
+          select vault.update_secret(id, :'token') from vault.secrets where name = 'github_dispatch_token';
+          select vault.create_secret(:'token', 'github_dispatch_token')
+          where not exists (select 1 from vault.secrets where name = 'github_dispatch_token');
+          SQL
+          echo "Token saved."
+
+      - name: Check the scheduler and try one start
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -t <<'SQL'
+          select 'scheduled jobs: ' || string_agg(jobname || ' (' || schedule || ')', ', ') from cron.job;
+          select 'due now: ' || coalesce(public.fis_sync_due(), 'nothing');
+          -- One test start, as a normal (not live) import.
+          select 'request ' || net.http_post(
+            url := 'https://api.github.com/repos/LucaGhirardello/fantavalanga/actions/workflows/sync-fis.yml/dispatches',
+            headers := jsonb_build_object(
+              'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'github_dispatch_token'),
+              'Accept', 'application/vnd.github+json',
+              'X-GitHub-Api-Version', '2022-11-28',
+              'User-Agent', 'skigame-scheduler'),
+            body := jsonb_build_object('ref', 'main', 'inputs', jsonb_build_object('live', 'false')));
+          SQL
+          sleep 15
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -t -c "select 'GitHub answered ' || coalesce(status_code::text, 'nothing') || ' ' || coalesce(left(content, 200), '') || coalesce(error_msg, '') from net._http_response order by id desc limit 1"
+          echo "204 = OK: a 'FIS sync' run has started. 401/403/404 = the token is wrong or lacks 'Actions: read and write'."

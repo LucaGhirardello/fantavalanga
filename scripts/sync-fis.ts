@@ -4,6 +4,8 @@
 //   2. start lists and results of races around today: links athletes to FIS,
 //      adds new athletes (priced on the last two seasons), saves results;
 //   3. recomputes athlete and team points for the whole season.
+// With `--live` (every 5 minutes while races are on, SPEC 5b C2) it only reads
+// today's start lists and results and recomputes the points.
 // Needs EXPO_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (from .env or the environment).
 
 import { createClient } from '@supabase/supabase-js';
@@ -179,13 +181,14 @@ async function resolveAthlete(entry: FisEntry, race: DbRace, seasonCode: number,
   return athlete;
 }
 
-async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[]) {
+async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[], live: boolean) {
   const now = Date.now();
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
   const due = races.filter(
     (r) =>
       r.fis_race_id &&
       r.status !== 'cancelled' &&
-      Math.abs(Date.parse(`${r.race_date}T12:00:00Z`) - now) <= RACE_WINDOW_DAYS * DAY,
+      (live ? r.race_date === today : Math.abs(Date.parse(`${r.race_date}T12:00:00Z`) - now) <= RACE_WINDOW_DAYS * DAY),
   );
   note(`races: ${due.length} start lists/results to read`);
 
@@ -293,11 +296,15 @@ async function main() {
       new Date().getUTCHours() === 4 ||
       races.some((r) => r.fis_race_id === null && r.status !== 'cancelled' && soon(r));
 
-    await syncCalendar(seasonCode, full, races, seasonRounds);
-    await syncLockTimes(races, seasonRounds);
-    await syncRaces(seasonCode, races, athletes);
+    const live = process.argv.includes('--live');
+    if (live) note('live run: only today\'s races');
+    else {
+      await syncCalendar(seasonCode, full, races, seasonRounds);
+      await syncLockTimes(races, seasonRounds);
+    }
+    await syncRaces(seasonCode, races, athletes, live);
     await syncScores(season);
-    await syncCalendarFile(seasonRounds.map((r) => r.id));
+    if (!live) await syncCalendarFile(seasonRounds.map((r) => r.id));
 
     must(
       await db.from('sync_runs').update({ finished_at: new Date().toISOString(), ok: true, summary: { log } }).eq('id', run.id),

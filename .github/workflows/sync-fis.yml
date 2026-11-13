@@ -1,6 +1,7 @@
 # Automatic import from FIS: start times, start lists, new athletes, results and
-# points (scripts/sync-fis.ts). Runs every hour; can also be started by hand from
-# the "Actions" tab on GitHub ("Run workflow"), optionally re-reading the whole calendar.
+# points (scripts/sync-fis.ts). Started by Supabase's scheduler (every 5 minutes
+# while races are on, "live"; hourly otherwise: see the "Live setup" workflow), by
+# GitHub's own hourly schedule as a backup, or by hand from the "Actions" tab.
 name: FIS sync
 
 on:
@@ -10,6 +11,10 @@ on:
     inputs:
       full:
         description: 'Re-read the whole FIS calendar'
+        type: boolean
+        default: false
+      live:
+        description: 'Only today''s races (used while races are on)'
         type: boolean
         default: false
 
@@ -39,7 +44,7 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         run: npm ci
 
-      - run: npm run sync -- ${{ inputs.full && '--full' || '' }}
+      - run: npm run sync -- ${{ inputs.full && '--full' || '' }} ${{ inputs.live && '--live' || '' }}
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

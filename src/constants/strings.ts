@@ -371,6 +371,11 @@ export const strings = {
     estimate: 'Orari stimati dal pettorale: sono indicativi.',
     captain: 'capitano',
     rowLabel: (name: string, bib: number, when: string) => `${name}, pettorale ${bib}, ${when}`,
+    todayPoints: 'Punti di oggi',
+    rank: (rank: number) => `${rank}°`,
+    wins: (name: string, points: number) => `${name} vince! +${points}`,
+    winsCaptain: (name: string, points: number, doubled: number) => `${name} vince! +${points}, capitano ×2 = +${doubled}`,
+    live: 'Si aggiorna da solo durante la gara',
   },
   empty: {
     fillUp: 'RIEMPITE!',

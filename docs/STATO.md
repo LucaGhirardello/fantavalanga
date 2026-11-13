@@ -122,7 +122,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 - [x] C1 modalità "Oggi": nei giorni di gara, in cima alla Squadra, orari delle manche e i tuoi atleti con pettorale e partenza stimata ("tra circa 12 minuti", 1 minuto a pettorale, sempre "circa"); tra le manche un avviso. Mai il live timing FIS. La notifica facoltativa "Tra circa 5 minuti scende X" arriva con F1
 - [ ] C2 punti quasi in diretta (import ogni 5 minuti nelle fasce di gara)
 - [ ] F1 notifiche push (max 2 al giorno, niente 23–8 tranne il blocco)
-- [ ] F5 calendario .ics
+- [x] F5 calendario .ics: gare (con 1ª e 2ª manche, annullate segnate) e chiusure delle giornate con promemoria un'ora prima; file pubblico nello spazio "calendar" di Supabase, riscritto a ogni import FIS; in fondo alla scheda Gare "Aggiungi al calendario" (iPhone/Mac) e "Copia il link" (Google Calendar)
 - [ ] F6 animazione d'avvio
 
 ### Con l'app iPhone nativa (non ora)

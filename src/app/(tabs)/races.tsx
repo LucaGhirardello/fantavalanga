@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { CalendarCard } from '@/calendar/calendar-card';
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -73,6 +74,7 @@ export default function CalendarScreen() {
         ))}
       </ScrollView>
       {round && <RoundRaces key={round.id} round={round} />}
+      <CalendarCard />
     </Screen>
   );
 }

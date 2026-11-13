@@ -8,6 +8,9 @@
 
 import { createClient } from '@supabase/supabase-js';
 
+import { CALENDAR_BUCKET, CALENDAR_FILE } from '@/calendar/file';
+import { buildIcs } from '@/calendar/ics';
+
 import { hasResults, parseCalendar, parseCupPoints, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
 import type { Database } from '@/lib/database.types';
 import { mondayOf } from '@/lib/rome-time';
@@ -251,6 +254,23 @@ async function syncScores(season: string) {
   note(`points: ${athleteScores} athlete scores, ${teamRounds} team rounds`);
 }
 
+// --- 4. Calendar file (SPEC 5b, F5) ---------------------------------------------
+
+/** Rewrites the .ics file phones subscribe to. Never stops the import. */
+async function syncCalendarFile(roundIds: number[]) {
+  const races = await db.from('races').select('*').in('round_id', roundIds);
+  const rounds = await db.from('rounds').select('id, number, lock_at').in('id', roundIds);
+  if (races.error || rounds.error) {
+    note(`  ! calendar file not written (${(races.error ?? rounds.error)!.message})`);
+    return;
+  }
+  const ics = buildIcs(races.data, rounds.data);
+  const saved = await db.storage
+    .from(CALENDAR_BUCKET)
+    .upload(CALENDAR_FILE, new Blob([ics], { type: 'text/calendar' }), { upsert: true, contentType: 'text/calendar; charset=utf-8', cacheControl: '600' });
+  note(saved.error ? `  ! calendar file not written (${saved.error.message})` : `calendar file: ${races.data.length} races`);
+}
+
 // --- Main ----------------------------------------------------------------------
 
 async function main() {
@@ -277,6 +297,7 @@ async function main() {
     await syncLockTimes(races, seasonRounds);
     await syncRaces(seasonCode, races, athletes);
     await syncScores(season);
+    await syncCalendarFile(seasonRounds.map((r) => r.id));
 
     must(
       await db.from('sync_runs').update({ finished_at: new Date().toISOString(), ok: true, summary: { log } }).eq('id', run.id),

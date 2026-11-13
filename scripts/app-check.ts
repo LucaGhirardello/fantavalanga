@@ -4,6 +4,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 
+import { calendarUrl } from '@/calendar/file';
 import type { Database } from '@/lib/database.types';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -84,6 +85,30 @@ async function main() {
     failures++;
     console.log(`ERROR photos: ${photos.error.message}`);
   } else console.log(`${photos.data.length === 0 ? 'OK   ' : 'WARN '} photos: ${photos.data.length} athletes with a photo`);
+  // Race day (B7, C1): run times and start lists of the next races.
+  const next = (await check('next races (run times)', () =>
+    db
+      .from('races')
+      .select('id, race_date, location, discipline, gender, start_time, run2_time, watch_channel')
+      .gte('race_date', new Date().toISOString().slice(0, 10))
+      .neq('status', 'cancelled')
+      .order('race_date')
+      .limit(4),
+  )) as { id: number; race_date: string; location: string; discipline: string; gender: string; start_time: string | null; run2_time: string | null }[] | null;
+  const rome = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }) : '–');
+  for (const r of next ?? []) {
+    const { count } = await db.from('race_start_list').select('athlete_id', { count: 'exact', head: true }).eq('race_id', r.id);
+    console.log(`      ${r.race_date} ${r.location} ${r.discipline} ${r.gender}: run 1 ${rome(r.start_time)}, run 2 ${rome(r.run2_time)}, start list ${count ?? 0}`);
+  }
+  // Calendar file (F5), as a phone would fetch it.
+  const ics = await fetch(calendarUrl(url));
+  const body = ics.ok ? await ics.text() : '';
+  if (ics.ok && body.startsWith('BEGIN:VCALENDAR')) {
+    console.log(`OK    calendar file: ${(body.match(/BEGIN:VEVENT/g) ?? []).length} events, ${ics.headers.get('content-type')}`);
+  } else {
+    failures++;
+    console.log(`ERROR calendar file: HTTP ${ics.status}`);
+  }
   console.log(failures === 0 ? 'ALL APP READS OK' : `${failures} FAILED`);
   if (failures > 0) process.exitCode = 1;
 }

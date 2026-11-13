@@ -123,7 +123,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 - [ ] C2 punti quasi in diretta (import ogni 5 minuti nelle fasce di gara)
 - [ ] F1 notifiche push (max 2 al giorno, niente 23–8 tranne il blocco)
 - [x] F5 calendario .ics: gare (con 1ª e 2ª manche, annullate segnate) e chiusure delle giornate con promemoria un'ora prima; file pubblico nello spazio "calendar" di Supabase, riscritto a ogni import FIS; in fondo alla scheda Gare "Aggiungi al calendario" (iPhone/Mac) e "Copia il link" (Google Calendar)
-- [ ] F6 animazione d'avvio
+- [x] F6 animazione d'avvio (segnaposto, 0,9 s): lo sciatore pixel attraversa lo schermo blu notte e compare il nome; non copre le pagine della privacy; con "Riduci movimento" solo il nome. La definitiva la disegna Luca (si sostituisce in `src/components/launch.tsx`)
 
 ### Con l'app iPhone nativa (non ora)
 F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il Re del mese, accesso con Apple.

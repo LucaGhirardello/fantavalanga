@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { Launch } from '@/components/launch';
 import { strings } from '@/constants/strings';
 import { Colors } from '@/constants/theme';
 import { TeamProvider } from '@/features/team/team-context';
@@ -25,6 +26,7 @@ export default function RootLayout() {
           <TeamProvider>
             <TourProvider>
               <Navigation />
+              <Launch />
             </TourProvider>
           </TeamProvider>
         </AuthProvider>

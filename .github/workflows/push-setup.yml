@@ -1,0 +1,48 @@
+# Push notifications (SPEC 5b, F1): creates the key pair that signs them (VAPID)
+# and keeps it in Supabase Vault. Run once by hand ("Run workflow"). If the keys
+# already exist it changes nothing: new keys would cut off every phone that
+# already allowed notifications. The private key is never printed.
+# Needs the secret SUPABASE_DB_URL.
+name: Push setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Create the keys if missing
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if psql "$SUPABASE_DB_URL" -q -t -c "select 1 from vault.secrets where name = 'vapid_private_key'" | grep -q 1; then
+            echo "Keys already in Supabase Vault: nothing changed."
+          else
+            KEYS=$(npx web-push generate-vapid-keys --json)
+            PUBLIC=$(echo "$KEYS" | node -e "process.stdin.on('data', d => process.stdout.write(JSON.parse(d).publicKey))")
+            PRIVATE=$(echo "$KEYS" | node -e "process.stdin.on('data', d => process.stdout.write(JSON.parse(d).privateKey))")
+            echo "::add-mask::$PRIVATE"
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -v pub="$PUBLIC" -v priv="$PRIVATE" <<'SQL'
+          select vault.create_secret(:'pub', 'vapid_public_key');
+          select vault.create_secret(:'priv', 'vapid_private_key');
+          SQL
+            echo "Keys created and saved in Supabase Vault."
+          fi
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -t -c "select 'public key: ' || public.push_public_key()"

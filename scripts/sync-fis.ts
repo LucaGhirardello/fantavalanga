@@ -208,7 +208,9 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
     if (startList.length > 0) {
       const saved = await db.from('race_start_list').upsert(startList, { onConflict: 'race_id,athlete_id' });
       if (saved.error) note(`  ! race ${race.id}: start list not saved (${saved.error.message})`);
-      else {
+      // Between the runs FIS shows only the 30 of the second run: once the race has
+      // started, athletes are never taken off the list (14/11, Levi).
+      else if (!race.start_time || Date.parse(race.start_time) > now) {
         const gone = await db
           .from('race_start_list')
           .delete()

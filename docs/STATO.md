@@ -86,6 +86,8 @@ Aggiornato: 14/11/2026, Ondata 2 completata (B7, C1, C2 attivo, F5, B4, F6, F1);
 
 - **Ritocchi chiesti da Luca (12/11):** immagine quadrata da condividere con nome squadra e link sotto gli sciatori (prima si sovrapponevano), testo che si rimpicciolisce se lungo; tolto "controllo automatico ogni ora" dal pannello della gara; schede in ordine Squadra · Leghe · Classifiche · Gare · Profilo; pixel art "in cornice" (carattere pixel solo dentro i disegni, cornici arrotondate, luce serale in modalità scura, barra del budget normale): vedi SPEC 5b.
 
+- **Levi 14/11, controlli dopo le domande di Luca:** (1) Aicher ha vinto davvero (FIS ufficiale: 1:52.62, Colturi +0.43, Truppe +0.50); l'equivoco: prima dei risultati app e pannello gara mostravano la lista di partenza in ordine di pettorale e Aicher, pettorale 1, era in cima con un "1" che sembrava una posizione. Ora il pettorale è un'etichetta "PETT. 1", il titolo dice "in ordine di pettorale" e durante la gara c'è "Gara in corso: la classifica arriva a fine gara". (2) Tra le manche la FIS mostra solo le 30 della 2ª manche: l'import non toglie più atlete dalla lista una volta partita la gara. (3) O'Brien: DNF in FIS, −10 applicato (l'inforcata è un "non arriva", SPEC 2.4). (4) Vlhová è nel listino dal 26/10 (aggiunta dalla lista di partenza di Sölden), attiva, 5 crediti: da capire con Luca cosa non funzionava stamattina (domanda aperta).
+
 ## Ondate (SPEC 5b, file di Luca dell'11/11)
 Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
 

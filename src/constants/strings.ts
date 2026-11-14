@@ -437,7 +437,9 @@ export const strings = {
   race: {
     title: 'Gara',
     noResults: 'I risultati compariranno qui dopo la gara.',
-    startList: 'Lista di partenza',
+    startList: 'Lista di partenza (in ordine di pettorale)',
+    bibShort: 'PETT.',
+    inProgress: 'Gara in corso: la classifica arriva a fine gara, di solito pochi minuti dopo l’ultima discesa.',
     startListSoon: 'La lista di partenza arriva di solito il giorno prima della gara.',
     yours: 'I tuoi atleti',
     yoursNone: 'Nessuno dei tuoi atleti è in lista di partenza.',

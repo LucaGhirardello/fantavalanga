@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, ZoomIn } from 'react-native-reanimated';
 
+import { Bib } from '@/components/bib';
 import { Card } from '@/components/card';
 import { PressableScale } from '@/components/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
@@ -189,11 +190,7 @@ export function TodayCard({ lineup, captainId, firstRound }: Props) {
                 const name = `${a.first_name} ${a.last_name}`;
                 return (
                   <View key={a.id} style={styles.row} accessible accessibilityLabel={t.rowLabel(name, bib, when)}>
-                    <View style={[styles.bib, { backgroundColor: hot ? theme.accent : theme.backgroundSelected }]}>
-                      <ThemedText type="smallBold" style={{ color: hot ? theme.onAccent : theme.text }}>
-                        {bib || '–'}
-                      </ThemedText>
-                    </View>
+                    <Bib value={bib || null} highlight={hot} />
                     <View style={styles.flex}>
                       <ThemedText type="small" numberOfLines={1}>
                         {name}
@@ -334,14 +331,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two + Spacing.one,
     paddingVertical: Spacing.one,
-  },
-  bib: {
-    minWidth: 38,
-    height: 32,
-    borderRadius: 10,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   flex: {
     flex: 1,

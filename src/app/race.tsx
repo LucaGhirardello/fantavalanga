@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { Bib } from '@/components/bib';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
@@ -11,6 +12,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { raceTitle } from '@/features/admin/race-label';
 import { loadRaceDetail } from '@/features/races/api';
+import { useNow } from '@/features/team/lock-ring';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -35,6 +37,7 @@ function RaceDetails() {
   const { state } = useTeam();
   const load = useCallback(() => loadRaceDetail(raceId), [raceId]);
   const { data, error, reload } = useAsync(load, { refreshOnFocus: true });
+  const now = useNow(60_000);
 
   if (error) {
     return (
@@ -83,7 +86,7 @@ function RaceDetails() {
         </Card>
       )}
       {race.status !== 'cancelled' && rows.length === 0 && (
-        <StartList entries={startList} mine={mine} />
+        <StartList entries={startList} mine={mine} started={race.start_time !== null && Date.parse(race.start_time) <= now} />
       )}
       {rows.length > 0 && (
         <ThemedText type="smallBold" accessibilityRole="header">
@@ -145,7 +148,7 @@ interface StartEntry {
 }
 
 /** Before the race: who starts and with which bib, your athletes first (SPEC 5b, B7). */
-function StartList({ entries, mine }: { entries: StartEntry[]; mine: Set<number> }) {
+function StartList({ entries, mine, started }: { entries: StartEntry[]; mine: Set<number>; started: boolean }) {
   const theme = useTheme();
   if (entries.length === 0) {
     return (
@@ -165,11 +168,7 @@ function StartList({ entries, mine }: { entries: StartEntry[]; mine: Set<number>
       accessibilityLabel={`${e.name}, ${t.bib(e.bib)}`}
       onPress={() => router.push({ pathname: '/athlete', params: { id: String(e.athlete_id) } })}
       style={[styles.row, { borderBottomColor: theme.backgroundSelected }]}>
-      <View style={[styles.bib, { backgroundColor: highlight ? theme.accent : theme.backgroundSelected }]}>
-        <ThemedText type="smallBold" style={{ color: highlight ? theme.onAccent : theme.text }}>
-          {e.bib}
-        </ThemedText>
-      </View>
+      <Bib value={e.bib} highlight={highlight} />
       <ThemedText type={highlight ? 'smallBold' : 'small'} style={styles.flex} numberOfLines={1}>
         {e.name} ({e.nation})
       </ThemedText>
@@ -177,6 +176,7 @@ function StartList({ entries, mine }: { entries: StartEntry[]; mine: Set<number>
   );
   return (
     <>
+      {started && <ThemedText>{t.inProgress}</ThemedText>}
       <ThemedText type="smallBold" accessibilityRole="header">
         {t.startList}
       </ThemedText>
@@ -199,14 +199,6 @@ const styles = StyleSheet.create({
   },
   yours: {
     gap: 0,
-  },
-  bib: {
-    minWidth: 34,
-    height: 28,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',

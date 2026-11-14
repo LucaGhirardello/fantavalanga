@@ -423,6 +423,24 @@ export type Database = {
           },
         ]
       }
+      push_log: {
+        Row: { kind: string; ref: string; sent_at: string; user_id: string }
+        Insert: { kind: string; ref: string; sent_at?: string; user_id: string }
+        Update: { kind?: string; ref?: string; sent_at?: string; user_id?: string }
+        Relationships: []
+      }
+      push_prefs: {
+        Row: { lock: boolean; results: boolean; start: boolean; updated_at: string; user_id: string }
+        Insert: { lock?: boolean; results?: boolean; start?: boolean; updated_at?: string; user_id?: string }
+        Update: { lock?: boolean; results?: boolean; start?: boolean; updated_at?: string; user_id?: string }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: { auth: string; created_at: string; endpoint: string; id: number; p256dh: string; user_id: string }
+        Insert: { auth: string; created_at?: string; endpoint: string; id?: never; p256dh: string; user_id?: string }
+        Update: { auth?: string; created_at?: string; endpoint?: string; id?: never; p256dh?: string; user_id?: string }
+        Relationships: []
+      }
       race_results: {
         Row: {
           athlete_id: number
@@ -793,6 +811,8 @@ export type Database = {
           rank: number
         }[]
       }
+      push_public_key: { Args: never; Returns: string }
+      push_keys: { Args: never; Returns: { public_key: string; private_key: string }[] }
       create_league: { Args: { p_name: string; p_start_round?: number }; Returns: Json }
       join_league: { Args: { p_code: string }; Returns: Json }
       league_standings: {

@@ -23,6 +23,8 @@ import { toResultRows } from '@/sync/results';
 import { roundLockAt } from '@/sync/lock';
 import { must, recomputeSeasonScores } from '@/sync/recompute';
 
+import { sendPushes } from './push';
+
 try {
   process.loadEnvFile('.env');
 } catch {
@@ -305,6 +307,8 @@ async function main() {
     await syncRaces(seasonCode, races, athletes, live);
     await syncScores(season);
     if (!live) await syncCalendarFile(seasonRounds.map((r) => r.id));
+    // Notifications never stop the import.
+    await sendPushes(db, season, note).catch((e) => note(`  ! push: ${e instanceof Error ? e.message : String(e)}`));
 
     must(
       await db.from('sync_runs').update({ finished_at: new Date().toISOString(), ok: true, summary: { log } }).eq('id', run.id),

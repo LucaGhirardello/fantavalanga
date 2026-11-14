@@ -78,6 +78,7 @@ function Navigation() {
         <Stack.Screen name="athlete" options={{ title: strings.athleteCard.title, ...sheet }} />
         <Stack.Screen name="compare" options={{ title: strings.compare.title, ...sheet }} />
         <Stack.Screen name="add-to-home" options={{ title: strings.addToHome.title, ...sheet }} />
+        <Stack.Screen name="notifications" options={{ title: strings.notifications.askTitle, ...sheet }} />
         <Stack.Screen name="story" options={{ title: strings.story.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="presentation" options={{ title: strings.team.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="join" options={{ title: strings.leagues.league }} />

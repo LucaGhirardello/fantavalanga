@@ -11,6 +11,7 @@ import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useIsAdmin } from '@/features/admin/use-is-admin';
+import { PushSettings } from '@/features/push/push-settings';
 import { useTeam } from '@/features/team/team-context';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
@@ -69,6 +70,12 @@ export default function ProfileScreen() {
         {admin && <Item icon="construct-outline" label={t.admin} onPress={() => go('/admin')} />}
         {admin && <Item icon="refresh-outline" label={strings.tryout.title} onPress={() => go('/prova')} last />}
       </Group>
+
+      {session && (
+        <Group title={strings.notifications.title}>
+          <PushSettings />
+        </Group>
+      )}
 
       <Group title={t.appearance}>
         <AppearancePicker />

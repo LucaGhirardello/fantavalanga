@@ -20,6 +20,7 @@ import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { useAthletes } from '@/features/athletes/use-athletes';
 import { shouldOfferAddToHome } from '@/features/home-screen/add-to-home';
+import { shouldAskPush } from '@/features/push/push';
 import { drawNight, GATES, NIGHT } from '@/features/pixel/scenes';
 import { shareTeamImage, SITE_URL, type ShareFormat } from '@/features/team/share-image';
 import { useTeam } from '@/features/team/team-context';
@@ -84,6 +85,8 @@ export default function PresentationScreen() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
     if (await shouldOfferAddToHome()) router.push('/add-to-home');
+    // Where notifications work (not iPhone Safari outside the Home Screen), ask once (F1).
+    else if (await shouldAskPush()) router.push('/notifications');
   };
 
   async function share(format: ShareFormat) {

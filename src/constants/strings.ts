@@ -15,7 +15,7 @@ export const CURRENCY = { one: 'credito', many: 'crediti' } as const;
 export const LEGAL = {
   controller: '[nome e cognome del titolare]',
   contact: '[email di contatto]',
-  updated: '6 novembre 2026',
+  updated: '14 novembre 2026',
 } as const;
 
 export const strings = {
@@ -87,6 +87,7 @@ export const strings = {
           'L’indirizzo email con cui accedi. Se accedi con Google o Facebook, l’email e il nome che il servizio ci comunica: mai la password, i post o gli amici.',
           `Le informazioni di gioco: nome della squadra, atleti scelti, capitano, nomi delle leghe che crei o a cui partecipi, punti e classifiche.`,
           'I dati tecnici indispensabili per funzionare: la sessione di accesso salvata sul tuo dispositivo e i registri tecnici dei nostri fornitori.',
+          'Se attivi gli avvisi: l’indirizzo tecnico che il tuo browser crea per riceverli e le tue preferenze sugli avvisi. Li cancelliamo quando disattivi gli avvisi o il browser li revoca.',
         ],
       },
       {
@@ -343,6 +344,35 @@ export const strings = {
     lock: (round: number) => `🔒 ${APP_NAME}: si chiude la giornata ${round}`,
     lockText: (round: number) => `Ultima occasione per cambiare squadra e capitano della giornata ${round}.`,
     lockAlarm: (round: number) => `Tra un'ora si chiude la giornata ${round} di ${APP_NAME}`,
+  },
+  push: {
+    lockTitle: (round: number, time: string) => `🔒 Giornata ${round}: si chiude alle ${time}`,
+    lockBody: 'Ultima occasione per controllare squadra e capitano.',
+    resultsTitle: (team: string, points: number) => `${team}: ${points} punti oggi`,
+    resultsWinner: (name: string, points: number) => `${name} vince! +${points}. Guarda la tua giornata.`,
+    resultsBest: (name: string, points: number) => `Il migliore: ${name} +${points}. Guarda la tua giornata.`,
+    resultsNone: 'Guarda com’è andata la tua giornata.',
+    startTitle: (minutes: number, name: string) => `Tra circa ${minutes} minuti scende ${name}`,
+    startBody: (bib: number, discipline: string, location: string) => `Pettorale ${bib} · ${discipline} di ${location}`,
+  },
+  notifications: {
+    title: 'Avvisi',
+    askTitle: 'Vuoi gli avvisi?',
+    askText: 'Ti avvisiamo un’ora prima che si chiuda la giornata e quando arrivano i punti. Al massimo 2 avvisi al giorno, mai di notte.',
+    enable: 'Attiva gli avvisi',
+    notNow: 'Non ora',
+    enabled: 'Avvisi attivi su questo dispositivo',
+    disable: 'Disattiva su questo dispositivo',
+    denied: 'Il browser blocca gli avvisi per questo sito: puoi riattivarli dalle impostazioni del browser.',
+    unsupported: 'Questo browser non riceve avvisi. Su iPhone aggiungi prima l’app alla schermata Home.',
+    error: 'Non è stato possibile attivare gli avvisi. Riprova.',
+    lock: 'Promemoria del blocco',
+    lockHint: 'Un’ora prima che si chiuda la giornata',
+    results: 'Punti della giornata',
+    resultsHint: 'Quando sono finite le gare del giorno',
+    start: 'Sta per scendere un tuo atleta',
+    startHint: '«Tra circa 5 minuti scende…» (non conta nel limite)',
+    rules: 'Al massimo 2 avvisi al giorno; niente dalle 23 alle 8, tranne il promemoria del blocco.',
   },
   calendarSync: {
     title: 'Le gare nel tuo calendario',

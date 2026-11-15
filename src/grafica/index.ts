@@ -33,8 +33,12 @@ export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject
 export const defs = DEFS;
 
 /** A whole SVG document around some markup. */
-export function svgDoc(viewBox: string, inner: string, extra = ''): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" ${extra}>${DEFS}${inner}</svg>`;
+export type Fit = 'meet' | 'slice' | 'bottom';
+
+/** A whole SVG document around some markup. Fit: contain, cover, or contain stuck to the bottom. */
+export function svgDoc(viewBox: string, inner: string, extra = '', fit: Fit = 'meet'): string {
+  const ratio = fit === 'bottom' ? 'xMidYMax meet' : `xMidYMid ${fit}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="${ratio}" ${extra}>${DEFS}${inner}</svg>`;
 }
 
 /** The skier alone, standing in a box about 46 × 57 (the size of the reference files). */

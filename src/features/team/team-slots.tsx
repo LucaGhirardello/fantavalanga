@@ -24,7 +24,7 @@ import { Illustration } from '@/grafica/illustration';
 import { budgetBar, BUDGET_BAR, SLOT, slotBackground, slotSkier } from '@/grafica/scenes';
 import { useTheme } from '@/hooks/use-theme';
 
-const t = strings.team.pixel;
+const t = strings.team.slots;
 const WOMEN = '#C4467F';
 const MEN = '#2457B0';
 

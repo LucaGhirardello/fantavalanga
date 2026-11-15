@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/press-start-2p": "^0.4.1",
     "@expo/ui": "~58.0.23",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -65,8 +64,7 @@
     "sync": "tsx scripts/sync-fis.ts",
     "photos": "tsx scripts/sync-photos.ts",
     "bio": "tsx scripts/sync-bio.ts",
-    "pwa": "tsx scripts/build-pwa.mjs",
-    "pixel": "node scripts/build-pixel.mjs"
+    "pwa": "tsx scripts/build-pwa.mjs"
   },
   "private": true
 }

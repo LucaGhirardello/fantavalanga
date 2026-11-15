@@ -1,117 +1,118 @@
-// The team picture to share (SPEC 5b, D6), drawn on a canvas in the browser:
-// the night scene with the six skiers in their gates, the team name, the logo and the link.
-// Vertical for stories (1080x1920), square for WhatsApp (1080x1080).
+// The team picture to share (SPEC 5b, A7 + D6 of 16/11): the sunset with the six
+// skiers in their gates, the team photo, the name, the logo and the link. Drawn on a
+// canvas in the browser. Vertical for stories (1080×1920), square for WhatsApp (1080×1080).
 
 import { Asset } from 'expo-asset';
 
-import { APP_NAME } from '@/constants/strings';
-import { NATION_SPRITES, BASE_SKIER } from '@/constants/pixel.generated';
-import { drawNight, GATES, NIGHT } from '@/features/pixel/scenes';
+import { teamInitials } from '@/features/team-photo/initials';
+import type { SkierOptions } from '@/grafica/index';
+import { sharePoster } from '@/grafica/scenes';
 
 export type ShareFormat = 'story' | 'square';
 
 export interface ShareSkier {
   nation: string;
+  gender: 'M' | 'F';
   captain: boolean;
-  label: string;
 }
 
 export const SITE_URL = 'fantavalanga.expo.app';
+const LOGO = require('../../../assets/images/icon.png');
 
-const loadImage = (uri: string) =>
+const loadImage = (src: string, cors = false) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new window.Image();
+    if (cors) img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = uri;
+    img.src = src;
   });
 
-async function spriteImage(nation: string, captain: boolean) {
-  const sprites = NATION_SPRITES[nation];
-  const asset = Asset.fromModule(sprites ? (captain ? sprites.captain : sprites.skier) : BASE_SKIER);
-  return loadImage(asset.uri);
-}
-
-/** Sets the pixel font at the given size, smaller if the text would be wider than maxWidth. */
-function fitFont(ctx: CanvasRenderingContext2D, text: string, size: number, maxWidth: number) {
-  let px = size;
-  for (;;) {
-    ctx.font = `${px}px PressStart2P, monospace`;
-    if (px <= 12 || ctx.measureText(text).width <= maxWidth) return;
-    px -= 2;
-  }
-}
+/** Part of the 252 × 542 scene each format shows, and where name, photo and link go (scene units). */
+const LAYOUT: Record<ShareFormat, { h: number; view: { y: number; h: number }; nameY: number; photoY: number; photoR: number; linkY: number }> = {
+  story: { h: 1920, view: { y: 60, h: 448 }, nameY: 178, photoY: 118, photoR: 26, linkY: 486 },
+  square: { h: 1080, view: { y: 196, h: 252 }, nameY: 272, photoY: 219, photoR: 13, linkY: 438 },
+};
 
 /** Draws the picture and returns it as a PNG blob (web only). */
-export async function teamImage(format: ShareFormat, teamName: string, skiers: ShareSkier[]): Promise<Blob> {
+export async function teamImage(format: ShareFormat, teamName: string, skiers: ShareSkier[], photoUrl: string | null): Promise<Blob> {
+  const L = LAYOUT[format];
   const W = 1080;
-  const H = format === 'story' ? 1920 : 1080;
+  const H = L.h;
+  const k = W / 252; // pixels per scene unit
+  const y = (sceneY: number) => (sceneY - L.view.y) * k;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
-  await document.fonts?.ready;
 
-  // Whole-number zoom of the 74x157 scene. The square one shows the part from the
-  // sky to the second row of names (scene rows 14-110), so the team name and the
-  // link sit on the snow below the skiers instead of over them.
-  const s = format === 'story' ? Math.floor(Math.min(W / NIGHT.width, H / NIGHT.height)) : 9;
-  const ox = Math.floor((W - NIGHT.width * s) / 2);
-  const oy = format === 'story' ? Math.floor((H - NIGHT.height * s) / 2) : 860 - 110 * s;
-  const sceneW = NIGHT.width * s;
-  ctx.fillStyle = '#0b1430';
-  ctx.fillRect(0, 0, W, H);
-  drawNight((c, x, y, w = 1, h = 1) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(ox + x * s, oy + y * s, w * s, h * s);
-  });
+  const options: SkierOptions[] = skiers.slice(0, 6).map((s) => ({ gender: s.gender, nation: s.nation, captain: s.captain }));
+  const svg = sharePoster({ width: W, height: H, view: L.view, teamName, skiers: options, nameY: L.nameY, linkY: L.linkY, link: SITE_URL });
+  ctx.drawImage(await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`), 0, 0, W, H);
 
-  // Skiers: sprite frame 0, zoomed by a whole number, feet on the gate line.
-  const zoom = Math.max(1, Math.round(s / 4));
-  for (let i = 0; i < Math.min(6, skiers.length); i++) {
-    const sk = skiers[i];
-    const [cx, cy] = GATES[i];
-    const img = await spriteImage(sk.nation, sk.captain);
-    const w = 44 * zoom;
-    const h = 56 * zoom;
-    const x = ox + cx * s - w / 2;
-    const y = oy + (cy + 20) * s - h;
-    ctx.drawImage(img, 0, 0, 44, 56, x, y, w, h);
-    ctx.font = `${Math.round(s * 1.6)}px PressStart2P, monospace`;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#0E2240';
-    ctx.fillText(sk.label, ox + cx * s, oy + (cy + 26) * s);
-    if (sk.captain) {
-      const b = Math.round(s * 3);
-      ctx.fillStyle = '#0E2240';
-      ctx.fillRect(x + w - b, y - b / 3, b, b);
-      ctx.fillStyle = '#F2C14E';
-      ctx.fillRect(x + w - b + 3, y - b / 3 + 3, b - 6, b - 6);
-      ctx.fillStyle = '#0E2240';
-      ctx.font = `${Math.round(b * 0.6)}px PressStart2P, monospace`;
-      ctx.fillText('C', x + w - b / 2, y - b / 3 + b * 0.78);
+  // Team photo in a circle with a white ring, or the initials on sunset pink.
+  const cx = W / 2;
+  const cy = y(L.photoY);
+  const r = L.photoR * k;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  let drawn = false;
+  if (photoUrl) {
+    try {
+      ctx.drawImage(await loadImage(photoUrl, true), cx - r, cy - r, r * 2, r * 2);
+      drawn = true;
+    } catch {
+      // The photo could not be read: the initials instead.
     }
   }
+  if (!drawn) {
+    const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    g.addColorStop(0, '#C6729A');
+    g.addColorStop(1, '#F4A487');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${Math.round(r * 0.8)}px -apple-system, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(teamInitials(teamName), cx, cy + r * 0.04);
+  }
+  ctx.restore();
 
-  // Title on the sky, team name and link on the snow, always inside the scene.
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#FFFFFF';
-  fitFont(ctx, APP_NAME.toUpperCase(), format === 'story' ? 44 : 36, sceneW - 48);
-  ctx.fillText(APP_NAME.toUpperCase(), W / 2, format === 'story' ? oy + 20 * s : oy + 26 * s);
-  ctx.fillStyle = '#0E2240';
-  fitFont(ctx, teamName.toUpperCase(), 56, sceneW - 48);
-  ctx.fillText(teamName.toUpperCase(), W / 2, format === 'story' ? oy + 125 * s : 965);
-  ctx.fillStyle = '#2C4C8A';
-  fitFont(ctx, SITE_URL, 28, sceneW - 48);
-  ctx.fillText(SITE_URL, W / 2, format === 'story' ? oy + 140 * s : 1035);
+  // Logo next to the link, at the bottom on the snow.
+  try {
+    const logo = await loadImage(Asset.fromModule(LOGO).uri);
+    const s = 18 * k;
+    const lx = W / 2 - 62 * k;
+    const ly = y(L.linkY) - s * 0.72;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, s, s, s * 0.22);
+    ctx.clip();
+    ctx.drawImage(logo, lx, ly, s, s);
+    ctx.restore();
+  } catch {
+    // Without the logo the link is still there.
+  }
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'));
 }
 
 /** Opens the share menu with the picture, or downloads it where sharing files is not possible. */
-export async function shareTeamImage(format: ShareFormat, teamName: string, skiers: ShareSkier[], text: string): Promise<'shared' | 'downloaded'> {
-  const blob = await teamImage(format, teamName, skiers);
+export async function shareTeamImage(
+  format: ShareFormat,
+  teamName: string,
+  skiers: ShareSkier[],
+  photoUrl: string | null,
+  text: string,
+): Promise<'shared' | 'downloaded'> {
+  const blob = await teamImage(format, teamName, skiers, photoUrl);
   const file = new File([blob], `${teamName.replace(/[^\w-]+/g, '-').toLowerCase() || 'squadra'}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     await navigator.share({ files: [file], text });

@@ -1,4 +1,3 @@
-import { PressStart2P_400Regular, useFonts } from '@expo-google-fonts/press-start-2p';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
@@ -37,8 +36,6 @@ export default function RootLayout() {
 
 function Navigation() {
   const scheme = useColorScheme();
-  // Pixel font for the pixel art (SPEC 5b); the app does not wait for it.
-  useFonts({ PressStart2P: PressStart2P_400Regular });
   // Navigation colors (headers, screen background) from the app palette.
   const navigationTheme = useMemo<Theme>(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;

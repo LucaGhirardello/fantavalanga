@@ -1,6 +1,7 @@
 // Icons from the logo (scripts/logo/logo.mjs): app icon, Android adaptive icon,
 // favicon, launch screen and the link preview image. Then run build-pwa.mjs for
 // the web app icons. Usage: node scripts/build-logo.mjs && node scripts/build-pwa.mjs
+import { Buffer } from 'node:buffer';
 import { writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 

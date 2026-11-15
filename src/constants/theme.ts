@@ -22,7 +22,7 @@ const Light = {
   success: '#1E8E3E',
   /** Credits and prices: the brand color, so there is only one. */
   highlight: '#0E2240',
-  /** Ice blue, the brand's second tone (pixel budget bar, fills). */
+  /** Ice blue, the brand's second tone (fills, highlights). */
   ice: '#8FD3F4',
   /** Lock ring under 24 hours. */
   warning: '#C25E00',
@@ -116,8 +116,6 @@ export const Radius = {
 /** Smallest touch area (S8). */
 export const MinTouch = 44;
 
-/** Night blue of the pixel art outlines, the same in light and dark. */
-export const PixelInk = '#0E2240';
 
 /** Room the floating tab bar takes at the bottom of tab screens (bar + gap), without the safe area. */
 export const TabBarSpace = 84;

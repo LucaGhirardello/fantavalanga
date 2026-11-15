@@ -3,7 +3,7 @@
 
 import { BG, BG4, CAT_TAIL, CD, DEFS, SZ_O, T, bonusFrame, catSvg, gate, groomBand, tree } from './engine-extra';
 
-import { skierGroup, svgDoc, type SkierOptions } from './index';
+import { skierGroup, svgDoc, type Fit, type SkierOptions } from './index';
 
 // ---------- A1: one slot of the team, 74 × 86 ----------
 
@@ -182,4 +182,55 @@ export function introCaptain(): string {
 /** Page 4: the skier crosses the skis, falls and rolls into a snowball (phase 0–1). */
 export function introFall(phase: number): string {
   return svgDoc('0 0 260 160', `${BG4}${bonusFrame(phase)}`);
+}
+
+// ---------- A7: the team presented at sunset, 252 × 542 ----------
+
+export const SUNSET = { width: 252, height: 542, gateY: 394 };
+const SUNSET_SKY = `<linearGradient id="s7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2F6E"/><stop offset=".35" stop-color="#C6729A"/><stop offset=".55" stop-color="#F4A487"/><stop offset="1" stop-color="#FFD2A0"/></linearGradient>`;
+
+/** x of gate i (0–5), women first. */
+export const sunsetGateX = (i: number) => 22 + i * 41.5;
+
+function sunsetBody(): string {
+  return `<defs>${SUNSET_SKY}</defs><rect width="252" height="542" fill="url(#s7)"/><circle cx="196" cy="236" r="70" fill="#FFD3A0" opacity=".35"/>
+    <path d="M-10 300 L30 240 L60 262 L100 200 L140 250 L170 226 L210 262 L262 236 V542 H-10Z" fill="#C98E86"/>
+    <path d="M100 200 L84 236 L96 232 L104 246 L114 228 L124 236Z M30 240 L22 256 L34 252 L40 262Z M170 226 L160 246 L172 242 L180 252Z" fill="#FFE4E2"/>
+    <path d="M100 200 L140 250 L120 300 L104 250Z" fill="#6C4E6A" opacity=".6"/>
+    <path d="M-10 360 Q126 330 262 360 V542 H-10Z" fill="#FFF0EA"/>
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<g transform="translate(${sunsetGateX(i)} ${SUNSET.gateY}) scale(.72)">${gate()}</g>`).join('')}`;
+}
+
+function sunsetSkierBody(i: number, o: SkierOptions): string {
+  return `<g transform="translate(${sunsetGateX(i)} ${SUNSET.gateY}) scale(.72)">${T(-12, 0, 1, skierGroup({ ...o, pose: 'ready' }))}</g>`;
+}
+
+/**
+ * Sunset in the mountains with the six start gates. On screens taller than the
+ * scene it keeps its whole width, stuck to the bottom (the sky colour fills the
+ * top); on wider ones it covers the screen.
+ */
+export function sunsetBackground(fit: Fit): string {
+  return svgDoc('0 0 252 542', sunsetBody(), '', fit);
+}
+
+/** Skier of gate i in the starting position, in the same box (to animate on its own). */
+export function sunsetSkier(i: number, o: SkierOptions, fit: Fit): string {
+  return svgDoc('0 0 252 542', sunsetSkierBody(i, o), '', fit);
+}
+
+/**
+ * The picture to share: the sunset with the six skiers in their gates, "LA TUA
+ * SQUADRA", the team name and the link. `view` is the part of the scene to show
+ * (vertical for stories, square for WhatsApp); size in pixels.
+ */
+export function sharePoster(o: { width: number; height: number; view: { y: number; h: number }; teamName: string; skiers: SkierOptions[]; nameY: number; linkY: number; link: string }): string {
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const nameSize = Math.min(24, 230 / Math.max(6, o.teamName.length) * 1.7);
+  const texts = `<text x="126" y="${o.nameY - nameSize - 4}" text-anchor="middle" font-size="7.5" font-weight="700" letter-spacing="1.4" fill="#FFFFFF" opacity=".9" ${SYS_FONT}>LA TUA SQUADRA</text>
+    <text x="126" y="${o.nameY}" text-anchor="middle" font-size="${nameSize.toFixed(1)}" font-weight="800" fill="#FFFFFF" ${SYS_FONT}>${esc(o.teamName)}</text>
+    <text x="146" y="${o.linkY}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6C4E6A" ${SYS_FONT}>${esc(o.link)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${o.width}" height="${o.height}" viewBox="0 ${o.view.y} 252 ${o.view.h}" preserveAspectRatio="xMidYMid slice">${DEFS}${sunsetBody()}${o.skiers
+    .map((s, i) => sunsetSkierBody(i, s))
+    .join('')}${texts}</svg>`;
 }

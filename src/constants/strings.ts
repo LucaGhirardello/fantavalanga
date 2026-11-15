@@ -654,7 +654,7 @@ export const strings = {
       genderFull: (gender: string) => (gender === 'F' ? 'Hai già 3 donne' : 'Hai già 3 uomini'),
       missing: (n: number) => (n === 1 ? `Ti manca 1 ${CURRENCY.one}` : `Ti mancano ${n} ${CURRENCY.many}`),
     },
-    pixel: {
+    slots: {
       women: 'DONNE',
       men: 'UOMINI',
       budget: 'Budget',
@@ -805,9 +805,10 @@ export const strings = {
     cameraDenied: 'Per scattare una foto serve il permesso della fotocamera.',
   },
   presentation: {
-    title: ['LA TUA SQUADRA', 'È PRONTA!'],
-    share: 'CONDIVIDI',
-    done: 'FATTO',
+    kicker: 'LA TUA SQUADRA',
+    sceneLabel: 'Tramonto in montagna con sei cancelletti di partenza',
+    share: 'Condividi',
+    done: 'Fatto',
     skip: 'Tocca per saltare',
     replay: 'Rivedi la presentazione',
     story: 'Storie',

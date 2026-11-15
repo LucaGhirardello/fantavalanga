@@ -88,50 +88,46 @@ Aggiornato: 14/11/2026, Ondata 2 completata (B7, C1, C2 attivo, F5, B4, F6, F1);
 
 - **Levi 14/11, controlli dopo le domande di Luca:** (1) Aicher ha vinto davvero (FIS ufficiale: 1:52.62, Colturi +0.43, Truppe +0.50); l'equivoco: prima dei risultati app e pannello gara mostravano la lista di partenza in ordine di pettorale e Aicher, pettorale 1, era in cima con un "1" che sembrava una posizione. Ora il pettorale è un'etichetta "PETT. 1", il titolo dice "in ordine di pettorale" e durante la gara c'è "Gara in corso: la classifica arriva a fine gara". (2) Tra le manche la FIS mostra solo le 30 della 2ª manche: l'import non toglie più atlete dalla lista una volta partita la gara. (3) O'Brien: DNF in FIS, −10 applicato (l'inforcata è un "non arriva", SPEC 2.4). (4) Vlhová è nel listino dal 26/10 (aggiunta dalla lista di partenza di Sölden), attiva, 5 crediti: da capire con Luca cosa non funzionava stamattina (domanda aperta).
 
-## Ondate (SPEC 5b, file di Luca dell'11/11)
-Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`).
+## Ondate (SPEC 5b, file di Luca del 16/11: stile illustrato al posto del pixel art)
+Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel art (sprite, Press Start 2P, `assets/pixel/`) e gli stemmi sono annullati.
 
-### Ondata 1 – prima della lega di prova (online entro metà gennaio)
-- [x] S1 base grafica iOS, colori del marchio blu notte #0E2240 e ghiaccio #8FD3F4
-- [x] S2 titoli grandi che si rimpiccioliscono nella barra traslucida
-- [x] S3 barra delle schede a capsula di vetro (Squadra, Leghe, Classifiche, Gare, Profilo)
-- [x] S4 dettagli in pannelli dal basso (atleta, gara, confronto, schermata Home)
-- [x] S5 animazioni a molla, righe che scivolano; con "Riduci movimento" solo dissolvenze
-- [x] S6 modalità scura automatica + scelta nel Profilo
-- [x] S7 salvataggio ottimistico (torna indietro con un messaggio se fallisce); palla di neve al posto delle rotelline
-- [x] S8 accessibilità (testo che segue il telefono, tocchi ≥ 44 pt, etichette)
-- [x] A1 scelta verticale: 6 caselle DONNE/UOMINI con lo sciatore pixel che scappa e la bandiera che sventola; listino sempre visibile sotto
-- [x] A2 scheda atleta con età, nascita, altezza, sci, debutto, vittorie, podi, miglior risultato, coppe, medaglie (import settimanale "Athlete card data"; serve la migrazione)
-- [x] A3 listino: Donne/Uomini, filtri rapidi, 5 ordinamenti, ricerca che perdona gli errori, non prendibili attenuati con il motivo
-- [x] A4 barra del budget senza numeri (dal 12/11 barra normale arrotondata, non pixel), rossa e tremante se sfori
-- [x] A5 "Fammi una squadra" (Equilibrata, Tutta Italia, Azzardo) con le caselle che girano; squadre pronte gestite dall'admin (serve la migrazione)
-- [x] A6 confronto tra due atleti ("Confronta" nel listino)
-- [x] A7 + D6 presentazione pixel al salvataggio, con "Condividi" (storie o WhatsApp) e "Fatto"
-- [x] A8 stemma di default con 6 segnaposto (serve la migrazione)
-- [x] B2 anello del conto alla rovescia, lucchetto, barra "Hai modifiche non salvate"
-- [x] B5 punti con etichette colorate, spiegazione e link, "Provvisorio" per 48 ore
-- [x] D1 classifiche: interruttore, podio che sale, frecce, la tua riga fissata in basso, corona
-- [~] D4 inviti: codice QR e ingresso automatico fatti; anteprima del link generica (vedi domande aperte)
-- [x] E1 benvenuto in 4 schermate con lo sciatore pixel, "Salta" sempre visibile
+### Fase 1 – Ondata 1, prima della lega di prova (online entro metà gennaio)
+- [ ] Logo: proposta 1 "Classica rifatta" per icone dell'app, favicon, icone del manifest, schermata d'avvio e anteprima dei link
+- [ ] Grafica: `assets/grafica/` nel progetto, pixel art tolto, generatore dei disegni in `src/grafica/` (sciatore Bicolore, gatto delle nevi, scene)
+- [ ] S1–S6, S8 base iOS (fatte l'11/11; nei weekend di gara la barra delle schede prende la tinta `bar`)
+- [ ] S7 caricamento con la palla di neve che rotola e cresce lungo il pendio (definitiva)
+- [ ] H1 schermata Squadra "Il numero gigante sopra la montagna"
+- [ ] H2 sfondi dei weekend di gara (campo `sfondo` sulle gare, da `sfondi.json`)
+- [ ] H3 bandiere nuove (30 nazioni) in tutta l'app
+- [ ] A1 scelta squadra con sciatori illustrati (saltello e colori della nazione, iniziali, niente bandiere)
+- [x] A2 scheda atleta (12/11)
+- [x] A3 listino (11/11)
+- [ ] A4 budget col gatto delle nevi, senza numeri
+- [x] A5 "Fammi una squadra" (11/11; le caselle girano)
+- [x] A6 confronto tra due atleti (11/11)
+- [ ] A7 + D6 presentazione al tramonto rosa e immagine da condividere con la foto della squadra
+- [ ] A8 foto della squadra al posto degli stemmi (campo `foto_url`, spazio `foto-squadre`)
+- [x] B2 anello del blocco (11/11)
+- [x] B5 punti spiegati (11/11)
+- [ ] D1 classifiche con la foto della squadra in ogni riga
+- [~] D4 inviti: QR e ingresso automatico fatti; anteprima con nome della lega e numero di squadre da decidere (domande aperte)
+- [ ] E1 benvenuto nelle 4 nuove schermate (con la caduta che diventa palla di neve)
 - [~] E2 accesso con Google: pronto nell'app, va attivato da Luca (`docs/ACCESSO-GOOGLE-APPLE.md`)
-- [x] E3 regolamento: Domande con ricerca, Regole, Bonus e Malus, simulatore "Prova i punti"
-- [x] E4 schermate vuote: seggiovia (nessuna lega) e gatto delle nevi (nessun punto)
-- [x] E5 "Aggiungi alla schermata Home" su iPhone/Safari; manifest, icone e schermate d'avvio
+- [x] E3 regolamento interattivo (11/11)
+- [ ] E4 schermate vuote illustrate (seggiovia con lo sciatore da solo, gatto delle nevi)
+- [x] E5 "Aggiungi alla schermata Home" (11/11)
 
-### Ondata 2 – prima dei Mondiali se c'è tempo
-- [x] B4 "La tua giornata" a storie: dalla Squadra ("La tua giornata N è pronta") o da I miei punti; totale e posizione di giornata, eroe (con il raddoppio del capitano), flop con una frase ironica, bonus giuria più pazzo, posizioni nelle leghe, Condividi (testo con link). Tocca a destra/sinistra, tieni premuto per fermare
-- [x] B7 scheda Gare: carte delle giornate in fila (stesso colore, bandierine), orari italiani con 1ª e 2ª manche, lista di partenza con i tuoi atleti in evidenza, "Dove vederla" (canale e link che l'admin scrive nella modifica della gara). Migrazione `race_day` applicata il 12/11; le liste di partenza arrivano dall'import FIS (di solito il giorno prima)
-- [x] C1 modalità "Oggi": nei giorni di gara, in cima alla Squadra, orari delle manche e i tuoi atleti con pettorale e partenza stimata ("tra circa 12 minuti", 1 minuto a pettorale, sempre "circa"); tra le manche un avviso. Mai il live timing FIS. La notifica facoltativa "Tra circa 5 minuti scende X" arriva con F1
-- [x] C2 punti quasi in diretta (attivo dal 14/11, token salvato da Luca, prova "Live setup" con risposta 204; durante Levi import ogni 5 minuti, lista di partenza letta alle 10:25): il pianificatore di Supabase (pg_cron, gratis) avvia l'import FIS su GitHub ogni 5 minuti durante le gare (da 15 minuti prima a 2h30 dopo l'ultima manche, solo le gare di oggi) e una volta all'ora negli altri momenti (di notte alle 3); risolve anche l'import "ogni ora" che GitHub faceva partire ogni 6-8 ore. Nell'app la scheda "Oggi" mostra posizione e punti dei tuoi atleti, i punti di oggi con le cifre che scorrono, "X vince! +100, capitano ×2 = +200" e coriandoli (una volta per gara) se il capitano vince o uno dei tuoi va sul podio; durante la gara si aggiorna da sola ogni 2 minuti. Minuti GitHub: circa 30 secondi a import, stima 1300-1700 minuti al mese su 2000 gratuiti (repository privato)
-- [x] F1 notifiche push (web push con chiavi proprie, nessun servizio esterno; chiavi VAPID nella cassaforte di Supabase, create dal workflow "Push setup"): promemoria del blocco (circa un'ora prima, anche di notte), punti della giornata (quando le gare del giorno hanno i punti; la mattina dopo se finiscono tardi) e, se attivato, "Tra circa 5 minuti scende X" (spento di default, fuori dal limite). Massimo 2 al giorno, niente dalle 23 alle 8 tranne il blocco. Richiesta dopo il primo salvataggio della squadra (dove il browser li supporta; su iPhone serve l'app sulla schermata Home); interruttori in Profilo › Avvisi. Inviati dall'import FIS. Informativa privacy aggiornata (14/11). Provato nel browser con l'iscrizione simulata (quella vera passa dai server di Google, non raggiungibili dal computer di Claude): **da provare da Luca sul telefono** con il workflow "Push test"
-- [x] F5 calendario .ics: gare (con 1ª e 2ª manche, annullate segnate) e chiusure delle giornate con promemoria un'ora prima; file pubblico nello spazio "calendar" di Supabase, riscritto a ogni import FIS; in fondo alla scheda Gare "Aggiungi al calendario" (iPhone/Mac) e "Copia il link" (Google Calendar)
-- [x] F6 animazione d'avvio (segnaposto, 0,9 s): lo sciatore pixel attraversa lo schermo blu notte e compare il nome; non copre le pagine della privacy; con "Riduci movimento" solo il nome. La definitiva la disegna Luca (si sostituisce in `src/components/launch.tsx`)
+### Fase 2 – Ondata 2, prima dei Mondiali se c'è tempo
+- [x] B4 "La tua giornata" a storie (13/11)
+- [~] B7 scheda Gare (13/11): manca la miniatura della scena del weekend sulle carte
+- [x] C1 modalità "Oggi" (13/11)
+- [x] C2 punti quasi in diretta (attivo dal 14/11)
+- [x] F1 notifiche push (14/11; da provare da Luca sul telefono)
+- [x] F5 calendario .ics (13/11)
+- [ ] F6 animazione d'avvio con il logo scelto
 
 ### Con l'app iPhone nativa (non ora)
 F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il Re del mese, accesso con Apple.
-
-### Disegni in arrivo da Luca e Chiara (sostituiscono i segnaposto)
-Animazione di caricamento (oggi la palla di neve), stile definitivo dello sciatore, barra del budget a tema neve, stemmi di default, animazione d'avvio con il logo. Gli sprite si rigenerano con `npm run pixel`, icone e schermate d'avvio con `npm run pwa`.
 
 ## Decisioni prese con Luca
 - Regole ambigue chiarite (DOUBLE, COMEBACK, DNQ e giuria, Finali, tetto giuria): SPEC §3.5.
@@ -145,9 +141,12 @@ Animazione di caricamento (oggi la palla di neve), stile definitivo dello sciato
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Per ora li assegna Luca a mano (guardando la TV o Instagram), link o nota facoltativi (04/11). La proposta automatica dalle foto Instagram FIS è rimandata (04/11).
 
 ## Domande aperte
+- **Titolo della schermata "Nessuna lega" (E4):** provvisorio «Da solo in seggiovia?»; in alternativa «Ci sono ancora 5 posti liberi» o «In quota si sale in compagnia». Sceglie Luca.
+- **Foto della squadra (A8):** serve un controllo dei contenuti? Per ora nessun filtro automatico: l'admin può togliere una foto dal pannello. Da decidere con Luca.
+- **Vlhová e i campioni che rientrano da un infortunio:** il prezzo è la media delle ultime due stagioni (0 e 0), quindi costano il minimo (5). Lasciare così o prezzo a mano?
 - **G5 "Mondiali gara per gara"** (ogni gara dei Mondiali una mini-giornata, blocco 30 minuti prima, cambi illimitati tra una gara e l'altra): Luca decide entro dicembre. Non implementato.
 - **Anteprima del link d'invito con nome della lega e numero di squadre (D4):** con l'hosting attuale (sito di sole pagine) l'anteprima è uguale per tutti ("Entra nella mia lega su FantaValanga!"). Per mostrare nome e squadre serve un piccolo server che legga il database: si può fare passando EAS Hosting alla modalità "server" (gratis, ma cambia il modo in cui il sito viene costruito). Da decidere con Luca.
-- **Scelte fatte da Claude, da confermare:** "In forma" = media di almeno 40 punti nelle ultime 3 gare (40 = un 6° posto); "In Coppa del Mondo dal" = prima stagione con una classifica di Coppa (non la prima gara corsa); i 6 stemmi segnaposto (Valanga, Sci rotti, Birra, Bombardino, Fiocco, Vetta); su web "Condividi" scarica l'immagine quando il browser non permette di condividere file.
+- **Scelte fatte da Claude, da confermare:** "In forma" = media di almeno 40 punti nelle ultime 3 gare (40 = un 6° posto); "In Coppa del Mondo dal" = prima stagione con una classifica di Coppa (non la prima gara corsa); su web "Condividi" scarica l'immagine quando il browser non permette di condividere file.
 - **Accesso con Google e Facebook:** Luca li attiva seguendo `docs/ACCESSO-GOOGLE-APPLE.md` (gratis). Per Facebook servono prima titolare ed email di contatto nell'informativa privacy. Utile anche per il limite delle email: chi entra con Google non ha bisogno dell'email di accesso. Apple: da decidere insieme alla pubblicazione su App Store (99 US$/anno).
 - **Nome della moneta** (oggi "crediti"): da decidere con Luca. Si cambia in un punto solo, `CURRENCY` in `src/constants/strings.ts`, e tutta l'app (introduzione compresa) si aggiorna.
 - **Import FIS meno frequente del previsto (visto il 04/11):** GitHub avvia l'import "ogni ora" solo ogni 3-8 ore (es. 01/11: 02:04, 09:05, 15:57, 20:25). Per gli orari di blocco non è un problema (calcolati in anticipo), ma nei giorni di gara risultati e punti possono arrivare con ore di ritardo. Soluzione proposta prima della lega pilota: un servizio esterno gratuito (es. cron-job.org) che ogni ora "preme" il pulsante Run workflow tramite le API di GitHub; serve un token GitHub con permesso solo su Actions di questo repository, creato da Luca. In alternativa, nei giorni di gara Luca può avviare "FIS sync" a mano.

@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTourTarget, type TourStep } from '@/features/tour/tour-context';
+import { useScene } from '@/grafica/scene-context';
 import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
 
@@ -41,6 +42,9 @@ const glass = Platform.OS === 'ios' && isLiquidGlassAvailable();
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, meta, compact }: BottomTabBarProps & { meta: Record<string, TabMeta>; compact: SharedValue<number> }) {
   const theme = useTheme();
+  const scene = useScene();
+  // Race weekends (H2): the bar takes the tint of the weekend's scene.
+  const tint = scene.weekend ? scene.info.bar.replace('rgb(', 'rgba(').replace(')', ', 0.82)') : null;
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const [width, setWidth] = useState(0);
@@ -66,9 +70,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, meta, compa
         {glass ? (
           <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="regular" />
         ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.bar }, webBlur]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? theme.bar }, webBlur]} />
         )}
-        {tabWidth > 0 && <Animated.View style={[styles.pill, { backgroundColor: theme.backgroundSelected }, pillStyle]} />}
+        {tabWidth > 0 && <Animated.View style={[styles.pill, { backgroundColor: tint ? 'rgba(255, 255, 255, 0.22)' : theme.backgroundSelected }, pillStyle]} />}
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const options = descriptors[route.key].options;
@@ -85,7 +89,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, meta, compa
               icon={focused ? m.iconActive : m.icon}
               tour={m.tour}
               focused={focused}
-              color={focused ? theme.accent : theme.text}
+              color={tint ? (focused ? '#FFFFFF' : 'rgba(255, 255, 255, 0.78)') : focused ? theme.accent : theme.text}
               compact={compact}
               onPress={onPress}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}

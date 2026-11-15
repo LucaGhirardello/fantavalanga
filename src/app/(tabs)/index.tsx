@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { Screen } from '@/components/screen';
 import { Snowball } from '@/components/snowball';
@@ -27,13 +26,13 @@ import {
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useTeam } from '@/features/team/team-context';
-import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { LockRing } from '@/features/team/lock-ring';
 import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team';
 import { BudgetSlope, SkierSlots } from '@/features/team/team-slots';
 import { PresetTeams } from '@/features/team/preset-teams';
 import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/team-builder';
-import { TodayCard } from '@/features/today/today-card';
+import { useToday } from '@/features/today/today-card';
+import { TeamHome } from '@/features/team/team-home';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 
@@ -147,6 +146,7 @@ function TeamEditor() {
   const { athletes } = useAthletes();
   const { stats } = useSeasonStats();
   const reduceMotion = useReducedMotion();
+  const today = useToday(state?.team?.first_round_number ?? null);
 
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
   // Keep the order in which athletes were picked, so slots fill left to right.
@@ -195,6 +195,21 @@ function TeamEditor() {
 
   const nextEnabled = current === 0 ? complete : current === 1 ? captainsOk : false;
 
+  // A complete team saved and nothing being changed: the home of the team (H1, 16/11).
+  if (current === 2 && !team.dirty && complete && captainsOk) {
+    return (
+      <TeamHome
+        state={state}
+        lineup={savedLineup}
+        photoUrl={team.photoUrl}
+        today={today}
+        hasPlayed={hasPlayed}
+        lastPlayed={lastPlayed}
+        onEdit={() => setStep(0)}
+      />
+    );
+  }
+
   const save = () => {
     void team.save();
     // The presentation starts at once (optimistic save); a failure shows here afterwards.
@@ -204,11 +219,6 @@ function TeamEditor() {
   return (
     <Screen
       title={state.team.name}
-      headerRight={
-        <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
-          <TeamPhoto url={team.photoUrl} name={state.team.name} size={40} />
-        </Pressable>
-      }
       keyboardShouldPersistTaps="handled"
       footer={
         <View style={[styles.footer, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
@@ -232,27 +242,12 @@ function TeamEditor() {
           </View>
         </View>
       }>
-      <TodayCard lineup={savedLineup} captainId={state.captain_id ?? null} firstRound={first} />
-      {round && <LockRing round={round} editable={editable} unlockAt={state.unlock_at ?? null} />}
-
-      {hasPlayed && (
-        <Card onPress={() => router.push(lastPlayed ? { pathname: '/story', params: { round: String(lastPlayed) } } : '/story')} style={styles.storyCard}>
-          <View style={[styles.storyRing, { borderColor: theme.accent }]}>
-            <Ionicons name="play" size={18} color={theme.accent} />
-          </View>
-          <View style={styles.flex}>
-            <ThemedText type="smallBold">{strings.story.ready(lastPlayed ?? state.team.first_round_number ?? 1)}</ThemedText>
-            <ThemedText type="footnote" themeColor="textSecondary">
-              {strings.story.readyText}
-            </ThemedText>
-          </View>
-        </Card>
-      )}
-      {hasPlayed && (
-        <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')}>
-          {strings.competition.points}
+      {complete && captainsOk && !team.dirty && (
+        <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => setStep(2)}>
+          {strings.home.back}
         </ThemedText>
       )}
+      {round && <LockRing round={round} editable={editable} unlockAt={state.unlock_at ?? null} />}
 
       {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
       {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}

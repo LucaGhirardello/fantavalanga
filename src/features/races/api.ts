@@ -19,6 +19,8 @@ export interface CalendarRace {
   results_official: boolean;
   is_world_champs: boolean;
   is_finals: boolean;
+  /** Scene of the venue (H2), "normale" when none. */
+  sfondo: string;
 }
 
 /** All the rounds of the season with their races (public data). */
@@ -31,7 +33,7 @@ export async function loadCalendar() {
   const races: CalendarRace[] = must(
     await supabase
       .from('races')
-      .select('id, round_id, race_date, start_time, run2_time, location, country, discipline, gender, status, results_official, is_world_champs, is_finals')
+      .select('id, round_id, race_date, start_time, run2_time, location, country, discipline, gender, status, results_official, is_world_champs, is_finals, sfondo')
       .in('round_id', rounds.map((r) => r.id))
       .order('race_date')
       .order('start_time', { nullsFirst: false }),

@@ -24,7 +24,7 @@ import { liveSummary, type LiveResult } from './live';
 const t = strings.today;
 const todayInItaly = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
 
-async function loadToday() {
+export async function loadToday() {
   const races = must(
     await supabase
       .from('races')
@@ -51,12 +51,35 @@ async function loadToday() {
   };
 }
 
+export type TodayData = Awaited<ReturnType<typeof loadToday>>;
+
+/**
+ * Today's races, start lists and results; read again every 2 minutes while a race
+ * is on (the import runs every 5). Shared by the "Oggi" strip and the giant number (H1).
+ */
+export function useToday(firstRound: number | null) {
+  const now = useNow(20_000);
+  const { data, reload } = useAsync(loadToday, { refreshOnFocus: true });
+  const races = (data?.races ?? []).filter((r) => firstRound !== null && (r.rounds?.number ?? 0) >= firstRound);
+  const live = races.some((r) => {
+    const m = raceMoment(r, now);
+    // From a little before the start until results are official.
+    return (m !== 'finished' && m !== 'cancelled' && r.start_time !== null && now > Date.parse(r.start_time) - 20 * 60_000) || (m === 'finished' && !r.results_official);
+  });
+  useEffect(() => {
+    if (!live) return;
+    const id = setInterval(() => void reload(), 120_000);
+    return () => clearInterval(id);
+  }, [live, reload]);
+  return { data, races, now, live };
+}
+
 interface Props {
   /** The athletes playing this round, in lineup order. */
   lineup: ListedAthlete[];
   captainId: number | null;
-  /** The team's first round: before it, today's races do not count for the team. */
-  firstRound: number | null;
+  /** From useToday(). */
+  today: ReturnType<typeof useToday>;
 }
 
 /**
@@ -64,23 +87,9 @@ interface Props {
  * my athletes with their bib and when they should start. Estimated from the
  * start list, never from the FIS live timing.
  */
-export function TodayCard({ lineup, captainId, firstRound }: Props) {
+export function TodayCard({ lineup, captainId, today }: Props) {
   const theme = useTheme();
-  const now = useNow(20_000);
-  const { data, reload } = useAsync(loadToday, { refreshOnFocus: true });
-
-  const races = (data?.races ?? []).filter((r) => firstRound !== null && (r.rounds?.number ?? 0) >= firstRound);
-  const live = races.some((r) => {
-    const m = raceMoment(r, now);
-    // From a little before the start until results are official.
-    return (m !== 'finished' && m !== 'cancelled' && r.start_time !== null && now > Date.parse(r.start_time) - 20 * 60_000) || (m === 'finished' && !r.results_official);
-  });
-  // While a race is on, read again every 2 minutes (the import runs every 5).
-  useEffect(() => {
-    if (!live) return;
-    const id = setInterval(() => void reload(), 120_000);
-    return () => clearInterval(id);
-  }, [live, reload]);
+  const { data, races, now, live } = today;
 
   const mineIds = lineup.map((a) => a.id);
   const summary = liveSummary(data?.results ?? [], mineIds, captainId);

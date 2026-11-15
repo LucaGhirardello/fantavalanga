@@ -31,10 +31,12 @@ interface ScreenProps extends ScrollViewProps {
   headerRight?: React.ReactNode;
   /** Fixed at the bottom, outside the scrolling content. */
   footer?: React.ReactNode;
+  /** No page colour: something drawn behind shows through (the Team screen's scene, H1). */
+  transparent?: boolean;
 }
 
 /** Scrollable page with the content centered and limited in width. */
-export function Screen({ children, contentContainerStyle, title, headerRight, footer, ...rest }: ScreenProps) {
+export function Screen({ children, contentContainerStyle, title, headerRight, footer, transparent, ...rest }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const chrome = useChrome();
@@ -70,7 +72,7 @@ export function Screen({ children, contentContainerStyle, title, headerRight, fo
   const bottom = (chrome ? chrome.bottomSpace : insets.bottom) + Spacing.three;
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={[styles.container, transparent && styles.transparent]}>
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -121,6 +123,9 @@ export function Message({ text, children }: { text?: string; children?: React.Re
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  transparent: {
+    backgroundColor: 'transparent',
   },
   center: {
     alignItems: 'center',

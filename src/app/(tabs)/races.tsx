@@ -11,6 +11,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WIDE_FLAGS } from '@/constants/flags.generated';
+import { SCENES } from '@/grafica/sfondi.generated';
 import { strings } from '@/constants/strings';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { loadCalendar, type CalendarRace } from '@/features/races/api';
@@ -85,6 +86,8 @@ function RoundCard({ round, selected, current, onPress }: { round: Round; select
   const events = groupEvents(round.races);
   const venues = events.map((e) => e.location).join(', ');
   const dates = events.length > 0 ? eventDates(events[0].from, events[events.length - 1].to) : eventDates(round.start_date, round.end_date);
+  // The scene of the weekend as a small picture at the top of the card (B7 of 16/11).
+  const scene = SCENES[round.races.find((r) => r.status !== 'cancelled')?.sfondo ?? 'normale'] ?? SCENES.normale;
   return (
     <PressableScale
       accessibilityRole="tab"
@@ -92,16 +95,19 @@ function RoundCard({ round, selected, current, onPress }: { round: Round; select
       accessibilityLabel={t.roundCardLabel(round.number, venues, dates)}
       onPress={onPress}
       style={[styles.roundCard, { backgroundColor: theme.backgroundElement, borderColor: selected ? theme.accent : 'transparent' }]}>
+      <View style={styles.thumb}>
+        <Image source={scene.image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
+        <View style={styles.thumbFlags}>
+          {events.slice(0, 3).map((e) => (
+            <Flag key={e.key} country={e.country} />
+          ))}
+        </View>
+      </View>
       <View style={styles.roundHead}>
         <ThemedText type="caption" themeColor={selected ? 'accent' : 'textSecondary'} style={styles.roundNumber}>
           {t.roundShort(round.number).toUpperCase()}
         </ThemedText>
         {current && <View style={[styles.nowDot, { backgroundColor: theme.accent }]} accessibilityLabel={t.now} />}
-      </View>
-      <View style={styles.flags}>
-        {events.slice(0, 3).map((e) => (
-          <Flag key={e.key} country={e.country} />
-        ))}
       </View>
       <ThemedText type="smallBold" numberOfLines={2} style={styles.venues}>
         {venues || '–'}
@@ -214,11 +220,24 @@ const styles = StyleSheet.create({
   },
   roundCard: {
     width: CARD_WIDTH,
-    minHeight: 132,
+    minHeight: 150,
     borderRadius: Radius.card,
     borderWidth: 2,
-    padding: Spacing.two + Spacing.one,
+    padding: Spacing.two,
     gap: Spacing.one,
+    overflow: 'hidden',
+  },
+  thumb: {
+    height: 52,
+    marginHorizontal: -Spacing.two,
+    marginTop: -Spacing.two,
+    marginBottom: Spacing.half,
+    justifyContent: 'flex-end',
+  },
+  thumbFlags: {
+    flexDirection: 'row',
+    gap: Spacing.one,
+    padding: Spacing.one + 2,
   },
   roundHead: {
     flexDirection: 'row',

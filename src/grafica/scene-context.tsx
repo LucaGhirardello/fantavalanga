@@ -37,6 +37,7 @@ export function SceneProvider({ children }: { children: React.ReactNode }) {
     if (!error) setRaces((data ?? []) as SceneRace[]);
   }, []);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- first read of the week's races
     void load();
     const id = setInterval(() => {
       setNow(Date.now());

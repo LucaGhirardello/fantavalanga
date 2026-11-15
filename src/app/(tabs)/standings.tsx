@@ -12,7 +12,7 @@ import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { EmptyState, SnowcatScene } from '@/features/pixel/empty-states';
+import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { loadPeriods, loadStandings, type StandingKind } from '@/features/standings/api';
 import { rankChanges } from '@/features/standings/movement';
 import { monthLabel } from '@/features/standings/periods';

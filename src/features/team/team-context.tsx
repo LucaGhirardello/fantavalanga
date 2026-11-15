@@ -28,8 +28,10 @@ type ErrorCode = keyof typeof strings.team.errors;
 
 interface TeamContextValue {
   state: TeamState | null;
-  /** Crest code of the team (A8), null until read or before the migration. */
-  crest: string | null;
+  /** Public URL of the team photo (A8 of 16/11), null without one. */
+  photoUrl: string | null;
+  /** After uploading or removing the photo. */
+  setPhotoUrl: (url: string | null) => void;
   status: 'idle' | 'loading' | 'ready' | 'error';
   draft: Draft;
   dirty: boolean;
@@ -72,7 +74,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
-  const [crest, setCrest] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   const apply = useCallback((next: TeamState) => {
     setState(next);
@@ -145,17 +147,17 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     return true;
   }, [state, draft, apply]);
 
-  // The crest is read apart: my_team_state() does not return it (A8, 11/11/2026).
+  // The photo is read apart: my_team_state() does not return it (A8, 16/11/2026).
   const teamId = state?.team?.id ?? null;
   useEffect(() => {
     if (teamId === null) return;
     let active = true;
     supabase
       .from('teams')
-      .select('crest')
+      .select('foto_url')
       .eq('id', teamId)
       .maybeSingle()
-      .then(({ data }) => active && setCrest(data?.crest ?? null));
+      .then(({ data }) => active && setPhotoUrl(data?.foto_url ?? null));
     return () => {
       active = false;
     };
@@ -164,7 +166,8 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   const value = useMemo<TeamContextValue>(
     () => ({
       state,
-      crest,
+      photoUrl,
+      setPhotoUrl,
       status,
       draft,
       dirty: !sameDraft(draft, draftFrom(state)),
@@ -187,7 +190,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
         setError(null);
       },
     }),
-    [state, crest, status, draft, saving, error, reload, createTeam, save],
+    [state, photoUrl, status, draft, saving, error, reload, createTeam, save],
   );
 
   return <TeamContext.Provider value={value}>{children}</TeamContext.Provider>;

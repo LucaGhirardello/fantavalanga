@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
-import { Skier } from '@/components/pixel';
+import { SkierPicture } from '@/grafica/skier-picture';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
@@ -40,7 +40,7 @@ function Steps() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <Skier nation="ITA" scale={2} />
+        <SkierPicture gender="F" nation="ITA" size={100} />
         <ThemedText style={styles.center}>{t.why}</ThemedText>
       </View>
       {t.steps.map((step, i) => {

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
+  Easing,
   FadeIn,
   FadeInRight,
   useAnimatedStyle,
@@ -9,25 +10,24 @@ import Animated, {
   useSharedValue,
   withDelay,
   withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { Skier } from '@/components/pixel';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { strings } from '@/constants/strings';
+import { CURRENCY, strings } from '@/constants/strings';
 import { MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { Illustration } from '@/grafica/illustration';
+import { INTRO_SCENE, INTRO_SIX, introCaptain, introCredits, introFall, introSixBackground, introSixSkier } from '@/grafica/scenes';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
 
 const t = strings.intro;
-const INK = '#0E2240';
 
 /**
- * Welcome in 4 animated pages with the pixel skier (SPEC 5b, E1). "Salta" is
+ * Welcome in 4 animated pages with the illustrated skier (SPEC 5b, E1 of 16/11). "Salta" is
  * always visible; at the end the user goes straight to picking the team.
  */
 export default function IntroScreen() {
@@ -83,95 +83,91 @@ export default function IntroScreen() {
   );
 }
 
-/** Page 1: three women and three men drop into their slots one by one. */
-function SixSkiers() {
-  return (
-    <View style={styles.sixWrap}>
-      {(['F', 'M'] as const).map((g, row) => (
-        <View key={g} style={styles.sixGroup}>
-          <ThemedText type="caption" themeColor="textSecondary" style={styles.label}>
-            {(g === 'F' ? strings.team.pixel.women : strings.team.pixel.men).toUpperCase()}
-          </ThemedText>
-          <View style={styles.sixRow}>
-            {[0, 1, 2].map((i) => (
-              <Drop key={i} delay={(row * 3 + i) * 220}>
-                <View style={styles.slot}>
-                  <Skier nation={['ITA', 'SUI', 'NOR', 'AUT', 'FRA', 'USA'][row * 3 + i]} />
-                </View>
-              </Drop>
-            ))}
-          </View>
-        </View>
-      ))}
-    </View>
-  );
+/** Scene box of the welcome pages (260 × 160), as wide as the page allows. */
+function useSceneSize() {
+  const { width } = useWindowDimensions();
+  const w = Math.min(360, width - Spacing.four * 2);
+  return { width: w, height: Math.round((w * INTRO_SCENE.height) / INTRO_SCENE.width) };
 }
 
-function Drop({ delay, style: extra, children }: { delay: number; style?: object; children: React.ReactNode }) {
+/** A phase 0–1 that loops every `ms` (about 30 frames a second); fixed with "Reduce motion". */
+function useLoop(ms: number, still: number) {
   const reduceMotion = useReducedMotion();
-  const y = useSharedValue(reduceMotion ? 0 : 1);
-  useEffect(() => {
-    if (!reduceMotion) y.set(withDelay(delay, withTiming(0, { duration: 260, easing: (x) => Math.ceil(x * 4) / 4 })));
-  }, [y, delay, reduceMotion]);
-  const style = useAnimatedStyle(() => ({ opacity: 1 - y.value, transform: [{ translateY: -y.value * 30 }] }));
-  return <Animated.View style={[extra, style]}>{children}</Animated.View>;
-}
-
-/** Page 2: the budget bar fills up while 100 counts up. */
-function Credits() {
-  const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const [n, setN] = useState(reduceMotion ? 100 : 0);
+  const [phase, setPhase] = useState(reduceMotion ? still : 0);
   useEffect(() => {
     if (reduceMotion) return;
-    const id = setInterval(() => setN((x) => (x >= 100 ? 100 : x + 5)), 50);
-    return () => clearInterval(id);
-  }, [reduceMotion]);
-  return (
-    <View style={styles.creditsWrap}>
-      <Skier nation="ITA" scale={2} />
-      <ThemedText themeColor="accent" style={styles.bigNumber}>
-        {n}
-      </ThemedText>
-      <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
-        <View style={[styles.fill2, { width: `${n}%`, backgroundColor: theme.ice }]} />
-      </View>
-    </View>
-  );
+    const start = Date.now();
+    let raf = 0;
+    let last = 0;
+    const step = () => {
+      const now = Date.now();
+      if (now - last > 33) {
+        last = now;
+        setPhase(((now - start) % ms) / ms);
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [ms, reduceMotion]);
+  return phase;
 }
 
-/** Page 3: the captain with the gold helmet and a pulsing ×2. */
-function Captain() {
-  const reduceMotion = useReducedMotion();
-  const pulse = useSharedValue(1);
-  useEffect(() => {
-    if (!reduceMotion) pulse.set(withRepeat(withSequence(withTiming(1.25, { duration: 300 }), withTiming(1, { duration: 300 })), -1));
-  }, [pulse, reduceMotion]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
-  return (
-    <View style={styles.captainWrap}>
-      <Skier nation="SUI" captain scale={3} />
-      <Animated.View style={[styles.times2, style]}>
-        <Text style={styles.times2Text}>×2</Text>
-      </Animated.View>
-    </View>
-  );
-}
+const SIX_BG = introSixBackground();
+const SIX = INTRO_SIX.map((_, i) => introSixSkier(i));
 
-/** Page 4: crazy bonuses pop around the skier. */
-function Bonuses() {
+/** Page 1: three pink women and three blue men, all alike, breathing a little. */
+function SixSkiers() {
+  const size = useSceneSize();
   return (
-    <View style={styles.captainWrap}>
-      <Skier nation="NOR" scale={3} />
-      {t.bonusTags.map((tag, i) => (
-        <Drop key={tag} delay={300 + i * 350} style={[styles.tag1, styles.tag2, styles.tag3][i]}>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>{tag}</Text>
-          </View>
-        </Drop>
+    <View style={[styles.sceneBox, size]}>
+      <Illustration xml={SIX_BG} style={StyleSheet.absoluteFill} />
+      {SIX.map((xml, i) => (
+        <Breathing key={i} index={i} origin={`${(INTRO_SIX[i].x / INTRO_SCENE.width) * 100}% ${(INTRO_SIX[i].y / INTRO_SCENE.height) * 100}%`}>
+          <Illustration xml={xml} style={StyleSheet.absoluteFill} />
+        </Breathing>
       ))}
     </View>
   );
+}
+
+function Breathing({ index, origin, children }: { index: number; origin: string; children: React.ReactNode }) {
+  const reduceMotion = useReducedMotion();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    t.set(withDelay(index * 270 + (index > 2 ? 400 : 0), withRepeat(withTiming(1, { duration: 2200 + (index % 3) * 300, easing: Easing.linear }), -1)));
+  }, [t, index, reduceMotion]);
+  const style = useAnimatedStyle(() => {
+    const b = t.value * Math.PI * 2;
+    return { transform: [{ rotate: `${Math.sin(b) * 1.6}deg` }, { translateY: -Math.abs(Math.sin(b * 2)) * 0.6 }] };
+  });
+  return <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: origin }, style]}>{children}</Animated.View>;
+}
+
+/** Page 2: the snowcat grooms the bar from 0 to 100 credits, the number counting up. */
+function Credits() {
+  const size = useSceneSize();
+  const phase = useLoop(6600, 1);
+  const v = phase < 0.7 ? (phase / 0.7) * 100 : 100;
+  const xml = useMemo(() => introCredits(v, CURRENCY.many), [v]);
+  return <Illustration xml={xml} style={[styles.sceneBox, size]} />;
+}
+
+const CAPTAIN = introCaptain();
+
+/** Page 3: the captain with the "C" on the chest. */
+function Captain() {
+  const size = useSceneSize();
+  return <Illustration xml={CAPTAIN} style={[styles.sceneBox, size]} />;
+}
+
+/** Page 4: down the slope, the skis cross, a fall that rolls into a snowball (one smooth loop). */
+function Bonuses() {
+  const size = useSceneSize();
+  const phase = useLoop(5200, 0.92);
+  const xml = useMemo(() => introFall(phase), [phase]);
+  return <Illustration xml={xml} style={[styles.sceneBox, size]} />;
 }
 
 const styles = StyleSheet.create({
@@ -230,96 +226,8 @@ const styles = StyleSheet.create({
   dotActive: {
     width: 22,
   },
-  sixWrap: {
-    gap: Spacing.three,
-    alignItems: 'center',
-  },
-  sixGroup: {
-    alignItems: 'center',
-    gap: 4,
-  },
-  sixRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  label: {
-    fontWeight: 600,
-    letterSpacing: 0.6,
-  },
-  // The pixel skiers live in rounded frames like the app's cards (Luca, 12/11).
-  slot: {
-    borderWidth: 2,
-    borderColor: '#8FD3F4',
-    borderRadius: Radius.small,
+  sceneBox: {
+    borderRadius: Radius.card,
     overflow: 'hidden',
-    backgroundColor: '#DCEBF7',
-  },
-  creditsWrap: {
-    alignItems: 'center',
-    gap: Spacing.two,
-    width: 240,
-  },
-  bigNumber: {
-    fontSize: 40,
-    lineHeight: 46,
-    fontWeight: 800,
-  },
-  track: {
-    width: '100%',
-    height: 10,
-    borderRadius: Radius.pill,
-    overflow: 'hidden',
-  },
-  fill2: {
-    height: '100%',
-    borderRadius: Radius.pill,
-  },
-  captainWrap: {
-    width: 260,
-    height: 200,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  times2: {
-    position: 'absolute',
-    right: 30,
-    top: 20,
-    backgroundColor: '#F2C14E',
-    borderRadius: Radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  times2Text: {
-    fontSize: 20,
-    fontWeight: 800,
-    color: INK,
-  },
-  tag: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: Radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(14, 34, 64, 0.25)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  tag1: {
-    position: 'absolute',
-    left: 0,
-    top: 10,
-  },
-  tag2: {
-    position: 'absolute',
-    right: 0,
-    top: 60,
-  },
-  tag3: {
-    position: 'absolute',
-    left: 10,
-    bottom: 20,
-  },
-  tagText: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: INK,
   },
 });

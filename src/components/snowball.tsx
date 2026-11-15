@@ -11,16 +11,37 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { strings } from '@/constants/strings';
+import { Illustration } from '@/grafica/illustration';
+import { LOADER, loaderSvg } from '@/grafica/scenes';
 import { useTheme } from '@/hooks/use-theme';
+
+const LOADER_ANIMATED = loaderSvg();
+const LOADER_STILL = loaderSvg(true);
+const SCENE_WIDTH = 180;
 
 const WIDTH = 120;
 const BALL = 22;
 
 /**
- * Loading placeholder (S7): a snowball rolling along a strip of snow, growing
- * as it goes. Replaces spinners; with "Reduce motion" it just pulses.
+ * Loading (S7, definitive since 16/11): the snowball that rolls and grows down the
+ * slope, from assets/grafica/disegni. Replaces spinners and grey placeholders; with
+ * "Reduce motion" the scene stands still. Inside buttons (compact) only the ball rolls.
  */
 export function Snowball({ compact = false }: { compact?: boolean }) {
+  if (!compact) return <SnowSlope />;
+  return <RollingBall />;
+}
+
+function SnowSlope() {
+  const reduceMotion = useReducedMotion();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={strings.loading} style={styles.scene}>
+      <Illustration xml={reduceMotion ? LOADER_STILL : LOADER_ANIMATED} style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
+
+function RollingBall({ compact = true }: { compact?: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const t = useSharedValue(0);
@@ -69,6 +90,12 @@ export function Snowball({ compact = false }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  scene: {
+    width: SCENE_WIDTH,
+    height: (SCENE_WIDTH * LOADER.height) / LOADER.width,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
   ball: {
     position: 'absolute',
     top: 0,

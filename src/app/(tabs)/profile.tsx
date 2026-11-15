@@ -55,6 +55,7 @@ export default function ProfileScreen() {
 
       <Group title={t.gameSection}>
         {session && <Item icon="stats-chart-outline" label={t.points} onPress={() => go('/points')} />}
+        {state?.team && <Item icon="camera-outline" label={strings.teamPhoto.title} onPress={() => go('/team-photo')} />}
         <Item icon="pricetags-outline" label={t.prices} onPress={() => go('/prices')} />
         <Item icon="book-outline" label={t.rules} onPress={() => go('/rules')} />
         <Item icon="compass-outline" label={t.tour} onPress={() => setTimeout(start, 50)} />

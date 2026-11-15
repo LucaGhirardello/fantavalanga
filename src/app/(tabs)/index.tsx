@@ -27,10 +27,10 @@ import {
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useTeam } from '@/features/team/team-context';
-import { Crest } from '@/features/team/crest';
+import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { LockRing } from '@/features/team/lock-ring';
 import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team';
-import { PixelBudget, PixelSlots } from '@/features/team/pixel-team';
+import { BudgetSlope, SkierSlots } from '@/features/team/team-slots';
 import { PresetTeams } from '@/features/team/preset-teams';
 import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/team-builder';
 import { TodayCard } from '@/features/today/today-card';
@@ -204,7 +204,11 @@ function TeamEditor() {
   return (
     <Screen
       title={state.team.name}
-      headerRight={<Crest crest={team.crest} teamId={state.team.id} size={40} />}
+      headerRight={
+        <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
+          <TeamPhoto url={team.photoUrl} name={state.team.name} size={40} />
+        </Pressable>
+      }
       keyboardShouldPersistTaps="handled"
       footer={
         <View style={[styles.footer, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
@@ -217,7 +221,7 @@ function TeamEditor() {
             </View>
           )}
           <View style={styles.footerInner}>
-            <PixelBudget lineup={lineup} />
+            <BudgetSlope lineup={lineup} />
             <StepBar
               step={current}
               steps={3}
@@ -262,7 +266,7 @@ function TeamEditor() {
 
       {current === 0 && (
         <>
-          <PixelSlots lineup={lineup} captainId={draft.captainId} editable={editable} onRemove={team.remove} spinning={spinning} />
+          <SkierSlots lineup={lineup} captainId={draft.captainId} editable={editable} onRemove={team.remove} spinning={spinning} />
           {editable && (
             <View style={styles.makeRow}>
               {styleOpen ? (
@@ -308,7 +312,7 @@ function TeamEditor() {
 
       {current === 2 && (
         <>
-          <PixelSlots lineup={lineup} captainId={draft.captainId} editable={false} onRemove={() => {}} />
+          <SkierSlots lineup={lineup} captainId={draft.captainId} editable={false} onRemove={() => {}} />
           <SlotGroup title={strings.team.title} count={`${summary.spent}/${BUDGET} ${strings.athletes.credits}`}>
             {[...lineup.filter((a) => a.gender === 'F'), ...lineup.filter((a) => a.gender === 'M')].map((a, i) => (
               <View key={a.id}>

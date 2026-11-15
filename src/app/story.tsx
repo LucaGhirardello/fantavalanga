@@ -6,7 +6,7 @@ import Animated, { FadeIn, useReducedMotion, ZoomIn } from 'react-native-reanima
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { Skier } from '@/components/pixel';
+import { SkierPicture } from '@/grafica/skier-picture';
 import { PressableScale } from '@/components/pressable-scale';
 import { Snowball } from '@/components/snowball';
 import { strings } from '@/constants/strings';
@@ -140,6 +140,7 @@ function Stories({ slides, juryLabels, team, onClose }: { slides: Slide[]; juryL
 function SlideView({ slide, juryLabels, team }: { slide: Slide; juryLabels: Record<string, string>; team: string }) {
   const { athletes } = useAthletes();
   const nation = useMemo(() => new Map(athletes.map((a) => [a.id, a.nation])), [athletes]);
+  const gender = useMemo(() => new Map(athletes.map((a) => [a.id, a.gender as 'M' | 'F'])), [athletes]);
   const [message, setMessage] = useState<string | null>(null);
 
   switch (slide.kind) {
@@ -159,7 +160,7 @@ function SlideView({ slide, juryLabels, team }: { slide: Slide; juryLabels: Reco
       return (
         <View style={styles.block}>
           <Text style={styles.kicker}>{t.heroKicker}</Text>
-          <Skier nation={nation.get(slide.athleteId)} captain={slide.captain} scale={3} />
+          <SkierPicture gender={gender.get(slide.athleteId) ?? 'M'} nation={nation.get(slide.athleteId)} captain={slide.captain} size={170} />
           <Text style={styles.title}>{slide.name}</Text>
           <Text style={[styles.big, { color: GOLD }]}>{t.points(slide.points)}</Text>
           {slide.captain && <Text style={styles.body}>{t.heroCaptain}</Text>}
@@ -170,7 +171,7 @@ function SlideView({ slide, juryLabels, team }: { slide: Slide; juryLabels: Reco
         <View style={styles.block}>
           <Text style={styles.kicker}>{t.flopKicker}</Text>
           <View style={styles.flopSkier}>
-            <Skier nation={nation.get(slide.athleteId)} scale={3} paused />
+            <SkierPicture gender={gender.get(slide.athleteId) ?? 'M'} nation={nation.get(slide.athleteId)} pose="flail" size={170} />
           </View>
           <Text style={styles.title}>{slide.name}</Text>
           <Text style={styles.big}>{t.points(slide.points)}</Text>
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   flopSkier: {
-    transform: [{ rotate: '-75deg' }],
+    transform: [{ rotate: '-20deg' }],
     marginVertical: Spacing.three,
   },
   badge: {

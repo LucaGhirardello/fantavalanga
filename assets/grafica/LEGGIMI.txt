@@ -1,0 +1,12 @@
+FantaValanga - grafica illustrata (16/11/2026)
+Copiare questa cartella in assets/grafica/ . Sostituisce assets/pixel/ (da eliminare).
+
+riferimenti/stile-illustrato.html   Prototipi funzionanti (A1, A4, A7, E1, E4, A8, S7). Il JavaScript in fondo e' la fonte di verita' dei disegni.
+                                    Lo sciatore scelto e' la variante "Bicolore" (PV.U8, funzione skPuff2), gia' selezionata all'apertura.
+riferimenti/sfondi/index.html       Sfondi di tutti i weekend di gara e regole di cambio.
+riferimenti/schermata-squadra.html  Schermata Squadra: si fa la proposta A "Il numero gigante sopra la montagna".
+sfondi/*.svg                        36 scene (34 localita' + normale + altabadiaN). sfondi.json: descrizione, colore vetro (gl), colore barra (bar), calendario.
+bandiere/*.svg                      30 bandiere (codice FIS maiuscolo), riquadro 3:2. flags.json = stessi SVG come testo, flags.css = classi .f-xxx per il web.
+sciatore/                           SVG fermi dello sciatore: uomo/donna neutri, nazioni/<codice>-uomo|donna[-capitano].svg, pose/<posa>.svg (colori Italia).
+                                    Servono per controllare il porting del generatore, non per l'app.
+disegni/                            gatto-delle-nevi.svg, gatto-con-pista-battuta.svg, caricamento-palla-di-neve.svg (animato in SMIL).

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Skier } from '@/components/pixel';
+import { SkierPicture } from '@/grafica/skier-picture';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
@@ -34,7 +34,7 @@ export default function NotificationsAsk() {
     <Sheet title={t.askTitle}>
       <Screen>
         <View style={styles.hero}>
-          <Skier nation="ITA" scale={2} />
+          <SkierPicture gender="M" nation="ITA" size={100} />
           <ThemedText style={styles.center}>{t.askText}</ThemedText>
         </View>
         <Button label={t.enable} onPress={() => void enable()} loading={busy} />

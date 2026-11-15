@@ -32,12 +32,11 @@ export const strings = {
   },
   intro: {
     pages: [
-      { title: 'Scegli 6 sciatori', text: '3 uomini e 3 donne della Coppa del Mondo: guadagnano punti con i loro risultati, gara dopo gara.' },
+      { title: 'Scegli 6 sciatori: 3 uomini e 3 donne', text: 'Atleti della Coppa del Mondo: guadagnano punti con i loro risultati, gara dopo gara.' },
       { title: `Hai 100 ${CURRENCY.many}`, text: `Ogni atleta ha un prezzo: con 100 ${CURRENCY.many} componi la tua squadra.` },
       { title: 'Il capitano vale doppio', text: 'Scegli il tuo capitano: prende i punti ×2, bonus e malus compresi.' },
       { title: 'E ci sono bonus pazzi', text: 'Rimonte, pettorali alti, la giuria che premia i momenti più belli… e qualche malus.' },
     ],
-    bonusTags: ['+30 SORPRESA', '+10 RIMONTA', '-10 USCITA'],
     pageOf: (n: number, total: number) => `Pagina ${n} di ${total}`,
     next: 'Avanti',
     back: 'Indietro',
@@ -408,13 +407,13 @@ export const strings = {
     live: 'Si aggiorna da solo durante la gara',
   },
   empty: {
-    fillUp: 'RIEMPITE!',
-    noLeaguesTitle: '«Riempite le seggiole, c’è coda!»',
-    noLeaguesText: 'Crea una lega e porta in quota anche i tuoi amici.',
+    // Provisional title (16/11): Luca chooses among this, «Ci sono ancora 5 posti liberi» and «In quota si sale in compagnia».
+    noLeaguesTitle: 'Da solo in seggiovia?',
+    noLeaguesText: 'Crea la tua lega e porta in quota anche i tuoi amici.',
     noLeaguesButton: 'Crea una lega',
     noPointsTitle: 'La neve è ancora fresca',
     noPointsText: 'Le prime tracce arriveranno con i punti della prima gara.',
-    chairliftLabel: 'Una seggiovia a sei posti con un solo sciatore, l’addetto sbraccia: riempite!',
+    chairliftLabel: 'Una seggiovia a sei posti che dondola, con un solo sciatore che si guarda intorno e cinque posti vuoti.',
     snowcatLabel: 'Un gatto delle nevi rosso batte la pista.',
   },
   addToHome: {
@@ -658,7 +657,8 @@ export const strings = {
     pixel: {
       women: 'DONNE',
       men: 'UOMINI',
-      budget: 'BUDGET',
+      budget: 'Budget',
+      overBudget: 'Hai sforato il budget',
       empty: 'Casella libera',
       tapToRemove: 'Tocca per togliere.',
       slotsLabel: (n: number) => `La tua squadra: ${n} atleti su 6`,
@@ -791,9 +791,18 @@ export const strings = {
       `Mancano ${d} giorni, ${h} ore e ${m} minuti al blocco. Si chiude ${when}.`,
     lockedLabel: (when: string | null) => `Formazione bloccata${when ? `, riapre ${when}` : ''}.`,
   },
-  crest: {
-    label: (name: string) => `Stemma: ${name}`,
-    names: { valanga: 'Valanga', 'sci-rotti': 'Sci rotti', birra: 'Birra', bombardino: 'Bombardino', fiocco: 'Fiocco di neve', vetta: 'Vetta' },
+  teamPhoto: {
+    title: 'Foto della squadra',
+    why: 'Aggiungi una foto: la vedranno tutti nelle classifiche, nelle leghe e nell’immagine da condividere.',
+    where: 'La foto compare nelle classifiche, nelle leghe e nell’immagine da condividere.',
+    library: 'Scegli una foto',
+    camera: 'Scatta una foto',
+    remove: 'Togli la foto',
+    change: 'Cambia la foto',
+    add: 'Aggiungi una foto',
+    error: 'Non è stato possibile salvare la foto. Riprova.',
+    tooBig: 'La foto è troppo grande, anche dopo averla ridotta: provane un’altra.',
+    cameraDenied: 'Per scattare una foto serve il permesso della fotocamera.',
   },
   presentation: {
     title: ['LA TUA SQUADRA', 'È PRONTA!'],

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schermata Squadra FantaValanga</title>
+<style>
+/* Tre alternative affiancate al loro perché: telefono a sinistra, note a destra; su telefono si impila. */
+:root{
+  --bg:#EEF2F7; --surface:#FFFFFF; --ink:#0E2240; --muted:#51667F; --line:#D6DFE9; --accent:#0E2240;
+  --sys:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0A1322;--surface:#131F36;--ink:#EAF1F8;--muted:#A3B4C8;--line:#24365A;--accent:#8FD3F4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A1322;--surface:#131F36;--ink:#EAF1F8;--muted:#A3B4C8;--line:#24365A;--accent:#8FD3F4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sys);line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:30px 20px 70px;display:flex;flex-direction:column;gap:26px}
+h1{margin:0;font-size:clamp(28px,5vw,38px);letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+.lead{margin:8px 0 0;color:var(--muted);max-width:66ch}
+.alt{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center}
+.alt h2{margin:0;font-size:25px;letter-spacing:-.02em;text-wrap:balance}
+.eyb{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.txt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.txt p{margin:0;max-width:56ch}
+.txt ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;max-width:56ch}
+.txt .dim{color:var(--muted)}
+.foot{font-size:13.5px;color:var(--muted);max-width:75ch}
+@media (max-width:760px){.alt{grid-template-columns:1fr;padding:18px;justify-items:center}}
+
+/* ---------- telefono ---------- */
+.ph{width:330px;max-width:100%;border-radius:50px;background:#0c0d10;padding:8px;box-shadow:0 22px 50px rgba(14,34,64,.28), inset 0 0 0 1.5px #33363d}
+.scr{position:relative;height:690px;border-radius:42px;overflow:hidden;font-family:var(--sys);font-size:13px;line-height:1.25;color-scheme:light}
+.scr *{box-sizing:border-box}
+.isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:27px;border-radius:14px;background:#000;z-index:9}
+.sb{height:48px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:600;font-size:14px;position:relative;z-index:3}
+.sb svg{height:11px}
+.tab{position:absolute;left:16px;right:16px;bottom:16px;height:60px;border-radius:30px;display:flex;justify-content:space-around;align-items:center;font-size:9.5px;font-weight:600;z-index:8;backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7)}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:22px;min-width:52px}
+.tab svg{width:21px;height:21px}
+.hb{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:110px;height:4px;border-radius:3px;z-index:9}
+.fl{display:inline-block;overflow:hidden;width:15px;height:10px;border-radius:2px;flex-shrink:0;box-shadow:0 0 0 .5px rgba(0,0,0,.15)}
+
+
+
+
+
+
+/* ===== A · Meteo ===== */
+.wa{color:#fff;background:linear-gradient(#17335F 0%,#2C5A9A 38%,#6FA3D8 72%,#C9DEF2 100%)}
+.wa .mt{position:absolute;left:0;right:0;top:215px;width:100%;height:330px}
+.wa .snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(720px) translateX(24px)}}
+.wa .top{position:relative;z-index:2;text-align:center;padding-top:4px}
+.wa .nm{font-size:25px;font-weight:500;letter-spacing:-.2px;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.wa .num{font-size:92px;font-weight:200;line-height:.98;letter-spacing:-4px;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(0,0,0,.18)}
+.wa .num sup{font-size:38px;font-weight:300;vertical-align:top;position:relative;top:14px;letter-spacing:0;margin-right:2px}
+.wa .s1{font-size:16px;font-weight:600;opacity:.95}
+.wa .s2{font-size:14px;font-weight:500;opacity:.85;margin-top:1px}
+.glass{position:relative;z-index:2;margin:12px 14px 0;border-radius:20px;background:rgba(30,62,112,.42);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28);padding:11px 14px}
+.glab{font-size:11px;font-weight:600;letter-spacing:.3px;opacity:.72;text-transform:uppercase;display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:.5px solid rgba(255,255,255,.25)}
+.dot{width:7px;height:7px;border-radius:50%;background:#FF453A;animation:pulse 1.6s ease infinite}
+@keyframes pulse{50%{opacity:.3}}
+.hrs{display:flex;justify-content:space-between;padding-top:10px;text-align:center}
+.hrs div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;min-width:46px}
+.hrs .ico{height:26px;display:flex;align-items:center;justify-content:center}
+.hrs small{font-size:11px;font-weight:500;opacity:.8}
+.bibw{min-width:26px;height:24px;border-radius:6px;background:#fff;color:#17335F;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.sq{display:grid;grid-template-columns:1fr 44px auto;align-items:center;column-gap:9px;font-size:13.8px;font-weight:500;padding:6.5px 0;border-bottom:.5px solid rgba(255,255,255,.2)}
+.sq:last-child{border-bottom:0;padding-bottom:1px}
+.sq .n{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq .st{font-size:11.5px;opacity:.75;font-weight:500;white-space:nowrap}
+.sq .b{height:4px;border-radius:2px;background:rgba(0,0,0,.22);position:relative}
+.sq .b i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#8FD3F4,#fff)}
+.sq .p{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}.sq .p.st{font-size:12.5px;opacity:.75;font-weight:500}
+.cc{font-size:9px;font-weight:800;background:#FFD60A;color:#3a2c00;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.wa .tab{background:rgba(30,62,112,.5);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3);color:rgba(255,255,255,.75)}
+.wa .tab .on{background:rgba(255,255,255,.2);color:#fff}
+
+/* ===== B · Fitness ===== */
+.fb{background:#000;color:#fff}
+.fb .pad{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.fb .ey{font-size:12px;font-weight:700;color:#8E8E93;letter-spacing:.2px;text-transform:uppercase}
+.fb h3{margin:1px 0 2px;font-size:33px;font-weight:800;letter-spacing:-.8px;font-family:var(--round)}
+.fc{background:#1C1C1E;border-radius:22px;padding:14px 16px}
+.fch{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;margin-bottom:10px}
+.fch span{font-size:13px;color:#8E8E93;font-weight:500}
+.rg{display:flex;align-items:center;gap:18px}
+.rg svg{width:118px;height:118px;flex-shrink:0}
+.rg circle{fill:none;stroke-width:10.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px}
+.rg .pr{animation:ringin 1.4s cubic-bezier(.3,1,.4,1) both}
+@keyframes ringin{from{stroke-dashoffset:var(--c)}}
+.stt{display:flex;flex-direction:column;gap:7px}
+.stt small{display:block;font-size:12.5px;font-weight:600;color:#fff}
+.stt b{font-family:var(--round);font-size:25px;font-weight:700;letter-spacing:-.5px;line-height:1.05;font-variant-numeric:tabular-nums}
+.stt b i{font-style:normal;font-size:13px;font-weight:700;margin-left:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .fc{padding:13px 14px;display:flex;flex-direction:column;gap:5px;min-height:118px}
+.tl{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+.bigr{font-family:var(--round);font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.1}
+.gr{color:#8E8E93;font-size:12px;font-weight:500}
+.bibd{min-width:30px;height:28px;border-radius:8px;background:#fff;color:#000;font-family:var(--round);font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid #38383A;font-size:15px;font-weight:500}
+.frow:last-child{border:0;padding-bottom:0}.frow:first-of-type{padding-top:0}
+.frow .p{margin-left:auto;font-family:var(--round);font-weight:700;font-variant-numeric:tabular-nums}
+.fb .tab{background:rgba(44,44,46,.78);color:#8E8E93;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.fb .tab .on{color:#A6F03C;background:rgba(255,255,255,.1)}
+
+/* ===== C · Oggi ===== */
+.tc{background:#F2F2F7;color:#000}
+.tc .pad{padding:0 16px;display:flex;flex-direction:column;gap:11px}
+.tc .ey{font-size:12.5px;font-weight:700;color:#8A8A8E;text-transform:uppercase;letter-spacing:.1px}
+.tc h3{margin:0;font-size:33px;font-weight:800;letter-spacing:-.9px;line-height:1.05}
+.hero{position:relative;height:230px;border-radius:24px;overflow:hidden;box-shadow:0 12px 28px rgba(60,40,80,.22);color:#fff;background:linear-gradient(#2B2F77 0%,#8C4A9E 34%,#F0789A 62%,#FFC6A0 100%)}
+.hero svg.sc{position:absolute;inset:0;width:100%;height:100%}
+.hero .tx{position:absolute;left:16px;top:14px;right:16px}
+.hero .k{font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.85;display:flex;align-items:center;gap:6px}
+.hero .h{font-size:27px;font-weight:800;letter-spacing:-.6px;line-height:1.08;margin-top:3px;text-shadow:0 1px 10px rgba(0,0,0,.2)}
+.hero .m{font-size:13px;font-weight:600;opacity:.9;margin-top:4px}
+.strip{position:absolute;left:0;right:0;bottom:0;height:56px;background:rgba(40,24,56,.42);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);display:flex;align-items:center;gap:10px;padding:0 14px}
+.strip .a{font-size:14.5px;font-weight:700}.strip .s{font-size:11.5px;opacity:.85;font-weight:500}
+.pill{margin-left:auto;background:rgba(255,255,255,.26);border-radius:99px;padding:7px 16px;font-size:13.5px;font-weight:700}
+.wd{background:#fff;border-radius:22px;padding:12px 14px;min-height:108px;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.wd .tl{color:#8A8A8E;font-size:11.5px;text-transform:uppercase;letter-spacing:.2px}
+.wd .v{font-size:29px;font-weight:800;letter-spacing:-1px;line-height:1.1;font-family:var(--round);font-variant-numeric:tabular-nums}
+.wd .d{font-size:12.5px;color:#6C6C70;font-weight:500;margin-top:auto}
+.bars{display:flex;align-items:flex-end;gap:4px;height:18px;margin-top:2px}
+.bars i{flex:1;border-radius:3px;background:#DDE7DF}.bars i.on{background:#30B04A}
+.team{display:flex;justify-content:space-between}
+.team div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#3A3A3C;position:relative}
+.avc{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;box-shadow:0 0 0 2px #F2F2F7,0 0 0 4px var(--r,#D1D1D6)}
+.team .cc{position:absolute;top:-4px;right:-3px;box-shadow:0 0 0 2px #F2F2F7}
+.sech{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:-4px}
+.sech b{font-size:20px;font-weight:800;letter-spacing:-.4px}.sech span{color:#007AFF;font-size:14px;font-weight:500}
+.tc .tab{background:rgba(255,255,255,.78);color:#8A8A8E;box-shadow:0 6px 22px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.06)}
+.tc .tab .on{color:#E0457B;background:rgba(224,69,123,.12)}
+@media (prefers-reduced-motion: reduce){.wa .snow i,.dot,.rg .pr{animation:none}}
+
+/* bandiere SVG per tutte le nazioni del seed */
+.f-aut{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23C8102E'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%23FFFFFF'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23C8102E'/%3E%3C/svg%3E") center/cover no-repeat}.f-sui{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23DA291C'/%3E%3Crect x='13.1' y='4.2' width='3.8' height='11.6' fill='%23fff'/%3E%3Crect x='9.2' y='8.1' width='11.6' height='3.8' fill='%23fff'/%3E%3C/svg%3E") center/cover no-repeat}.f-ita{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0.000' width='10.020' height='20' fill='%23009246'/%3E%3Crect x='10.000' width='10.020' height='20' fill='%23FFFFFF'/%3E%3Crect x='20.000' width='10.020' height='20' fill='%23CE2B37'/%3E%3C/svg%3E") center/cover no-repeat}.f-fra{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0.000' width='10.020' height='20' fill='%23002654'/%3E%3Crect x='10.000' width='10.020' height='20' fill='%23FFFFFF'/%3E%3Crect x='20.000' width='10.020' height='20' fill='%23CE1126'/%3E%3C/svg%3E") center/cover no-repeat}.f-usa{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23fff'/%3E%3Crect y='0.000' width='30' height='1.548' fill='%23B22234'/%3E%3Crect y='3.077' width='30' height='1.548' fill='%23B22234'/%3E%3Crect y='6.154' width='30' height='1.548' fill='%23B22234'/%3E%3Crect y='9.231' width='30' height='1.548' fill='%23B22234'/%3E%3Crect y='12.308' width='30' height='1.548' fill='%23B22234'/%3E%3Crect y='15.385' width='30' height='1.548' fill='%23B22234'/%3E%3Crect y='18.462' width='30' height='1.548' fill='%23B22234'/%3E%3Crect width='12' height='10.769' fill='%233C3B6E'/%3E%3Ccircle cx='1.00' cy='0.75' r='.38' fill='%23fff'/%3E%3Ccircle cx='3.00' cy='0.75' r='.38' fill='%23fff'/%3E%3Ccircle cx='5.00' cy='0.75' r='.38' fill='%23fff'/%3E%3Ccircle cx='7.00' cy='0.75' r='.38' fill='%23fff'/%3E%3Ccircle cx='9.00' cy='0.75' r='.38' fill='%23fff'/%3E%3Ccircle cx='11.00' cy='0.75' r='.38' fill='%23fff'/%3E%3Ccircle cx='2.00' cy='1.93' r='.38' fill='%23fff'/%3E%3Ccircle cx='4.00' cy='1.93' r='.38' fill='%23fff'/%3E%3Ccircle cx='6.00' cy='1.93' r='.38' fill='%23fff'/%3E%3Ccircle cx='8.00' cy='1.93' r='.38' fill='%23fff'/%3E%3Ccircle cx='10.00' cy='1.93' r='.38' fill='%23fff'/%3E%3Ccircle cx='1.00' cy='3.11' r='.38' fill='%23fff'/%3E%3Ccircle cx='3.00' cy='3.11' r='.38' fill='%23fff'/%3E%3Ccircle cx='5.00' cy='3.11' r='.38' fill='%23fff'/%3E%3Ccircle cx='7.00' cy='3.11' r='.38' fill='%23fff'/%3E%3Ccircle cx='9.00' cy='3.11' r='.38' fill='%23fff'/%3E%3Ccircle cx='11.00' cy='3.11' r='.38' fill='%23fff'/%3E%3Ccircle cx='2.00' cy='4.29' r='.38' fill='%23fff'/%3E%3Ccircle cx='4.00' cy='4.29' r='.38' fill='%23fff'/%3E%3Ccircle cx='6.00' cy='4.29' r='.38' fill='%23fff'/%3E%3Ccircle cx='8.00' cy='4.29' r='.38' fill='%23fff'/%3E%3Ccircle cx='10.00' cy='4.29' r='.38' fill='%23fff'/%3E%3Ccircle cx='1.00' cy='5.47' r='.38' fill='%23fff'/%3E%3Ccircle cx='3.00' cy='5.47' r='.38' fill='%23fff'/%3E%3Ccircle cx='5.00' cy='5.47' r='.38' fill='%23fff'/%3E%3Ccircle cx='7.00' cy='5.47' r='.38' fill='%23fff'/%3E%3Ccircle cx='9.00' cy='5.47' r='.38' fill='%23fff'/%3E%3Ccircle cx='11.00' cy='5.47' r='.38' fill='%23fff'/%3E%3Ccircle cx='2.00' cy='6.65' r='.38' fill='%23fff'/%3E%3Ccircle cx='4.00' cy='6.65' r='.38' fill='%23fff'/%3E%3Ccircle cx='6.00' cy='6.65' r='.38' fill='%23fff'/%3E%3Ccircle cx='8.00' cy='6.65' r='.38' fill='%23fff'/%3E%3Ccircle cx='10.00' cy='6.65' r='.38' fill='%23fff'/%3E%3Ccircle cx='1.00' cy='7.83' r='.38' fill='%23fff'/%3E%3Ccircle cx='3.00' cy='7.83' r='.38' fill='%23fff'/%3E%3Ccircle cx='5.00' cy='7.83' r='.38' fill='%23fff'/%3E%3Ccircle cx='7.00' cy='7.83' r='.38' fill='%23fff'/%3E%3Ccircle cx='9.00' cy='7.83' r='.38' fill='%23fff'/%3E%3Ccircle cx='11.00' cy='7.83' r='.38' fill='%23fff'/%3E%3Ccircle cx='2.00' cy='9.01' r='.38' fill='%23fff'/%3E%3Ccircle cx='4.00' cy='9.01' r='.38' fill='%23fff'/%3E%3Ccircle cx='6.00' cy='9.01' r='.38' fill='%23fff'/%3E%3Ccircle cx='8.00' cy='9.01' r='.38' fill='%23fff'/%3E%3Ccircle cx='10.00' cy='9.01' r='.38' fill='%23fff'/%3E%3Ccircle cx='1.00' cy='10.19' r='.38' fill='%23fff'/%3E%3Ccircle cx='3.00' cy='10.19' r='.38' fill='%23fff'/%3E%3Ccircle cx='5.00' cy='10.19' r='.38' fill='%23fff'/%3E%3Ccircle cx='7.00' cy='10.19' r='.38' fill='%23fff'/%3E%3Ccircle cx='9.00' cy='10.19' r='.38' fill='%23fff'/%3E%3Ccircle cx='11.00' cy='10.19' r='.38' fill='%23fff'/%3E%3C/svg%3E") center/cover no-repeat}.f-nor{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23BA0C2F'/%3E%3Crect x='8.18' width='5.45' height='20' fill='%23FFFFFF'/%3E%3Crect y='7.50' width='30' height='5.00' fill='%23FFFFFF'/%3E%3Crect x='9.55' width='2.73' height='20' fill='%2300205B'/%3E%3Crect y='8.75' width='30' height='2.50' fill='%2300205B'/%3E%3C/svg%3E") center/cover no-repeat}.f-ger{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23000000'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%23DD0000'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23FFCE00'/%3E%3C/svg%3E") center/cover no-repeat}.f-can{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0.000' width='7.520' height='20' fill='%23D80621'/%3E%3Crect x='7.500' width='15.020' height='20' fill='%23FFFFFF'/%3E%3Crect x='22.500' width='7.520' height='20' fill='%23D80621'/%3E%3Cpolygon points='15.00,2.58 16.25,5.08 17.65,4.45 17.03,7.88 19.68,5.86 19.06,7.57 21.24,7.88 20.30,9.29 21.40,10.07 17.81,12.41 18.28,13.81 15.39,13.27 15.39,16.62 14.61,16.62 14.61,13.27 11.72,13.81 12.19,12.41 8.60,10.07 9.70,9.29 8.76,7.88 10.94,7.57 10.32,5.86 12.97,7.88 12.35,4.45 13.75,5.08' fill='%23D80621'/%3E%3C/svg%3E") center/cover no-repeat}.f-swe{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23006AA7'/%3E%3Crect x='9.4' width='3.75' height='20' fill='%23FECC00'/%3E%3Crect y='8' width='30' height='4' fill='%23FECC00'/%3E%3C/svg%3E") center/cover no-repeat}.f-slo{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23FFFFFF'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%230000FF'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23FF0000'/%3E%3Cpath d='M5.3 3.2h5.4v4.4c0 2.4-1.3 3.4-2.7 4-1.4-.6-2.7-1.6-2.7-4z' fill='%230000FF' stroke='%23FF0000' stroke-width='.45'/%3E%3Cpath d='M5.6 9l1.3-1.4.8.8 .3-.6 .3.6 .8-.8 1.3 1.4c-.5.9-1.4 1.5-2.4 1.9-1-.4-1.9-1-2.4-1.9z' fill='%23fff'/%3E%3Cpolygon points='6.90,3.85 7.04,4.16 7.38,4.12 7.18,4.40 7.38,4.68 7.04,4.64 6.90,4.95 6.76,4.64 6.42,4.68 6.62,4.40 6.42,4.12 6.76,4.16' fill='%23FFDD00'/%3E%3Cpolygon points='9.10,3.85 9.24,4.16 9.58,4.12 9.38,4.40 9.58,4.68 9.24,4.64 9.10,4.95 8.96,4.64 8.62,4.68 8.82,4.40 8.62,4.12 8.96,4.16' fill='%23FFDD00'/%3E%3Cpolygon points='8.00,5.15 8.14,5.46 8.48,5.42 8.28,5.70 8.48,5.98 8.14,5.94 8.00,6.25 7.86,5.94 7.52,5.98 7.72,5.70 7.52,5.42 7.86,5.46' fill='%23FFDD00'/%3E%3C/svg%3E") center/cover no-repeat}.f-fin{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23fff'/%3E%3Crect x='8.2' width='5.45' height='20' fill='%23002F6C'/%3E%3Crect y='7.27' width='30' height='5.45' fill='%23002F6C'/%3E%3C/svg%3E") center/cover no-repeat}.f-cro{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23FF0000'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%23FFFFFF'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23171796'/%3E%3Cpath d='M12.3 5.8h5.4v5c0 1.8-1.2 2.8-2.7 3.2-1.5-.4-2.7-1.4-2.7-3.2z' fill='%23fff' stroke='%23FF0000' stroke-width='.3'/%3E%3CclipPath id='crscro'%3E%3Cpath d='M12.5 6h5v4.8c0 1.6-1.1 2.5-2.5 2.9-1.4-.4-2.5-1.3-2.5-2.9z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23crscro)'%3E%3Crect x='12.50' y='6.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='13.50' y='6.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='14.50' y='6.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='15.50' y='6.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='16.50' y='6.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='12.50' y='7.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='13.50' y='7.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='14.50' y='7.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='15.50' y='7.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='16.50' y='7.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='12.50' y='8.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='13.50' y='8.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='14.50' y='8.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='15.50' y='8.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='16.50' y='8.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='12.50' y='9.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='13.50' y='9.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='14.50' y='9.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='15.50' y='9.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='16.50' y='9.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='12.50' y='10.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='13.50' y='10.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='14.50' y='10.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='15.50' y='10.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='16.50' y='10.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='12.50' y='11.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='13.50' y='11.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='14.50' y='11.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='15.50' y='11.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='16.50' y='11.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='12.50' y='12.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='13.50' y='12.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='14.50' y='12.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='15.50' y='12.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='16.50' y='12.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='12.50' y='13.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='13.50' y='13.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='14.50' y='13.00' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='15.50' y='13.00' width='1' height='1' fill='%23FF0000'/%3E%3Crect x='16.50' y='13.00' width='1' height='1' fill='%23FFFFFF'/%3E%3C/g%3E%3Cpath d='M12.1 5.8l.8-1.3h4.2l.8 1.3z' fill='%232F73C9'/%3E%3C/svg%3E") center/cover no-repeat}.f-esp{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='5.020' fill='%23AA151B'/%3E%3Crect y='5.000' width='30' height='10.020' fill='%23F1BF00'/%3E%3Crect y='15.000' width='30' height='5.020' fill='%23AA151B'/%3E%3Crect x='7' y='7.2' width='4.6' height='5.6' rx='1.6' fill='%23AA151B' stroke='%23C8B100' stroke-width='.5'/%3E%3Crect x='8.1' y='5.6' width='2.4' height='1.4' fill='%23C8B100'/%3E%3Crect x='5.6' y='7.2' width='.9' height='5.4' fill='%23C8B100'/%3E%3Crect x='12.1' y='7.2' width='.9' height='5.4' fill='%23C8B100'/%3E%3C/svg%3E") center/cover no-repeat}.f-jpn{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23fff'/%3E%3Ccircle cx='15' cy='10' r='6' fill='%23BC002D'/%3E%3C/svg%3E") center/cover no-repeat}.f-cze{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='10' fill='%23fff'/%3E%3Crect y='10' width='30' height='10' fill='%23D7141A'/%3E%3Cpath d='M0 0L15 10L0 20z' fill='%2311457E'/%3E%3C/svg%3E") center/cover no-repeat}.f-gbr{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Csvg x='0' y='0' width='30' height='20' viewBox='0 0 60 30' preserveAspectRatio='none'%3E%3CclipPath id='ujcgbr'%3E%3Cpath d='M0 0v30h60V0z'/%3E%3C/clipPath%3E%3CclipPath id='ujtgbr'%3E%3Cpath d='M30 15h30v15zv15H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23ujcgbr)'%3E%3Cpath d='M0 0v30h60V0z' fill='%23012169'/%3E%3Cpath d='M0 0l60 30m0-30L0 30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0 0l60 30m0-30L0 30' clip-path='url(%23ujtgbr)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E%3C/svg%3E") center/cover no-repeat}.f-and{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0.000' width='9.620' height='20' fill='%2310069F'/%3E%3Crect x='9.600' width='10.820' height='20' fill='%23FEDD00'/%3E%3Crect x='20.400' width='9.620' height='20' fill='%23D50032'/%3E%3Cpath d='M12.6 6.6h4.8v4.4c0 1.8-1.1 2.6-2.4 3.1-1.3-.5-2.4-1.3-2.4-3.1z' fill='%23C7B37F' stroke='%239C7A3C' stroke-width='.3'/%3E%3Crect x='12.9' y='6.9' width='2' height='3.3' fill='%23D50032'/%3E%3Crect x='15.1' y='6.9' width='2' height='3.3' fill='%23FEDD00'/%3E%3Crect x='12.9' y='10.4' width='2' height='2.6' fill='%23FEDD00'/%3E%3Crect x='15.1' y='10.4' width='2' height='2.6' fill='%23D50032'/%3E%3C/svg%3E") center/cover no-repeat}.f-bel{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect x='0.000' width='10.020' height='20' fill='%23000000'/%3E%3Crect x='10.000' width='10.020' height='20' fill='%23FDDA24'/%3E%3Crect x='20.000' width='10.020' height='20' fill='%23EF3340'/%3E%3C/svg%3E") center/cover no-repeat}.f-bra{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23009C3B'/%3E%3Cpath d='M15 2.2L27.6 10L15 17.8L2.4 10z' fill='%23FFDF00'/%3E%3Ccircle cx='15' cy='10' r='4.4' fill='%23002776'/%3E%3Cpath d='M10.8 9.2c2.8-.6 6-.2 8.3 1.2' stroke='%23fff' stroke-width='.7' fill='none'/%3E%3C/svg%3E") center/cover no-repeat}.f-bul{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23FFFFFF'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%2300966E'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23D62612'/%3E%3C/svg%3E") center/cover no-repeat}.f-chi{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='10' fill='%23fff'/%3E%3Crect y='10' width='30' height='10' fill='%23D52B1E'/%3E%3Crect width='10' height='10' fill='%230039A6'/%3E%3Cpolygon points='5.00,2.40 5.58,4.20 7.47,4.20 5.94,5.31 6.53,7.10 5.00,5.99 3.47,7.10 4.06,5.31 2.53,4.20 4.42,4.20' fill='%23fff'/%3E%3C/svg%3E") center/cover no-repeat}.f-est{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%230072CE'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%23000000'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23FFFFFF'/%3E%3C/svg%3E") center/cover no-repeat}.f-svk{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23FFFFFF'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%230B4EA2'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23EE1C25'/%3E%3Cpath d='M6.6 4.4h6.4v6.4c0 2.6-1.6 3.8-3.2 4.6-1.6-.8-3.2-2-3.2-4.6z' fill='%23EE1C25' stroke='%23fff' stroke-width='.55'/%3E%3Cpath d='M9.4 5.6h.8v8h-.8z M7.9 7.2h3.8v.7H7.9z M8.3 8.9h3v.7h-3z' fill='%23fff'/%3E%3Cpath d='M6.9 12.6c.6-.9 1.2-1.2 1.6-1.2.5 0 .8.4 1.3.4s.8-.4 1.3-.4c.4 0 1 .3 1.6 1.2-.6 1.2-1.7 2-3 2.6-1.1-.5-2.2-1.3-2.8-2.6z' fill='%230B4EA2'/%3E%3C/svg%3E") center/cover no-repeat}.f-nzl{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23012169'/%3E%3Csvg x='0' y='0' width='15' height='10' viewBox='0 0 60 30' preserveAspectRatio='none'%3E%3CclipPath id='ujcnzl'%3E%3Cpath d='M0 0v30h60V0z'/%3E%3C/clipPath%3E%3CclipPath id='ujtnzl'%3E%3Cpath d='M30 15h30v15zv15H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23ujcnzl)'%3E%3Cpath d='M0 0v30h60V0z' fill='%23012169'/%3E%3Cpath d='M0 0l60 30m0-30L0 30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0 0l60 30m0-30L0 30' clip-path='url(%23ujtnzl)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E%3Cpolygon points='22.50,2.60 22.81,3.57 23.83,3.57 23.01,4.17 23.32,5.13 22.50,4.53 21.68,5.13 21.99,4.17 21.17,3.57 22.19,3.57' fill='%23fff'/%3E%3Cpolygon points='22.50,3.05 22.71,3.71 23.40,3.71 22.85,4.11 23.06,4.77 22.50,4.36 21.94,4.77 22.15,4.11 21.60,3.71 22.29,3.71' fill='%23C8102E'/%3E%3Cpolygon points='20.00,7.20 20.31,8.17 21.33,8.17 20.51,8.77 20.82,9.73 20.00,9.13 19.18,9.73 19.49,8.77 18.67,8.17 19.69,8.17' fill='%23fff'/%3E%3Cpolygon points='20.00,7.65 20.21,8.31 20.90,8.31 20.35,8.71 20.56,9.37 20.00,8.96 19.44,9.37 19.65,8.71 19.10,8.31 19.79,8.31' fill='%23C8102E'/%3E%3Cpolygon points='25.20,6.70 25.49,7.60 26.44,7.60 25.67,8.15 25.96,9.05 25.20,8.50 24.44,9.05 24.73,8.15 23.96,7.60 24.91,7.60' fill='%23fff'/%3E%3Cpolygon points='25.20,7.15 25.39,7.74 26.01,7.74 25.51,8.10 25.70,8.69 25.20,8.32 24.70,8.69 24.89,8.10 24.39,7.74 25.01,7.74' fill='%23C8102E'/%3E%3Cpolygon points='22.50,14.00 22.84,15.04 23.93,15.04 23.04,15.68 23.38,16.71 22.50,16.07 21.62,16.71 21.96,15.68 21.07,15.04 22.16,15.04' fill='%23fff'/%3E%3Cpolygon points='22.50,14.45 22.74,15.18 23.50,15.18 22.88,15.62 23.12,16.35 22.50,15.90 21.88,16.35 22.12,15.62 21.50,15.18 22.26,15.18' fill='%23C8102E'/%3E%3C/svg%3E") center/cover no-repeat}.f-alb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23E41E20'/%3E%3Cpolygon points='15.00,5.40 15.50,4.60 16.10,3.50 16.90,3.10 17.80,3.40 17.10,3.80 16.80,4.60 16.60,5.70 17.40,6.10 19.20,5.20 21.40,4.30 23.20,4.00 22.40,5.00 23.60,5.30 22.30,6.10 23.30,6.70 21.90,7.20 22.70,7.90 21.20,8.20 21.80,9.00 20.10,9.20 20.50,10.10 18.60,10.10 17.30,11.00 18.20,12.40 16.90,12.10 16.90,13.40 16.10,13.00 16.20,14.60 15.50,14.00 15.00,15.20 14.50,14.00 13.80,14.60 13.90,13.00 13.10,13.40 13.10,12.10 11.80,12.40 12.70,11.00 11.40,10.10 9.50,10.10 9.90,9.20 8.20,9.00 8.80,8.20 7.30,7.90 8.10,7.20 6.70,6.70 7.70,6.10 6.40,5.30 7.60,5.00 6.80,4.00 8.60,4.30 10.80,5.20 12.60,6.10 13.40,5.70 13.20,4.60 12.90,3.80 12.20,3.40 13.10,3.10 13.90,3.50 14.50,4.60' fill='%23000'/%3E%3C/svg%3E") center/cover no-repeat}.f-pol{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='10' fill='%23fff'/%3E%3Crect y='10' width='30' height='10' fill='%23DC143C'/%3E%3C/svg%3E") center/cover no-repeat}.f-lat{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='8.020' fill='%239E3039'/%3E%3Crect y='8.000' width='30' height='4.020' fill='%23FFFFFF'/%3E%3Crect y='12.000' width='30' height='8.020' fill='%239E3039'/%3E%3C/svg%3E") center/cover no-repeat}.f-bih{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23002395'/%3E%3Cpath d='M8.2 0H24.2V16z' fill='%23FECB00'/%3E%3Cpolygon points='5.60,-2.35 5.81,-1.69 6.50,-1.69 5.95,-1.29 6.16,-0.63 5.60,-1.04 5.04,-0.63 5.25,-1.29 4.70,-1.69 5.39,-1.69' fill='%23fff'/%3E%3Cpolygon points='7.85,-0.10 8.06,0.56 8.75,0.56 8.20,0.96 8.41,1.62 7.85,1.21 7.29,1.62 7.50,0.96 6.95,0.56 7.64,0.56' fill='%23fff'/%3E%3Cpolygon points='10.10,2.15 10.31,2.81 11.00,2.81 10.45,3.21 10.66,3.87 10.10,3.46 9.54,3.87 9.75,3.21 9.20,2.81 9.89,2.81' fill='%23fff'/%3E%3Cpolygon points='12.35,4.40 12.56,5.06 13.25,5.06 12.70,5.46 12.91,6.12 12.35,5.71 11.79,6.12 12.00,5.46 11.45,5.06 12.14,5.06' fill='%23fff'/%3E%3Cpolygon points='14.60,6.65 14.81,7.31 15.50,7.31 14.95,7.71 15.16,8.37 14.60,7.96 14.04,8.37 14.25,7.71 13.70,7.31 14.39,7.31' fill='%23fff'/%3E%3Cpolygon points='16.85,8.90 17.06,9.56 17.75,9.56 17.20,9.96 17.41,10.62 16.85,10.21 16.29,10.62 16.50,9.96 15.95,9.56 16.64,9.56' fill='%23fff'/%3E%3Cpolygon points='19.10,11.15 19.31,11.81 20.00,11.81 19.45,12.21 19.66,12.87 19.10,12.46 18.54,12.87 18.75,12.21 18.20,11.81 18.89,11.81' fill='%23fff'/%3E%3Cpolygon points='21.35,13.40 21.56,14.06 22.25,14.06 21.70,14.46 21.91,15.12 21.35,14.71 20.79,15.12 21.00,14.46 20.45,14.06 21.14,14.06' fill='%23fff'/%3E%3Cpolygon points='23.60,15.65 23.81,16.31 24.50,16.31 23.95,16.71 24.16,17.37 23.60,16.96 23.04,17.37 23.25,16.71 22.70,16.31 23.39,16.31' fill='%23fff'/%3E%3C/svg%3E") center/cover no-repeat}.f-hun{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect y='0.000' width='30' height='6.687' fill='%23CE2939'/%3E%3Crect y='6.667' width='30' height='6.687' fill='%23FFFFFF'/%3E%3Crect y='13.333' width='30' height='6.687' fill='%23477050'/%3E%3C/svg%3E") center/cover no-repeat}.f-isr{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='30' height='20' fill='%23fff'/%3E%3Crect y='2.2' width='30' height='2.6' fill='%230038B8'/%3E%3Crect y='15.2' width='30' height='2.6' fill='%230038B8'/%3E%3Cpath d='M15 6.4l3.1 5.4h-6.2z M15 13.6l-3.1-5.4h6.2z' fill='none' stroke='%230038B8' stroke-width='.75'/%3E%3C/svg%3E") center/cover no-repeat}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>La schermata Squadra, tre strade</h1>
+    <p class="lead">È la prima cosa che si vede aprendo l'app, quindi ogni alternativa prende a modello un'app Apple che fa bene proprio questo: dirti tutto con un colpo d'occhio. I contenuti sono quelli del tuo screenshot (Valanga Rosa, slalom di Levi, Emma Aicher con il pettorale 1, giornata 3 bloccata). Niente icona in alto a destra.</p>
+  </header>
+
+  <section class="alt">
+    <div class="ph"><div class="scr wa" id="A"></div></div>
+    <div class="txt">
+      <span class="eyb">A · ispirata a Meteo</span>
+      <h2>Il numero gigante sopra la montagna</h2>
+      <p>Come Meteo ti dice subito "18°", qui apri e vedi i punti di oggi, enormi e sottili, sopra una montagna con la neve che cade. Sotto, pannelli di vetro che lasciano vedere il paesaggio.</p>
+      <ul>
+        <li>La striscia "Oggi si gara" è la previsione oraria: manche, pettorale della tua atleta, risultati.</li>
+        <li>La squadra è l'elenco dei "10 giorni": una riga per atleta, con la barretta dei punti.</li>
+        <li>Il cielo può cambiare da solo: alba il mattino di gara, notte la sera, rosa quando sei primo nella lega.</li>
+        <li class="dim">È la più scenografica. Chiede più cura per restare leggibile su ogni sfondo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="ph"><div class="scr fb" id="B"></div></div>
+    <div class="txt">
+      <span class="eyb">B · ispirata a Fitness</span>
+      <h2>Gli anelli della giornata</h2>
+      <p>Nera, con numeri grossi e arrotondati e tre anelli colorati che si chiudono durante la giornata, come gli anelli di Attività. È la più "da gioco": viene voglia di chiuderli.</p>
+      <ul>
+        <li>Rosso: i tuoi punti rispetto al primo della lega. Verde: quanti tuoi atleti sono già scesi. Azzurro: quante gare della giornata sono finite.</li>
+        <li>Due riquadri sotto: la gara di oggi con il pettorale, e la formazione bloccata con la data di riapertura.</li>
+        <li>Gli anelli si animano all'apertura e quando arrivano punti.</li>
+        <li class="dim">Funziona al meglio in scuro; in chiaro perde un po' di forza.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="ph"><div class="scr tc" id="C"></div></div>
+    <div class="txt">
+      <span class="eyb">C · ispirata ad App Store "Oggi"</span>
+      <h2>La copertina del giorno</h2>
+      <p>Chiara ed editoriale: la data in piccolo, il nome della squadra grande e una grande copertina illustrata per la gara di oggi, con i colori rosa dell'alba sulle Dolomiti. Sotto, due riquadri come i widget della Home.</p>
+      <ul>
+        <li>La copertina cambia ogni giorno: gara di oggi, "domani si chiude la squadra", "la tua giornata" a fine gara.</li>
+        <li>In basso sulla copertina, la tua atleta in gara e il pulsante "Segui".</li>
+        <li>La squadra è una fila di sei cerchi, con la C sul capitano: un tocco e si apre la scheda.</li>
+        <li class="dim">È la più elegante e la più facile da tenere viva: basta cambiare la copertina. Qui può entrare il pixel art, come illustrazione.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="foot">Sono disegni dimostrativi: su iPhone il carattere è San Francisco, qui vedi quello del tuo dispositivo. Punti, posizioni e gli altri atleti della squadra sono d'esempio. Si possono anche mescolare, per esempio la copertina della C con gli anelli della B al posto dei due riquadri.</p>
+</div>
+<script>
+const sig='<svg viewBox="0 0 66 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M24 4.2a8 8 0 0111 0l-1.3 1.4a6 6 0 00-8.4 0zm2.6 2.7a4.300 4.300 0 015.800 0L29.500 10z"/><rect x="42" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="43.500" y="2.500" width="15" height="7" rx="1.800"/><rect x="63" y="4" width="1.500" height="4" rx=".7" opacity=".5"/></svg>';
+const sb=`<div class="isl"></div><div class="sb"><span>9:41</span>${sig}</div>`;
+const I={
+ sq:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.400 9.400-8 11-4.600-1.600-8-6-8-11V5z"/></svg>',
+ le:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M15.500 14.200c3 0 5.500 2 5.500 5.300"/></svg>',
+ cl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"><rect x="3" y="10" width="5" height="10"/><rect x="9.500" y="4" width="5" height="16"/><rect x="16" y="13" width="5" height="7"/></svg>',
+ ga:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18c1.500-2 3.400-3 5.500-3s4 1 5.500 3"/></svg>'
+};
+const tab=(hb)=>`<div class="tab"><div class="on">${I.sq}Squadra</div><div>${I.le}Leghe</div><div>${I.cl}Classifiche</div><div>${I.ga}Gare</div><div>${I.pr}Profilo</div></div><div class="hb" style="background:${hb}"></div>`;
+const T=[['Emma Aicher','ger','In gara','45',45,0],['Federica Brignone','ita','Al traguardo','80',80,1],['Mikaela Shiffrin','usa','Pett. 7','–',0,0],['Marco Odermatt','sui','Domani','–',0,0],['Henrik Kristoffersen','nor','Domani','–',0,0],['Loïc Meillard','sui','Domani','–',0,0]];
+const gate='<svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 22V4M17 22V4"/><path d="M5 5h12v6H5z" fill="#FF453A" stroke="none"/></svg>';
+const flagc='<svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 22V3"/><path d="M5 4h4v4H5zM13 4h4v4h-4zM9 8h4v4H9z" fill="#fff" stroke="none"/><path d="M5 4h12v8H5z" stroke-width="1.200"/></svg>';
+
+// ---------- A ----------
+document.getElementById('A').innerHTML=`
+<svg class="mt" viewBox="0 0 330 330" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 150 L50 92 L84 128 L136 52 L182 118 L226 74 L282 132 L330 96 L330 330 L0 330Z" fill="#4B7DBB" opacity=".55"/>
+ <path d="M0 220 L64 162 L110 200 L170 140 L230 198 L286 160 L330 190 L330 330 L0 330Z" fill="#A9CBEA" opacity=".8"/>
+ <path d="M0 290 Q90 240 170 268 T330 250 L330 330 L0 330Z" fill="#E6F0FA"/>
+</svg>
+<div class="snow">${Array.from({length:16},(_,i)=>`<i style="left:${(i*47)%320}px;animation-duration:${7+(i%5)*1.6}s;animation-delay:-${(i*1.3)%9}s;opacity:${.45+(i%3)*.2};width:${3+(i%2)}px;height:${3+(i%2)}px"></i>`).join('')}</div>
+${sb}
+<div class="top"><div class="nm">Valanga Rosa</div><div class="num"><sup>+</sup>125</div><div class="s1">punti oggi</div><div class="s2">3° in Amici del Bar · Giornata 3</div></div>
+<div class="glass"><div class="glab"><span class="dot"></span>Oggi si gara · Slalom femminile, Levi</div>
+ <div class="hrs"><div>10:00<span class="ico">${gate}</span><small>1ª manche</small></div><div>Ora<span class="ico"><span class="bibw">1</span></span><small>Aicher</small></div><div>~10:07<span class="ico"><span class="bibw">7</span></span><small>Shiffrin</small></div><div>13:00<span class="ico">${gate}</span><small>2ª manche</small></div><div>~14:00<span class="ico">${flagc}</span><small>Risultati</small></div></div></div>
+<div class="glass"><div class="glab">La tua squadra</div>
+ ${T.map(a=>`<div class="sq"><span class="n"><span class="fl f-${a[1]}"></span>${a[0]}${a[5]?'<span class="cc">C</span>':''}</span><span class="b"><i style="width:${a[4]}%"></i></span><span class="p ${a[4]?'':'st'}">${a[4]?'+'+a[3]:a[2]}</span></div>`).join('')}</div>
+${tab('#fff')}`;
+
+// ---------- B ----------
+const ring=(r,col,frac)=>{const c=(2*Math.PI*r).toFixed(1);return `<circle cx="60" cy="60" r="${r}" stroke="${col}" opacity=".22"/><circle class="pr" cx="60" cy="60" r="${r}" stroke="${col}" stroke-dasharray="${c}" stroke-dashoffset="${(c*(1-frac)).toFixed(1)}" style="--c:${c}"/>`};
+document.getElementById('B').innerHTML=`${sb}<div class="pad">
+<div><div class="ey">Sabato 14 nov</div><h3>Valanga Rosa</h3></div>
+<div class="fc"><div class="fch">Giornata 3 <span>Levi</span></div><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true">${ring(52,'#FA114F',.78)}${ring(40,'#A6F03C',.5)}${ring(28,'#1EE6EF',.5)}</svg>
+ <div class="stt"><div><small>Punti</small><b style="color:#FA114F">125<i>/160</i></b></div><div><small>Al traguardo</small><b style="color:#A6F03C">1<i>/2 ATLETI</i></b></div><div><small>Gare finite</small><b style="color:#1EE6EF">1<i>/2</i></b></div></div></div></div>
+<div class="two">
+ <div class="fc"><div class="tl"><span class="dot"></span>Oggi si gara</div><div class="bigr">Slalom F</div><div class="gr">1ª 10:00 · 2ª 13:00</div><div style="display:flex;align-items:center;gap:8px;margin-top:auto"><span class="bibd">1</span><span style="font-weight:600;font-size:13.500px">Emma Aicher</span></div></div>
+ <div class="fc"><div class="tl" style="color:#FF6961"><svg width="12" height="14" viewBox="0 0 18 22" fill="currentColor"><path d="M4 9V6a5 5 0 0110 0v3h1a2 2 0 012 2v8a2 2 0 01-2 2H3a2 2 0 01-2-2v-8a2 2 0 012-2zm2.500 0h5V6a2.500 2.500 0 00-5 0z"/></svg>Formazione</div><div class="bigr" style="color:#FF6961">Bloccata</div><div class="gr">Riapre lun 16 nov, 00:00</div><div class="gr" style="margin-top:auto;color:#fff;font-weight:600">3° in Amici del Bar</div></div>
+</div>
+<div class="fc"><div class="fch" style="margin-bottom:8px">Squadra <span>Tutti ›</span></div>
+ ${T.slice(0,3).map(a=>`<div class="frow"><span class="fl f-${a[1]}"></span>${a[0]}${a[5]?'<span class="cc">C</span>':''}<span class="p" style="color:${a[4]?'#A6F03C':'#8E8E93'}">${a[4]?'+'+a[3]:a[2]}</span></div>`).join('')}</div>
+</div>${tab('#fff')}`;
+
+// ---------- C ----------
+const col={ger:'#3A3A3C',ita:'#1E8E4E',usa:'#1F3A93',sui:'#D52B1E',nor:'#BA0C2F'};
+document.getElementById('C').innerHTML=`${sb}<div class="pad">
+<div><div class="ey">Sabato 14 novembre</div><h3>Valanga Rosa</h3></div>
+<div class="hero">
+ <svg class="sc" viewBox="0 0 298 230" preserveAspectRatio="none" aria-hidden="true">
+  <circle cx="250" cy="134" r="18" fill="#FFE3C2" opacity=".9"/>
+  <path d="M0 150 L44 122 L70 138 L112 108 L150 138 L190 118 L236 144 L298 124 L298 230 L0 230Z" fill="#B65C9C" opacity=".75"/>
+  <path d="M0 172 L60 146 L104 164 L160 140 L214 164 L262 150 L298 160 L298 230 L0 230Z" fill="#F7B4C4" opacity=".9"/>
+  <path d="M0 186 Q80 160 160 174 T298 166 L298 230 L0 230Z" fill="#FFEDEA"/>
+  <g stroke-linecap="round" stroke-width="2.500"><path d="M70 172v-16" stroke="#2B2F77"/><path d="M71 157h10v6H71z" fill="#2B5FD9" stroke="none"/><path d="M128 167v-14" stroke="#2B2F77"/><path d="M129 154h9v5h-9z" fill="#E0312F" stroke="none"/><path d="M178 164v-12" stroke="#2B2F77"/><path d="M179 153h8v5h-8z" fill="#2B5FD9" stroke="none"/></g>
+ </svg>
+ <div class="tx"><div class="k"><span class="dot"></span>OGGI SI GARA</div><div class="h">Slalom femminile<br>a Levi</div><div class="m">1ª manche 10:00 · 2ª manche 13:00</div></div>
+ <div class="strip"><span class="bibw" style="color:#5A2A6E;min-width:32px;height:30px;font-size:16px;border-radius:8px">1</span><div><div class="a">Emma Aicher</div><div class="s">dovrebbe essere già al traguardo</div></div><span class="pill">Segui</span></div>
+</div>
+<div class="two">
+ <div class="wd"><div class="tl">Punti oggi</div><div class="v" style="color:#30B04A">+125</div><div class="bars"><i style="height:45%"></i><i style="height:70%"></i><i class="on" style="height:100%"></i><i style="height:12%"></i><i style="height:12%"></i></div><div class="d">3° in Amici del Bar</div></div>
+ <div class="wd"><div class="tl">Giornata 3</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#FDE3E6" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="#FF3B30" stroke-width="5" stroke-dasharray="100.500" stroke-dashoffset="30" stroke-linecap="round" transform="rotate(-90 20 20)"/><path d="M16 19v-2.500a4 4 0 018 0V19" fill="none" stroke="#FF3B30" stroke-width="2"/><rect x="14" y="19" width="12" height="8.500" rx="2" fill="#FF3B30"/></svg><div style="font-size:16px;font-weight:800;color:#D70015;letter-spacing:-.3px;line-height:1.1">Formazione<br>bloccata</div></div><div class="d">Riapre lun 16 nov, 00:00</div></div>
+</div>
+<div class="sech"><b>La tua squadra</b><span>Vedi tutti</span></div>
+<div class="team">${T.map(a=>{const p=a[0].split(' ');return `<div><span class="avc" style="background:${col[a[1]]};--r:${a[4]?'#30B04A':'#D1D1D6'}">${p[0][0]}${p[p.length-1][0]}</span>${a[5]?'<span class="cc">C</span>':''}${(p[p.length-1].length>9?p[p.length-1].slice(0,7)+'.':p[p.length-1])}</div>`}).join('')}</div>
+</div>${tab('#000')}`;
+</script>
+</body>
+</html>

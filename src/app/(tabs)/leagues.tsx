@@ -14,7 +14,7 @@ import { Spacing } from '@/constants/theme';
 import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
-import { ChairliftScene, EmptyState } from '@/features/pixel/empty-states';
+import { ChairliftScene, EmptyState } from '@/features/empty/empty-states';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';

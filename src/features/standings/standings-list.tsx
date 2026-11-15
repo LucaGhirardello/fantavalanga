@@ -7,6 +7,8 @@ import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
+import { TeamPhoto } from '@/features/team-photo/team-photo';
+import { useTeamPhotos } from '@/features/team-photo/use-team-photos';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { StandingRow } from './api';
@@ -26,6 +28,7 @@ interface StandingsListProps {
 export function StandingsList({ rows, myTeamId, king, changes, action }: StandingsListProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
+  const photos = useTeamPhotos(rows.map((r) => r.team_id));
   return (
     <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
       {rows.map((row, index) => (
@@ -38,6 +41,7 @@ export function StandingsList({ rows, myTeamId, king, changes, action }: Standin
               change={changes?.get(row.team_id) ?? 0}
               separator={index > 0}
               action={action?.(row)}
+              photo={photos.get(row.team_id) ?? null}
             />
           </Appear>
         </Animated.View>
@@ -46,7 +50,7 @@ export function StandingsList({ rows, myTeamId, king, changes, action }: Standin
   );
 }
 
-export function StandingRowView({ row, mine, king, change, separator, action }: { row: StandingRow; mine: boolean; king?: string; change: number; separator?: boolean; action?: ReactNode }) {
+export function StandingRowView({ row, mine, king, change, separator, action, photo }: { row: StandingRow; mine: boolean; king?: string; change: number; separator?: boolean; action?: ReactNode; photo?: string | null }) {
   const theme = useTheme();
   const t = strings.standings;
   return (
@@ -62,6 +66,7 @@ export function StandingRowView({ row, mine, king, change, separator, action }: 
         {row.rank}
       </ThemedText>
       <Change value={change} />
+      <TeamPhoto url={photo} name={row.team_name} size={32} />
       <View style={styles.flex}>
         <ThemedText type={mine ? 'smallBold' : 'small'} numberOfLines={1}>
           {king ? '👑 ' : ''}
@@ -100,19 +105,20 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 /** The first three on a podium that rises when the standings open (D1). */
 export function Podium({ rows, myTeamId }: { rows: StandingRow[]; myTeamId: number | null }) {
   const top = rows.slice(0, 3);
+  const photos = useTeamPhotos(top.map((r) => r.team_id));
   if (top.length === 0) return null;
   // Second, first, third, like a real podium.
   const order = [1, 0, 2].filter((i) => i < top.length);
   return (
     <View style={styles.podium} accessibilityRole="summary" accessibilityLabel={strings.standings.podiumLabel(top.map((r) => r.team_name))}>
       {order.map((i, pos) => (
-        <Step key={top[i].team_id} row={top[i]} place={i} delay={pos * 120} mine={top[i].team_id === myTeamId} />
+        <Step key={top[i].team_id} row={top[i]} place={i} delay={pos * 120} mine={top[i].team_id === myTeamId} photo={photos.get(top[i].team_id) ?? null} />
       ))}
     </View>
   );
 }
 
-function Step({ row, place, delay, mine }: { row: StandingRow; place: number; delay: number; mine: boolean }) {
+function Step({ row, place, delay, mine, photo }: { row: StandingRow; place: number; delay: number; mine: boolean; photo: string | null }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const h = useSharedValue(reduceMotion ? PODIUM_HEIGHTS[place] : 0);
@@ -122,7 +128,10 @@ function Step({ row, place, delay, mine }: { row: StandingRow; place: number; de
   const style = useAnimatedStyle(() => ({ height: h.value }));
   return (
     <View style={styles.step}>
-      <ThemedText style={styles.medal}>{MEDALS[place]}</ThemedText>
+      <View>
+        <TeamPhoto url={photo} name={row.team_name} size={place === 0 ? 52 : 44} />
+        <ThemedText style={styles.medal}>{MEDALS[place]}</ThemedText>
+      </View>
       <ThemedText type={mine ? 'smallBold' : 'footnote'} numberOfLines={2} style={styles.stepName}>
         {row.team_name}
       </ThemedText>
@@ -177,8 +186,11 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   medal: {
-    fontSize: 24,
-    lineHeight: 30,
+    position: 'absolute',
+    right: -8,
+    bottom: -6,
+    fontSize: 20,
+    lineHeight: 24,
   },
   stepName: {
     textAlign: 'center',

@@ -1,0 +1,521 @@
+{
+ "regole": {
+  "quando": "Dal giorno della prima gara della settimana fino alla sera dell'ultima; negli altri giorni sfondo normale.",
+  "due_posti": "Se nella stessa settimana si corre in due posti: lo sfondo della gara di oggi; nei giorni senza gara, quello della prossima gara degli atleti della squadra.",
+  "notturna": "altabadiaN, flachau, schladming sono le scene notturne: si usano la sera della gara in notturna.",
+  "vetro": "gl = colore dei pannelli di vetro (rgba), bar = colore della barra delle schede in quel weekend.",
+  "mondiali": "crans: scena speciale per tutte e due le settimane dei Mondiali."
+ },
+ "sfondi": {
+  "normale": {
+   "note": "Montagna d'inverno con il cielo blu, per i giorni senza gare.",
+   "gl": "rgba(75,85,101,.38)",
+   "bar": "rgb(53,119,201)"
+  },
+  "soelden": {
+   "note": "La pista del ghiacciaio Rettenbach con le reti rosse, sotto la cresta scura.",
+   "gl": "rgba(86,94,107,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "levi": {
+   "note": "Tramonto rosa sul mare di nebbia, cabine sui cavi e abeti brinati.",
+   "gl": "rgba(125,101,99,.38)",
+   "bar": "rgb(108,102,172)"
+  },
+  "gurgl": {
+   "note": "Il Top Mountain Star sulla cresta sopra Obergurgl.",
+   "gl": "rgba(78,88,105,.38)",
+   "bar": "rgb(51,118,201)"
+  },
+  "copper": {
+   "note": "Le piste a dita nel bosco del Colorado, col paese ai piedi.",
+   "gl": "rgba(71,87,98,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "killington": {
+   "note": "Il muro di Superstar con la seggiovia, nei boschi del Vermont.",
+   "gl": "rgba(66,83,95,.38)",
+   "bar": "rgb(45,108,193)"
+  },
+  "beaver": {
+   "note": "La Birds of Prey che curva nel bosco, con l'aquila testabianca.",
+   "gl": "rgba(64,81,94,.38)",
+   "bar": "rgb(45,108,193)"
+  },
+  "tremblant": {
+   "note": "Le cabine aperte della Cabriolet sopra il villaggio colorato del Québec.",
+   "gl": "rgba(62,81,93,.38)",
+   "bar": "rgb(49,111,194)"
+  },
+  "valdisere": {
+   "note": "La Face de Bellevarde con la pista, il paese e il campanile.",
+   "gl": "rgba(75,83,96,.38)",
+   "bar": "rgb(49,111,194)"
+  },
+  "gardena": {
+   "note": "Il Sassolungo a punta e il Sassopiatto, con la Saslong che curva nel bosco fino all'arrivo.",
+   "gl": "rgba(88,85,84,.38)",
+   "bar": "rgb(56,121,202)"
+  },
+  "stmoritz": {
+   "note": "Il sole sull'Engadina, il paese sul lago e il trenino rosso.",
+   "gl": "rgba(72,86,104,.38)",
+   "bar": "rgb(55,115,194)"
+  },
+  "altabadia": {
+   "note": "La parete del Sas dla Crusc con le cabinette gialle a uovo.",
+   "gl": "rgba(94,92,89,.38)",
+   "bar": "rgb(51,118,201)"
+  },
+  "altabadiaN": {
+   "note": "La stessa scena di notte, con i fari sulla Gran Risa.",
+   "gl": "rgba(48,51,71,.38)",
+   "bar": "rgb(14,20,55)"
+  },
+  "courchevel": {
+   "note": "Le grandi piste sopra Courchevel con la cabinovia.",
+   "gl": "rgba(94,105,120,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "campiglio": {
+   "note": "Le Dolomiti di Brenta nell'enrosadira, con i fari dello slalom in notturna.",
+   "gl": "rgba(90,64,71,.38)",
+   "bar": "rgb(57,58,126)"
+  },
+  "bormio": {
+   "note": "La Stelvio che scende nel bosco fino al paese.",
+   "gl": "rgba(72,86,101,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "gosau": {
+   "note": "Il Dachstein sopra il lago ghiacciato.",
+   "gl": "rgba(70,82,98,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "kranjska": {
+   "note": "I trampolini di Planica sotto le Ponce.",
+   "gl": "rgba(76,85,97,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "flachau": {
+   "note": "La pista illuminata sopra il paese, la sera della notturna.",
+   "gl": "rgba(36,42,63,.38)",
+   "bar": "rgb(14,20,55)"
+  },
+  "fassa": {
+   "note": "Le guglie sopra l'altopiano del San Pellegrino, con la seggiovia.",
+   "gl": "rgba(91,95,101,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "adelboden": {
+   "note": "Il Chuenisbärgli e il paese di chalet.",
+   "gl": "rgba(73,84,100,.38)",
+   "bar": "rgb(49,111,194)"
+  },
+  "cortina": {
+   "note": "Lo Schuss dell'Olympia delle Tofane che passa tra i due roccioni, con la Tofana a fasce innevate sopra.",
+   "gl": "rgba(106,75,66,.38)",
+   "bar": "rgb(89,78,143)"
+  },
+  "wengen": {
+   "note": "Eiger, Mönch e Jungfrau sopra il Lauberhorn, con il trenino giallo-verde.",
+   "gl": "rgba(80,87,100,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "kronplatz": {
+   "note": "La campana Concordia e il museo di Messner sulla cima.",
+   "gl": "rgba(74,97,121,.38)",
+   "bar": "rgb(51,119,203)"
+  },
+  "kitz": {
+   "note": "Il traguardo della Streif con le reti rosse e il pubblico.",
+   "gl": "rgba(60,77,89,.38)",
+   "bar": "rgb(49,111,194)"
+  },
+  "jasna": {
+   "note": "Il Chopok sopra il mare di nuvole, con il rifugio.",
+   "gl": "rgba(87,105,124,.38)",
+   "bar": "rgb(45,108,193)"
+  },
+  "schladming": {
+   "note": "La Planai illuminata e la folla della Nightrace.",
+   "gl": "rgba(42,47,64,.38)",
+   "bar": "rgb(12,19,54)"
+  },
+  "chamonix": {
+   "note": "L'Aiguille du Midi con la stazione, l'antenna e la funivia rossa.",
+   "gl": "rgba(60,78,106,.38)",
+   "bar": "rgb(22,59,138)"
+  },
+  "crans": {
+   "note": "Edizione dei Mondiali: luce dorata sulle Alpi del Vallese e larici.",
+   "gl": "rgba(95,76,75,.38)",
+   "bar": "rgb(64,72,117)"
+  },
+  "garmisch": {
+   "note": "Il Wetterstein con la Zugspitze e la Kandahar.",
+   "gl": "rgba(73,83,97,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "lenzerheide": {
+   "note": "L'Heidsee ghiacciato e le cabine rosse.",
+   "gl": "rgba(69,82,98,.38)",
+   "bar": "rgb(49,111,194)"
+  },
+  "saalbach": {
+   "note": "La piramide dello Zwölferkogel con le cabine rosse.",
+   "gl": "rgba(75,91,105,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "kvitfjell": {
+   "note": "La pista olimpica nel bosco norvegese.",
+   "gl": "rgba(72,85,96,.38)",
+   "bar": "rgb(74,121,192)"
+  },
+  "soldeu": {
+   "note": "La pista Àliga che scende nel bosco di Grandvalira.",
+   "gl": "rgba(77,86,96,.38)",
+   "bar": "rgb(46,109,193)"
+  },
+  "are": {
+   "note": "La cabina rossa sopra l'Åreskutan e il lago.",
+   "gl": "rgba(89,99,109,.38)",
+   "bar": "rgb(74,121,192)"
+  },
+  "sunvalley": {
+   "note": "Bald Mountain di notte, con le piste illuminate e le luci di Ketchum.",
+   "gl": "rgba(40,45,62,.38)",
+   "bar": "rgb(14,20,55)"
+  }
+ },
+ "settimane": [
+  {
+   "settimana": "Settimana 1",
+   "date": "24–25 ottobre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "soelden",
+     "luogo": "Sölden",
+     "gare": "Gigante uomini e donne"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 2",
+   "date": "14–15 novembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "levi",
+     "luogo": "Levi",
+     "gare": "Slalom uomini e donne"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 3",
+   "date": "21–22 novembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "gurgl",
+     "luogo": "Gurgl",
+     "gare": "Slalom uomini e donne"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 4",
+   "date": "28–29 novembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "copper",
+     "luogo": "Copper Mountain",
+     "gare": "Uomini: superG, gigante"
+    },
+    {
+     "sfondo": "killington",
+     "luogo": "Killington",
+     "gare": "Donne: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 5",
+   "date": "3–6 dicembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "beaver",
+     "luogo": "Beaver Creek",
+     "gare": "Uomini: 2 discese, superG, gigante"
+    },
+    {
+     "sfondo": "tremblant",
+     "luogo": "Tremblant",
+     "gare": "Donne: 2 giganti"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 6",
+   "date": "11–13 dicembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "beaver",
+     "luogo": "Beaver Creek",
+     "gare": "Donne: 2 discese, superG"
+    },
+    {
+     "sfondo": "valdisere",
+     "luogo": "Val d'Isère",
+     "gare": "Uomini: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 7",
+   "date": "18–20 dicembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "gardena",
+     "luogo": "Val Gardena",
+     "gare": "Uomini: superG, discesa"
+    },
+    {
+     "sfondo": "stmoritz",
+     "luogo": "St. Moritz",
+     "gare": "Donne: 2 superG, gigante"
+    },
+    {
+     "sfondo": "altabadia",
+     "luogo": "Alta Badia",
+     "gare": "Uomini: gigante (dom 20)"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 8",
+   "date": "21–23 dicembre",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "altabadiaN",
+     "luogo": "Alta Badia di notte",
+     "gare": "Uomini: slalom in notturna (lun 21)"
+    },
+    {
+     "sfondo": "courchevel",
+     "luogo": "Courchevel",
+     "gare": "Donne: slalom (mar 22)"
+    },
+    {
+     "sfondo": "campiglio",
+     "luogo": "Madonna di Campiglio",
+     "gare": "Uomini: slalom in notturna (mer 23)"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 9",
+   "date": "28 dicembre – 3 gennaio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "bormio",
+     "luogo": "Bormio",
+     "gare": "Uomini: discesa, superG"
+    },
+    {
+     "sfondo": "gosau",
+     "luogo": "Gosau",
+     "gare": "Donne: gigante, slalom"
+    },
+    {
+     "sfondo": "kranjska",
+     "luogo": "Kranjska Gora",
+     "gare": "Uomini: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 10",
+   "date": "4–10 gennaio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "flachau",
+     "luogo": "Flachau di notte",
+     "gare": "Donne: gigante e slalom in notturna"
+    },
+    {
+     "sfondo": "fassa",
+     "luogo": "Val di Fassa",
+     "gare": "Donne: discesa, superG"
+    },
+    {
+     "sfondo": "adelboden",
+     "luogo": "Adelboden",
+     "gare": "Uomini: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 11",
+   "date": "15–17 gennaio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "cortina",
+     "luogo": "Cortina d'Ampezzo",
+     "gare": "Donne: 2 discese, superG"
+    },
+    {
+     "sfondo": "wengen",
+     "luogo": "Wengen",
+     "gare": "Uomini: superG, discesa, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 12",
+   "date": "19–24 gennaio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "kronplatz",
+     "luogo": "Plan de Corones",
+     "gare": "Donne: gigante (mar 19)"
+    },
+    {
+     "sfondo": "kitz",
+     "luogo": "Kitzbühel",
+     "gare": "Uomini: superG, discesa, slalom"
+    },
+    {
+     "sfondo": "jasna",
+     "luogo": "Jasná",
+     "gare": "Donne: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 13",
+   "date": "26–30 gennaio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "schladming",
+     "luogo": "Schladming di notte",
+     "gare": "Uomini: gigante e slalom in notturna"
+    },
+    {
+     "sfondo": "kranjska",
+     "luogo": "Kranjska Gora",
+     "gare": "Donne: gigante, slalom"
+    },
+    {
+     "sfondo": "chamonix",
+     "luogo": "Chamonix",
+     "gare": "Uomini: slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Mondiali",
+   "date": "1–14 febbraio",
+   "mondiali": true,
+   "gare": [
+    {
+     "sfondo": "crans",
+     "luogo": "Crans-Montana",
+     "gare": "Campionati del Mondo, tutte le gare"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 14",
+   "date": "20–21 febbraio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "garmisch",
+     "luogo": "Garmisch-Partenkirchen",
+     "gare": "Uomini: discesa, superG"
+    },
+    {
+     "sfondo": "lenzerheide",
+     "luogo": "Lenzerheide",
+     "gare": "Donne: 2 superG"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 15",
+   "date": "27–28 febbraio",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "saalbach",
+     "luogo": "Saalbach",
+     "gare": "Uomini: discesa, superG"
+    },
+    {
+     "sfondo": "garmisch",
+     "luogo": "Garmisch-Partenkirchen",
+     "gare": "Donne: 2 discese"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 16",
+   "date": "6–7 marzo",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "kvitfjell",
+     "luogo": "Kvitfjell",
+     "gare": "Uomini: discesa, superG"
+    },
+    {
+     "sfondo": "soldeu",
+     "luogo": "Soldeu",
+     "gare": "Donne: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Settimana 17",
+   "date": "12–14 marzo",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "kvitfjell",
+     "luogo": "Kvitfjell",
+     "gare": "Donne: discesa, superG"
+    },
+    {
+     "sfondo": "are",
+     "luogo": "Åre",
+     "gare": "Uomini: gigante, slalom"
+    }
+   ]
+  },
+  {
+   "settimana": "Finali",
+   "date": "20–25 marzo",
+   "mondiali": false,
+   "gare": [
+    {
+     "sfondo": "sunvalley",
+     "luogo": "Sun Valley",
+     "gare": "Finali di Coppa del Mondo"
+    }
+   ]
+  }
+ ]
+}

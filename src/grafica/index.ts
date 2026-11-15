@@ -1,0 +1,45 @@
+// Typed entry points to the drawing engine (SPEC 5b, illustrated style of 16/11/2026).
+// Everything returns SVG markup; <Illustration> shows it on the web and on the phone.
+
+import { DEFS, POSE, SUIT, SUIT_X, sk } from './engine';
+
+export type Pose = 'stand' | 'ready' | 'tuck' | 'wobble' | 'flail' | 'sit';
+export type PoseObject = Record<string, [number, number] | number>;
+
+export interface SkierOptions {
+  gender: 'M' | 'F';
+  /** FIS nation code (e.g. "ITA"); none or unknown = the pastel blue (men) or pink (women). */
+  nation?: string | null;
+  captain?: boolean;
+  pose?: Pose;
+  /** A pose in between two (lerpPose), for smooth animations. */
+  poseObject?: PoseObject;
+  /** Ski tips crossing (0–1), for the fall of the welcome page. */
+  cross?: number;
+}
+
+/** Nations the engine has colours for (SUIT and SUIT_X), lower case. */
+const KNOWN = new Set([...Object.keys(SUIT), ...Object.keys(SUIT_X)]);
+
+export const hasSuit = (nation: string | null | undefined) => !!nation && KNOWN.has(nation.toLowerCase());
+
+/** The skier as an SVG group: feet at (0, 0), facing right, about 60 units tall. */
+export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject, cross }: SkierOptions): string {
+  const n = hasSuit(nation) ? nation!.toLowerCase() : undefined;
+  return sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross });
+}
+
+/** Shared definitions (gradients, fir tree symbol) every drawing may use. */
+export const defs = DEFS;
+
+/** A whole SVG document around some markup. */
+export function svgDoc(viewBox: string, inner: string, extra = ''): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" ${extra}>${DEFS}${inner}</svg>`;
+}
+
+/** The skier alone, standing in a box about 46 × 57 (the size of the reference files). */
+export function skierSvg(o: SkierOptions): string {
+  return svgDoc('-21 -54 47 57', skierGroup(o));
+}
+
+export { POSE };

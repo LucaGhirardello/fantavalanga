@@ -14,12 +14,8 @@ const OUT = 'public';
 mkdirSync(`${OUT}/pwa`, { recursive: true });
 
 for (const size of [192, 512]) await sharp(ICON).resize(size, size).png().toFile(`${OUT}/pwa/icon-${size}.png`);
-// Maskable icon: the logo in the safe middle area, the rest night blue.
-await sharp(ICON)
-  .resize(410, 410)
-  .extend({ top: 51, bottom: 51, left: 51, right: 51, background: NAVY })
-  .png()
-  .toFile(`${OUT}/pwa/icon-maskable-512.png`);
+// Maskable icon: the logo is a full scene (sky to the edges), so it can be cropped as it is.
+await sharp(ICON).resize(512, 512).png().toFile(`${OUT}/pwa/icon-maskable-512.png`);
 await sharp(ICON).resize(180, 180).flatten({ background: '#FFFFFF' }).png().toFile(`${OUT}/pwa/apple-touch-icon.png`);
 
 // Launch screens for common iPhones (portrait): the icon on night blue.
@@ -75,6 +71,8 @@ writeFileSync(
   `${OUT}/pwa/head.html`,
   [
     '<link rel="manifest" href="/manifest.json">',
+    // Search engines and browsers pick the biggest icon they find (the logo, not Expo's).
+    '<link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png">',
     `<meta name="theme-color" content="${NAVY}">`,
     '<meta name="apple-mobile-web-app-capable" content="yes">',
     '<meta name="mobile-web-app-capable" content="yes">',

@@ -78,8 +78,10 @@ const og = (title, description) =>
     `<meta property="og:title" content="${escape(title)}">`,
     `<meta property="og:description" content="${escape(description)}">`,
     '<meta property="og:type" content="website">',
-    '<meta property="og:image" content="https://fantavalanga.expo.app/pwa/icon-512.png">',
-    '<meta name="twitter:card" content="summary">',
+    '<meta property="og:image" content="https://fantavalanga.expo.app/pwa/og.png">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
   ].join('\n');
 for (const [file, title, description] of [
   ['index.html', strings.appName, strings.tagline],

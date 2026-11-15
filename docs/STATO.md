@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 14/11/2026, Ondata 2 completata (B7, C1, C2 attivo, F5, B4, F6, F1); F1 da provare da Luca sul telefono.
+Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della versione del 16/11 fatta e online; restano D4 (anteprima per lega) ed E2 (Google da attivare).
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).
@@ -88,43 +88,49 @@ Aggiornato: 14/11/2026, Ondata 2 completata (B7, C1, C2 attivo, F5, B4, F6, F1);
 
 - **Levi 14/11, controlli dopo le domande di Luca:** (1) Aicher ha vinto davvero (FIS ufficiale: 1:52.62, Colturi +0.43, Truppe +0.50); l'equivoco: prima dei risultati app e pannello gara mostravano la lista di partenza in ordine di pettorale e Aicher, pettorale 1, era in cima con un "1" che sembrava una posizione. Ora il pettorale è un'etichetta "PETT. 1", il titolo dice "in ordine di pettorale" e durante la gara c'è "Gara in corso: la classifica arriva a fine gara". (2) Tra le manche la FIS mostra solo le 30 della 2ª manche: l'import non toglie più atlete dalla lista una volta partita la gara. (3) O'Brien: DNF in FIS, −10 applicato (l'inforcata è un "non arriva", SPEC 2.4). (4) Vlhová è nel listino dal 26/10 (aggiunta dalla lista di partenza di Sölden), attiva, 5 crediti: da capire con Luca cosa non funzionava stamattina (domanda aperta).
 
+- **Stile illustrato (file di Luca del 16/11), fatto e online il 16/11:**
+  - Logo proposta 1 "Classica rifatta" (`scripts/logo/logo.mjs`, immagini con `node scripts/build-logo.mjs && node scripts/build-pwa.mjs`): icona dell'app, icona Android (tolte quelle di Expo), favicon (`favicon.ico` e icona 192 per i motori di ricerca), icone e schermata d'avvio del web, anteprima dei link 1200×630 (`public/pwa/og.png`), logo accanto alla scritta FantaValanga e nell'animazione d'avvio.
+  - Generatore dei disegni in `src/grafica/`: `engine.ts` è copiato dalla pagina dei prototipi con `node scripts/build-grafica.mjs` (identico all'originale: i 128 SVG di controllo di `assets/grafica/sciatore/` coincidono), `scenes.ts` le scene delle schermate, `<Illustration>` li mostra (sul web l'SVG del browser, sul telefono react-native-svg). Pixel art, Press Start 2P e stemmi tolti.
+  - Database (migrazioni applicate il 16/11, test passati): `teams.foto_url` e spazio `foto-squadre` (caricamento e cancellazione solo del proprietario, nella cartella della sua squadra); `races.sfondo` compilato dalla località (Alta Badia slalom: `altabadiaN`).
+  - Provato nel browser con dati simulati: caselle e budget, benvenuto (caduta che diventa palla di neve), seggiovia, gatto delle nevi, presentazione al tramonto e immagini da condividere (verticale e quadrata), foto della squadra nelle classifiche, schermata Squadra con lo sfondo di Levi e col normale, carte delle Gare con le miniature. Non provato: il caricamento vero di una foto (da fare dal telefono di Luca) e le app native.
+
 ## Ondate (SPEC 5b, file di Luca del 16/11: stile illustrato al posto del pixel art)
 Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel art (sprite, Press Start 2P, `assets/pixel/`) e gli stemmi sono annullati.
 
 ### Fase 1 – Ondata 1, prima della lega di prova (online entro metà gennaio)
-- [ ] Logo: proposta 1 "Classica rifatta" per icone dell'app, favicon, icone del manifest, schermata d'avvio e anteprima dei link
-- [ ] Grafica: `assets/grafica/` nel progetto, pixel art tolto, generatore dei disegni in `src/grafica/` (sciatore Bicolore, gatto delle nevi, scene)
-- [ ] S1–S6, S8 base iOS (fatte l'11/11; nei weekend di gara la barra delle schede prende la tinta `bar`)
-- [ ] S7 caricamento con la palla di neve che rotola e cresce lungo il pendio (definitiva)
-- [ ] H1 schermata Squadra "Il numero gigante sopra la montagna"
-- [ ] H2 sfondi dei weekend di gara (campo `sfondo` sulle gare, da `sfondi.json`)
-- [ ] H3 bandiere nuove (30 nazioni) in tutta l'app
-- [ ] A1 scelta squadra con sciatori illustrati (saltello e colori della nazione, iniziali, niente bandiere)
+- [x] Logo: proposta 1 "Classica rifatta" per icone dell'app, favicon, icone del manifest, schermata d'avvio e anteprima dei link
+- [x] Grafica: `assets/grafica/` nel progetto, pixel art tolto, generatore dei disegni in `src/grafica/` (sciatore Bicolore, gatto delle nevi, scene)
+- [x] S1–S6, S8 base iOS (fatte l'11/11; nei weekend di gara la barra delle schede prende la tinta `bar`)
+- [x] S7 caricamento con la palla di neve che rotola e cresce lungo il pendio (definitiva)
+- [x] H1 schermata Squadra "Il numero gigante sopra la montagna"
+- [x] H2 sfondi dei weekend di gara (campo `sfondo` sulle gare, da `sfondi.json`)
+- [x] H3 bandiere nuove (30 nazioni) in tutta l'app
+- [x] A1 scelta squadra con sciatori illustrati (saltello e colori della nazione, iniziali, niente bandiere)
 - [x] A2 scheda atleta (12/11)
 - [x] A3 listino (11/11)
-- [ ] A4 budget col gatto delle nevi, senza numeri
+- [x] A4 budget col gatto delle nevi, senza numeri
 - [x] A5 "Fammi una squadra" (11/11; le caselle girano)
 - [x] A6 confronto tra due atleti (11/11)
-- [ ] A7 + D6 presentazione al tramonto rosa e immagine da condividere con la foto della squadra
-- [ ] A8 foto della squadra al posto degli stemmi (campo `foto_url`, spazio `foto-squadre`)
+- [x] A7 + D6 presentazione al tramonto rosa e immagine da condividere con la foto della squadra
+- [x] A8 foto della squadra al posto degli stemmi (campo `foto_url`, spazio `foto-squadre`)
 - [x] B2 anello del blocco (11/11)
 - [x] B5 punti spiegati (11/11)
-- [ ] D1 classifiche con la foto della squadra in ogni riga
+- [x] D1 classifiche con la foto della squadra in ogni riga
 - [~] D4 inviti: QR e ingresso automatico fatti; anteprima con nome della lega e numero di squadre da decidere (domande aperte)
-- [ ] E1 benvenuto nelle 4 nuove schermate (con la caduta che diventa palla di neve)
+- [x] E1 benvenuto nelle 4 nuove schermate (con la caduta che diventa palla di neve)
 - [~] E2 accesso con Google: pronto nell'app, va attivato da Luca (`docs/ACCESSO-GOOGLE-APPLE.md`)
 - [x] E3 regolamento interattivo (11/11)
-- [ ] E4 schermate vuote illustrate (seggiovia con lo sciatore da solo, gatto delle nevi)
+- [x] E4 schermate vuote illustrate (seggiovia con lo sciatore da solo, gatto delle nevi)
 - [x] E5 "Aggiungi alla schermata Home" (11/11)
 
 ### Fase 2 – Ondata 2, prima dei Mondiali se c'è tempo
 - [x] B4 "La tua giornata" a storie (13/11)
-- [~] B7 scheda Gare (13/11): manca la miniatura della scena del weekend sulle carte
+- [x] B7 scheda Gare (13/11; miniatura della scena del weekend sulle carte dal 16/11)
 - [x] C1 modalità "Oggi" (13/11)
 - [x] C2 punti quasi in diretta (attivo dal 14/11)
 - [x] F1 notifiche push (14/11; da provare da Luca sul telefono)
 - [x] F5 calendario .ics (13/11)
-- [ ] F6 animazione d'avvio con il logo scelto
+- [x] F6 animazione d'avvio con il logo scelto
 
 ### Con l'app iPhone nativa (non ora)
 F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il Re del mese, accesso con Apple.
@@ -160,6 +166,6 @@ F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il 
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-1. Fatto il 14/11: token GitHub `GH_DISPATCH_TOKEN` salvato da Luca e copiato in Supabase Vault ("Live setup"). Scade tra un anno: va rinnovato e rimesso con lo stesso nome, poi rilanciare "Live setup".
+1. **Luca:** provare l'app online, in particolare: foto della squadra (Profilo › Foto della squadra, o tocca il cerchio in alto nella Squadra), la presentazione dopo un salvataggio e "Condividi", il benvenuto (Profilo › Rivedi il benvenuto), la scheda Squadra nel weekend di Gurgl (21–22/11: sfondo di Gurgl). Scegliere il titolo della seggiovia (domande aperte).
 2. Minuti GitHub (repository privato, 2000 gratis al mese): ogni tanto controllare Settings › Billing › Usage. Se finiscono, gli import si fermano fino al mese dopo (nessun costo, salvo che Luca abbia impostato un budget di spesa). Alternativa: rendere pubblico il repository (minuti illimitati): decide Luca.
 3. **Luca: provare gli avvisi sul telefono.** Android (Chrome): apri l'app › Profilo › Avvisi › "Attiva gli avvisi". iPhone: prima aggiungi l'app alla schermata Home e aprila da lì. Poi GitHub › Actions › "Push test" › Run workflow: deve arrivare "⛷️ Avviso di prova". Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5, titolare ed email nell'informativa privacy.

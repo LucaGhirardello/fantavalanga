@@ -510,6 +510,7 @@ export type Database = {
           results_official: boolean
           round_id: number
           run2_time: string | null
+          sfondo: string
           start_time: string | null
           status: string
           synced_at: string | null
@@ -530,6 +531,7 @@ export type Database = {
           results_official?: boolean
           round_id: number
           run2_time?: string | null
+          sfondo?: string
           start_time?: string | null
           status?: string
           synced_at?: string | null
@@ -550,6 +552,7 @@ export type Database = {
           results_official?: boolean
           round_id?: number
           run2_time?: string | null
+          sfondo?: string
           start_time?: string | null
           status?: string
           synced_at?: string | null
@@ -743,6 +746,7 @@ export type Database = {
           created_at: string
           crest: string
           first_round_id: number | null
+          foto_url: string | null
           free_transfers: number
           id: number
           joker_used: boolean
@@ -754,6 +758,7 @@ export type Database = {
           created_at?: string
           crest?: string
           first_round_id?: number | null
+          foto_url?: string | null
           free_transfers?: number
           id?: never
           joker_used?: boolean
@@ -765,6 +770,7 @@ export type Database = {
           created_at?: string
           crest?: string
           first_round_id?: number | null
+          foto_url?: string | null
           free_transfers?: number
           id?: never
           joker_used?: boolean

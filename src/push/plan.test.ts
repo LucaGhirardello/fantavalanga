@@ -47,7 +47,7 @@ describe('day before the lock: you still have your change', () => {
   it('in the first import less than a day before the lock, if the change is still unused', () => {
     expect(eve('2026-11-20T07:00:00Z')).toEqual([]);
     const [m] = eve('2026-11-20T08:40:00Z');
-    expect(m).toMatchObject({ kind: 'lock', ref: 'eve:3' });
+    expect(m).toMatchObject({ kind: 'lock', ref: 'eve:3', url: '/?cambia=1' });
     expect(m.title).toContain('Giornata 3');
     expect(m.body).toContain('sab alle 09:30');
   });

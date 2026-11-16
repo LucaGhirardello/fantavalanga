@@ -20,6 +20,8 @@ export const LOCK_WINDOW_MIN = 90;
 export const EVE_WINDOW_MIN = 24 * 60;
 
 export type PushKind = 'lock' | 'results' | 'start';
+/** Opens the Team tab directly in the editor (src/app/(tabs)/index.tsx reads "cambia"). */
+export const EDIT_URL = '/?cambia=1';
 
 export interface PushPrefs {
   lock: boolean;
@@ -146,8 +148,9 @@ export function planPushes(data: PushData): PushMessage[] {
       const when = t.eveWhen(romeWeekday(lockAt), romeClock(lockAt));
       // Before the team's first round (or before its first save): unlimited changes.
       const unlimited = user.firstRound === null || eve.number <= user.firstRound;
-      if (unlimited) push('lock', `eve:${eve.id}`, t.eveFreeTitle(eve.number), t.eveFreeBody(when));
-      else if ((user.changes[eve.number] ?? 0) === 0) push('lock', `eve:${eve.id}`, t.eveTitle(eve.number), t.eveBody(when));
+      // A tap opens the team editor straight away (the round is still open).
+      if (unlimited) push('lock', `eve:${eve.id}`, t.eveFreeTitle(eve.number), t.eveFreeBody(when), EDIT_URL);
+      else if ((user.changes[eve.number] ?? 0) === 0) push('lock', `eve:${eve.id}`, t.eveTitle(eve.number), t.eveBody(when), EDIT_URL);
     }
 
     const playing = (round: number) => user.firstRound !== null && round >= user.firstRound && user.lineup.length > 0;

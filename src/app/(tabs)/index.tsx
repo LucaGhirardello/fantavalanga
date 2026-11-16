@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -158,6 +158,17 @@ function TeamEditor() {
   // Step 1 athletes, 2 captain, 3 summary. A complete saved team opens on the summary.
   const [step, setStep] = useState<number | null>(null);
   const current = step ?? (complete && captainsOk && !team.dirty ? 2 : 0);
+
+  // Opened from the "you still have your change" notification (/?cambia=1): straight
+  // into the editor while the round is open, then the address is cleaned up.
+  const { cambia } = useLocalSearchParams<{ cambia?: string }>();
+  const editableNow = state?.editable === true;
+  useEffect(() => {
+    if (!cambia || state === null || state === undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off jump requested by the link
+    if (editableNow) setStep(0);
+    router.setParams({ cambia: undefined });
+  }, [cambia, editableNow, state]);
 
   // "Fammi una squadra" (A5): the slots spin like reels and stop one after the other.
   const [spinning, setSpinning] = useState<boolean[] | undefined>(undefined);

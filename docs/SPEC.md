@@ -50,9 +50,9 @@ Listino automatico (deciso da Luca il 24/10/2026):
 - Gare individuali dei Mondiali: valgono con la stessa scala.
 
 ### 3.4 Capitano
-- Ogni settimana di gara: capitano (tutti i suoi punti ×2, compresi bonus e malus). Se il capitano non parte in nessuna gara della settimana, quella settimana nessun ×2.
+- A ogni giornata: capitano (tutti i suoi punti ×2, compresi bonus e malus). Se il capitano non parte in nessuna gara della giornata, quella giornata nessun ×2.
 - Niente vicecapitano (deciso da Luca il 06/11/2026; prima il vice prendeva il ×2 se il capitano non partiva).
-- Il capitano si cambia gratis ogni settimana; se non scelto resta quello della settimana precedente.
+- Il capitano si cambia gratis a ogni giornata; se non scelto resta quello della giornata precedente (uno per giornata: deciso da Luca il 16/11/2026).
 
 ### 3.5 Bonus e malus
 Automatici (dai risultati ufficiali):
@@ -60,7 +60,7 @@ Automatici (dai risultati ufficiali):
 |---|---|---|
 | SURPRISE_WIN | Vince con pettorale ≥ 31 | +30 |
 | SURPRISE_PODIUM | 2° o 3° con pettorale ≥ 31 | +15 |
-| DOUBLE | Vince due gare nella stessa settimana | +15 |
+| DOUBLE | Vince due gare nella stessa giornata | +15 |
 | DOMINATOR | Vince con più di 1,00 s sul secondo | +10 |
 | BEST_RUN2 | Miglior tempo di seconda manche (SL, GS) | +10 |
 | COMEBACK | Guadagna almeno 10 posizioni nella seconda manche | +10 |
@@ -93,22 +93,22 @@ Regole:
 - Punti provvisori la sera della gara, definitivi dopo 48 ore.
 
 Chiarimenti confermati da Luca (24/10/2026):
-- DOUBLE: +15 una sola volta a settimana, anche con 3 o più vittorie.
+- DOUBLE: +15 una sola volta a giornata, anche con 3 o più vittorie (dal 16/11/2026 la giornata è un blocco di gare in giorni di fila, non più la settimana).
 - COMEBACK: si confronta la posizione dopo la 1ª manche con la posizione finale.
 - Chi non si qualifica per la 2ª manche (DNQ_RUN2) non è "arrivato al traguardo": niente bonus giuria.
 - Finali: oltre il 15° posto 0 punti base, ma i bonus automatici valgono; FIRST_POINTS solo se l'atleta prende punti base.
 - Tetto giuria di 15 punti: i bonus si contano nell'ordine di assegnazione fino a 15 (es. SAMBA 10 + SKIS_UP 5 + FAN_GIFT 5 = 15).
 
 ### 3.6 Mercato e scadenze
-- Settimana di gara: lunedì–domenica; tutte le gare della settimana formano una "giornata".
-- Formazione e capitano si bloccano 1 ora prima della prima gara della settimana e si sbloccano dopo l'ultima (deciso da Luca il 06/11/2026; prima 30 minuti).
-- 1 cambio gratuito a settimana, che non si accumula: se non si usa, si perde. Niente cambi extra a pagamento e niente jolly (deciso da Luca il 06/11/2026; prima: accumulabile fino a 2, jolly una volta a stagione). Quindi, dalla seconda giornata della propria squadra, al massimo 1 cambio a settimana.
+- Giornata (deciso da Luca il 16/11/2026; prima era la settimana lunedì–domenica): un blocco di gare in giorni di fila; basta un giorno senza gare e comincia un'altra giornata. Esempi 2026/27: sabato–domenica = una giornata; Kronplatz martedì 19/1 da sola = una giornata; 18–23 dicembre (6 giorni di fila) = una sola giornata. Stagione 2026/27: 23 giornate (Sölden, Levi e Gurgl uguali a prima).
+- Formazione e capitano si bloccano 1 ora prima della prima gara della giornata e si sbloccano dopo l'ultima (deciso da Luca il 06/11/2026; prima 30 minuti).
+- 1 cambio gratuito a giornata, che non si accumula: se non si usa, si perde. Niente cambi extra a pagamento e niente jolly (deciso da Luca il 06/11/2026; prima: accumulabile fino a 2, jolly una volta a stagione). Quindi, dalla seconda giornata della propria squadra, al massimo 1 cambio a giornata.
 - Prima della propria prima giornata (anche per chi entra a stagione iniziata): cambi illimitati.
 - Un cambio è valido solo se la squadra resta entro 100 crediti e con 3 uomini + 3 donne.
 
 Dettagli confermati da Luca (25/10/2026):
-- Orario di blocco: 1 ora prima della prima gara della settimana; se l'orario di partenza non è ancora noto si stima una partenza alle 10:00 italiane (blocco alle 9:00), poi sostituita dall'orario FIS.
-- Sblocco: a mezzanotte (ora italiana) dopo il giorno dell'ultima gara della settimana.
+- Orario di blocco: 1 ora prima della prima gara della giornata; se l'orario di partenza non è ancora noto si stima una partenza alle 10:00 italiane (blocco alle 9:00), poi sostituita dall'orario FIS.
+- Sblocco: a mezzanotte (ora italiana) dopo il giorno dell'ultima gara della giornata.
 - Cambi: si contano gli atleti presenti nella nuova formazione che non c'erano nella giornata precedente; se uno torna indietro sulle proprie scelte prima del blocco, il cambio non conta.
 - La prima giornata di una squadra è quella del suo primo salvataggio; una squadra che non ha ancora giocato può modificare la formazione anche mentre è in corso una giornata.
 - Se il capitano non viene cambiato, vale quello della giornata precedente.
@@ -117,22 +117,22 @@ Dettagli confermati da Luca (25/10/2026):
 Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza penalità.
 - La squadra parte dalla prima giornata non ancora bloccata.
 - Listino, prezzi e budget uguali per tutti, fissati a inizio stagione.
-- Fino al blocco della sua prima giornata la squadra ha cambi illimitati; poi regole normali (1 cambio a settimana).
+- Fino al blocco della sua prima giornata la squadra ha cambi illimitati; poi regole normali (1 cambio a giornata).
 - Classifica generale: contano i punti fatti (chi entra tardi parte indietro).
 - Classifica di giornata e classifica del mese: tutti alla pari.
 - Leghe private: chi crea la lega sceglie la giornata di partenza (default: la giornata corrente); la classifica della lega somma solo i punti da quella giornata. Si può entrare in una lega in qualsiasi momento.
 
 ### 3.8 Leghe e classifiche
-- Classifica generale (tutte le squadre), classifica di giornata (badge "Re della giornata"), classifica del mese (badge "Re del mese"), speciale Mondiali (solo gare dei Mondiali).
+- Classifica generale (tutte le squadre), classifica di ogni singola gara (dal 16/11/2026, al posto di quella di giornata: «Gara 1, Gara 2…» come la FIS, con dietro lo sfondo della località della gara scelta; niente «Re della giornata»; il bonus DOUBLE resta nel totale della giornata e non nella singola gara), classifica del mese (badge "Re del mese"), speciale Mondiali (solo gare dei Mondiali).
 - Leghe private con codice invito, fino a 10 leghe per squadra. Chi crea la lega ne è l'admin (rinomina, rimuove squadre, chiude, sceglie la giornata di partenza).
 - Spareggi: più giornate vinte → più punti nell'ultima giornata disputata → squadra creata prima.
 - Super Lega (deciso da Luca il 05/11/2026): classifica delle leghe con almeno 3 squadre; ogni lega vale la media dei punti delle sue squadre dalla giornata di partenza della lega (gli stessi punti della sua classifica). A pari media: più squadre, poi la lega creata prima. Sono pubblici solo nome della lega, numero di squadre e media.
 - Classifica atleti: punti FantaValanga di ogni atleta (piazzamento, bonus e malus, senza il ×2 del capitano), in stagione o per giornata.
-- Decisi da Luca (04/11/2026): nella classifica del mese una giornata conta nel mese della sua domenica (es. 30/11–6/12 → dicembre); nelle classifiche si vede solo il nome della squadra. Giornate vinte: quelle in cui la squadra ha fatto più punti tra le squadre di quella classifica (a pari merito, contano per tutte). Speciale Mondiali: le giornate fatte solo di gare dei Mondiali.
+- Decisi da Luca (04/11/2026): nella classifica del mese una giornata conta nel mese del suo ultimo giorno di gara (es. 30/11–6/12 → dicembre); nelle classifiche si vede solo il nome della squadra. Giornate vinte: quelle in cui la squadra ha fatto più punti tra le squadre di quella classifica (a pari merito, contano per tutte). Speciale Mondiali: le giornate fatte solo di gare dei Mondiali.
 
 ### 3.9 Gare valide e casi particolari
 - Valgono le gare individuali di Coppa del Mondo (SL, GS, SG, DH) maschili e femminili e le gare individuali dei Mondiali. Escluse: gare a squadre, combinate a squadre, paralleli.
-- Gara annullata: nessun punto. Gara recuperata: conta nella settimana in cui si disputa. Gara interrotta: vale se la FIS pubblica una classifica ufficiale.
+- Gara annullata: nessun punto. Gara recuperata: conta nella giornata in cui si disputa (quella che contiene il suo nuovo giorno o lo tocca; altrimenti la prossima non ancora bloccata). Gara interrotta: vale se la FIS pubblica una classifica ufficiale.
 - Atleta infortunato per la stagione: resta in squadra finché non viene cambiato, senza malus.
 
 ### 3.10 Caso di test obbligatorio (dalla SPEC del regolamento)
@@ -179,7 +179,7 @@ Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del Fanta
 3. Crea squadra: listino con filtri (uomini/donne, disciplina, prezzo, nazione), barra del budget, controllo 3+3.
 4. La mia squadra: atleti, capitano, cambi disponibili (niente riquadro con giornata, orario di blocco e conto alla rovescia: deciso da Luca il 06/11/2026, sono nel regolamento e nella scheda Gare).
 5. Calendario e risultati: gare della settimana, dettaglio gara con punti per atleta e bonus.
-6. Classifiche: generale, di giornata e del mese.
+6. Classifiche: generale, di ogni gara e del mese.
 7. Leghe: crea (con giornata di partenza), entra con codice in qualsiasi momento, classifica della lega, condivisione del codice (WhatsApp).
 8. Admin: tutto deve funzionare senza interventi manuali. Risultati e nuovi atleti arrivano in automatico dai dati ufficiali FIS (liste di partenza e classifiche), con il caricamento da tabella/CSV come riserva. L'admin può comunque: segnare DNF per infortunio, aggiungere/togliere bonus giuria, modificare il catalogo dei bonus giuria, correggere atleti/prezzi/calendario, ricalcolare i punti.
 

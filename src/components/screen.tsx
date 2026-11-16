@@ -34,10 +34,12 @@ interface ScreenProps extends ScrollViewProps {
   footer?: React.ReactNode;
   /** No page colour and no scene: the screen draws its own background (the Team screen, H1). */
   transparent?: boolean;
+  /** In the tabs: show this scene instead of this week's (the venue of the race chosen in the standings). */
+  scene?: string | null;
 }
 
 /** Scrollable page with the content centered and limited in width. */
-export function Screen({ children, contentContainerStyle, title, headerRight, footer, transparent, ...rest }: ScreenProps) {
+export function Screen({ children, contentContainerStyle, title, headerRight, footer, transparent, scene, ...rest }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const chrome = useChrome();
@@ -75,7 +77,7 @@ export function Screen({ children, contentContainerStyle, title, headerRight, fo
   return (
     <ThemedView style={[styles.container, transparent && styles.transparent]}>
       {/* In the tabs: this week's scene behind the page (H2, all tabs since 16/11). */}
-      {chrome && !transparent && <SceneBackdrop shade={0.3} />}
+      {chrome && !transparent && <SceneBackdrop shade={0.3} sceneKey={scene} />}
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}

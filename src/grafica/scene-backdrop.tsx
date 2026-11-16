@@ -5,6 +5,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { useScene } from './scene-context';
+import { SCENES } from './sfondi.generated';
 
 /** Light over the scene: pink when first in a league, dawn on race mornings, darker at night (H1). */
 export function skyTint(hour: number, raceDay: boolean, leader: boolean, shade = 0.12): string {
@@ -20,14 +21,17 @@ interface Props {
   /** Darker shade for pages with more text (all tabs but the Team screen). */
   shade?: number;
   snow?: boolean;
+  /** Another scene than this week's (e.g. the venue of the race chosen in the standings). */
+  sceneKey?: string | null;
 }
 
 /**
  * The scene of this week (SPEC 5b, H2), covering the screen, with falling snow and a
  * light shade so the white text stays readable. Behind every tab since 16/11 (Luca).
  */
-export function SceneBackdrop({ raceDay = false, leader = false, shade = 0.12, snow = true }: Props) {
-  const scene = useScene();
+export function SceneBackdrop({ raceDay = false, leader = false, shade = 0.12, snow = true, sceneKey }: Props) {
+  const week = useScene();
+  const scene = sceneKey && SCENES[sceneKey] ? { info: SCENES[sceneKey] } : week;
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   // Snow falls only on the tab being looked at.

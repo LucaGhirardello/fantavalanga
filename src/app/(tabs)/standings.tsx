@@ -22,15 +22,16 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 
 const t = strings.standings;
+// "Gara" instead of "Giornata" (Luca, 16/11): one standing per race, as FIS counts them.
 const KINDS: { kind: StandingKind; label: string }[] = [
   { kind: 'general', label: t.general },
-  { kind: 'round', label: t.round },
+  { kind: 'race', label: t.race },
   { kind: 'month', label: t.month },
   { kind: 'worlds', label: t.worlds },
 ];
 
 /**
- * General, round, month and World Championship standings (D1), readable without
+ * General, race, month and World Championship standings (D1), readable without
  * signing in: podium, arrows with the change, your row pinned at the bottom.
  */
 export default function StandingsScreen() {
@@ -39,21 +40,23 @@ export default function StandingsScreen() {
   const myTeamId = state?.team?.id ?? null;
   const periods = useAsync(loadPeriods, { refreshOnFocus: true });
   const [kind, setKind] = useState<StandingKind>('general');
-  const [round, setRound] = useState<number | null>(null);
+  const [raceId, setRaceId] = useState<number | null>(null);
   const [month, setMonth] = useState<string | null>(null);
 
-  const rounds = periods.data?.rounds ?? [];
+  const races = periods.data?.races ?? [];
   const months = periods.data?.months ?? [];
-  const roundNumber = round ?? rounds.at(-1)?.number ?? null;
+  const raceRef = raceId ?? races.at(-1)?.id ?? null;
+  const race = races.find((r) => r.id === raceRef) ?? null;
   const monthValue = month ?? months.at(-1) ?? null;
-  const ref = kind === 'round' ? roundNumber : kind === 'month' ? monthValue : null;
+  const ref = kind === 'race' ? raceRef : kind === 'month' ? monthValue : null;
 
   const load = useCallback(() => loadStandings(kind, ref), [kind, ref]);
   const standings = useAsync(load, { refreshOnFocus: true });
   const rows = standings.data;
   const changes = useMemo(() => (kind === 'general' && rows ? rankChanges(rows) : undefined), [kind, rows]);
   const mine = rows?.find((r) => r.team_id === myTeamId);
-  const king = kind === 'round' ? t.kingRound : kind === 'month' ? t.kingMonth : undefined;
+  // No "Re della giornata" any more (Luca, 16/11); the king of the month stays.
+  const king = kind === 'month' ? t.kingMonth : undefined;
 
   if (periods.error) {
     return (
@@ -66,6 +69,8 @@ export default function StandingsScreen() {
   return (
     <Screen
       title={strings.tabs.standings}
+      // A race chosen: its venue's scene behind the page.
+      scene={kind === 'race' ? (race?.sfondo ?? null) : null}
       footer={
         mine ? (
           <View style={[styles.pinned, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
@@ -92,12 +97,24 @@ export default function StandingsScreen() {
           );
         })}
       </View>
-      {kind === 'round' && rounds.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wrap}>
-          {rounds.map((r) => (
-            <Chip key={r.id} label={t.roundLabel(r.number)} selected={roundNumber === r.number} onPress={() => setRound(r.number)} />
-          ))}
-        </ScrollView>
+      {kind === 'race' && races.length > 0 && (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wrap}>
+            {races.map((r) => (
+              <Chip key={r.id} label={t.raceLabel(r.number, r.location, r.discipline, r.gender)} selected={race?.id === r.id} onPress={() => setRaceId(r.id)} />
+            ))}
+          </ScrollView>
+          {race && (
+            <ThemedText type="small" themeColor="textSecondary">
+              {t.raceTitle(
+                strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline,
+                race.gender,
+                race.location,
+                race.race_date,
+              )}
+            </ThemedText>
+          )}
+        </>
       )}
       {kind === 'month' && months.length > 0 && (
         <View style={styles.wrap}>

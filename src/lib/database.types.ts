@@ -846,6 +846,17 @@ export type Database = {
       }
       my_leagues: { Args: never; Returns: Json }
       remove_league_member: { Args: { p_league_id: number; p_team_id: number }; Returns: undefined }
+      race_standings: {
+        Args: { p_race_id: number }
+        Returns: {
+          last_round_points: number
+          points: number
+          rank: number
+          rounds_won: number
+          team_id: number
+          team_name: string
+        }[]
+      }
       round_standings: {
         Args: { p_round_number?: number }
         Returns: {

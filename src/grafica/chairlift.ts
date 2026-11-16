@@ -228,51 +228,78 @@ function hull(P: V2[]): V2[] {
 }
 const path2 = (P: V2[], col: string, extra = '') => `<path d="M${P.map((q) => `${f1(q[0])} ${f1(q[1])}`).join(' L')}Z" fill="${col}"${extra}/>`;
 
+/** A round blob: the silhouette of an ellipsoid with semi-axes ax, ay, az, plus a soft highlight. */
+function blob(c: V3, ax: V3, ay: V3, az: V3, col: string) {
+  const pts = (k: number, o: V3): V2[] => {
+    const P: V2[] = [];
+    for (let i = 1; i < 8; i++)
+      for (let j = 0; j < 16; j++) {
+        const th = (i / 8) * Math.PI;
+        const ph = (j / 16) * Math.PI * 2;
+        const v = add(add(mul(ax, Math.sin(th) * Math.cos(ph) * k), mul(ay, Math.cos(th) * k)), mul(az, Math.sin(th) * Math.sin(ph) * k));
+        P.push(proj(add(add(c, o), v)));
+      }
+    P.push(proj(add(add(c, o), mul(ay, k))), proj(add(add(c, o), mul(ay, -k))));
+    return hull(P);
+  };
+  const lit: V3 = add(mul(BENCH, -Math.hypot(...ax) * 0.18), mul(ay, 0.18));
+  return path2(pts(1, [0, 0, 0]), shadeC(col, -0.12)) + path2(pts(0.72, lit), col) + path2(pts(0.32, mul(lit, 2.2)), shadeC(col, 0.22), ' opacity=".8"');
+}
+
 function riderSvg(at: At, U: V3, F: V3, c: number, { kick, look }: Rider) {
   const B = BENCH;
   const parts: { z: number; svg: string }[] = [];
   const push = (p: V3, svg: string) => parts.push({ z: depth(p), svg });
-  /** A limb as a box from a to b, `w` wide along the bench and `h` thick. */
-  const limb = (a: V3, b: V3, w: number, h: number, col: string) => {
-    const ax = sub(b, a);
-    const side = mul(B, w);
-    const thick = mul(norm(cross(ax, B)), h);
-    const o = sub(sub(a, mul(side, 0.5)), mul(thick, 0.5));
-    return box(o, ax, side, thick, col, 0.45);
+  /** A rounded limb from a to b, `r` thick: a tube with round ends and a highlight. */
+  const limb = (a: V3, b: V3, r: number, col: string) => tube([a, b], r, shadeC(col, -0.06), shadeC(col, 0.12));
+  const ball = (p: V3, r: number, col: string) => {
+    const q = proj(p);
+    return `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(px(p, r))}" fill="${col}"/>`;
   };
   let under = '';
 
   for (const sd of [-1, 1]) {
-    const b = c + sd * 0.12;
+    const b = c + sd * 0.11;
     const swingLeg = kick * sd * 0.28; // the legs swing in turn
     const hip = at(b, -3.56, -0.12);
     const knee = at(b, -3.58, 0.38);
-    const ankle = add(knee, add(mul(U, -0.46 * Math.cos(swingLeg)), mul(F, 0.46 * Math.sin(swingLeg) + 0.06)));
-    push(add(hip, mul(F, 0.25)), limb(hip, knee, 0.17, 0.17, PANTS));
-    push(add(knee, mul(U, -0.2)), limb(knee, ankle, 0.15, 0.15, PANTS));
+    const ankle = add(knee, add(mul(U, -0.44 * Math.cos(swingLeg)), mul(F, 0.44 * Math.sin(swingLeg) + 0.06)));
+    push(add(hip, mul(F, 0.25)), limb(hip, knee, 0.11, PANTS));
+    push(add(knee, mul(U, -0.2)), limb(knee, ankle, 0.095, PANTS));
     // Boot and ski: the ski runs straight ahead under the boot, tips slightly down.
-    const toe = add(ankle, add(mul(F, 0.16), mul(U, -0.08)));
-    push(add(ankle, mul(F, 0.05)), limb(add(ankle, mul(F, -0.08)), toe, 0.13, 0.2, DARK));
     const fwd = norm(add(F, mul(U, -0.18 - swingLeg * 0.3)));
-    const sole = add(ankle, mul(U, -0.19));
+    const sole = add(ankle, mul(U, -0.17));
+    const toe = add(sole, add(mul(fwd, 0.14), mul(U, 0.07)));
+    push(add(ankle, mul(F, 0.05)), tube([add(ankle, mul(U, -0.04)), toe], 0.1, DARK, '#444B5C'));
     const tail = add(sole, mul(fwd, -0.7));
     const mid_ = add(sole, mul(fwd, 0.15));
     const tip = add(sole, mul(fwd, 1.0));
-    under += limb(tail, mid_, 0.09, 0.03, SKI);
-    push(add(sole, mul(fwd, 0.55)), limb(mid_, tip, 0.09, 0.03, SKI));
+    const flat = (p: V3, q: V3) => {
+      const side = mul(B, 0.045);
+      return poly([sub(p, side), add(p, side), add(q, side), sub(q, side)], SKI) + tube([q, add(q, add(mul(fwd, 0.08), mul(U, 0.05)))], 0.04, SKI, SKI);
+    };
+    under += flat(tail, mid_);
+    push(add(sole, mul(fwd, 0.55)), flat(mid_, tip));
   }
-  // Torso leaning on the back rest, with the stripe across the chest.
-  const pelvis = at(c, -3.58, -0.2);
-  const neck = at(c, -2.98, -0.36);
-  push(at(c, -3.3, -0.3), limb(pelvis, neck, 0.36, 0.24, SUIT));
-  const chest = (t: number, sdw: number) => add(add(pelvis, mul(sub(neck, pelvis), t)), add(mul(B, sdw), mul(F, 0.125)));
-  push(at(c, -3.3, -0.1), face([chest(0.55, -0.18), chest(0.55, 0.18), chest(0.66, 0.18), chest(0.66, -0.18)], STRIPE, 0.3));
+  // Torso leaning on the back rest: a rounded body with the stripe across the chest.
+  const pelvis = at(c, -3.56, -0.2);
+  const neck = at(c, -2.95, -0.36);
+  const spine = sub(neck, pelvis);
+  const tc = add(pelvis, mul(spine, 0.5));
+  const front = norm(cross(B, spine)); // out of the chest
+  const fr = dot(front, F) < 0 ? mul(front, -1) : front;
+  push(at(c, -3.3, -0.3), blob(tc, mul(B, 0.25), mul(spine, 0.6), mul(fr, 0.18), SUIT));
+  const band = [...Array(9).keys()].map((i) => {
+    const t = -1.1 + (i / 8) * 2.2;
+    return add(add(tc, mul(spine, 0.12)), add(mul(B, Math.sin(t) * 0.24), mul(fr, Math.cos(t) * 0.175)));
+  });
+  push(at(c, -3.3, -0.1), tube(band, 0.035, STRIPE, STRIPE));
   // Arms: from the shoulders down to the hands resting on the thighs.
   for (const sd of [-1, 1]) {
-    const sh = add(at(c + sd * 0.22, -3.05, -0.33), mul(F, 0.02));
-    const el = at(c + sd * 0.26, -3.38, -0.12);
-    const hand = at(c + sd * 0.2, -3.47, 0.2);
-    push(add(el, mul(F, 0.12)), limb(sh, el, 0.12, 0.13, SUIT) + limb(el, hand, 0.11, 0.12, SUIT) + limb(hand, add(hand, mul(F, 0.1)), 0.1, 0.1, DARK));
+    const sh = add(at(c + sd * 0.22, -3.08, -0.3), mul(F, 0.02));
+    const el = at(c + sd * 0.28, -3.38, -0.1);
+    const hand = at(c + sd * 0.19, -3.46, 0.18);
+    push(add(el, mul(F, 0.12)), tube([sh, el, hand], 0.09, shadeC(SUIT, -0.06), shadeC(SUIT, 0.12)) + ball(add(hand, mul(F, 0.05)), 0.08, DARK));
   }
   parts.sort((a, b) => b.z - a.z);
 

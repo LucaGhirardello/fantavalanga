@@ -72,9 +72,11 @@ export async function regroup(apply: boolean) {
   }
   if (!apply) return console.log('dry run: nothing written');
 
-  // Rounds: update the changed ones, add the new ones (numbers stay 1..N).
+  // Rounds not locked yet: dates from the first to the last race day and the lock time;
+  // the missing ones are added (numbers stay 1..N).
   const idOf = new Map(rounds.map((r) => [r.number, r.id]));
-  for (let i = firstChanged - 1; i < blocks.length; i++) {
+  const firstOpen = Math.max(0, ...frozen.map((r) => r.number)) + 1;
+  for (let i = firstOpen - 1; i < blocks.length; i++) {
     const n = i + 1;
     const lock = roundLockAt(races.filter((x) => target.get(x.id) === n));
     const row = { start_date: blocks[i].start, end_date: blocks[i].end, lock_at: lock };

@@ -25,7 +25,8 @@ export function liveSummary(results: LiveResult[], mine: number[], captainId: nu
   const factor = (id: number) => (id === captainId ? CAPTAIN_MULTIPLIER : 1);
   const points = own.reduce((sum, r) => sum + (r.total ?? 0) * factor(r.athlete_id), 0);
   const winners = own
-    .filter((r) => r.status === 'OK' && r.rank === 1)
+    // Only once the points are computed (no "vince! +0" in the minute in between).
+    .filter((r) => r.status === 'OK' && r.rank === 1 && r.total !== null)
     .map((r) => ({ raceId: r.race_id, athleteId: r.athlete_id, points: r.total ?? 0, captain: r.athlete_id === captainId }));
   const celebrate = [...new Set(own.filter((r) => r.status === 'OK' && r.rank !== null && r.rank <= 3).map((r) => r.race_id))];
   return { points, winners, celebrate };

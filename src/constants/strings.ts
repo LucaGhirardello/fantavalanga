@@ -407,7 +407,7 @@ export const strings = {
     live: 'Si aggiorna da solo durante la gara',
   },
   empty: {
-    // Provisional title (16/11): Luca chooses among this, «Ci sono ancora 5 posti liberi» and «In quota si sale in compagnia».
+    // Title chosen by Luca on 16/11.
     noLeaguesTitle: 'Da solo in seggiovia?',
     noLeaguesText: 'Crea la tua lega e porta in quota anche i tuoi amici.',
     noLeaguesButton: 'Crea una lega',
@@ -836,6 +836,12 @@ export const strings = {
     notAdmin: 'Questa sezione è riservata agli admin.',
     races: 'Gare, risultati e bonus giuria',
     presetsLink: 'Squadre pronte (Fammi una squadra)',
+    photosLink: 'Foto delle squadre',
+    photos: {
+      intro: 'Le foto che le squadre hanno caricato, dalle più recenti. Se una non va bene, toglila: la squadra torna al cerchio con le iniziali.',
+      none: 'Nessuna squadra ha ancora una foto.',
+      remove: 'Togli la foto',
+    },
     presets: {
       intro: 'Le squadre pronte compaiono sotto "Fammi una squadra": chiunque può copiarle. Si creano dalla tua squadra attuale (anche non salvata): componila nella scheda Squadra, poi torna qui.',
       fromMine: 'Dalla mia squadra attuale',

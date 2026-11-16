@@ -147,7 +147,6 @@ F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il 
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Per ora li assegna Luca a mano (guardando la TV o Instagram), link o nota facoltativi (04/11). La proposta automatica dalle foto Instagram FIS è rimandata (04/11).
 
 ## Domande aperte
-- **Titolo della schermata "Nessuna lega" (E4):** provvisorio «Da solo in seggiovia?»; in alternativa «Ci sono ancora 5 posti liberi» o «In quota si sale in compagnia». Sceglie Luca.
 - **Foto della squadra (A8):** serve un controllo dei contenuti? Per ora nessun filtro automatico: l'admin può togliere una foto dal pannello. Da decidere con Luca.
 - **Vlhová e i campioni che rientrano da un infortunio:** il prezzo è la media delle ultime due stagioni (0 e 0), quindi costano il minimo (5). Lasciare così o prezzo a mano?
 - **G5 "Mondiali gara per gara"** (ogni gara dei Mondiali una mini-giornata, blocco 30 minuti prima, cambi illimitati tra una gara e l'altra): Luca decide entro dicembre. Non implementato.
@@ -166,6 +165,6 @@ F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il 
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
 ## Prossimo passo
-1. **Luca:** provare l'app online, in particolare: foto della squadra (Profilo › Foto della squadra, o tocca il cerchio in alto nella Squadra), la presentazione dopo un salvataggio e "Condividi", il benvenuto (Profilo › Rivedi il benvenuto), la scheda Squadra nel weekend di Gurgl (21–22/11: sfondo di Gurgl). Scegliere il titolo della seggiovia (domande aperte).
+1. **Luca:** provare l'app online, in particolare: foto della squadra (Profilo › Foto della squadra, o tocca il cerchio in alto nella Squadra), la presentazione dopo un salvataggio e "Condividi", il benvenuto (Profilo › Rivedi il benvenuto), la scheda Squadra nel weekend di Gurgl (21–22/11: sfondo di Gurgl). 
 2. Minuti GitHub (repository privato, 2000 gratis al mese): ogni tanto controllare Settings › Billing › Usage. Se finiscono, gli import si fermano fino al mese dopo (nessun costo, salvo che Luca abbia impostato un budget di spesa). Alternativa: rendere pubblico il repository (minuti illimitati): decide Luca.
 3. **Luca: provare gli avvisi sul telefono.** Android (Chrome): apri l'app › Profilo › Avvisi › "Attiva gli avvisi". iPhone: prima aggiungi l'app alla schermata Home e aprila da lì. Poi GitHub › Actions › "Push test" › Run workflow: deve arrivare "⛷️ Avviso di prova". Restano da Luca: attivare Google su Supabase, servizio email, nome dei crediti, logo, decisione su G5, titolare ed email nell'informativa privacy.

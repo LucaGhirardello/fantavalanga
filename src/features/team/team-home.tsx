@@ -81,7 +81,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
 
   return (
     <View style={styles.fill}>
-      <SceneBackground image={scene.info.image} />
+      <SceneBackground image={scene.info.image} raceDay={raceDay} leader={data?.best?.my_rank === 1} />
       <Screen transparent>
         <View style={styles.top}>
           <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
@@ -127,17 +127,24 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
   );
 }
 
+/** Light over the scene: pink when first in a league, dawn on race mornings, darker at night (H1). */
+export function skyTint(hour: number, raceDay: boolean, leader: boolean): string {
+  if (hour >= 18 || hour < 6) return 'rgba(8, 16, 40, 0.38)';
+  if (leader) return 'rgba(214, 96, 150, 0.22)';
+  if (raceDay && hour < 9) return 'rgba(255, 160, 90, 0.2)';
+  return 'rgba(8, 20, 48, 0.12)';
+}
+
 /** The scene of the weekend, covering the screen, with snow falling and a light shade for the text. */
-function SceneBackground({ image }: { image: number }) {
+function SceneBackground({ image, raceDay, leader }: { image: number; raceDay: boolean; leader: boolean }) {
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hour12: false }));
-  // The sky changes by itself: darker in the evening and at night.
-  const night = hour >= 18 || hour < 6;
+
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" transition={300} accessibilityIgnoresInvertColors />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: night ? 'rgba(8, 16, 40, 0.38)' : 'rgba(8, 20, 48, 0.12)' }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: skyTint(hour, raceDay, leader) }]} />
       {!reduceMotion && Array.from({ length: 16 }, (_, i) => <Flake key={i} i={i} width={width} height={height} />)}
     </View>
   );

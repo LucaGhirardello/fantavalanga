@@ -18,7 +18,8 @@ describe('liveSummary', () => {
     expect(s.winners).toEqual([{ raceId: 3, athleteId: 4, points: 100, captain: true }]);
     expect(s.celebrate).toEqual([3]);
   });
-  it('points not computed yet count as zero', () => {
+  it('points not computed yet count as zero, and nobody "wins" without points yet', () => {
     expect(liveSummary([{ race_id: 3, athlete_id: 4, rank: 5, status: 'OK', total: null }], [4], 4)).toEqual({ points: 0, winners: [], celebrate: [] });
+    expect(liveSummary([{ race_id: 3, athlete_id: 4, rank: 1, status: 'OK', total: null }], [4], 4).winners).toEqual([]);
   });
 });

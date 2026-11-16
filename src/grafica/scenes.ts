@@ -54,9 +54,10 @@ export const LOADER = { width: 300, height: 120 };
  * From assets/grafica/disegni/caricamento-palla-di-neve.svg (definitive, 16/11).
  * Animated with SMIL (the browser moves it by itself); `still` draws one frame.
  */
-export function loaderSvg(still = false): string {
+export function loaderSvg(still: boolean | 'slope' = false): string {
   const ball = `<circle r="12" fill="#FFFFFF" stroke="#C9D6EA"/><path d="M-6 -4 a8 8 0 0 1 10 -3" stroke="#DCE6F3" stroke-width="2" fill="none"/><circle cx="4" cy="4" r="2" fill="#DCE6F3"/>`;
   const slope = `<rect width="300" height="120" fill="url(#skyd)"/><path d="M-10 60 L310 105 V120 H-10Z" fill="url(#snowg)"/>`;
+  if (still === 'slope') return svgDoc('0 0 300 120', slope);
   if (still) return svgDoc('0 0 300 120', `${slope}<g transform="translate(150 80) scale(0.9) translate(0 -12)">${ball}</g>`);
   return svgDoc(
     '0 0 300 120',

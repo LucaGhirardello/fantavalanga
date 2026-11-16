@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -17,6 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 const LOADER_ANIMATED = loaderSvg();
 const LOADER_STILL = loaderSvg(true);
+const LOADER_SLOPE = loaderSvg('slope');
 const SCENE_WIDTH = 180;
 
 const WIDTH = 120;
@@ -34,11 +35,31 @@ export function Snowball({ compact = false }: { compact?: boolean }) {
 
 function SnowSlope() {
   const reduceMotion = useReducedMotion();
+  // The phone apps do not play SVG animations: there the ball rolls as an animated view.
+  const native = Platform.OS !== 'web' && !reduceMotion;
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={strings.loading} style={styles.scene}>
-      <Illustration xml={reduceMotion ? LOADER_STILL : LOADER_ANIMATED} style={StyleSheet.absoluteFill} />
+      <Illustration xml={reduceMotion ? LOADER_STILL : native ? LOADER_SLOPE : LOADER_ANIMATED} style={StyleSheet.absoluteFill} />
+      {native && <RollingDownhill />}
     </View>
   );
+}
+
+/** Same path as the SVG animation: from (-30, 52) to (320, 101), growing from 0.5 to 1.2, two turns, 2.4 s. */
+function RollingDownhill() {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.linear }), -1));
+    return () => cancelAnimation(t);
+  }, [t]);
+  const k = SCENE_WIDTH / LOADER.width;
+  const r = 12 * k;
+  const style = useAnimatedStyle(() => {
+    const x = (-30 + 350 * t.value) * k;
+    const y = (52 + 49 * t.value - 12) * k;
+    return { transform: [{ translateX: x - r }, { translateY: y - r }, { scale: 0.5 + 0.7 * t.value }, { rotate: `${720 * t.value}deg` }] };
+  });
+  return <Animated.View style={[styles.downhillBall, { width: r * 2, height: r * 2, borderRadius: r }, style]} />;
 }
 
 function RollingBall({ compact = true }: { compact?: boolean }) {
@@ -90,6 +111,14 @@ function RollingBall({ compact = true }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  downhillBall: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#C9D6EA',
+  },
   scene: {
     width: SCENE_WIDTH,
     height: (SCENE_WIDTH * LOADER.height) / LOADER.width,

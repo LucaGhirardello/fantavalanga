@@ -11,7 +11,9 @@ import { strings } from "@/constants/strings";
 import { Spacing, TabBarSpace } from "@/constants/theme";
 import { useTour } from "@/features/tour/tour-context";
 import { TourOverlay } from "@/features/tour/tour-overlay";
-import { SceneProvider } from "@/grafica/scene-context";
+import { Glass } from "@/grafica/glass";
+import { SceneBackdrop } from "@/grafica/scene-backdrop";
+import { SceneProvider, useScene } from "@/grafica/scene-context";
 import { useAuth } from "@/lib/auth";
 
 // Five tabs (SPEC 5b, S3, chosen by Luca on 07/11/2026; leagues and races swapped
@@ -64,12 +66,16 @@ export default function TabsLayout() {
   return (
     <ChromeContext.Provider value={chrome}>
       <SceneProvider>
-        <View style={styles.fill}>
+        <SceneTabs>
           <Tabs
             tabBar={(props) => (
               <TabBar {...props} meta={META} compact={compact} />
             )}
-            screenOptions={{ headerShown: false }}
+            screenOptions={{
+              headerShown: false,
+              // The week's scene shows through every tab (Luca, 16/11).
+              sceneStyle: { backgroundColor: "transparent" },
+            }}
           >
             <Tabs.Screen
               name="index"
@@ -108,9 +114,23 @@ export default function TabsLayout() {
             />
           </Tabs>
           <TourOverlay />
-        </View>
+        </SceneTabs>
       </SceneProvider>
     </ChromeContext.Provider>
+  );
+}
+
+/**
+ * Every tab over the scene of this week (SPEC 5b, H2; extended to all tabs by
+ * Luca on 16/11): white text and frosted glass cards tinted with the scene.
+ */
+function SceneTabs({ children }: { children: React.ReactNode }) {
+  const scene = useScene();
+  return (
+    <View style={styles.fill}>
+      <SceneBackdrop shade={0.3} />
+      <Glass tint={scene.info.glass}>{children}</Glass>
+    </View>
   );
 }
 

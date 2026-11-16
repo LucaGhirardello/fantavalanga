@@ -109,7 +109,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel 
 - [x] S1–S6, S8 base iOS (fatte l'11/11; nei weekend di gara la barra delle schede prende la tinta `bar`)
 - [x] S7 caricamento con la palla di neve che rotola e cresce lungo il pendio (definitiva)
 - [x] H1 schermata Squadra "Il numero gigante sopra la montagna"
-- [x] H2 sfondi dei weekend di gara (campo `sfondo` sulle gare, da `sfondi.json`)
+- [x] H2 sfondi dei weekend (dal 16/11 dietro tutte le schede, non solo la Squadra) di gara (campo `sfondo` sulle gare, da `sfondi.json`)
 - [x] H3 bandiere nuove (30 nazioni) in tutta l'app
 - [x] A1 scelta squadra con sciatori illustrati (saltello e colori della nazione, iniziali, niente bandiere)
 - [x] A2 scheda atleta (12/11)

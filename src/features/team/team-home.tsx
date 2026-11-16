@@ -5,9 +5,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useCallback, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -24,6 +23,7 @@ import { raceMoment } from '@/features/today/estimate';
 import { liveSummary } from '@/features/today/live';
 import { TodayCard, type useToday } from '@/features/today/today-card';
 import { Glass } from '@/grafica/glass';
+import { SceneBackdrop } from '@/grafica/scene-backdrop';
 import { useScene } from '@/grafica/scene-context';
 import { useAsync } from '@/hooks/use-async';
 import { formatWeekday } from '@/lib/format';
@@ -81,7 +81,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
 
   return (
     <View style={styles.fill}>
-      <SceneBackground image={scene.info.image} raceDay={raceDay} leader={data?.best?.my_rank === 1} />
+      <SceneBackdrop raceDay={raceDay} leader={data?.best?.my_rank === 1} />
       <Screen transparent>
         <View style={styles.top}>
           <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
@@ -125,39 +125,6 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
       </Screen>
     </View>
   );
-}
-
-/** Light over the scene: pink when first in a league, dawn on race mornings, darker at night (H1). */
-export function skyTint(hour: number, raceDay: boolean, leader: boolean): string {
-  if (hour >= 18 || hour < 6) return 'rgba(8, 16, 40, 0.38)';
-  if (leader) return 'rgba(214, 96, 150, 0.22)';
-  if (raceDay && hour < 9) return 'rgba(255, 160, 90, 0.2)';
-  return 'rgba(8, 20, 48, 0.12)';
-}
-
-/** The scene of the weekend, covering the screen, with snow falling and a light shade for the text. */
-function SceneBackground({ image, raceDay, leader }: { image: number; raceDay: boolean; leader: boolean }) {
-  const { width, height } = useWindowDimensions();
-  const reduceMotion = useReducedMotion();
-  const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hour12: false }));
-
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" transition={300} accessibilityIgnoresInvertColors />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: skyTint(hour, raceDay, leader) }]} />
-      {!reduceMotion && Array.from({ length: 16 }, (_, i) => <Flake key={i} i={i} width={width} height={height} />)}
-    </View>
-  );
-}
-
-function Flake({ i, width, height }: { i: number; width: number; height: number }) {
-  const y = useSharedValue(0);
-  useEffect(() => {
-    y.set(withDelay((i * 1300) % 9000, withRepeat(withTiming(1, { duration: 7000 + (i % 5) * 1600, easing: Easing.linear }), -1)));
-  }, [y, i]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: -10 + y.value * (height + 20) }, { translateX: y.value * 24 }] }));
-  const size = 3 + (i % 2);
-  return <Animated.View style={[styles.flake, { left: (i * 47) % width, width: size, height: size, borderRadius: size, opacity: 0.45 + (i % 3) * 0.2 }, style]} />;
 }
 
 interface TeamListProps {
@@ -268,11 +235,6 @@ const styles = StyleSheet.create({
     fontWeight: 500,
     textAlign: 'center',
     ...shadow,
-  },
-  flake: {
-    position: 'absolute',
-    top: 0,
-    backgroundColor: '#FFFFFF',
   },
   list: {
     gap: 0,

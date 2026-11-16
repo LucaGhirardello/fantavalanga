@@ -43,8 +43,8 @@ const glass = Platform.OS === 'ios' && isLiquidGlassAvailable();
 export function TabBar({ state, descriptors, emitter, navigateToTab, meta, compact }: BottomTabBarProps & { meta: Record<string, TabMeta>; compact: SharedValue<number> }) {
   const theme = useTheme();
   const scene = useScene();
-  // Race weekends (H2): the bar takes the tint of the weekend's scene.
-  const tint = scene.weekend ? scene.info.bar.replace('rgb(', 'rgba(').replace(')', ', 0.82)') : null;
+  // The bar takes the tint of this week's scene (H2), which is behind every tab.
+  const tint = scene.info.bar.replace('rgb(', 'rgba(').replace(')', ', 0.82)');
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const [width, setWidth] = useState(0);

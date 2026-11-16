@@ -2,28 +2,17 @@
 // skier (no league yet) and the red snowcat grooming the slope (no points yet).
 
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
+import { chairliftFrame } from '@/grafica/chairlift';
 import { Illustration } from '@/grafica/illustration';
-import {
-  CHAIR_PIVOT,
-  chairliftBackground,
-  chairSkierSvg,
-  chairSvg,
-  EMPTY_SCENE,
-  pisteBackground,
-  snowcatSvg,
-  snowcatX,
-} from '@/grafica/scenes';
+import { EMPTY_SCENE, pisteBackground, snowcatSvg, snowcatX } from '@/grafica/scenes';
 
 const t = strings.empty;
-const CHAIR_BG = chairliftBackground();
-const CHAIR = chairSvg();
-const CHAIR_SKIER = chairSkierSvg();
 const PISTE_BG = pisteBackground();
 
 /** About 260 points wide, less on small phones; the scene keeps its proportions. */
@@ -33,35 +22,37 @@ function useSceneSize() {
   return { width: w, height: Math.round((w * EMPTY_SCENE.height) / EMPTY_SCENE.width) };
 }
 
-const pivot = `${(CHAIR_PIVOT.x / EMPTY_SCENE.width) * 100}% ${(CHAIR_PIVOT.y / EMPTY_SCENE.height) * 100}%`;
+// Each chairlift frame is a whole new drawing: about 25 a second in the browser is
+// smooth, fewer on phones where every frame is parsed again.
+const CHAIR_FRAME_MS = Platform.OS === 'web' ? 40 : 70;
+const CHAIR_STILL = chairliftFrame(0, true);
 
-/** No league yet: a six-seat chairlift swinging, one skier looking around, five empty seats. */
+/** No league yet: the six-seat chair seen from the side, one skier on the nearest seat and
+ * five empty seats behind him; pylons with their sheave trains pass by (approved 16/11). */
 export function ChairliftScene() {
   const size = useSceneSize();
   const reduceMotion = useReducedMotion();
-  const swing = useSharedValue(0);
-  const look = useSharedValue(0);
+  const [time, setTime] = useState(0);
   useEffect(() => {
     if (reduceMotion) return;
-    swing.set(withRepeat(withSequence(withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.sin) }), withTiming(-1, { duration: 1500, easing: Easing.inOut(Easing.sin) })), -1, true));
-    look.set(
-      withRepeat(
-        withSequence(withTiming(0, { duration: 1600 }), withTiming(1, { duration: 400 }), withTiming(1, { duration: 1600 }), withTiming(0, { duration: 400 })),
-        -1,
-      ),
-    );
-  }, [swing, look, reduceMotion]);
-  const chairStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value * 3}deg` }] }));
-  const lookStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (-look.value * 1.5 * 1.65 * size.width) / EMPTY_SCENE.width }] }));
+    const start = Date.now();
+    let raf = 0;
+    let last = 0;
+    const step = () => {
+      const now = Date.now();
+      if (now - last > CHAIR_FRAME_MS) {
+        last = now;
+        setTime((now - start) / 1000);
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [reduceMotion]);
+  const xml = useMemo(() => (reduceMotion ? CHAIR_STILL : chairliftFrame(time)), [time, reduceMotion]);
   return (
     <View style={[styles.frame, size]} accessibilityRole="image" accessibilityLabel={t.chairliftLabel}>
-      <Illustration xml={CHAIR_BG} style={StyleSheet.absoluteFill} />
-      <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: pivot }, chairStyle]}>
-        <Illustration xml={CHAIR} style={StyleSheet.absoluteFill} />
-        <Animated.View style={[StyleSheet.absoluteFill, lookStyle]}>
-          <Illustration xml={CHAIR_SKIER} style={StyleSheet.absoluteFill} />
-        </Animated.View>
-      </Animated.View>
+      <Illustration xml={xml} style={StyleSheet.absoluteFill} />
     </View>
   );
 }

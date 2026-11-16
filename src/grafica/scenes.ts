@@ -71,40 +71,6 @@ export function loaderSvg(still: boolean | 'slope' = false): string {
 
 export const EMPTY_SCENE = { width: 252, height: 300 };
 
-/** No league: sky, mountains, snow, three firs and the cable of the chairlift. */
-export function chairliftBackground(): string {
-  return svgDoc(
-    '0 0 252 300',
-    `<rect width="252" height="300" fill="url(#skyd)"/>
-    <path d="M-10 200 L40 150 L70 168 L120 120 L160 156 L200 136 L262 176 V300 H-10Z" fill="url(#mt)" opacity=".7"/>
-    <path d="M120 120 L106 148 L116 144 L124 156 L132 142 L142 150Z" fill="#FBFCFE"/>
-    <path d="M-10 248 Q126 226 262 246 V300 H-10Z" fill="url(#snowg)"/>${tree(24, 262, 0.9)}${tree(232, 258, 1)}${tree(212, 268, 0.8)}
-    <path d="M-10 30 L262 72" stroke="#2D3048" stroke-width="1.4"/>`,
-  );
-}
-
-/** Where the chair hangs from the cable (it swings around this point). */
-export const CHAIR_PIVOT = { x: 126, y: 49 };
-
-/** The six-seat chair, five seats empty. */
-export function chairSvg(): string {
-  const seats = [...Array(6)]
-    .map((_, i) => `<rect x="${-45 + i * 15}" y="27" width="13" height="7" rx="2" fill="#BAC4D6"/><rect x="${-45 + i * 15}" y="12" width="13" height="13" rx="2" fill="#D2DAE6"/>`)
-    .join('');
-  return svgDoc(
-    '0 0 252 300',
-    `<g transform="translate(126 49) scale(1.65)">
-      <path d="M0 0 V12 M-6 1 H6" stroke="#33384A" stroke-width="2"/><path d="M0 12 V27 M-47 12 H47" stroke="#33384A" stroke-width="2"/>
-      ${seats}<path d="M-47 12 V36 H47 V12" fill="none" stroke="#33384A" stroke-width="2"/><path d="M-47 46 H47" stroke="#33384A" stroke-width="1.6"/><path d="M-47 36 V46 M47 36 V46" stroke="#33384A" stroke-width="1.4"/>
-    </g>`,
-  );
-}
-
-/** The lonely skier sitting on the first seat (pastel blue: nobody chosen yet). */
-export function chairSkierSvg(): string {
-  return svgDoc('0 0 252 300', `<g transform="translate(126 49) scale(1.65)"><g transform="translate(-32 34) scale(.95)">${skierGroup({ gender: 'M', pose: 'sit' })}</g></g>`);
-}
-
 /** No points yet: mountains, firs and the fresh, bumpy slope. */
 export function pisteBackground(): string {
   return svgDoc(

@@ -413,7 +413,7 @@ export const strings = {
     noLeaguesButton: 'Crea una lega',
     noPointsTitle: 'La neve è ancora fresca',
     noPointsText: 'Le prime tracce arriveranno con i punti della prima gara.',
-    chairliftLabel: 'Una seggiovia a sei posti che dondola, con un solo sciatore che si guarda intorno e cinque posti vuoti.',
+    chairliftLabel: 'Una seggiovia a sei posti vista di lato: un solo sciatore sul posto più vicino, che si guarda intorno, e cinque posti vuoti dietro di lui. Passano i piloni con le rulliere.',
     snowcatLabel: 'Un gatto delle nevi rosso batte la pista.',
   },
   addToHome: {

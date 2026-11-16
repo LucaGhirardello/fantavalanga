@@ -3,7 +3,7 @@
 // left to right, the six-seat bench runs into the depth. The skier sits in profile on
 // the seat nearest to us, facing where the chair goes; the five empty seats behind him
 // make it plain that he is alone. Pylons pass by with their sheave trains (rulliere)
-// on both lines. Proposal of 16/11/2026 (v5), to be approved by Luca.
+// on both lines. Approved by Luca on 16/11/2026 (eighth proposal).
 
 import { DEFS, POSE, ngon, polyS, rectS, shadeC, sk, tree } from './engine';
 
@@ -131,7 +131,7 @@ const onCable = (x: number, z = 0): Pt => {
 };
 
 /** One frame (t in seconds); `still` = the scene for "Reduce motion". */
-export function chairlift3d(t: number, still = false): string {
+export function chairliftFrame(t: number, still = false): string {
   const T = still ? 0 : t;
   const run = T * SPEED;
 

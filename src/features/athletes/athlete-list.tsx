@@ -43,7 +43,8 @@ interface PickerProps {
 /**
  * The price list (A3): men/women switch, quick filters and a search (always by price, most expensive first)
  * that forgives typos. While picking a team, athletes that cannot be bought stay
- * visible but faded, with the reason. "Confronta" picks two athletes to compare (A6).
+ * visible but faded, with the reason. A tap on a row opens the athlete card ("Confronta" removed
+ * by Luca on 16/11: it took space and confused).
  */
 export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender }: PickerProps) {
   const theme = useTheme();
@@ -53,7 +54,6 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
   const startGender: GenderFilter = gender ?? (lineup && lineup.filter((a) => a.gender === 'F').length >= PER_GENDER ? 'M' : 'F');
   const [filters, setFilters] = useState<AthleteFilters>({ ...NO_FILTERS, gender: startGender });
   const [shown, setShown] = useState(PAGE);
-  const [compare, setCompare] = useState<number[] | null>(null);
   const set = (patch: Partial<AthleteFilters>) => {
     setFilters((f) => ({ ...f, ...patch }));
     setShown(PAGE);
@@ -79,12 +79,7 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
   }
 
   const onRow = (a: ListedAthlete) => {
-    if (!compare) return router.push({ pathname: '/athlete', params: { id: String(a.id) } });
-    const next = compare.includes(a.id) ? compare.filter((x) => x !== a.id) : [...compare, a.id];
-    if (next.length === 2) {
-      setCompare(null);
-      router.push({ pathname: '/compare', params: { a: String(next[0]), b: String(next[1]) } });
-    } else setCompare(next);
+    router.push({ pathname: '/athlete', params: { id: String(a.id) } });
   };
 
   return (
@@ -126,12 +121,9 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
         ))}
       </ChipRow>
 
-      <View style={styles.countRow}>
-        <ThemedText type="footnote" themeColor="textSecondary" style={styles.flex}>
-          {compare ? t.compareHint(compare.length) : t.count(visible.length)}
-        </ThemedText>
-        <Chip label={compare ? t.compareCancel : t.compare} selected={!!compare} onPress={() => setCompare(compare ? null : [])} />
-      </View>
+      <ThemedText type="footnote" themeColor="textSecondary">
+        {t.count(visible.length)}
+      </ThemedText>
 
       <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
         {visible.length === 0 && (
@@ -146,7 +138,6 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
               stats={stats.get(a.id)}
               lineup={lineup}
               editable={editable}
-              comparing={compare?.includes(a.id) ?? false}
               separator={i > 0}
               onPress={() => onRow(a)}
               onAdd={onAdd}
@@ -187,7 +178,6 @@ interface RowProps {
   stats?: AthleteStats;
   lineup?: ListedAthlete[];
   editable: boolean;
-  comparing: boolean;
   separator: boolean;
   onPress: () => void;
   onAdd?: (athlete: ListedAthlete) => void;
@@ -195,7 +185,7 @@ interface RowProps {
 }
 
 /** One athlete: flag or photo, nation and disciplines, season points, price, "+". */
-export function AthleteRow({ athlete, stats, lineup, editable, comparing, separator, onPress, onAdd, onRemove }: RowProps) {
+export function AthleteRow({ athlete, stats, lineup, editable, separator, onPress, onAdd, onRemove }: RowProps) {
   const theme = useTheme();
   const picked = lineup?.some((a) => a.id === athlete.id) ?? false;
   const reason = lineup && !picked ? blockReason(lineup, athlete) : null;
@@ -207,7 +197,6 @@ export function AthleteRow({ athlete, stats, lineup, editable, comparing, separa
         styles.row,
         separator && { borderTopColor: theme.backgroundSelected, borderTopWidth: StyleSheet.hairlineWidth },
         picked && { backgroundColor: theme.backgroundSelected },
-        comparing && { backgroundColor: theme.backgroundSelected },
       ]}>
       <Pressable
         accessibilityRole="button"
@@ -225,7 +214,6 @@ export function AthleteRow({ athlete, stats, lineup, editable, comparing, separa
         </View>
         <Price value={athlete.price} />
       </Pressable>
-      {comparing && <Ionicons name="git-compare" size={20} color={theme.accent} />}
       {lineup && editable && (
         <PressableScale
           accessibilityRole="button"

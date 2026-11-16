@@ -28,8 +28,6 @@ const t = strings.team.slots;
 const WOMEN = '#C4467F';
 const MEN = '#2457B0';
 
-const initials = (a: ListedAthlete) => `${a.first_name[0] ?? ''}${a.last_name[0] ?? ''}`.toUpperCase();
-
 interface SlotsProps {
   lineup: ListedAthlete[];
   captainId: number | null;
@@ -117,27 +115,16 @@ function Slot({ index, gender, athlete, captain, editable, onRemove, spinning }:
     breath.set(withDelay((index * 270) % 900, withRepeat(withTiming(1, { duration: period, easing: Easing.linear }), -1)));
   }, [breath, index, reduceMotion]);
 
-  // A hop (about 0.6 s) when an athlete arrives; the label pops in.
+  // A hop (about 0.6 s) when an athlete arrives.
   const hop = useSharedValue(0);
-  const pop = useSharedValue(athlete ? 1 : 0);
   const previous = useRef(athlete?.id ?? null);
   useEffect(() => {
     const was = previous.current;
     previous.current = athlete?.id ?? null;
-    if (!athlete) {
-      pop.set(0);
-      return;
-    }
-    if (was === athlete.id) return;
-    if (reduceMotion) {
-      pop.set(1);
-      return;
-    }
+    if (!athlete || was === athlete.id || reduceMotion) return;
     hop.set(0);
     hop.set(withTiming(1, { duration: 600, easing: Easing.out(Easing.quad) }));
-    pop.set(0);
-    pop.set(withDelay(250, withSequence(withTiming(1.15, { duration: 240 }), withTiming(1, { duration: 160 }))));
-  }, [athlete, hop, pop, reduceMotion]);
+  }, [athlete, hop, reduceMotion]);
 
   const skierStyle = useAnimatedStyle(() => {
     const b = breath.value * Math.PI * 2;
@@ -155,7 +142,6 @@ function Slot({ index, gender, athlete, captain, editable, onRemove, spinning }:
       ],
     };
   });
-  const labelStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value), transform: [{ scale: pop.value }] }));
 
   const [reel, setReel] = useState(() => (index * 3) % REEL.length);
   useEffect(() => {
@@ -181,11 +167,7 @@ function Slot({ index, gender, athlete, captain, editable, onRemove, spinning }:
         style={[StyleSheet.absoluteFill, { transformOrigin: `${(SLOT.feetX / SLOT.width) * 100}% ${(SLOT.feetY / SLOT.height) * 100}%` }, skierStyle]}>
         <Illustration xml={xml} style={StyleSheet.absoluteFill} />
       </Animated.View>
-      {athlete && !spinning && (
-        <Animated.View style={[styles.label, labelStyle]}>
-          <ThemedText style={styles.labelText}>{initials(athlete)}</ThemedText>
-        </Animated.View>
-      )}
+      {/* No initials on the slot (Luca, 16/11): the suit in the nation's colours is enough. */}
     </Pressable>
   );
 }
@@ -267,24 +249,6 @@ const styles = StyleSheet.create({
   slot: {
     borderRadius: Radius.small + 4,
     overflow: 'hidden',
-  },
-  label: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    minWidth: 28,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  labelText: {
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: 800,
-    color: '#0E2240',
   },
   budget: {
     flexDirection: 'row',

@@ -4,10 +4,8 @@
 export type GenderFilter = 'M' | 'F';
 export type DisciplineCode = 'DH' | 'SG' | 'GS' | 'SL';
 export type QuickFilter = 'SL' | 'GS' | 'SG' | 'DH' | 'italians' | 'upTo10' | 'inForm';
-export type SortOrder = 'popularity' | 'price' | 'points' | 'form' | 'value';
 
 export const QUICK_FILTERS: readonly QuickFilter[] = ['SL', 'GS', 'SG', 'DH', 'italians', 'upTo10', 'inForm'];
-export const SORT_ORDERS: readonly SortOrder[] = ['popularity', 'price', 'points', 'form', 'value'];
 
 export interface ListedAthlete {
   id: number;
@@ -35,10 +33,9 @@ export interface AthleteFilters {
   search: string;
   gender: GenderFilter;
   quick: QuickFilter[];
-  sort: SortOrder;
 }
 
-export const NO_FILTERS: AthleteFilters = { search: '', gender: 'F', quick: [], sort: 'popularity' };
+export const NO_FILTERS: AthleteFilters = { search: '', gender: 'F', quick: [] };
 
 /** Price of the "Fino a 10" filter. */
 export const CHEAP_PRICE = 10;
@@ -104,23 +101,11 @@ function passesQuick(a: ListedAthlete, f: QuickFilter, stats: AthleteStats | und
   }
 }
 
-/** Applies the price-list filters and the chosen order (popularity breaks ties). */
+/**
+ * Applies the price-list filters. Always ordered by price, the most expensive
+ * first (Luca, 16/11/2026: no other orders); popularity breaks ties.
+ */
 export function filterAthletes<T extends ListedAthlete>(athletes: T[], filters: AthleteFilters, stats: Map<number, AthleteStats> = new Map()): T[] {
-  const key = (a: T): number => {
-    const s = stats.get(a.id);
-    switch (filters.sort) {
-      case 'price':
-        return a.price;
-      case 'points':
-        return s?.points ?? 0;
-      case 'form':
-        return s?.form ?? -1;
-      case 'value':
-        return pointsPerCredit(s?.points ?? 0, a.price);
-      default:
-        return a.popularity;
-    }
-  };
   // Discipline filters together mean "any of them"; the others must all hold.
   const isDiscipline = (f: QuickFilter): f is DisciplineCode => f === 'SL' || f === 'GS' || f === 'SG' || f === 'DH';
   const disciplines = filters.quick.filter(isDiscipline);
@@ -133,5 +118,5 @@ export function filterAthletes<T extends ListedAthlete>(athletes: T[], filters: 
         others.every((f) => passesQuick(a, f, stats.get(a.id))) &&
         fuzzyMatch(filters.search, `${a.first_name} ${a.last_name}`),
     )
-    .sort((a, b) => key(b) - key(a) || b.popularity - a.popularity || b.price - a.price);
+    .sort((a, b) => b.price - a.price || b.popularity - a.popularity);
 }

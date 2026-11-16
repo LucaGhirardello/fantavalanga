@@ -15,7 +15,6 @@ import {
   filterAthletes,
   NO_FILTERS,
   QUICK_FILTERS,
-  SORT_ORDERS,
   type AthleteFilters,
   type AthleteStats,
   type GenderFilter,
@@ -40,7 +39,7 @@ interface PickerProps {
 }
 
 /**
- * The price list (A3): men/women switch, quick filters, sort order and a search
+ * The price list (A3): men/women switch, quick filters and a search (always by price, most expensive first)
  * that forgives typos. While picking a team, athletes that cannot be bought stay
  * visible but faded, with the reason. "Confronta" picks two athletes to compare (A6).
  */
@@ -120,14 +119,6 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove }: Pic
       <ChipRow>
         {QUICK_FILTERS.map((q) => (
           <Chip key={q} label={t.quick[q]} selected={filters.quick.includes(q)} onPress={() => toggleQuick(q)} />
-        ))}
-      </ChipRow>
-      <ChipRow>
-        <ThemedText type="footnote" themeColor="textSecondary" style={styles.sortLabel}>
-          {t.sortBy}
-        </ThemedText>
-        {SORT_ORDERS.map((s) => (
-          <Chip key={s} label={t.sort[s]} selected={filters.sort === s} onPress={() => set({ sort: s })} />
         ))}
       </ChipRow>
 
@@ -287,9 +278,6 @@ const styles = StyleSheet.create({
   chipRow: {
     gap: Spacing.two,
     alignItems: 'center',
-  },
-  sortLabel: {
-    marginRight: Spacing.one,
   },
   countRow: {
     flexDirection: 'row',

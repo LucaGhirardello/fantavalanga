@@ -33,14 +33,14 @@ const stats = new Map<number, AthleteStats>([
 ]);
 
 describe('filterAthletes', () => {
-  it('lists one gender at a time, most popular first', () => {
-    expect(ids(filterAthletes(list, women))).toEqual([5, 2, 4]);
+  it('lists one gender at a time, always the most expensive first', () => {
+    expect(ids(filterAthletes(list, women))).toEqual([2, 5, 4]);
     expect(ids(filterAthletes(list, men))).toEqual([1, 3, 6]);
   });
 
   it('keeps athletes in any of the chosen disciplines', () => {
     expect(ids(filterAthletes(list, { ...men, quick: ['SL'] }))).toEqual([3, 6]);
-    expect(ids(filterAthletes(list, { ...women, quick: ['DH', 'GS'] }))).toEqual([5, 2, 4]);
+    expect(ids(filterAthletes(list, { ...women, quick: ['DH', 'GS'] }))).toEqual([2, 5, 4]);
   });
 
   it('applies Italians, up to 10 and in form together', () => {
@@ -50,13 +50,11 @@ describe('filterAthletes', () => {
     expect(ids(filterAthletes(list, { ...men, quick: ['inForm', 'italians'] }, stats))).toEqual([6]);
   });
 
-  it('sorts by price, points, form and points per credit', () => {
-    expect(ids(filterAthletes(list, { ...men, sort: 'price' }, stats))).toEqual([1, 3, 6]);
-    expect(ids(filterAthletes(list, { ...men, sort: 'points' }, stats))).toEqual([1, 6, 3]);
-    expect(ids(filterAthletes(list, { ...men, sort: 'form' }, stats))).toEqual([1, 6, 3]);
-    // 300/35 = 8.6, 120/10 = 12, 90/22 = 4.1
-    expect(ids(filterAthletes(list, { ...men, sort: 'value' }, stats))).toEqual([6, 1, 3]);
+  it('breaks ties on the price with popularity', () => {
+    const twins = [athlete({ id: 7, price: 10, popularity: 50 }), athlete({ id: 8, price: 10, popularity: 900 }), athlete({ id: 9, price: 12 })];
+    expect(ids(filterAthletes(twins, men))).toEqual([9, 8, 7]);
   });
+
 
   it('finds names with accents, case and small typos ignored', () => {
     expect(ids(filterAthletes(list, { ...men, search: 'loic' }))).toEqual([3]);

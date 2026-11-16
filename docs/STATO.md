@@ -111,7 +111,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel 
 - [x] H3 bandiere nuove (30 nazioni) in tutta l'app
 - [x] A1 scelta squadra con sciatori illustrati (saltello e colori della nazione, iniziali, niente bandiere)
 - [x] A2 scheda atleta (12/11)
-- [x] A3 listino (11/11)
+- [x] A3 listino (11/11; dal 16/11 sempre ordinato per prezzo, dal più caro, senza scelta dell'ordinamento)
 - [x] A4 budget col gatto delle nevi, senza numeri
 - [x] A5 "Fammi una squadra" (11/11; le caselle girano)
 - [x] A6 confronto tra due atleti (11/11)

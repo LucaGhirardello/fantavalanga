@@ -1,7 +1,7 @@
 # Listino 2026/27 (bozza generata, da verificare)
 
 Generato da `scripts/build-seed.mjs`. Prezzo = 5 + punti ÷ 55, arrotondato, tra 5 e 35 (SPEC 3.2).
-Atleti: 283. Giornate: 21. Gare: 91.
+Atleti: 283. Giornate: 23. Gare: 91.
 Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottobre 2025 a settembre 2026.
 
 ## Uomini
@@ -299,26 +299,28 @@ Ordinati per popolarità: visite alle pagine Wikipedia (en, de, it, fr) da ottob
 
 ## Giornate
 
-| N. | Settimana | Gare |
+| N. | Giorni di gara | Gare |
 |---|---|---|
-| 1 | 2026-10-19 → 2026-10-25 | F GS Sölden; M GS Sölden |
-| 2 | 2026-11-09 → 2026-11-15 | F SL Levi; M SL Levi |
-| 3 | 2026-11-16 → 2026-11-22 | F SL Gurgl; M SL Gurgl |
-| 4 | 2026-11-23 → 2026-11-29 | F GS Killington; M SG Copper Mountain; F SL Killington; M GS Copper Mountain |
-| 5 | 2026-11-30 → 2026-12-06 | M DH Beaver Creek; M DH Beaver Creek; F GS Tremblant; M SG Beaver Creek; F GS Tremblant; M GS Beaver Creek |
-| 6 | 2026-12-07 → 2026-12-13 | F DH Beaver Creek; F DH Beaver Creek; M GS Val d'Isère; F SG Beaver Creek; M SL Val d'Isère |
-| 7 | 2026-12-14 → 2026-12-20 | F SG St. Moritz; M SG Val Gardena; F SG St. Moritz; M DH Val Gardena; F GS St. Moritz; M GS Alta Badia |
-| 8 | 2026-12-21 → 2026-12-27 | M SL Alta Badia; F SL Courchevel; M SL Madonna di Campiglio |
-| 9 | 2026-12-28 → 2027-01-03 | F GS Gosau; M DH Bormio; F SL Gosau; M SG Bormio; M GS Kranjska Gora; M SL Kranjska Gora |
-| 10 | 2027-01-04 → 2027-01-10 | F GS Flachau; F SL Flachau; F DH Val di Fassa; M GS Adelboden; F SG Val di Fassa; M SL Adelboden |
-| 11 | 2027-01-11 → 2027-01-17 | F DH Cortina d'Ampezzo; M SG Wengen; F DH Cortina d'Ampezzo; M DH Wengen; F SG Cortina d'Ampezzo; M SL Wengen |
-| 12 | 2027-01-18 → 2027-01-24 | F GS Kronplatz; M SG Kitzbühel; F GS Jasná; M DH Kitzbühel; F SL Jasná; M SL Kitzbühel |
-| 13 | 2027-01-25 → 2027-01-31 | M GS Schladming; M SL Schladming; F GS Kranjska Gora; F SL Kranjska Gora; M SL Chamonix |
-| 14 | 2027-02-01 → 2027-02-07 | F SG Crans-Montana (Mondiali); M SG Crans-Montana (Mondiali); F DH Crans-Montana (Mondiali); M DH Crans-Montana (Mondiali) |
-| 15 | 2027-02-08 → 2027-02-14 | F GS Crans-Montana (Mondiali); M GS Crans-Montana (Mondiali); F SL Crans-Montana (Mondiali); M SL Crans-Montana (Mondiali) |
-| 16 | 2027-02-15 → 2027-02-21 | F SG Lenzerheide; M DH Garmisch-Partenkirchen; F SG Lenzerheide; M SG Garmisch-Partenkirchen |
-| 17 | 2027-02-22 → 2027-02-28 | F DH Garmisch-Partenkirchen; M DH Saalbach; F DH Garmisch-Partenkirchen; M SG Saalbach |
-| 18 | 2027-03-01 → 2027-03-07 | F GS Soldeu; M DH Kvitfjell; F SL Soldeu; M SG Kvitfjell |
-| 19 | 2027-03-08 → 2027-03-14 | F SG Kvitfjell; F DH Kvitfjell; M GS Åre; M SL Åre |
-| 20 | 2027-03-15 → 2027-03-21 | F DH Sun Valley; M DH Sun Valley; F SG Sun Valley; M SG Sun Valley |
-| 21 | 2027-03-22 → 2027-03-28 | F GS Sun Valley; M GS Sun Valley; F SL Sun Valley; M SL Sun Valley |
+| 1 | 2026-10-24 → 2026-10-25 | F GS Sölden; M GS Sölden |
+| 2 | 2026-11-14 → 2026-11-15 | F SL Levi; M SL Levi |
+| 3 | 2026-11-21 → 2026-11-22 | F SL Gurgl; M SL Gurgl |
+| 4 | 2026-11-28 → 2026-11-29 | F GS Killington; M SG Copper Mountain; F SL Killington; M GS Copper Mountain |
+| 5 | 2026-12-03 → 2026-12-06 | M DH Beaver Creek; M DH Beaver Creek; F GS Tremblant; M SG Beaver Creek; F GS Tremblant; M GS Beaver Creek |
+| 6 | 2026-12-11 → 2026-12-13 | F DH Beaver Creek; F DH Beaver Creek; M GS Val d'Isère; F SG Beaver Creek; M SL Val d'Isère |
+| 7 | 2026-12-18 → 2026-12-23 | F SG St. Moritz; M SG Val Gardena; F SG St. Moritz; M DH Val Gardena; F GS St. Moritz; M GS Alta Badia; M SL Alta Badia; F SL Courchevel; M SL Madonna di Campiglio |
+| 8 | 2026-12-28 → 2026-12-29 | F GS Gosau; M DH Bormio; F SL Gosau; M SG Bormio |
+| 9 | 2027-01-02 → 2027-01-05 | M GS Kranjska Gora; M SL Kranjska Gora; F GS Flachau; F SL Flachau |
+| 10 | 2027-01-09 → 2027-01-10 | F DH Val di Fassa; M GS Adelboden; F SG Val di Fassa; M SL Adelboden |
+| 11 | 2027-01-15 → 2027-01-17 | F DH Cortina d'Ampezzo; M SG Wengen; F DH Cortina d'Ampezzo; M DH Wengen; F SG Cortina d'Ampezzo; M SL Wengen |
+| 12 | 2027-01-19 → 2027-01-19 | F GS Kronplatz |
+| 13 | 2027-01-22 → 2027-01-24 | M SG Kitzbühel; F GS Jasná; M DH Kitzbühel; F SL Jasná; M SL Kitzbühel |
+| 14 | 2027-01-26 → 2027-01-27 | M GS Schladming; M SL Schladming |
+| 15 | 2027-01-29 → 2027-01-30 | F GS Kranjska Gora; F SL Kranjska Gora; M SL Chamonix |
+| 16 | 2027-02-04 → 2027-02-07 | F SG Crans-Montana (Mondiali); M SG Crans-Montana (Mondiali); F DH Crans-Montana (Mondiali); M DH Crans-Montana (Mondiali) |
+| 17 | 2027-02-11 → 2027-02-14 | F GS Crans-Montana (Mondiali); M GS Crans-Montana (Mondiali); F SL Crans-Montana (Mondiali); M SL Crans-Montana (Mondiali) |
+| 18 | 2027-02-20 → 2027-02-21 | F SG Lenzerheide; M DH Garmisch-Partenkirchen; F SG Lenzerheide; M SG Garmisch-Partenkirchen |
+| 19 | 2027-02-27 → 2027-02-28 | F DH Garmisch-Partenkirchen; M DH Saalbach; F DH Garmisch-Partenkirchen; M SG Saalbach |
+| 20 | 2027-03-06 → 2027-03-07 | F GS Soldeu; M DH Kvitfjell; F SL Soldeu; M SG Kvitfjell |
+| 21 | 2027-03-12 → 2027-03-14 | F SG Kvitfjell; F DH Kvitfjell; M GS Åre; M SL Åre |
+| 22 | 2027-03-20 → 2027-03-21 | F DH Sun Valley; M DH Sun Valley; F SG Sun Valley; M SG Sun Valley |
+| 23 | 2027-03-23 → 2027-03-25 | F GS Sun Valley; M GS Sun Valley; F SL Sun Valley; M SL Sun Valley |

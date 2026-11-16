@@ -15,7 +15,6 @@ import { buildIcs } from '@/calendar/ics';
 
 import { hasResults, parseCalendar, parseCupPoints, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
 import type { Database } from '@/lib/database.types';
-import { mondayOf } from '@/lib/rome-time';
 import { returningPrice } from '@/scoring/price';
 import { fetchCalendar, fetchCupPoints, fetchEvent, fetchRace } from '@/sync/fis-client';
 import { matchAthlete, titleCase } from '@/sync/match';
@@ -42,6 +41,7 @@ const DAY = 86_400_000;
 type Athlete = Database['public']['Tables']['athletes']['Row'];
 type DbRace = Database['public']['Tables']['races']['Row'];
 type Round = Database['public']['Tables']['rounds']['Row'];
+const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 type RaceUpdate = Database['public']['Tables']['races']['Update'];
 type AthleteUpdate = Database['public']['Tables']['athletes']['Update'];
 
@@ -103,14 +103,22 @@ async function applyFisRace(eventId: string, fisRace: FisRace, races: DbRace[], 
   if (fisRace.run2Start && 'run2_time' in race) update.run2_time = new Date(fisRace.run2Start).toISOString();
   if (fisRace.cancelled) update.status = 'cancelled';
   if (date && date !== race.race_date) {
-    // Rescheduled race: it counts in the week it is actually run (SPEC 3.9).
-    const round = rounds.find((r) => r.season === rounds[0].season && r.start_date === mondayOf(date));
+    // Rescheduled race: it counts in the block of race days it is actually run in
+    // (SPEC 3.9; rounds are blocks of consecutive race days since 16/11): the round
+    // whose days contain it or touch it, otherwise the next round not locked yet.
+    const open = (r: Round) => !r.lock_at || Date.parse(r.lock_at) > Date.now();
+    const season = rounds.filter((r) => r.season === rounds[0].season).sort((a, b) => a.number - b.number);
+    const near = (r: Round) => addDays(r.start_date, -1) <= date && date <= addDays(r.end_date, 1);
+    const round =
+      season.find((r) => r.start_date <= date && date <= r.end_date) ??
+      season.find((r) => near(r) && open(r)) ??
+      season.find((r) => r.start_date > date && open(r));
     if (round) {
       update.race_date = date;
       update.round_id = round.id;
       note(`  race ${race.id} moved to ${date} (round ${round.number})`);
     } else {
-      note(`  ! race ${race.id} moved to ${date}, but there is no round for that week`);
+      note(`  ! race ${race.id} moved to ${date}, but no open round can take it: fix the rounds by hand`);
     }
   }
   const changed = Object.entries(update).some(([k, v]) => race[k as keyof DbRace] !== v);

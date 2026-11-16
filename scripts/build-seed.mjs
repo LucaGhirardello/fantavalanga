@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { athletePrice } from '../src/scoring/price.ts';
+import { blockOf, raceBlocks } from '../src/sync/blocks.ts';
 
 const SEASON = '2026/27';
 const LOCK_MINUTES_BEFORE_FIRST_RACE = 30;
@@ -49,29 +50,11 @@ const athletes = [...regular, ...exceptions].map((a) => ({ ...a, popularity: pop
 
 // --- Rounds and races ---------------------------------------------------------
 
-function mondayOf(isoDate) {
-  const d = new Date(`${isoDate}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
-
-function addDays(isoDate, days) {
-  const d = new Date(`${isoDate}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
+// Rounds are blocks of races on consecutive days (Luca, 16/11/2026; before: weeks).
 const races = readCsv('calendar.csv').sort((a, b) => a.date.localeCompare(b.date));
-const rounds = [];
-for (const race of races) {
-  const start = mondayOf(race.date);
-  let round = rounds.find((r) => r.start === start);
-  if (!round) {
-    round = { number: rounds.length + 1, start, end: addDays(start, 6), races: [] };
-    rounds.push(round);
-  }
-  round.races.push(race);
-}
+const blocks = raceBlocks(races.map((r) => r.date));
+const rounds = blocks.map((b, i) => ({ number: i + 1, start: b.start, end: b.end, races: [] }));
+for (const race of races) rounds[blockOf(blocks, race.date)].races.push(race);
 
 // Lock 30 minutes before the first race. When its start time is not known yet,
 // assume a 10:00 Italian-time start (lock at 09:30); the FIS import (phase 6)
@@ -168,7 +151,7 @@ const list = [
   '',
   '## Giornate',
   '',
-  '| N. | Settimana | Gare |',
+  '| N. | Giorni di gara | Gare |',
   '|---|---|---|',
   ...rounds.map(
     (r) =>

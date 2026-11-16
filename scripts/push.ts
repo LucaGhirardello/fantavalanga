@@ -59,13 +59,14 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
   ]).then(([a, b, c]) => [must(a, 'read push prefs'), must(b, 'read teams'), must(c, 'read push log')] as const);
 
   const teamIds = teams.map((t) => t.id);
-  const [members, teamRounds] =
+  // Members also outside race days: the day-before reminder needs the changes made.
+  const members = teamIds.length
+    ? must(await db.from('team_members').select('team_id, athlete_id, from_round, to_round').in('team_id', teamIds), 'read team members')
+    : [];
+  const teamRounds =
     round && teamIds.length
-      ? await Promise.all([
-          db.from('team_members').select('team_id, athlete_id, from_round, to_round').in('team_id', teamIds),
-          db.from('team_rounds').select('team_id, captain_id').eq('round_id', round.id).in('team_id', teamIds),
-        ]).then(([a, b]) => [must(a, 'read team members'), must(b, 'read captains')] as const)
-      : [[], []];
+      ? must(await db.from('team_rounds').select('team_id, captain_id').eq('round_id', round.id).in('team_id', teamIds), 'read captains')
+      : [];
   const athleteIds = [...new Set(members.map((m) => m.athlete_id))];
   const athletes = athleteIds.length
     ? must(await db.from('athletes').select('id, first_name, last_name').in('id', athleteIds), 'read athletes')
@@ -94,6 +95,16 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
       firstRound: team?.first_round_id ? (number.get(team.first_round_id) ?? null) : null,
       lineup,
       captainId: team ? (teamRounds.find((r) => r.team_id === team.id)?.captain_id ?? null) : null,
+      // Athletes entering the lineup in each round: in the rounds after the first, the changes used.
+      changes: team
+        ? members
+            .filter((m) => m.team_id === team.id)
+            .reduce<Record<number, number>>((acc, m) => {
+              const n = number.get(m.from_round) ?? 0;
+              acc[n] = (acc[n] ?? 0) + 1;
+              return acc;
+            }, {})
+        : {},
       sentToday: mine.filter((l) => l.kind !== 'start' && Date.parse(l.sent_at) >= startOfToday && romeDate(Date.parse(l.sent_at)) === today).length,
       sent: new Set(mine.map((l) => `${l.kind}:${l.ref}`)),
     };

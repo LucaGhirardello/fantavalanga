@@ -102,6 +102,8 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Sfondo per tutta la settimana di gara (16/11):** Luca si aspettava Gurgl già lunedì 16: la località ora vale da lunedì a domenica nelle settimane con gare (prima solo dai giorni di gara). Icona del sito: online c'era già il logo, ma i browser tenevano in memoria quella di Expo; ora i link dell'icona hanno "?v=logo1" e la pubblicazione controlla che il sito online usi il logo.
 
+- **Avviso del cambio (16/11, richiesto da Luca):** circa 24 ore prima del blocco della giornata (alla prima importazione FIS dopo quel momento, mai tra le 23 e le 8) arriva «🔁 Giornata N: hai ancora il tuo cambio · Puoi sostituire un atleta fino a sab alle 09:30». Solo a chi ha gli avvisi attivi e non ha ancora usato il cambio della settimana; chi è prima della sua prima giornata riceve «sistema la squadra · cambi illimitati». Usa l'interruttore del blocco, ora chiamato «Cambi e blocco». Il promemoria di un'ora prima resta com'era. Prima prova vera: venerdì 20/11 mattina per Gurgl (blocco sab 21 alle 9:30, se l'orario FIS resta quello).
+
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.

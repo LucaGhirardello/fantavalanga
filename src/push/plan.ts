@@ -2,7 +2,10 @@
 // Rules decided by Luca:
 //   * at most 2 a day (lock reminder and results); "about to start" does not count;
 //   * nothing from 23 to 8 (Italian time), except the lock reminder;
-//   * one switch per type; "about to start" is off by default.
+//   * one switch per type; "about to start" is off by default;
+//   * the day before the lock (Luca, 16/11): "you can still change an athlete", only
+//     to teams that have not used their weekly change yet (or still have unlimited
+//     changes); same switch as the lock reminder, counts in the limit, never at night.
 
 import { strings } from '@/constants/strings';
 import { CAPTAIN_MULTIPLIER } from '@/scoring';
@@ -13,6 +16,8 @@ const MINUTE = 60_000;
 export const DAILY_LIMIT = 2;
 /** The lock reminder goes out in the first import less than 90 minutes before the lock. */
 export const LOCK_WINDOW_MIN = 90;
+/** The "you still have your change" reminder: in the first import less than 24 hours before the lock. */
+export const EVE_WINDOW_MIN = 24 * 60;
 
 export type PushKind = 'lock' | 'results' | 'start';
 
@@ -31,6 +36,8 @@ export interface PushUser {
   /** Lineup of the round being played today (athlete ids), and its captain. */
   lineup: number[];
   captainId: number | null;
+  /** New athletes in the lineup of each round (round number → how many): changes used. */
+  changes: Record<number, number>;
   /** Lock and results notifications already sent today (Italian date). */
   sentToday: number;
   /** "kind:ref" of everything already sent. */
@@ -77,6 +84,7 @@ export interface PushMessage {
 export const romeDate = (ms: number) => new Date(ms).toLocaleDateString('en-CA', { timeZone: ROME });
 const romeHour = (ms: number) => Number(new Date(ms).toLocaleString('en-GB', { timeZone: ROME, hour: '2-digit', hour12: false }));
 const romeClock = (ms: number) => new Date(ms).toLocaleTimeString('it-IT', { timeZone: ROME, hour: '2-digit', minute: '2-digit' });
+const romeWeekday = (ms: number) => new Date(ms).toLocaleDateString('it-IT', { timeZone: ROME, weekday: 'short' }).replace('.', '');
 export const isQuiet = (ms: number) => {
   const h = romeHour(ms) % 24;
   return h >= 23 || h < 8;
@@ -109,6 +117,13 @@ export function planPushes(data: PushData): PushMessage[] {
     const left = Date.parse(r.lock_at) - data.now;
     return left > 0 && left <= LOCK_WINDOW_MIN * MINUTE;
   });
+  // "You still have your change": the round that locks within a day (but not yet in the
+  // last 90 minutes, when the lock reminder goes out instead).
+  const eve = data.rounds.find((r) => {
+    if (!r.lock_at) return false;
+    const left = Date.parse(r.lock_at) - data.now;
+    return left > LOCK_WINDOW_MIN * MINUTE && left <= EVE_WINDOW_MIN * MINUTE;
+  });
   const day = finishedDay(data);
   const dayRaces = day ? data.races.filter((r) => r.race_date === day && r.status !== 'cancelled') : [];
 
@@ -124,6 +139,15 @@ export function planPushes(data: PushData): PushMessage[] {
 
     if (locking && user.prefs.lock) {
       push('lock', `round:${locking.id}`, t.lockTitle(locking.number, romeClock(Date.parse(locking.lock_at!))), t.lockBody);
+    }
+
+    if (eve && user.prefs.lock && !quiet) {
+      const lockAt = Date.parse(eve.lock_at!);
+      const when = t.eveWhen(romeWeekday(lockAt), romeClock(lockAt));
+      // Before the team's first round (or before its first save): unlimited changes.
+      const unlimited = user.firstRound === null || eve.number <= user.firstRound;
+      if (unlimited) push('lock', `eve:${eve.id}`, t.eveFreeTitle(eve.number), t.eveFreeBody(when));
+      else if ((user.changes[eve.number] ?? 0) === 0) push('lock', `eve:${eve.id}`, t.eveTitle(eve.number), t.eveBody(when));
     }
 
     const playing = (round: number) => user.firstRound !== null && round >= user.firstRound && user.lineup.length > 0;

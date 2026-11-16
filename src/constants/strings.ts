@@ -9,7 +9,7 @@ export const APP_NAME = 'FantaValanga';
  * Name of the game's currency (the budget is 100 of these). Not decided yet:
  * change it here and the whole app follows.
  */
-export const CURRENCY = { one: 'credito', many: 'crediti' } as const;
+export const CURRENCY = { one: 'fiocco', many: 'fiocchi' } as const;
 
 /** Who runs the game, shown in the privacy pages. TO BE FILLED IN BY LUCA. */
 export const LEGAL = {

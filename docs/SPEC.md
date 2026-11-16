@@ -186,6 +186,8 @@ Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del Fanta
 ## 5b. Esperienza e grafica (decisioni di Luca del 16/11/2026, sostituiscono quelle del 7/11 e dell'11/11)
 Testo completo di Luca: `docs/riferimenti/modifiche-2026-11-16.md`. Le regole di gioco non cambiano (6/11: solo capitano ×2, 1 cambio a settimana non accumulabile, niente jolly, blocco 1 ora prima). Lega di prova dal 1/2/2027 (Mondiali di Crans-Montana): Ondata 1 online entro metà gennaio.
 
+**Moneta:** i crediti si chiamano «fiocchi» (un fiocco), scelta di Luca del 16/11.
+
 **Pixel art annullato (16/11).** Via `assets/pixel/`, il carattere Press Start 2P, `image-rendering: pixelated` e gli sprite PNG. Annullati anche gli stemmi e il loro editor (al loro posto la foto della squadra, A8).
 
 **Stile illustrato (tutta l'app).** Disegni vettoriali SVG nel "linguaggio del gatto delle nevi": forme un po' squadrate, colori pastello, ogni pezzo un solido a tre toni (davanti pieno, sopra più chiaro, lato più scuro), prospettiva obliqua `pr(x,h,z) = [x + z*0.3, -h - z*0.85]`. Asset in `assets/grafica/` (prototipi funzionanti in `assets/grafica/riferimenti/stile-illustrato.html`, il cui JavaScript è la fonte di verità dei disegni). I disegni si generano da codice (`src/grafica/`), non da file fermi.

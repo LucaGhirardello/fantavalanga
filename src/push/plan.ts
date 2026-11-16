@@ -3,9 +3,12 @@
 //   * at most 2 a day (lock reminder and results); "about to start" does not count;
 //   * nothing from 23 to 8 (Italian time), except the lock reminder;
 //   * one switch per type; "about to start" is off by default;
-//   * the day before the lock (Luca, 16/11): "you can still change an athlete", only
+//   * the evening before the lock (Luca, 16/11): "you can still change an athlete", only
 //     to teams that have not used their weekly change yet (or still have unlimited
 //     changes); same switch as the lock reminder, counts in the limit, never at night.
+//     At 19:00 Italian time: evenings (about 19-21) are when people open sport and game
+//     notifications most (vendor studies: Airship/NBC Sports, Batch 2024-25); if that
+//     evening is missed (round not open yet, no import), the morning of the lock.
 
 import { strings } from '@/constants/strings';
 import { CAPTAIN_MULTIPLIER } from '@/scoring';
@@ -16,8 +19,8 @@ const MINUTE = 60_000;
 export const DAILY_LIMIT = 2;
 /** The lock reminder goes out in the first import less than 90 minutes before the lock. */
 export const LOCK_WINDOW_MIN = 90;
-/** The "you still have your change" reminder: in the first import less than 24 hours before the lock. */
-export const EVE_WINDOW_MIN = 24 * 60;
+/** The "you still have your change" reminder: from this hour (Italian time) of the evening before the lock. */
+export const EVE_HOUR = 19;
 
 export type PushKind = 'lock' | 'results' | 'start';
 /** Opens the Team tab directly in the editor (src/app/(tabs)/index.tsx reads "cambia"). */
@@ -119,12 +122,18 @@ export function planPushes(data: PushData): PushMessage[] {
     const left = Date.parse(r.lock_at) - data.now;
     return left > 0 && left <= LOCK_WINDOW_MIN * MINUTE;
   });
-  // "You still have your change": the round that locks within a day (but not yet in the
-  // last 90 minutes, when the lock reminder goes out instead).
+  // "You still have your change": from 19:00 of the evening before the lock day (or on
+  // the lock day itself, if missed), not in the last 90 minutes (the lock reminder goes
+  // out then), and only once the round is open (the previous round's races are over).
+  const today = romeDate(data.now);
   const eve = data.rounds.find((r) => {
     if (!r.lock_at) return false;
-    const left = Date.parse(r.lock_at) - data.now;
-    return left > LOCK_WINDOW_MIN * MINUTE && left <= EVE_WINDOW_MIN * MINUTE;
+    const lock = Date.parse(r.lock_at);
+    if (lock - data.now <= LOCK_WINDOW_MIN * MINUTE) return false;
+    const evening = today === romeDate(lock - 24 * 60 * MINUTE) && romeHour(data.now) >= EVE_HOUR;
+    const lockDay = today === romeDate(lock);
+    const open = !data.races.some((x) => x.round_number < r.number && x.race_date >= today && x.status !== 'cancelled');
+    return (evening || lockDay) && open;
   });
   const day = finishedDay(data);
   const dayRaces = day ? data.races.filter((r) => r.race_date === day && r.status !== 'cancelled') : [];

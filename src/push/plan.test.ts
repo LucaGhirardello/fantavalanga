@@ -41,29 +41,38 @@ describe('lock reminder', () => {
   });
 });
 
-describe('day before the lock: you still have your change', () => {
-  // Round 3 locks on Saturday 21/11 at 9:30 Italian time.
-  const eve = (now: string, extra: Partial<PushUser> = {}) => planPushes(base({ now: at(now), races: [], users: [user(extra)] }));
-  it('in the first import less than a day before the lock, if the change is still unused', () => {
-    expect(eve('2026-11-20T07:00:00Z')).toEqual([]);
-    const [m] = eve('2026-11-20T08:40:00Z');
+describe('evening before the lock: you still have your change', () => {
+  // Round 3 locks on Saturday 21/11 at 9:30 Italian time (8:30 UTC).
+  const eve = (now: string, extra: Partial<PushUser> = {}, races: PushData['races'] = []) =>
+    planPushes(base({ now: at(now), races, users: [user(extra)] }));
+  it('from 19:00 Italian time of the evening before, if the change is still unused', () => {
+    expect(eve('2026-11-20T08:40:00Z')).toEqual([]);
+    expect(eve('2026-11-20T17:50:00Z')).toEqual([]);
+    const [m] = eve('2026-11-20T18:07:00Z');
     expect(m).toMatchObject({ kind: 'lock', ref: 'eve:3', url: '/?cambia=1' });
     expect(m.title).toContain('Giornata 3');
     expect(m.body).toContain('sab alle 09:30');
   });
   it('not if the change was already used, nor at night, nor twice, nor if switched off', () => {
-    expect(eve('2026-11-20T08:40:00Z', { changes: { 3: 1 } })).toEqual([]);
+    expect(eve('2026-11-20T18:07:00Z', { changes: { 3: 1 } })).toEqual([]);
     expect(eve('2026-11-20T22:30:00Z')).toEqual([]);
-    expect(eve('2026-11-20T08:40:00Z', { sent: new Set(['lock:eve:3']) })).toEqual([]);
-    expect(eve('2026-11-20T08:40:00Z', { prefs: { lock: false, results: true, start: false } })).toEqual([]);
+    expect(eve('2026-11-20T18:07:00Z', { sent: new Set(['lock:eve:3']) })).toEqual([]);
+    expect(eve('2026-11-20T18:07:00Z', { prefs: { lock: false, results: true, start: false } })).toEqual([]);
   });
-  it('before the team\'s first round: unlimited changes', () => {
-    const [m] = eve('2026-11-20T08:40:00Z', { firstRound: 3 });
+  it('missed the evening: the morning of the lock day (lock at 10:30 here)', () => {
+    const late = planPushes(base({ now: at('2026-11-21T07:10:00Z'), races: [], rounds: [{ id: 3, number: 3, lock_at: '2026-11-21T09:30:00Z' }] }));
+    expect(late.map((m) => m.ref)).toEqual(['eve:3']);
+  });
+  it('not while the previous round is still racing (the change is not possible yet)', () => {
+    const sunday = { ...race, id: 9, round_number: 2, race_date: '2026-11-20' };
+    expect(eve('2026-11-20T18:07:00Z', {}, [sunday])).toEqual([]);
+  });
+  it("before the team's first round: unlimited changes", () => {
+    const [m] = eve('2026-11-20T18:07:00Z', { firstRound: 3 });
     expect(m.body).toContain('illimitati');
   });
   it('in the last 90 minutes the lock reminder goes out instead', () => {
-    const out = eve('2026-11-21T07:10:00Z');
-    expect(out.map((m) => m.ref)).toEqual(['round:3']);
+    expect(eve('2026-11-21T07:10:00Z').map((m) => m.ref)).toEqual(['round:3']);
   });
 });
 

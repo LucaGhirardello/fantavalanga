@@ -12,6 +12,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { OnScene } from '@/grafica/on-scene';
 import { useTheme } from '@/hooks/use-theme';
+import { webBlur } from '@/lib/web-style';
 import { useAuth } from '@/lib/auth';
 import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
 import { supabase } from '@/lib/supabase';
@@ -71,7 +72,8 @@ function LoginForm() {
     if (session) leave();
   }, [session]);
 
-  const inputStyle = [styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }];
+  // Over the scene: frosted glass (blurred background) so the text stays readable.
+  const inputStyle = [styles.input, webBlur, { backgroundColor: theme.backgroundElement, color: theme.text }];
 
   async function sendCode() {
     const address = email.trim().toLowerCase();
@@ -107,7 +109,7 @@ function LoginForm() {
     <Pressable
       accessibilityRole="link"
       onPress={() => router.push(href)}
-      style={({ pressed }) => [styles.quick, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.quick, webBlur, { backgroundColor: theme.backgroundElement, borderColor: theme.barBorder }, pressed && styles.pressed]}>
       <Ionicons name={icon} size={22} color={theme.accent} />
       <ThemedText type="small">{label}</ThemedText>
     </Pressable>
@@ -118,7 +120,7 @@ function LoginForm() {
       key={provider}
       accessibilityRole="button"
       onPress={() => void withProvider(provider)}
-      style={({ pressed }) => [styles.provider, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.provider, webBlur, { borderColor: theme.barBorder, backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
       <Ionicons name={PROVIDER_ICONS[provider]} size={20} color={theme.text} />
       <ThemedText type="smallBold">{strings.login[provider]}</ThemedText>
     </Pressable>

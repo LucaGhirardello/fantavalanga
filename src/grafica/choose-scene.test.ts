@@ -13,12 +13,16 @@ const at = (iso: string) => Date.parse(iso);
 
 describe('chooseScene', () => {
   const levi = [race('2026-11-14', 'levi', 'F'), race('2026-11-15', 'levi', 'M')];
-  it('the venue from the first race day to the last, "normale" otherwise', () => {
-    expect(chooseScene(levi, at('2026-11-13T20:00:00+01:00'))).toBe('normale');
+  it('the venue for the whole race week, "normale" in a week without races', () => {
+    expect(chooseScene(levi, at('2026-11-09T08:00:00+01:00'))).toBe('levi');
+    expect(chooseScene(levi, at('2026-11-13T20:00:00+01:00'))).toBe('levi');
     expect(chooseScene(levi, at('2026-11-14T08:00:00+01:00'))).toBe('levi');
     expect(chooseScene(levi, at('2026-11-15T22:30:00+01:00'))).toBe('levi');
-    expect(chooseScene(levi, at('2026-11-16T09:00:00+01:00'))).toBe('normale');
     expect(chooseScene([], at('2026-11-14T10:00:00+01:00'))).toBe('normale');
+  });
+  it('after the last race of the week, still its scene', () => {
+    const early = [race('2026-12-01', 'courchevel', 'F')];
+    expect(chooseScene(early, at('2026-12-04T12:00:00+01:00'))).toBe('courchevel');
   });
   it('two venues: today\'s race; in between, the next race of the team\'s athletes', () => {
     const week = [race('2026-12-11', 'beaver', 'F'), race('2026-12-13', 'valdisere', 'M'), race('2026-12-14', 'beaver', 'F')];

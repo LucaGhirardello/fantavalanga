@@ -100,6 +100,8 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Sfondo anche fuori dalle schede (16/11):** su richiesta di Luca anche l'accesso (con Google o email) e la pagina /prova hanno lo sfondo della località della settimana, con testo bianco e riquadri di vetro come nelle schede. Le altre pagine aperte da lì (Regolamento, Quotazioni, Privacy) restano col fondo normale.
 
+- **Sfondo per tutta la settimana di gara (16/11):** Luca si aspettava Gurgl già lunedì 16: la località ora vale da lunedì a domenica nelle settimane con gare (prima solo dai giorni di gara). Icona del sito: online c'era già il logo, ma i browser tenevano in memoria quella di Expo; ora i link dell'icona hanno "?v=logo1" e la pubblicazione controlla che il sito online usi il logo.
+
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.

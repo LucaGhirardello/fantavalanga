@@ -94,6 +94,8 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
   - Database (migrazioni applicate il 16/11, test passati): `teams.foto_url` e spazio `foto-squadre` (caricamento e cancellazione solo del proprietario, nella cartella della sua squadra); `races.sfondo` compilato dalla località (Alta Badia slalom: `altabadiaN`).
   - Provato nel browser con dati simulati: caselle e budget, benvenuto (caduta che diventa palla di neve), seggiovia, gatto delle nevi, presentazione al tramonto e immagini da condividere (verticale e quadrata), foto della squadra nelle classifiche, schermata Squadra con lo sfondo di Levi e col normale, carte delle Gare con le miniature. Non provato: il caricamento vero di una foto (da fare dal telefono di Luca) e le app native.
 
+- **Completamento del 16/11 (dopo "fai tutto quello che riesci"):** titolo della seggiovia confermato da Luca («Da solo in seggiovia?»); test automatico che confronta il generatore con i 128 sciatori di riferimento; Pannello admin › Foto delle squadre per togliere una foto non adatta; cielo della schermata Squadra che cambia (alba la mattina di gara, rosa se primo in una lega, più scuro la sera); palla di neve animata anche nell'app per telefono; avviso "X vince!" solo quando i punti sono calcolati.
+
 ## Ondate (SPEC 5b, file di Luca del 16/11: stile illustrato al posto del pixel art)
 Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel art (sprite, Press Start 2P, `assets/pixel/`) e gli stemmi sono annullati.
 
@@ -147,8 +149,8 @@ F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il 
 - Bonus giuria: catalogo modificabile da Luca; i bonus già assegnati tengono i loro punti. Per ora li assegna Luca a mano (guardando la TV o Instagram), link o nota facoltativi (04/11). La proposta automatica dalle foto Instagram FIS è rimandata (04/11).
 
 ## Domande aperte
-- **Foto della squadra (A8):** serve un controllo dei contenuti? Per ora nessun filtro automatico: l'admin può togliere una foto dal pannello. Da decidere con Luca.
-- **Vlhová e i campioni che rientrano da un infortunio:** il prezzo è la media delle ultime due stagioni (0 e 0), quindi costano il minimo (5). Lasciare così o prezzo a mano?
+- **Foto della squadra (A8):** nessun filtro automatico; dal 16/11 l'admin le vede tutte e può toglierne una (Pannello admin › Foto delle squadre). Se serve un filtro automatico, da decidere con Luca.
+- **Vlhová e i campioni che rientrano da un infortunio:** il prezzo è la media delle ultime due stagioni (0 e 0), quindi costano il minimo (5). Se Luca vuole un prezzo diverso lo cambia da Pannello admin › Atleti (vale per i nuovi acquisti; chi l'ha già presa tiene il prezzo pagato).
 - **G5 "Mondiali gara per gara"** (ogni gara dei Mondiali una mini-giornata, blocco 30 minuti prima, cambi illimitati tra una gara e l'altra): Luca decide entro dicembre. Non implementato.
 - **Anteprima del link d'invito con nome della lega e numero di squadre (D4):** con l'hosting attuale (sito di sole pagine) l'anteprima è uguale per tutti ("Entra nella mia lega su FantaValanga!"). Per mostrare nome e squadre serve un piccolo server che legga il database: si può fare passando EAS Hosting alla modalità "server" (gratis, ma cambia il modo in cui il sito viene costruito). Da decidere con Luca.
 - **Scelte fatte da Claude, da confermare:** "In forma" = media di almeno 40 punti nelle ultime 3 gare (40 = un 6° posto); "In Coppa del Mondo dal" = prima stagione con una classifica di Coppa (non la prima gara corsa); su web "Condividi" scarica l'immagine quando il browser non permette di condividere file.

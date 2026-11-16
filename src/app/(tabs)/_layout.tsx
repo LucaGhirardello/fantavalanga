@@ -12,7 +12,7 @@ import { Spacing, TabBarSpace } from "@/constants/theme";
 import { useTour } from "@/features/tour/tour-context";
 import { TourOverlay } from "@/features/tour/tour-overlay";
 import { Glass } from "@/grafica/glass";
-import { SceneProvider, useScene } from "@/grafica/scene-context";
+import { useScene } from "@/grafica/scene-context";
 import { useAuth } from "@/lib/auth";
 
 // Five tabs (SPEC 5b, S3, chosen by Luca on 07/11/2026; leagues and races swapped
@@ -64,8 +64,7 @@ export default function TabsLayout() {
 
   return (
     <ChromeContext.Provider value={chrome}>
-      <SceneProvider>
-        <SceneTabs>
+      <SceneTabs>
           <Tabs
             tabBar={(props) => (
               <TabBar {...props} meta={META} compact={compact} />
@@ -109,8 +108,7 @@ export default function TabsLayout() {
             />
           </Tabs>
           <TourOverlay />
-        </SceneTabs>
-      </SceneProvider>
+      </SceneTabs>
     </ChromeContext.Provider>
   );
 }

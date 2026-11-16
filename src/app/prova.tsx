@@ -10,6 +10,7 @@ import { useIsAdmin } from '@/features/admin/use-is-admin';
 import { clearPendingInvite } from '@/features/leagues/pending-invite-reset';
 import { useTeam } from '@/features/team/team-context';
 import { useTour } from '@/features/tour/tour-context';
+import { OnScene } from '@/grafica/on-scene';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -21,6 +22,15 @@ const t = strings.tryout;
  * Opening it already makes this device forget the intro and any invite code.
  */
 export default function TryoutScreen() {
+  // Over this week's scene, as the tabs and the login (Luca, 16/11).
+  return (
+    <OnScene>
+      <Tryout />
+    </OnScene>
+  );
+}
+
+function Tryout() {
   const theme = useTheme();
   const { session } = useAuth();
   const { state, reload } = useTeam();
@@ -62,8 +72,7 @@ export default function TryoutScreen() {
   }
 
   return (
-    <Screen>
-      <ThemedText type="subtitle">{t.title}</ThemedText>
+    <Screen title={t.title}>
       <ThemedText>{t.intro}</ThemedText>
       <Card style={{ gap: 12 }}>
         <ThemedText type="smallBold">{t.visitorTitle}</ThemedText>

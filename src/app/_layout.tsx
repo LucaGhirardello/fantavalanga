@@ -9,6 +9,7 @@ import { strings } from '@/constants/strings';
 import { Colors } from '@/constants/theme';
 import { TeamProvider } from '@/features/team/team-context';
 import { TourProvider } from '@/features/tour/tour-context';
+import { SceneProvider } from '@/grafica/scene-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AppearanceProvider } from '@/lib/appearance';
 import { AuthProvider } from '@/lib/auth';
@@ -24,7 +25,10 @@ export default function RootLayout() {
         <AuthProvider>
           <TeamProvider>
             <TourProvider>
-              <Navigation />
+              {/* This week's scene: behind the tabs, the login and /prova (H2). */}
+              <SceneProvider>
+                <Navigation />
+              </SceneProvider>
               <Launch />
             </TourProvider>
           </TeamProvider>
@@ -64,7 +68,7 @@ function Navigation() {
         <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
         <Stack.Screen name="super-league" options={{ title: strings.superLeague.title }} />
         <Stack.Screen name="rules" options={{ title: strings.rules.title }} />
-        <Stack.Screen name="prova" options={{ title: strings.tryout.title }} />
+        <Stack.Screen name="prova" options={{ title: strings.tryout.title, headerShown: false }} />
         <Stack.Screen name="privacy" options={{ title: strings.legal.privacyTitle }} />
         <Stack.Screen name="eliminazione-dati" options={{ title: strings.legal.deletionTitle }} />
         <Stack.Screen name="intro" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />

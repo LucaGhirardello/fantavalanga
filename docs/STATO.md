@@ -98,6 +98,8 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Seggiovia nuova (16/11, "Nessuna lega"):** dopo otto proposte in anteprima Luca ha scelto la seggiovia vista di lato, a blocchi come il gatto delle nevi: seggiola grigia semplice, sciatore sul posto più vicino con i cinque posti vuoti dietro, piloni con le rulliere che scorrono. Codice in `src/grafica/chairlift.ts` (ogni fotogramma è un disegno nuovo: ~25 al secondo nel browser, ~14 sul telefono); la vecchia seggiovia piatta è stata tolta. Scartate: la versione 3D con la seggiola moderna e lo sciatore 3D (resta nella storia di Git).
 
+- **Sfondo anche fuori dalle schede (16/11):** su richiesta di Luca anche l'accesso (con Google o email) e la pagina /prova hanno lo sfondo della località della settimana, con testo bianco e riquadri di vetro come nelle schede. Le altre pagine aperte da lì (Regolamento, Quotazioni, Privacy) restano col fondo normale.
+
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.

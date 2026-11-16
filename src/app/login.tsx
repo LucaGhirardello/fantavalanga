@@ -10,6 +10,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { OnScene } from '@/grafica/on-scene';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
@@ -33,6 +34,15 @@ const leave = () => router.replace('/');
  * 6-digit code that also works in Expo Go).
  */
 export default function LoginScreen() {
+  // Over this week's scene, as the tabs (Luca, 16/11).
+  return (
+    <OnScene>
+      <LoginForm />
+    </OnScene>
+  );
+}
+
+function LoginForm() {
   const theme = useTheme();
   const { session } = useAuth();
   const [email, setEmail] = useState('');

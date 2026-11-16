@@ -44,7 +44,7 @@ const RUBBER = '#26282E';
 
 // ---------- the chair (local units; x forward, y down, z into the depth) ----------
 // A plain six-seat chair, as in the first proposal: blue back rests and cushions, a
-// straight hanger, a bar along the top, foot rest and safety bar.
+// straight hanger, a bar along the top and the safety bar.
 const SEATS = 6;
 const SEAT_W = 13;
 const SEAT_Z = 15; // seat plus the gap to the next one
@@ -76,11 +76,9 @@ function chair(rider: string | null) {
     const p = P3([3, 12], 6);
     g += `<g transform="translate(${f2(p[0])} ${f2(p[1])}) scale(.95)">${rider}</g>`;
   }
-  // Foot rest, near side frame and the safety bar in front of everything.
-  g += prismS([[14, 12], [18, 12], [18, 14], [14, 14]], -2, BENCH + 2, STEEL);
+  // Near side frame and the safety bar in front of everything (no foot rest).
   g += post(0);
   g += prismS(rectS([-5, -7], [15, -7], 1.6) as Pt[], -2, 0, shadeC(STEEL, 0.1));
-  g += prismS(rectS([15, -7], [16, 13], 1.6) as Pt[], -2, 0, shadeC(STEEL, 0.1));
   // Translate so that the grip on the cable is at (0, 0).
   const gp = P3([-5, -HANG], GRIP_Z);
   return `<g transform="translate(${f2(-gp[0])} ${f2(-gp[1])})">${g}</g>`;

@@ -16,9 +16,14 @@ const appDir = 'src/app';
 // its tags go in the <head> before index.html is copied to every page.
 const indexFile = join(distDir, 'index.html');
 const pwaHead = readFileSync('public/pwa/head.html', 'utf8');
+// Browsers keep a site's icon for a long time: the "?v=" makes them fetch the logo
+// again instead of the old Expo icon (raise it whenever the logo changes).
+const ICON_VERSION = 'logo1';
+const versioned = (html) =>
+  html.replace(/href="(\/favicon\.ico|\/pwa\/icon-192\.png|\/pwa\/apple-touch-icon\.png)"/g, `href="$1?v=${ICON_VERSION}"`);
 const index = readFileSync(indexFile, 'utf8');
-if (!index.includes('rel="manifest"')) writeFileSync(indexFile, index.replace('</head>', `${pwaHead}
-</head>`));
+if (!index.includes('rel="manifest"')) writeFileSync(indexFile, versioned(index.replace('</head>', `${pwaHead}
+</head>`)));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {

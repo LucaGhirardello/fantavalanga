@@ -13,3 +13,14 @@ export function athletePrice(prevSeasonPoints: number | null, olderSeasonPoints?
   const price = Math.round(MIN_PRICE + points / POINTS_PER_CREDIT);
   return Math.min(MAX_PRICE, Math.max(MIN_PRICE, price));
 }
+
+/**
+ * Price of an athlete added during the season from a FIS start list (newcomers,
+ * returns from injury or retirement): the best of the last three seasons
+ * (decided by Luca on 16/11/2026; before, the average of the last two). A
+ * champion back after injuries does not cost the minimum; a newcomer costs 5.
+ */
+export function returningPrice(lastSeasonsPoints: (number | null | undefined)[]): number {
+  const best = Math.max(0, ...lastSeasonsPoints.slice(0, 3).map((p) => p ?? 0));
+  return athletePrice(best);
+}

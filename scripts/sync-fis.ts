@@ -16,7 +16,7 @@ import { buildIcs } from '@/calendar/ics';
 import { hasResults, parseCalendar, parseCupPoints, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
 import type { Database } from '@/lib/database.types';
 import { mondayOf } from '@/lib/rome-time';
-import { athletePrice } from '@/scoring/price';
+import { returningPrice } from '@/scoring/price';
 import { fetchCalendar, fetchCupPoints, fetchEvent, fetchRace } from '@/sync/fis-client';
 import { matchAthlete, titleCase } from '@/sync/match';
 import { toResultRows } from '@/sync/results';
@@ -158,6 +158,7 @@ async function resolveAthlete(entry: FisEntry, race: DbRace, seasonCode: number,
   const cups = parseCupPoints(await fetchCupPoints(entry.competitorId));
   const prev = cups.get(seasonCode - 1) ?? 0;
   const older = cups.get(seasonCode - 2) ?? 0;
+  const oldest = cups.get(seasonCode - 3) ?? 0;
   const athlete = must(
     await db
       .from('athletes')
@@ -167,9 +168,10 @@ async function resolveAthlete(entry: FisEntry, race: DbRace, seasonCode: number,
         gender: race.gender,
         nation: entry.nation,
         disciplines: [race.discipline],
-        price: athletePrice(prev, older),
+        // Best of the last three seasons (Luca, 16/11/2026).
+        price: returningPrice([prev, older, oldest]),
         prev_season_points: prev,
-        price_note: `Aggiunto in automatico dalla lista di partenza FIS (media ${seasonCode - 2}: ${older}, ${seasonCode - 1}: ${prev})`,
+        price_note: `Aggiunto in automatico dalla lista di partenza FIS (migliore delle ultime tre stagioni: ${seasonCode - 3}: ${oldest}, ${seasonCode - 2}: ${older}, ${seasonCode - 1}: ${prev})`,
         fis_code: entry.fisCode,
         fis_competitor_id: entry.competitorId,
         had_wc_points_before: [...cups].some(([season, points]) => season < seasonCode && points > 0),

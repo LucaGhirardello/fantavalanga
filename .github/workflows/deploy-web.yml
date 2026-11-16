@@ -59,3 +59,15 @@ jobs:
       - run: npx eas-cli@27 deploy --prod --non-interactive --export-dir dist --dev-domain fantavalanga
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      # The icons the browser shows must be the FantaValanga logo, not Expo's: compare
+      # what the live site serves with what was just built (prints OK or DIFFERENT).
+      - name: Check the live icons
+        run: |
+          sleep 20
+          for f in favicon.ico pwa/icon-192.png manifest.json; do
+            live=$(curl -sL "https://fantavalanga.expo.app/$f?check=$GITHUB_RUN_ID" | sha256sum | cut -c1-12)
+            built=$(sha256sum "dist/$f" | cut -c1-12)
+            [ "$live" = "$built" ] && echo "OK $f" || echo "DIFFERENT $f (live $live, built $built)"
+          done
+          curl -sL "https://fantavalanga.expo.app/?check=$GITHUB_RUN_ID" | grep -o '<link[^>]*icon[^>]*>' || true

@@ -10,6 +10,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useChrome } from '@/components/chrome';
+import { SceneBackdrop } from '@/grafica/scene-backdrop';
 import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -31,7 +32,7 @@ interface ScreenProps extends ScrollViewProps {
   headerRight?: React.ReactNode;
   /** Fixed at the bottom, outside the scrolling content. */
   footer?: React.ReactNode;
-  /** No page colour: something drawn behind shows through (the Team screen's scene, H1). */
+  /** No page colour and no scene: the screen draws its own background (the Team screen, H1). */
   transparent?: boolean;
 }
 
@@ -73,6 +74,8 @@ export function Screen({ children, contentContainerStyle, title, headerRight, fo
 
   return (
     <ThemedView style={[styles.container, transparent && styles.transparent]}>
+      {/* In the tabs: this week's scene behind the page (H2, all tabs since 16/11). */}
+      {chrome && !transparent && <SceneBackdrop shade={0.3} />}
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -110,8 +113,10 @@ export function Screen({ children, contentContainerStyle, title, headerRight, fo
 
 /** Full-page message (or the snowball while loading when no text is given). */
 export function Message({ text, children }: { text?: string; children?: React.ReactNode }) {
+  const chrome = useChrome();
   return (
     <ThemedView style={[styles.container, styles.center]}>
+      {chrome && <SceneBackdrop shade={0.3} />}
       <View style={styles.message}>
         {text ? <ThemedText>{text}</ThemedText> : <View style={styles.center}><Snowball /></View>}
         {children}

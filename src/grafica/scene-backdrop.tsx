@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -29,12 +30,14 @@ export function SceneBackdrop({ raceDay = false, leader = false, shade = 0.12, s
   const scene = useScene();
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
+  // Snow falls only on the tab being looked at.
+  const focused = useIsFocused();
   const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hour12: false }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Image source={scene.info.image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" transition={300} accessibilityIgnoresInvertColors />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: skyTint(hour, raceDay, leader, shade) }]} />
-      {snow && !reduceMotion && Array.from({ length: 16 }, (_, i) => <Flake key={i} i={i} width={width} height={height} />)}
+      {snow && focused && !reduceMotion && Array.from({ length: 16 }, (_, i) => <Flake key={i} i={i} width={width} height={height} />)}
     </View>
   );
 }

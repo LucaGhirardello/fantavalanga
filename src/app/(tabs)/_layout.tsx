@@ -12,7 +12,6 @@ import { Spacing, TabBarSpace } from "@/constants/theme";
 import { useTour } from "@/features/tour/tour-context";
 import { TourOverlay } from "@/features/tour/tour-overlay";
 import { Glass } from "@/grafica/glass";
-import { SceneBackdrop } from "@/grafica/scene-backdrop";
 import { SceneProvider, useScene } from "@/grafica/scene-context";
 import { useAuth } from "@/lib/auth";
 
@@ -71,11 +70,7 @@ export default function TabsLayout() {
             tabBar={(props) => (
               <TabBar {...props} meta={META} compact={compact} />
             )}
-            screenOptions={{
-              headerShown: false,
-              // The week's scene shows through every tab (Luca, 16/11).
-              sceneStyle: { backgroundColor: "transparent" },
-            }}
+            screenOptions={{ headerShown: false }}
           >
             <Tabs.Screen
               name="index"
@@ -123,12 +118,13 @@ export default function TabsLayout() {
 /**
  * Every tab over the scene of this week (SPEC 5b, H2; extended to all tabs by
  * Luca on 16/11): white text and frosted glass cards tinted with the scene.
+ * Each screen draws the scene itself (Screen, Message), so the tabs stay opaque
+ * and the ones not shown do not show through.
  */
 function SceneTabs({ children }: { children: React.ReactNode }) {
   const scene = useScene();
   return (
     <View style={styles.fill}>
-      <SceneBackdrop shade={0.3} />
       <Glass tint={scene.info.glass}>{children}</Glass>
     </View>
   );

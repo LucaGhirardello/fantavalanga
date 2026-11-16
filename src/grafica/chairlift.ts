@@ -1,7 +1,7 @@
 // "Nessuna lega" (SPEC 5b, E4), in the blocky three-tone style of the snowcat (prismS,
 // oblique depth up and to the right). The chair is seen from the side: the cable runs
 // left to right, the six-seat bench runs into the depth. The skier sits in profile on
-// the farthest seat, facing where the chair goes; the five empty seats in front of him
+// the seat nearest to us, facing where the chair goes; the five empty seats behind him
 // make it plain that he is alone. Pylons pass by with their sheave trains (rulliere)
 // on both lines. Proposal of 16/11/2026 (v5), to be approved by Luca.
 
@@ -13,7 +13,7 @@ const f2 = (n: number) => (Math.round(n * 100) / 100).toString();
 // Oblique view of the lift: x is where the chair goes (to the right), y down,
 // z into the depth (up and to the right, like the snowcat, but flatter so the long
 // six-seat bench reads as a bench and not as a ladder).
-const D: Pt = [0.55, -0.32];
+const D: Pt = [0.6, -0.3];
 const P3 = (q: Pt | number[], z: number): Pt => [q[0] + z * D[0], q[1] + z * D[1]];
 /** Three-tone solid: the front outline extruded from z0 to z1 (same shading rule as the snowcat). */
 function prismS(front: Pt[] | number[][], z0: number, z1: number, col: string, k: { top?: number; side?: number } = {}) {
@@ -38,60 +38,51 @@ function prismS(front: Pt[] | number[][], z0: number, z1: number, col: string, k
 }
 
 // ---------- colours ----------
-const SEAT = '#2F6FE0';
-const SEAT_IN = '#2A2E37';
-const FRAME = '#3A3F4B';
-const STEEL = '#7A8296';
+const SEAT = '#3F6FC4';
+const STEEL = '#5E6577';
 const RUBBER = '#26282E';
 
 // ---------- the chair (local units; x forward, y down, z into the depth) ----------
+// A plain six-seat chair, as in the first proposal: blue back rests and cushions, a
+// straight hanger, a bar along the top, foot rest and safety bar.
 const SEATS = 6;
-const SEAT_Z = 13; // each seat is 13 units deep along the bench
-const BENCH = SEATS * SEAT_Z;
+const SEAT_W = 13;
+const SEAT_Z = 15; // seat plus the gap to the next one
+const BENCH = SEATS * SEAT_Z - 2;
 const GRIP_Z = BENCH / 2;
-const HANG = 46; // grip above the cushions
+const HANG = 40; // grip above the cushions
 
-/** One seat at depth z0: back rest, head rest, cushion, black inserts. */
+/** One seat at depth z0: back rest and cushion. */
 function seat(z0: number) {
-  const z1 = z0 + SEAT_Z - 1.2;
-  let g = '';
-  g += prismS([[-4, -19], [0, -19], [0, -1], [-4, -1]], z0, z1, SEAT, { top: 0.2, side: -0.25 });
-  g += polyS([P3([0, -16], z0 + 3.2), P3([0, -16], z1 - 3.2), P3([0, -3], z1 - 3.2), P3([0, -3], z0 + 3.2)], SEAT_IN, undefined);
-  g += prismS([[-4.6, -23], [-0.8, -23], [-0.8, -19], [-4.6, -19]], z0 + 2.4, z1 - 2.4, SEAT_IN, undefined);
-  g += prismS([[0, -3], [13, -3], [13, 0], [0, 0]], z0, z1, SEAT, { top: 0.25, side: -0.25 });
-  g += polyS([P3([2.5, -3], z0 + 3.2), P3([11, -3], z0 + 3.2), P3([11, -3], z1 - 3.2), P3([2.5, -3], z1 - 3.2)], SEAT_IN, undefined);
-  return g;
+  const z1 = z0 + SEAT_W;
+  return (
+    prismS([[-4, -16], [0, -16], [0, -2], [-4, -2]], z0, z1, SEAT, { top: 0.22, side: -0.28 }) +
+    prismS([[-4, -3], [12, -3], [12, 1], [-4, 1]], z0, z1, shadeC(SEAT, 0.08), { top: 0.3, side: -0.3 })
+  );
 }
 
 /** The whole chair, grip of the hanger on the cable at (0, 0) of the result. */
 function chair(rider: string | null) {
   let g = '';
-  // Side frame: the post behind the back rests and, at the far end only, the arm of the
-  // raised safety bar (at the near end it would hide the empty seats).
-  const frame = (z: number, arm: boolean) =>
-    prismS(rectS([-6, -24], [-5, 3], 2.2) as Pt[], z - 1.1, z + 1.1, FRAME) +
-    (arm ? prismS(rectS([-6, -24], [16, -20], 2) as Pt[], z - 1, z + 1, STEEL) + prismS(rectS([16, -20], [17, 10], 2) as Pt[], z - 1, z + 1, STEEL) : '');
-  g += frame(BENCH + 1, true);
-  // Hanger: from the grip down and back, then the bar along the top of the back rests.
-  g += prismS([[-1.5, -HANG - 4], [6.5, -HANG - 4], [6.5, -HANG + 1], [-1.5, -HANG + 1]], GRIP_Z - 3, GRIP_Z + 3, FRAME);
-  g += prismS(rectS([2.5, -HANG], [-8, -HANG + 14], 3) as Pt[], GRIP_Z - 1.4, GRIP_Z + 1.4, FRAME);
-  g += prismS(rectS([-8, -HANG + 14], [-6, -24], 3) as Pt[], GRIP_Z - 1.4, GRIP_Z + 1.4, FRAME);
-  g += prismS([[-7.5, -26], [-4, -26], [-4, -23], [-7.5, -23]], -2, BENCH + 1, FRAME);
-  // Black tub under the cushions, the full length of the bench.
-  g += prismS([[-4.5, 0], [14, 0], [13, 4], [-3.5, 4]], -2, BENCH + 1, '#2B2F38');
-  // The skier's seat at the far end and the skier, then the five empty seats towards us.
-  const zr = (SEATS - 1) * SEAT_Z;
-  g += seat(zr);
+  const post = (z: number) => prismS(rectS([-5, -18], [-5, 13], 2) as Pt[], z - 2, z, shadeC(STEEL, 0.08));
+  // Far side frame, the hanger and the bar along the top of the back rests.
+  g += post(BENCH + 2);
+  g += prismS(rectS([-5, -HANG], [-5, -17], 2.4) as Pt[], GRIP_Z - 1.2, GRIP_Z + 1.2, STEEL);
+  g += prismS([[-9, -HANG - 3], [-1, -HANG - 3], [-1, -HANG + 2], [-9, -HANG + 2]], GRIP_Z - 2, GRIP_Z + 2, '#454B5A');
+  g += prismS([[-7, -19], [-3, -19], [-3, -16.6], [-7, -16.6]], -2, BENCH + 2, STEEL);
+  // Empty seats from the far end towards us, then the skier on the nearest one.
+  for (let i = SEATS - 1; i >= 0; i--) g += seat(i * SEAT_Z);
   if (rider) {
-    const p = P3([4, 11.5], zr + 5);
+    const p = P3([3, 12], 6);
     g += `<g transform="translate(${f2(p[0])} ${f2(p[1])}) scale(.95)">${rider}</g>`;
   }
-  for (let i = SEATS - 2; i >= 0; i--) g += seat(i * SEAT_Z);
-  // Foot rest along the bench and the near side frame.
-  g += prismS([[15, 9], [19, 9], [19, 11], [15, 11]], -2, BENCH + 1, STEEL);
-  g += frame(-2, false);
+  // Foot rest, near side frame and the safety bar in front of everything.
+  g += prismS([[14, 12], [18, 12], [18, 14], [14, 14]], -2, BENCH + 2, STEEL);
+  g += post(0);
+  g += prismS(rectS([-5, -7], [15, -7], 1.6) as Pt[], -2, 0, shadeC(STEEL, 0.1));
+  g += prismS(rectS([15, -7], [16, 13], 1.6) as Pt[], -2, 0, shadeC(STEEL, 0.1));
   // Translate so that the grip on the cable is at (0, 0).
-  const gp = P3([2.5, -HANG - 2], GRIP_Z);
+  const gp = P3([-5, -HANG], GRIP_Z);
   return `<g transform="translate(${f2(-gp[0])} ${f2(-gp[1])})">${g}</g>`;
 }
 
@@ -130,8 +121,8 @@ function pylon(ground: number) {
 // ---------- the scene ----------
 const VW = 252;
 const VH = 300;
-const K = 1.75; // scale of the whole lift
-const CABLE: Pt = [118, 104]; // where the main chair's grip is on screen
+const K = 2; // scale of the whole lift
+const CABLE: Pt = [96, 84]; // where the main chair's grip is on screen
 const SLOPE = -0.16; // the cable climbs to the right
 const GROUND = 150; // snow under the line, in lift units below the cable
 const PYLON_GAP = 200; // lift units between pylons

@@ -38,12 +38,12 @@ function prismS(front: Pt[] | number[][], z0: number, z1: number, col: string, k
 }
 
 // ---------- colours ----------
-const SEAT = '#3F6FC4';
+const SEAT = '#8E97A8';
 const STEEL = '#5E6577';
 const RUBBER = '#26282E';
 
 // ---------- the chair (local units; x forward, y down, z into the depth) ----------
-// A plain six-seat chair, as in the first proposal: blue back rests and cushions, a
+// A plain six-seat chair, as in the first proposal: grey back rests and cushions, a
 // straight hanger, a bar along the top and the safety bar.
 const SEATS = 6;
 const SEAT_W = 13;
@@ -64,12 +64,10 @@ function seat(z0: number) {
 /** The whole chair, grip of the hanger on the cable at (0, 0) of the result. */
 function chair(rider: string | null) {
   let g = '';
-  const post = (z: number) => prismS(rectS([-5, -18], [-5, 13], 2) as Pt[], z - 2, z, shadeC(STEEL, 0.08));
   // Far side frame, the hanger and the bar along the top of the back rests.
-  g += post(BENCH + 2);
   g += prismS(rectS([-5, -HANG], [-5, -17], 2.4) as Pt[], GRIP_Z - 1.2, GRIP_Z + 1.2, STEEL);
   g += prismS([[-9, -HANG - 3], [-1, -HANG - 3], [-1, -HANG + 2], [-9, -HANG + 2]], GRIP_Z - 2, GRIP_Z + 2, '#454B5A');
-  g += prismS([[-7, -19], [-3, -19], [-3, -16.6], [-7, -16.6]], -2, BENCH + 2, STEEL);
+  g += prismS([[-5, -19], [-3, -19], [-3, -16.6], [-5, -16.6]], 0, BENCH, STEEL);
   // Empty seats from the far end towards us, then the skier on the nearest one.
   for (let i = SEATS - 1; i >= 0; i--) g += seat(i * SEAT_Z);
   if (rider) {
@@ -77,8 +75,7 @@ function chair(rider: string | null) {
     g += `<g transform="translate(${f2(p[0])} ${f2(p[1])}) scale(.95)">${rider}</g>`;
   }
   // Near side frame and the safety bar in front of everything (no foot rest).
-  g += post(0);
-  g += prismS(rectS([-5, -7], [15, -7], 1.6) as Pt[], -2, 0, shadeC(STEEL, 0.1));
+  g += prismS(rectS([0, -7], [15, -7], 1.6) as Pt[], -2, 0, shadeC(STEEL, 0.1));
   // Translate so that the grip on the cable is at (0, 0).
   const gp = P3([-5, -HANG], GRIP_Z);
   return `<g transform="translate(${f2(-gp[0])} ${f2(-gp[1])})">${g}</g>`;

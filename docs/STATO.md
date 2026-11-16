@@ -131,7 +131,7 @@ Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel 
 
 ### Fase 2 – Ondata 2, prima dei Mondiali se c'è tempo
 - [x] B4 "La tua giornata" a storie (13/11)
-- [x] B7 scheda Gare (13/11; miniatura della scena del weekend sulle carte dal 16/11)
+- [x] B7 scheda Gare (13/11; dal 16/11 ogni località ha la sua scena: nelle carte delle giornate con più posti la miniatura è divisa, e ogni località nell'elenco ha la sua scena in testa)
 - [x] C1 modalità "Oggi" (13/11)
 - [x] C2 punti quasi in diretta (attivo dal 14/11)
 - [x] F1 notifiche push (14/11; da provare da Luca sul telefono)

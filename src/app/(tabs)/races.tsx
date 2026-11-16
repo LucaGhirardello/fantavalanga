@@ -86,8 +86,9 @@ function RoundCard({ round, selected, current, onPress }: { round: Round; select
   const events = groupEvents(round.races);
   const venues = events.map((e) => e.location).join(', ');
   const dates = events.length > 0 ? eventDates(events[0].from, events[events.length - 1].to) : eventDates(round.start_date, round.end_date);
-  // The scene of the weekend as a small picture at the top of the card (B7 of 16/11).
-  const scene = SCENES[round.races.find((r) => r.status !== 'cancelled')?.sfondo ?? 'normale'] ?? SCENES.normale;
+  // The scene of each venue as a small picture at the top of the card (B7 of 16/11):
+  // weeks with two or three places show them side by side, each with its flag.
+  const places = events.length > 0 ? events.slice(0, 3) : [];
   return (
     <PressableScale
       accessibilityRole="tab"
@@ -96,12 +97,18 @@ function RoundCard({ round, selected, current, onPress }: { round: Round; select
       onPress={onPress}
       style={[styles.roundCard, { backgroundColor: theme.backgroundElement, borderColor: selected ? theme.accent : 'transparent' }]}>
       <View style={styles.thumb}>
-        <Image source={scene.image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
-        <View style={styles.thumbFlags}>
-          {events.slice(0, 3).map((e) => (
-            <Flag key={e.key} country={e.country} />
-          ))}
-        </View>
+        {places.length === 0 ? (
+          <Image source={SCENES.normale.image} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors />
+        ) : (
+          places.map((e, i) => (
+            <View key={e.key} style={[styles.thumbPart, i > 0 && styles.thumbDivider]}>
+              <Image source={sceneOf(e).image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
+              <View style={styles.thumbFlags}>
+                <Flag country={e.country} />
+              </View>
+            </View>
+          ))
+        )}
       </View>
       <View style={styles.roundHead}>
         <ThemedText type="caption" themeColor={selected ? 'accent' : 'textSecondary'} style={styles.roundNumber}>
@@ -117,6 +124,12 @@ function RoundCard({ round, selected, current, onPress }: { round: Round; select
       </ThemedText>
     </PressableScale>
   );
+}
+
+/** The scene of a venue (its first race not cancelled; "normale" without one). */
+function sceneOf(event: RaceEvent<CalendarRace>) {
+  const race = event.races.find((r) => r.status !== 'cancelled') ?? event.races[0];
+  return SCENES[race?.sfondo ?? 'normale'] ?? SCENES.normale;
 }
 
 function Flag({ country, large }: { country: string; large?: boolean }) {
@@ -162,6 +175,9 @@ function EventCard({ event }: { event: RaceEvent<CalendarRace> }) {
   const badge = event.worlds ? t.worldsBadge : event.finals ? t.finalsBadge : null;
   return (
     <Card style={styles.event}>
+      <View style={styles.banner}>
+        <Image source={sceneOf(event).image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
+      </View>
       <View style={styles.eventHead}>
         <Flag country={event.country} large />
         <View style={styles.flex}>
@@ -232,12 +248,28 @@ const styles = StyleSheet.create({
     marginHorizontal: -Spacing.two,
     marginTop: -Spacing.two,
     marginBottom: Spacing.half,
+    flexDirection: 'row',
+  },
+  thumbPart: {
+    flex: 1,
     justifyContent: 'flex-end',
+    overflow: 'hidden',
+  },
+  thumbDivider: {
+    borderLeftWidth: 2,
+    borderLeftColor: '#FFFFFF',
   },
   thumbFlags: {
     flexDirection: 'row',
     gap: Spacing.one,
     padding: Spacing.one + 2,
+  },
+  banner: {
+    height: 96,
+    marginHorizontal: -Spacing.three,
+    marginTop: -Spacing.three,
+    marginBottom: Spacing.three,
+    overflow: 'hidden',
   },
   roundHead: {
     flexDirection: 'row',
@@ -283,6 +315,7 @@ const styles = StyleSheet.create({
   event: {
     gap: 0,
     paddingBottom: Spacing.one,
+    overflow: 'hidden',
   },
   eventHead: {
     flexDirection: 'row',

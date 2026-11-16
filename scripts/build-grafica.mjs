@@ -31,7 +31,7 @@ writeFileSync(
 
 ${body}
 
-export { sk, colorsFor, shadeC, POSE, lerpPose, DEFS, tree, T, gate, spray, capBadge, catSvg, groomBand, box, pr, PP, CD, CAT_TAIL, bonusFrame, BG, BG4, SL, SLA, smooth01, clamp, SUIT, SUIT_X, PASTEL, f2 };
+export { sk, colorsFor, shadeC, POSE, lerpPose, DEFS, tree, T, gate, spray, capBadge, catSvg, groomBand, box, pr, PP, CD, CAT_TAIL, bonusFrame, BG, BG4, SL, SLA, smooth01, clamp, SUIT, SUIT_X, PASTEL, f2, P3, prismS, polyS, lineS, rectS, ngon, capsule };
 `,
 );
 console.log('src/grafica/engine.ts written');

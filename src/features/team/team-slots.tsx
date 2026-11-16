@@ -37,6 +37,8 @@ interface SlotsProps {
   onRemove: (id: number) => void;
   /** While "Make me a team" spins the slots (A5). */
   spinning?: boolean[];
+  /** Only the women's or the men's three slots (the two pages of the editor). */
+  only?: 'F' | 'M';
 }
 
 /** Width of one slot: three in a row, at most 104 points. */
@@ -47,7 +49,7 @@ function useSlotWidth() {
 }
 
 /** Three slots for the women and three for the men. */
-export function SkierSlots({ lineup, captainId, editable, onRemove, spinning }: SlotsProps) {
+export function SkierSlots({ lineup, captainId, editable, onRemove, spinning, only }: SlotsProps) {
   const memory = useRef<(number | null)[]>(Array(PER_GENDER * 2).fill(null));
   // eslint-disable-next-line react-hooks/refs -- the previous assignment is only a memory between renders
   const slots = assignSlots(memory.current, lineup);
@@ -82,8 +84,8 @@ export function SkierSlots({ lineup, captainId, editable, onRemove, spinning }: 
   );
   return (
     <View style={styles.slots} accessibilityLabel={t.slotsLabel(lineup.length)}>
-      {group('F', 0)}
-      {group('M', PER_GENDER)}
+      {only !== 'M' && group('F', 0)}
+      {only !== 'F' && group('M', PER_GENDER)}
     </View>
   );
 }
@@ -285,11 +287,13 @@ const styles = StyleSheet.create({
     color: '#0E2240',
   },
   budget: {
-    gap: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
   },
   budgetBar: {
-    width: '100%',
-    aspectRatio: BUDGET_BAR.width / BUDGET_BAR.height,
-    maxHeight: 64,
+    flex: 1,
+    height: 34,
+    maxWidth: (34 * BUDGET_BAR.width) / BUDGET_BAR.height,
   },
 });

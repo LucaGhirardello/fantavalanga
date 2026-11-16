@@ -32,7 +32,7 @@ export const strings = {
   },
   intro: {
     pages: [
-      { title: 'Scegli 6 sciatori: 3 uomini e 3 donne', text: 'Atleti della Coppa del Mondo: guadagnano punti con i loro risultati, gara dopo gara.' },
+      { title: 'Scegli 6 sciatori: 3 donne e 3 uomini', text: 'Atleti della Coppa del Mondo: guadagnano punti con i loro risultati, gara dopo gara.' },
       { title: `Hai 100 ${CURRENCY.many}`, text: `Ogni atleta ha un prezzo: con 100 ${CURRENCY.many} componi la tua squadra.` },
       { title: 'Il capitano vale doppio', text: 'Scegli il tuo capitano: prende i punti ×2, bonus e malus compresi.' },
       { title: 'E ci sono bonus pazzi', text: 'Rimonte, pettorali alti, la giuria che premia i momenti più belli… e qualche malus.' },
@@ -188,7 +188,7 @@ export const strings = {
     faqTab: 'Domande',
     simTab: 'Prova i punti',
     faq: [
-      { q: 'Quanti atleti devo scegliere?', a: `6: 3 uomini e 3 donne, spendendo al massimo 100 ${CURRENCY.many}.` },
+      { q: 'Quanti atleti devo scegliere?', a: `6: 3 donne e 3 uomini, spendendo al massimo 100 ${CURRENCY.many}.` },
       { q: 'Quanto vale il capitano?', a: 'Il capitano prende tutti i suoi punti ×2, bonus e malus compresi. Se in settimana non gareggia mai, niente ×2.' },
       { q: 'Quando si blocca la squadra?', a: '1 ora prima della prima gara della settimana; si sblocca a mezzanotte dopo l’ultima gara.' },
       { q: 'Quanti cambi posso fare?', a: 'Fino al blocco della tua prima giornata, quanti vuoi. Poi 1 cambio a settimana, che non si accumula.' },
@@ -229,7 +229,7 @@ export const strings = {
       {
         title: 'La squadra',
         text: [
-          `6 atleti: 3 uomini e 3 donne, con un budget di 100 ${CURRENCY.many} (non serve spenderli tutti).`,
+          `6 atleti: 3 donne e 3 uomini, con un budget di 100 ${CURRENCY.many} (non serve spenderli tutti).`,
           'I prezzi sono fissi per tutta la stagione; vendendo un atleta riavrai il prezzo di acquisto.',
           'Ogni settimana scegli un capitano, che prende i punti ×2 (bonus e malus compresi). Se non gareggia in nessuna gara della settimana, quella settimana niente ×2.',
         ],
@@ -575,7 +575,7 @@ export const strings = {
     loginNeeded: 'Accedi per creare la tua squadra.',
     loadError: 'Impossibile caricare la squadra. Riprova.',
     create: {
-      intro: `Scegli il nome della tua squadra. Poi comprerai 6 atleti: 3 uomini e 3 donne, con 100 ${CURRENCY.many}.`,
+      intro: `Scegli il nome della tua squadra. Poi comprerai 6 atleti: 3 donne e 3 uomini, con 100 ${CURRENCY.many}.`,
       rules: 'Prima leggi il regolamento ›',
       first: 'Crea la tua prima squadra',
       nameLabel: 'Nome della squadra',
@@ -606,7 +606,7 @@ export const strings = {
     undo: 'Annulla le modifiche',
     problems: {
       incomplete: 'Servono 6 atleti.',
-      three_and_three: 'Servono 3 uomini e 3 donne.',
+      three_and_three: 'Servono 3 donne e 3 uomini.',
       over_budget: `Hai superato i 100 ${CURRENCY.many}.`,
       captain: 'Scegli il capitano tra gli atleti della squadra.',
     },
@@ -619,7 +619,7 @@ export const strings = {
       market_closed: 'La giornata è in corso: le modifiche riaprono dopo l’ultima gara.',
       six_athletes: 'Servono 6 atleti diversi.',
       invalid_athlete: 'Uno degli atleti non è più disponibile.',
-      three_and_three: 'Servono 3 uomini e 3 donne.',
+      three_and_three: 'Servono 3 donne e 3 uomini.',
       over_budget: `Hai superato i 100 ${CURRENCY.many}.`,
       no_captain: 'Scegli il capitano tra gli atleti della squadra.',
       captain_vice: 'Scegli il capitano tra gli atleti della squadra.',
@@ -628,8 +628,10 @@ export const strings = {
       save_failed: 'Non siamo riusciti a salvare: la squadra è tornata com’era. Controlla la connessione e riprova.',
     },
     builder: {
-      steps: ['Atleti', 'Capitano', 'Riepilogo'],
-      athletesTitle: 'Scegli i 6 atleti della tua squadra: 3 uomini e 3 donne.',
+      steps: ['Donne', 'Uomini', 'Capitano', 'Riepilogo'],
+      // Women first, then men, each on its own page (Luca, 16/11).
+      womenTitle: 'Scegli le 3 donne della tua squadra',
+      menTitle: 'Scegli i 3 uomini della tua squadra',
       men: 'Uomini',
       women: 'Donne',
       left: 'rimasti',
@@ -642,6 +644,7 @@ export const strings = {
       next: 'Avanti',
       back: 'Indietro',
       needAthletes: 'Completa la squadra per andare avanti.',
+      needWomen: 'Scegli 3 donne per andare avanti.',
       needCaptain: 'Scegli il capitano per andare avanti.',
       locked: 'La formazione è bloccata: puoi guardarla, le modifiche riaprono dopo l’ultima gara della giornata.',
       captainBadge: 'Capitano',

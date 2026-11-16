@@ -36,6 +36,8 @@ interface PickerProps {
   editable?: boolean;
   onAdd?: (athlete: ListedAthlete) => void;
   onRemove?: (id: number) => void;
+  /** Only this gender, without the women/men switch (the two pages of the team editor). */
+  gender?: 'F' | 'M';
 }
 
 /**
@@ -43,12 +45,12 @@ interface PickerProps {
  * that forgives typos. While picking a team, athletes that cannot be bought stay
  * visible but faded, with the reason. "Confronta" picks two athletes to compare (A6).
  */
-export function AthletePicker({ lineup, editable = false, onAdd, onRemove }: PickerProps) {
+export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender }: PickerProps) {
   const theme = useTheme();
   const { athletes, status, reload } = useAthletes();
   const { stats } = useSeasonStats();
   // Start on the gender that still has empty slots.
-  const startGender: GenderFilter = lineup && lineup.filter((a) => a.gender === 'F').length >= PER_GENDER ? 'M' : 'F';
+  const startGender: GenderFilter = gender ?? (lineup && lineup.filter((a) => a.gender === 'F').length >= PER_GENDER ? 'M' : 'F');
   const [filters, setFilters] = useState<AthleteFilters>({ ...NO_FILTERS, gender: startGender });
   const [shown, setShown] = useState(PAGE);
   const [compare, setCompare] = useState<number[] | null>(null);
@@ -100,6 +102,7 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove }: Pic
         />
       </View>
 
+      {!gender && (
       <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
         {(['F', 'M'] as const).map((g) => {
           const on = filters.gender === g;
@@ -115,6 +118,7 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove }: Pic
           );
         })}
       </View>
+      )}
 
       <ChipRow>
         {QUICK_FILTERS.map((q) => (

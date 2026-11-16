@@ -20,13 +20,13 @@ import {
   BUDGET,
   countTransfers,
   lineupProblems,
+  PER_GENDER,
   summarizeLineup,
   tooManyTransfers,
 } from '@/features/team/rules';
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useTeam } from '@/features/team/team-context';
-import { LockRing } from '@/features/team/lock-ring';
 import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team';
 import { BudgetSlope, SkierSlots } from '@/features/team/team-slots';
 import { PresetTeams } from '@/features/team/preset-teams';
@@ -35,6 +35,9 @@ import { useToday } from '@/features/today/today-card';
 import { TeamHome } from '@/features/team/team-home';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+
+/** Steps of the team editor: women, men, captain, summary. */
+const SUMMARY = 3;
 
 export default function TeamScreen() {
   const { session } = useAuth();
@@ -155,9 +158,10 @@ function TeamEditor() {
   const complete = !problems.includes('incomplete') && !problems.includes('three_and_three') && !problems.includes('over_budget');
   const captainsOk = !problems.includes('captain');
 
-  // Step 1 athletes, 2 captain, 3 summary. A complete saved team opens on the summary.
+  // Steps: 0 women, 1 men (each page: its three skiers, then the athletes; Luca, 16/11),
+  // 2 captain, 3 summary. A complete saved team opens on the summary.
   const [step, setStep] = useState<number | null>(null);
-  const current = step ?? (complete && captainsOk && !team.dirty ? 2 : 0);
+  const current = step ?? (complete && captainsOk && !team.dirty ? SUMMARY : 0);
 
   // Opened from the "you still have your change" notification (/?cambia=1): straight
   // into the editor while the round is open, then the address is cleaned up.
@@ -204,10 +208,11 @@ function TeamEditor() {
   const b = strings.team.builder;
   const summary = summarizeLineup(lineup);
 
-  const nextEnabled = current === 0 ? complete : current === 1 ? captainsOk : false;
+  const women = lineup.filter((a) => a.gender === 'F').length;
+  const nextEnabled = current === 0 ? women === PER_GENDER : current === 1 ? complete : current === 2 ? captainsOk : false;
 
   // A complete team saved and nothing being changed: the home of the team (H1, 16/11).
-  if (current === 2 && !team.dirty && complete && captainsOk) {
+  if (current === SUMMARY && !team.dirty && complete && captainsOk) {
     return (
       <TeamHome
         state={state}
@@ -245,21 +250,20 @@ function TeamEditor() {
             <BudgetSlope lineup={lineup} />
             <StepBar
               step={current}
-              steps={3}
+              steps={SUMMARY + 1}
               onBack={() => setStep(Math.max(0, current - 1))}
-              onNext={() => setStep(Math.min(2, current + 1))}
+              onNext={() => setStep(Math.min(SUMMARY, current + 1))}
               nextEnabled={nextEnabled}
             />
           </View>
         </View>
       }>
       {complete && captainsOk && !team.dirty && (
-        <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => setStep(2)}>
+        <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => setStep(SUMMARY)}>
           {strings.home.back}
         </ThemedText>
       )}
-      {round && <LockRing round={round} editable={editable} unlockAt={state.unlock_at ?? null} />}
-
+      {/* No lock ring here (Luca, 16/11): the lock time is in the rules and the Races tab. */}
       {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
       {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
       {team.error && (
@@ -268,22 +272,33 @@ function TeamEditor() {
         </View>
       )}
 
-      <ThemedText type="smallBold">{current === 0 ? b.athletesTitle : current === 1 ? b.captainTitle : b.summaryTitle}</ThemedText>
+      <View style={styles.titleRow}>
+        <ThemedText type="smallBold" style={styles.fill}>
+          {[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}
+        </ThemedText>
+        {/* "Fammi una squadra" (A5) as a small button by the title, so the athletes stay right under the skiers. */}
+        {editable && current === 0 && !styleOpen && <Chip label={strings.makeTeam.button} selected={false} onPress={() => setStyleOpen(true)} />}
+      </View>
 
-      {current === 0 && (
+      {(current === 0 || current === 1) && (
         <>
-          <SkierSlots lineup={lineup} captainId={draft.captainId} editable={editable} onRemove={team.remove} spinning={spinning} />
-          {editable && (
+          <SkierSlots
+            lineup={lineup}
+            captainId={draft.captainId}
+            editable={editable}
+            onRemove={team.remove}
+            spinning={spinning}
+            only={current === 0 ? 'F' : 'M'}
+          />
+          {editable && current === 0 && styleOpen && (
             <View style={styles.makeRow}>
-              {styleOpen ? (
-                TEAM_STYLES.map((s) => <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => makeOne(s)} />)
-              ) : (
-                <Button label={strings.makeTeam.button} variant="secondary" onPress={() => setStyleOpen(true)} />
-              )}
+              {TEAM_STYLES.map((s) => (
+                <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => makeOne(s)} />
+              ))}
             </View>
           )}
-          {editable && styleOpen && <PresetTeams onPick={(ids) => spin(ids)} />}
-          {!complete && lineup.length === 6 &&
+          {editable && current === 0 && styleOpen && <PresetTeams onPick={(ids) => spin(ids)} />}
+          {current === 1 && !complete && lineup.length === 6 &&
             problems
               .filter((p) => p !== 'captain')
               .map((p) => (
@@ -291,17 +306,24 @@ function TeamEditor() {
                   {strings.team.problems[p]}
                 </ThemedText>
               ))}
-          <AthletePicker lineup={lineup} editable={editable} onAdd={(a) => team.add(a.id)} onRemove={team.remove} />
+          <AthletePicker
+            key={current}
+            gender={current === 0 ? 'F' : 'M'}
+            lineup={lineup}
+            editable={editable}
+            onAdd={(a) => team.add(a.id)}
+            onRemove={team.remove}
+          />
         </>
       )}
 
-      {current === 1 && (
+      {current === 2 && (
         <>
           <ThemedText type="small" themeColor="textSecondary">
             {b.captainText}
           </ThemedText>
           <SlotGroup title={strings.team.title} count="">
-            {lineup.map((a, i) => (
+            {[...lineup.filter((a) => a.gender === 'F'), ...lineup.filter((a) => a.gender === 'M')].map((a, i) => (
               <View key={a.id}>
                 {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}
                 <CaptainRow athlete={a} captain={draft.captainId === a.id} editable={editable} onCaptain={() => team.setCaptain(a.id)} />
@@ -316,7 +338,7 @@ function TeamEditor() {
         </>
       )}
 
-      {current === 2 && (
+      {current === SUMMARY && (
         <>
           <SkierSlots lineup={lineup} captainId={draft.captainId} editable={false} onRemove={() => {}} />
           <SlotGroup title={strings.team.title} count={`${summary.spent}/${BUDGET} ${strings.athletes.credits}`}>
@@ -414,6 +436,7 @@ const styles = StyleSheet.create({
   fill: {
     flex: 1,
   },
+
   firstTeam: {
     borderWidth: 2,
     borderStyle: 'dashed',
@@ -449,6 +472,7 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: Spacing.two,
   },
   stepHead: {
     flexDirection: 'row',

@@ -98,7 +98,7 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
-- **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano.
+- **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.
 
 ## Ondate (SPEC 5b, file di Luca del 16/11: stile illustrato al posto del pixel art)
 Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel art (sprite, Press Start 2P, `assets/pixel/`) e gli stemmi sono annullati.
@@ -154,7 +154,6 @@ F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il 
 
 ## Domande aperte
 - **Foto della squadra (A8):** nessun filtro automatico; dal 16/11 l'admin le vede tutte e può toglierne una (Pannello admin › Foto delle squadre). Se serve un filtro automatico, da decidere con Luca.
-- **Prezzi già assegnati con la regola vecchia (16/11):** con la nuova regola (migliore delle ultime tre stagioni) cambierebbero 7 atleti già nel listino: Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6. Hanno già gareggiato (la SPEC dice che il prezzo resta fisso dopo la prima gara): Luca decide se applicare (DB fix "2026-11-16-returning-prices" con apply; vale solo per i nuovi acquisti).
 - **G5 "Mondiali gara per gara"** (ogni gara dei Mondiali una mini-giornata, blocco 30 minuti prima, cambi illimitati tra una gara e l'altra): Luca decide entro dicembre. Non implementato.
 - **Anteprima del link d'invito con nome della lega e numero di squadre (D4):** con l'hosting attuale (sito di sole pagine) l'anteprima è uguale per tutti ("Entra nella mia lega su FantaValanga!"). Per mostrare nome e squadre serve un piccolo server che legga il database: si può fare passando EAS Hosting alla modalità "server" (gratis, ma cambia il modo in cui il sito viene costruito). Da decidere con Luca.
 - **Scelte fatte da Claude, da confermare:** "In forma" = media di almeno 40 punti nelle ultime 3 gare (40 = un 6° posto); "In Coppa del Mondo dal" = prima stagione con una classifica di Coppa (non la prima gara corsa); su web "Condividi" scarica l'immagine quando il browser non permette di condividere file.

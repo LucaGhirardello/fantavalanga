@@ -7,7 +7,7 @@
 // away down the valley while the lonely skier swings his legs and looks around.
 // Proposal of 16/11/2026, to be approved by Luca before it replaces the flat one.
 
-import { DEFS, POSE, shadeC, sk, tree } from './engine';
+import { DEFS, shadeC, tree } from './engine';
 
 type V3 = [number, number, number];
 type V2 = [number, number];
@@ -38,13 +38,13 @@ const VH = 300;
 const FOCAL = 300;
 const CENTER: V3 = [0, -3.1, 0]; // middle of the main chair
 const YAW = (34 * Math.PI) / 180;
-const EYE: V3 = add(CENTER, mul(norm([-Math.sin(YAW), 0.1, -Math.cos(YAW)]), 9.5));
+const EYE: V3 = add(CENTER, mul(norm([-Math.sin(YAW), 0.1, -Math.cos(YAW)]), 8.4));
 const LOOK: V3 = add(CENTER, [0, -0.2, 0]);
 const CF = norm(sub(LOOK, EYE));
 const CR = norm(cross(CF, UP));
 const CU = cross(CR, CF);
 const CX = VW * 0.4;
-const CY = VH * 0.4;
+const CY = VH * 0.43;
 
 const depth = (p: V3) => dot(sub(p, EYE), CF);
 function proj(p: V3): V2 {
@@ -121,7 +121,8 @@ const PITCH = 0.7;
 const HALF_W = 2.25;
 
 /** The chair hanging from the grip at `g`, swung by `swing` radians around the bench. */
-function chair(g: V3, swing: number, rider: ((hip: V3, foot: V3) => string) | null) {
+type At = (b: number, u: number, f: number) => V3;
+function chair(g: V3, swing: number, rider: Rider | null) {
   const cs = Math.cos(swing);
   const sn = Math.sin(swing);
   // Local axes: b along the bench, u up, f towards where the riders look.
@@ -181,10 +182,12 @@ function chair(g: V3, swing: number, rider: ((hip: V3, foot: V3) => string) | nu
     mid += face([top(c - w, 0.44), top(c + w, 0.44), at(c + w, -3.8, 0.47), at(c - w, -3.8, 0.47)], BLUE);
   }
 
-  // Rider, then the side wings and the front halves of the side frames.
+  // Rider (the tails of the skis go under the tub), then the side wings and the
+  // front halves of the side frames.
   if (rider) {
-    const c = -((SEATS - 1) / 2) * PITCH + PITCH; // second seat from the left
-    front += rider(at(c, -3.66, 0.05), at(c, -4.35, 0.85));
+    const c = ((SEATS - 1) / 2) * PITCH - PITCH; // second seat from the left on screen, near the camera
+    const r = riderSvg(at, U, F, c, rider);
+    mid = r.under + mid + r.over;
   }
   const wing: [number, number][] = [[-4.06, -0.46], [-3.3, -0.55], [-3.12, -0.1], [-3.35, 0.4], [-3.75, 0.56], [-4.06, 0.5]];
   for (const s of [-1, 1]) {
@@ -193,6 +196,114 @@ function chair(g: V3, swing: number, rider: ((hip: V3, foot: V3) => string) | nu
     front += tube(curve(s * (HALF_W + 0.17), [[-2.2, 0.45], [-2.55, 0.72], [-3.1, 0.8], [-3.6, 0.66]]), 0.06);
   }
   return back + mid + front;
+}
+
+// ---------- the rider, sitting square on the seat and facing where the chair goes ----------
+type Rider = { kick: number; look: number };
+const SUIT = '#8DB8F6';
+const PANTS = '#2C3F72';
+const STRIPE = '#BFD7FF';
+const BEANIE = '#8FB5F2';
+const BAND = '#F4F2EC';
+const SKIN = '#F3CBAA';
+const LENS = '#7FD8F2';
+const DARK = '#2E3444';
+const SKI = '#F2B640';
+
+/** 2D convex hull (monotone chain), for the silhouettes of round things. */
+function hull(P: V2[]): V2[] {
+  const p = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o: V2, a: V2, b: V2) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo: V2[] = [];
+  const up: V2[] = [];
+  for (const q of p) {
+    while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop();
+    lo.push(q);
+  }
+  for (const q of [...p].reverse()) {
+    while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop();
+    up.push(q);
+  }
+  return [...lo.slice(0, -1), ...up.slice(0, -1)];
+}
+const path2 = (P: V2[], col: string, extra = '') => `<path d="M${P.map((q) => `${f1(q[0])} ${f1(q[1])}`).join(' L')}Z" fill="${col}"${extra}/>`;
+
+function riderSvg(at: At, U: V3, F: V3, c: number, { kick, look }: Rider) {
+  const B = BENCH;
+  const parts: { z: number; svg: string }[] = [];
+  const push = (p: V3, svg: string) => parts.push({ z: depth(p), svg });
+  /** A limb as a box from a to b, `w` wide along the bench and `h` thick. */
+  const limb = (a: V3, b: V3, w: number, h: number, col: string) => {
+    const ax = sub(b, a);
+    const side = mul(B, w);
+    const thick = mul(norm(cross(ax, B)), h);
+    const o = sub(sub(a, mul(side, 0.5)), mul(thick, 0.5));
+    return box(o, ax, side, thick, col, 0.45);
+  };
+  let under = '';
+
+  for (const sd of [-1, 1]) {
+    const b = c + sd * 0.12;
+    const swingLeg = kick * sd * 0.28; // the legs swing in turn
+    const hip = at(b, -3.56, -0.12);
+    const knee = at(b, -3.58, 0.38);
+    const ankle = add(knee, add(mul(U, -0.46 * Math.cos(swingLeg)), mul(F, 0.46 * Math.sin(swingLeg) + 0.06)));
+    push(add(hip, mul(F, 0.25)), limb(hip, knee, 0.17, 0.17, PANTS));
+    push(add(knee, mul(U, -0.2)), limb(knee, ankle, 0.15, 0.15, PANTS));
+    // Boot and ski: the ski runs straight ahead under the boot, tips slightly down.
+    const toe = add(ankle, add(mul(F, 0.16), mul(U, -0.08)));
+    push(add(ankle, mul(F, 0.05)), limb(add(ankle, mul(F, -0.08)), toe, 0.13, 0.2, DARK));
+    const fwd = norm(add(F, mul(U, -0.18 - swingLeg * 0.3)));
+    const sole = add(ankle, mul(U, -0.19));
+    const tail = add(sole, mul(fwd, -0.7));
+    const mid_ = add(sole, mul(fwd, 0.15));
+    const tip = add(sole, mul(fwd, 1.0));
+    under += limb(tail, mid_, 0.09, 0.03, SKI);
+    push(add(sole, mul(fwd, 0.55)), limb(mid_, tip, 0.09, 0.03, SKI));
+  }
+  // Torso leaning on the back rest, with the stripe across the chest.
+  const pelvis = at(c, -3.58, -0.2);
+  const neck = at(c, -2.98, -0.36);
+  push(at(c, -3.3, -0.3), limb(pelvis, neck, 0.36, 0.24, SUIT));
+  const chest = (t: number, sdw: number) => add(add(pelvis, mul(sub(neck, pelvis), t)), add(mul(B, sdw), mul(F, 0.125)));
+  push(at(c, -3.3, -0.1), face([chest(0.55, -0.18), chest(0.55, 0.18), chest(0.66, 0.18), chest(0.66, -0.18)], STRIPE, 0.3));
+  // Arms: from the shoulders down to the hands resting on the thighs.
+  for (const sd of [-1, 1]) {
+    const sh = add(at(c + sd * 0.22, -3.05, -0.33), mul(F, 0.02));
+    const el = at(c + sd * 0.26, -3.38, -0.12);
+    const hand = at(c + sd * 0.2, -3.47, 0.2);
+    push(add(el, mul(F, 0.12)), limb(sh, el, 0.12, 0.13, SUIT) + limb(el, hand, 0.11, 0.12, SUIT) + limb(hand, add(hand, mul(F, 0.1)), 0.1, 0.1, DARK));
+  }
+  parts.sort((a, b) => b.z - a.z);
+
+  // Head: a sphere, turned a little by `look`.
+  const hc = at(c, -2.76, -0.31);
+  const R = 0.17;
+  const yaw = look * 0.45;
+  const fwdH = norm(add(mul(F, Math.cos(yaw)), mul(B, Math.sin(yaw))));
+  const sideH = cross(U, fwdH);
+  const onHead = (lat: number, lon: number, r = R) =>
+    add(hc, add(mul(U, Math.sin(lat) * r), mul(add(mul(fwdH, Math.cos(lon)), mul(sideH, Math.sin(lon))), Math.cos(lat) * r)));
+  const ring = (lat0: number, lat1: number, r = R) => {
+    const P: V2[] = [];
+    for (let i = 0; i <= 4; i++) for (let j = 0; j < 20; j++) P.push(proj(onHead(lat0 + ((lat1 - lat0) * i) / 4, (j / 20) * Math.PI * 2, r)));
+    return hull(P);
+  };
+  const H = proj(hc);
+  let head = `<circle cx="${f1(H[0])}" cy="${f1(H[1])}" r="${f1(px(hc, R))}" fill="${SKIN}"/>`;
+  head += path2(ring(0.05, 0.42, R * 1.08), BAND);
+  head += path2(ring(0.3, Math.PI / 2, R * 1.1), BEANIE);
+  const pom = proj(onHead(Math.PI / 2, 0, R * 1.25));
+  head += `<circle cx="${f1(pom[0])}" cy="${f1(pom[1])}" r="${f1(px(hc, 0.055))}" fill="#FFFFFF"/>`;
+  // Goggles: a band wrapped on the front of the face, only the part turned to us.
+  const toCam = (p: V3) => dot(sub(p, hc), sub(EYE, p)) > 0;
+  const lons = [...Array(15).keys()].map((i) => -1.15 + (i / 14) * 2.3).filter((lon) => toCam(onHead(-0.05, lon, R * 1.04)));
+  if (lons.length > 1) {
+    const topE = lons.map((lon) => proj(onHead(0.02, lon, R * 1.04)));
+    const botE = lons.map((lon) => proj(onHead(-0.27, lon, R * 1.04))).reverse();
+    head += path2([...topE, ...botE], LENS, ` stroke="${DARK}" stroke-width="${f1(px(hc, 0.025))}" stroke-linejoin="round"`);
+  }
+  return { under, over: parts.map((p) => p.svg).join('') + head };
 }
 
 // ---------- pylon with its sheave trains ----------
@@ -315,24 +426,7 @@ export function chairlift3d(t: number, still = false): string {
   const swing = still ? 0 : Math.sin(T * 2.1) * 0.05;
   const kick = still ? 0 : Math.sin(T * 3.4);
   const look = still ? 0 : Math.sin(T * 0.9);
-  const s0 = POSE.sit as unknown as Record<string, V2>;
-  const P = {
-    ...POSE.sit,
-    kf: [s0.kf[0] + kick * 0.6, s0.kf[1]],
-    ff: [s0.ff[0] + kick * 2.6, s0.ff[1] - Math.max(0, kick) * 1.4],
-    kb: [s0.kb[0] - kick * 0.5, s0.kb[1]],
-    fb: [s0.fb[0] - kick * 2, s0.fb[1] - Math.max(0, -kick) * 1.2],
-    sh: [s0.sh[0] + look * 1.8, s0.sh[1]],
-  };
-  const rider = (hip: V3, foot: V3) => {
-    // The sitting skier is drawn in profile: turn him towards where his feet point on screen.
-    const H = proj(hip);
-    const Fo = proj(foot);
-    const dir = Fo[0] < H[0] ? -1 : 1;
-    const k = px(hip, 0.028); // one drawing unit is about 3 cm
-    return `<g transform="translate(${f1(H[0])} ${f1(H[1])}) scale(${(dir * k).toFixed(3)} ${k.toFixed(3)}) translate(1 14)">${sk({ P, f: 0 })}</g>`;
-  };
-  const main = chair([0, 0, 0], swing, rider);
+  const main = chair([0, 0, 0], swing, { kick, look });
 
   items.sort((a, b) => b.z - a.z);
   const cableFar = lineAt(900);

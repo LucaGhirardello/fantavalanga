@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { CalendarCard } from '@/calendar/calendar-card';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { PressableScale } from '@/components/pressable-scale';
@@ -77,6 +78,8 @@ export default function ProfileScreen() {
           <PushSettings />
         </Group>
       )}
+      {/* The races in the phone's calendar (was in the Races tab, UX 18/11). */}
+      <CalendarCard />
 
       <Group title={t.appearance}>
         <AppearancePicker />

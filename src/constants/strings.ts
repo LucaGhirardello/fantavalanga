@@ -482,6 +482,7 @@ export const strings = {
     rowLabel: (rank: number, team: string, points: number, change: number, mine: boolean) =>
       `${rank}°, ${team}${mine ? ' (la tua squadra)' : ''}, ${points} punti${change > 0 ? `, sale di ${change}` : change < 0 ? `, scende di ${-change}` : ''}`,
     podiumLabel: (teams: string[]) => `Podio: ${teams.map((t, i) => `${i + 1}° ${t}`).join(', ')}`,
+    tieBreakAsk: 'Chi vince a pari punti?',
     tieBreak: 'A pari punti: più giornate vinte, poi più punti nell’ultima giornata, poi la squadra iscritta prima.',
   },
   leagues: {
@@ -502,6 +503,7 @@ export const strings = {
     namePlaceholder: 'Nome della lega, es. Amici della neve',
     createButton: 'Crea',
     join: 'Entra con un codice',
+    joinShort: 'Ho un codice',
     codePlaceholder: 'Codice di 6 caratteri',
     joinButton: 'Entra',
     max: 'Puoi stare in al massimo 10 leghe.',

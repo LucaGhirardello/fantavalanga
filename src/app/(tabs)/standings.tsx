@@ -42,6 +42,7 @@ export default function StandingsScreen() {
   const [kind, setKind] = useState<StandingKind>('general');
   const [raceId, setRaceId] = useState<number | null>(null);
   const [month, setMonth] = useState<string | null>(null);
+  const [tieOpen, setTieOpen] = useState(false);
 
   const races = periods.data?.races ?? [];
   const months = periods.data?.months ?? [];
@@ -71,8 +72,10 @@ export default function StandingsScreen() {
       title={strings.tabs.standings}
       // A race chosen: its venue's scene behind the page.
       scene={kind === 'race' ? (race?.sfondo ?? null) : null}
+      // Your row pinned at the bottom only when it is not already in view: not on the
+      // podium and in a list long enough to scroll (UX 18/11).
       footer={
-        mine ? (
+        mine && mine.rank > 3 && (rows?.length ?? 0) > 8 ? (
           <View style={[styles.pinned, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
             <View style={styles.pinnedInner}>
               <StandingRowView row={mine} mine change={changes?.get(mine.team_id) ?? 0} king={king && mine.rank === 1 ? king : undefined} />
@@ -142,13 +145,18 @@ export default function StandingsScreen() {
       ) : (
         <>
           <Podium key={`${kind}:${ref}`} rows={rows} myTeamId={myTeamId} />
-          <StandingsList rows={rows} myTeamId={myTeamId} king={king} changes={changes} />
+          {/* The podium shows the first three: the list goes on from the fourth (UX 18/11). */}
+          {rows.length > 3 && <StandingsList rows={rows.slice(3)} myTeamId={myTeamId} king={king} changes={changes} />}
         </>
       )}
 
-      <ThemedText type="footnote" themeColor="textSecondary">
-        {t.tieBreak}
-      </ThemedText>
+      {/* The tie-break rule on request, not always on screen (UX 18/11). */}
+      <PressableScale accessibilityRole="button" onPress={() => setTieOpen((o) => !o)} style={styles.tieRow}>
+        <Ionicons name="information-circle-outline" size={18} color={theme.textSecondary} />
+        <ThemedText type="footnote" themeColor="textSecondary">
+          {tieOpen ? t.tieBreak : t.tieBreakAsk}
+        </ThemedText>
+      </PressableScale>
       <Card onPress={() => router.push('/athletes')}>
         <View style={styles.linkRow}>
           <Ionicons name="trending-up" size={22} color={theme.accent} />
@@ -186,6 +194,12 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     padding: Spacing.four,
+  },
+  tieRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.one,
+    minHeight: 32,
   },
   linkRow: {
     flexDirection: 'row',

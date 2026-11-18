@@ -13,7 +13,6 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
-import { CompetitionCard } from '@/features/standings/competition-card';
 import { ChairliftScene, EmptyState } from '@/features/empty/empty-states';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
@@ -42,13 +41,19 @@ const openLeague = (league: League) => router.push({ pathname: '/league', params
 
 function MyLeagues() {
   const theme = useTheme();
-  const { state } = useTeam();
   const { data, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Two buttons open one form at a time, instead of two open forms (UX 18/11).
+  const [form, setForm] = useState<'create' | 'join' | null>(null);
   const nameField = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const openForm = (which: 'create' | 'join') => {
+    setForm(which);
+    setMessage(null);
+    if (which === 'create') setTimeout(() => nameField.current?.focus(), 50);
+  };
 
   // An invite link opened before the team existed: join that league now.
   useEffect(() => {
@@ -91,7 +96,7 @@ function MyLeagues() {
 
   return (
     <Screen title={strings.tabs.leagues} keyboardShouldPersistTaps="handled">
-      <CompetitionCard teamId={state?.team?.id ?? null} />
+      {/* The general standings are in the Standings tab (no copy here, UX 18/11). */}
       <Card onPress={() => router.push('/super-league')}>
         <View style={styles.linkRow}>
           <Ionicons name="ribbon" size={22} color={theme.accent} />
@@ -107,7 +112,7 @@ function MyLeagues() {
       <ThemedText type="smallBold">{t.title}</ThemedText>
       {data.length === 0 && (
         <EmptyState scene={<ChairliftScene />} title={strings.empty.noLeaguesTitle} text={strings.empty.noLeaguesText}>
-          <Button label={strings.empty.noLeaguesButton} onPress={() => nameField.current?.focus()} />
+          <Button label={strings.empty.noLeaguesButton} onPress={() => openForm('create')} />
         </EmptyState>
       )}
       {data.map((league, index) => (
@@ -128,6 +133,16 @@ function MyLeagues() {
       ))}
       {message && <ThemedText style={{ color: theme.danger }}>{message}</ThemedText>}
 
+      <View style={styles.buttons}>
+        <View style={styles.flex}>
+          <Button label={t.create} variant={form === 'create' ? 'primary' : 'secondary'} onPress={() => openForm('create')} />
+        </View>
+        <View style={styles.flex}>
+          <Button label={t.joinShort} variant={form === 'join' ? 'primary' : 'secondary'} onPress={() => openForm('join')} />
+        </View>
+      </View>
+
+      {form === 'join' && (
       <Card outlined style={styles.form}>
         <ThemedText type="smallBold">{t.join}</ThemedText>
         <TextField
@@ -145,7 +160,9 @@ function MyLeagues() {
           disabled={code.trim().length < 6}
         />
       </Card>
+      )}
 
+      {form === 'create' && (
       <Card outlined style={styles.form}>
         <ThemedText type="smallBold">{t.create}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -159,6 +176,7 @@ function MyLeagues() {
           disabled={name.trim().length < 2}
         />
       </Card>
+      )}
       <ThemedText type="small" themeColor="textSecondary">
         {t.max}
       </ThemedText>
@@ -181,6 +199,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   form: {
+    gap: Spacing.two,
+  },
+  buttons: {
+    flexDirection: 'row',
     gap: Spacing.two,
   },
 });

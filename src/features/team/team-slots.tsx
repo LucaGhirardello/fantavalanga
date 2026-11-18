@@ -200,7 +200,7 @@ function useTween(target: number, ms: number, enabled: boolean) {
 }
 
 /** Budget as a slope groomed by the snowcat, without numbers (A4); red and shaking when over the budget. */
-export function BudgetSlope({ lineup }: { lineup: ListedAthlete[] }) {
+export function BudgetSlope({ lineup, compact }: { lineup: ListedAthlete[]; /** Bar only, low (inside the bottom bar). */ compact?: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const { spent, remaining } = summarizeLineup(lineup);
@@ -222,10 +222,12 @@ export function BudgetSlope({ lineup }: { lineup: ListedAthlete[] }) {
       accessibilityRole="progressbar"
       accessibilityLabel={t.budgetLabel(spent, remaining)}
       accessibilityValue={{ min: 0, max: BUDGET, now: Math.min(spent, BUDGET) }}>
-      <ThemedText type="caption" style={[styles.groupLabel, { color: over ? theme.danger : theme.textSecondary }]}>
-        {over ? t.overBudget : t.budget.toUpperCase()}
-      </ThemedText>
-      <Illustration xml={xml} style={styles.budgetBar} />
+      {(!compact || over) && (
+        <ThemedText type="caption" style={[styles.groupLabel, { color: over ? theme.danger : theme.textSecondary }]}>
+          {over ? t.overBudget : t.budget.toUpperCase()}
+        </ThemedText>
+      )}
+      <Illustration xml={xml} style={[styles.budgetBar, compact && styles.budgetCompact]} />
     </Animated.View>
   );
 }
@@ -259,5 +261,9 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 34,
     maxWidth: (34 * BUDGET_BAR.width) / BUDGET_BAR.height,
+  },
+  budgetCompact: {
+    height: 28,
+    maxWidth: (28 * BUDGET_BAR.width) / BUDGET_BAR.height,
   },
 });

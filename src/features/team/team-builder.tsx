@@ -193,12 +193,15 @@ export function StepBar({
   onBack,
   onNext,
   nextEnabled,
+  center,
 }: {
   step: number;
   steps: number;
   onBack: () => void;
   onNext: () => void;
   nextEnabled: boolean;
+  /** In place of the step dots (the budget bar, to keep the bottom band low). */
+  center?: React.ReactNode;
 }) {
   const theme = useTheme();
   const last = step === steps - 1;
@@ -208,6 +211,9 @@ export function StepBar({
         <Ionicons name="chevron-back" size={18} color={theme.text} />
         <ThemedText type="smallBold">{t.back}</ThemedText>
       </Pressable>
+      {center ? (
+        <View style={styles.center}>{center}</View>
+      ) : (
       <View style={styles.dots}>
         {Array.from({ length: steps }, (_, i) => (
           <View
@@ -216,6 +222,7 @@ export function StepBar({
           />
         ))}
       </View>
+      )}
       <Pressable
         accessibilityRole="button"
         disabled={last || !nextEnabled}
@@ -312,7 +319,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    minWidth: 96,
+    minWidth: 84,
     minHeight: 44,
   },
   stepNext: {
@@ -324,6 +331,10 @@ const styles = StyleSheet.create({
   dots: {
     flexDirection: 'row',
     gap: Spacing.one,
+  },
+  center: {
+    flex: 1,
+    paddingHorizontal: Spacing.two,
   },
   dot: {
     width: 8,

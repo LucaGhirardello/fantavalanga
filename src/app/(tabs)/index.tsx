@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -162,6 +163,7 @@ function TeamEditor() {
   // 2 captain, 3 summary. A complete saved team opens on the summary.
   const [step, setStep] = useState<number | null>(null);
   const current = step ?? (complete && captainsOk && !team.dirty ? SUMMARY : 0);
+  const insets = useSafeAreaInsets();
 
   // Opened from the "you still have your change" notification (/?cambia=1): straight
   // into the editor while the round is open, then the address is cleaned up.
@@ -234,7 +236,8 @@ function TeamEditor() {
 
   return (
     <Screen
-      title={state.team.name}
+      // No big title with the team name (Luca, 18/11): more room for the athletes.
+      contentContainerStyle={{ paddingTop: insets.top + Spacing.two }}
       keyboardShouldPersistTaps="handled"
       footer={
         <View style={[styles.footer, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
@@ -247,13 +250,14 @@ function TeamEditor() {
             </View>
           )}
           <View style={styles.footerInner}>
-            <BudgetSlope lineup={lineup} />
+            {/* One low band (Luca, 18/11): back, the budget slope, next. */}
             <StepBar
               step={current}
               steps={SUMMARY + 1}
               onBack={() => setStep(Math.max(0, current - 1))}
               onNext={() => setStep(Math.min(SUMMARY, current + 1))}
               nextEnabled={nextEnabled}
+              center={<BudgetSlope lineup={lineup} compact />}
             />
           </View>
         </View>
@@ -272,13 +276,13 @@ function TeamEditor() {
         </View>
       )}
 
-      <View style={styles.titleRow}>
-        <ThemedText type="smallBold" style={styles.fill}>
-          {[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}
-        </ThemedText>
-        {/* "Fammi una squadra" (A5) as a small button by the title, so the athletes stay right under the skiers. */}
-        {editable && current === 0 && !styleOpen && <Chip label={strings.makeTeam.button} selected={false} onPress={() => setStyleOpen(true)} />}
-      </View>
+      <ThemedText type="smallBold">{[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}</ThemedText>
+      {/* "Fammi una squadra" (A5) on its own line under the instruction (Luca, 18/11). */}
+      {editable && current === 0 && !styleOpen && (
+        <View style={styles.chipLine}>
+          <Chip label={strings.makeTeam.button} selected={false} onPress={() => setStyleOpen(true)} />
+        </View>
+      )}
 
       {(current === 0 || current === 1) && (
         <>
@@ -494,7 +498,7 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.three,
+    paddingTop: Spacing.one,
     gap: Spacing.one,
   },
   unsaved: {
@@ -507,6 +511,9 @@ const styles = StyleSheet.create({
   unsavedText: {
     color: '#FFFFFF',
     fontWeight: 600,
+  },
+  chipLine: {
+    flexDirection: 'row',
   },
   makeRow: {
     flexDirection: 'row',

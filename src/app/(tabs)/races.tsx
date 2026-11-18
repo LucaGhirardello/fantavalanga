@@ -16,6 +16,7 @@ import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { loadCalendar, type CalendarRace } from '@/features/races/api';
 import { eventDates, groupEvents, type RaceEvent } from '@/features/races/events';
 import { currentRoundIndex } from '@/features/races/race-detail';
+import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateTime, formatWeekday } from '@/lib/format';
@@ -35,6 +36,7 @@ const CARD_GAP = Spacing.two;
  */
 export default function CalendarScreen() {
   const { data, error, reload } = useAsync(loadCalendar, { refreshOnFocus: true });
+  const refresh = usePullRefresh(reload);
   const [chosen, setChosen] = useState<number | null>(null);
   const strip = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
@@ -61,7 +63,7 @@ export default function CalendarScreen() {
   const round = data[index];
 
   return (
-    <Screen title={strings.tabs.races}>
+    <Screen title={strings.tabs.races} refreshControl={refresh}>
       <ScrollView
         ref={strip}
         horizontal

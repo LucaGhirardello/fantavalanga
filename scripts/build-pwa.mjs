@@ -77,7 +77,7 @@ writeFileSync(
     '<meta name="apple-mobile-web-app-capable" content="yes">',
     '<meta name="mobile-web-app-capable" content="yes">',
     `<meta name="apple-mobile-web-app-title" content="${APP_NAME}">`,
-    '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
     '<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">',
     ...splashTags,
   ].join('\n'),

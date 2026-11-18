@@ -18,8 +18,10 @@ import { rankChanges } from '@/features/standings/movement';
 import { monthLabel } from '@/features/standings/periods';
 import { Podium, StandingRowView, StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
+import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { selectionHaptic } from '@/lib/haptics';
 
 const t = strings.standings;
 // "Gara" instead of "Giornata" (Luca, 16/11): one standing per race, as FIS counts them.
@@ -53,6 +55,7 @@ export default function StandingsScreen() {
 
   const load = useCallback(() => loadStandings(kind, ref), [kind, ref]);
   const standings = useAsync(load, { refreshOnFocus: true });
+  const refresh = usePullRefresh(() => Promise.all([periods.reload(), standings.reload()]));
   const rows = standings.data;
   const changes = useMemo(() => (kind === 'general' && rows ? rankChanges(rows) : undefined), [kind, rows]);
   const mine = rows?.find((r) => r.team_id === myTeamId);
@@ -70,6 +73,7 @@ export default function StandingsScreen() {
   return (
     <Screen
       title={strings.tabs.standings}
+      refreshControl={refresh}
       // A race chosen: its venue's scene behind the page.
       scene={kind === 'race' ? (race?.sfondo ?? null) : null}
       // Your row pinned at the bottom only when it is not already in view: not on the
@@ -91,7 +95,10 @@ export default function StandingsScreen() {
               key={k.kind}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              onPress={() => setKind(k.kind)}
+              onPress={() => {
+                selectionHaptic();
+                setKind(k.kind);
+              }}
               style={[styles.segment, on && { backgroundColor: theme.backgroundElement }]}>
               <ThemedText type={on ? 'smallBold' : 'small'} numberOfLines={1}>
                 {k.label}

@@ -15,6 +15,7 @@ import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League }
 import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { ChairliftScene, EmptyState } from '@/features/empty/empty-states';
 import { useTeam } from '@/features/team/team-context';
+import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
@@ -42,6 +43,7 @@ const openLeague = (league: League) => router.push({ pathname: '/league', params
 function MyLeagues() {
   const theme = useTheme();
   const { data, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
+  const refresh = usePullRefresh(reload);
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
@@ -95,7 +97,7 @@ function MyLeagues() {
   if (!data) return <Message />;
 
   return (
-    <Screen title={strings.tabs.leagues} keyboardShouldPersistTaps="handled">
+    <Screen title={strings.tabs.leagues} keyboardShouldPersistTaps="handled" refreshControl={refresh}>
       {/* The general standings are in the Standings tab (no copy here, UX 18/11). */}
       <Card onPress={() => router.push('/super-league')}>
         <View style={styles.linkRow}>

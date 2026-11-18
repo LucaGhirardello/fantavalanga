@@ -35,6 +35,7 @@ import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/tea
 import { useToday } from '@/features/today/today-card';
 import { TeamHome } from '@/features/team/team-home';
 import { useTheme } from '@/hooks/use-theme';
+import { errorHaptic, successHaptic } from '@/lib/haptics';
 import { useAuth } from '@/lib/auth';
 
 /** Steps of the team editor: women, men, captain, summary. */
@@ -186,9 +187,14 @@ function TeamEditor() {
     if (!canSave || failed.current === draftKey) return;
     const id = setTimeout(() => {
       void saveNow().then((ok) => {
-        if (!ok) failed.current = draftKey;
+        if (!ok) {
+          failed.current = draftKey;
+          errorHaptic();
+          return;
+        }
+        successHaptic();
         // The very first team: its presentation at sunset (A7), as after the old Save button.
-        else if (firstSave) router.push('/presentation');
+        if (firstSave) router.push('/presentation');
         else setJustSaved(true);
       });
     }, 700);

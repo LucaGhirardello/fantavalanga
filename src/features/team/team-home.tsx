@@ -7,6 +7,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -61,6 +62,7 @@ async function loadHome(teamId: number) {
 
 export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed, onEdit }: Props) {
   const scene = useScene();
+  const insets = useSafeAreaInsets();
   const team = state.team!;
   const load = useCallback(() => loadHome(team.id), [team.id]);
   const { data } = useAsync(load, { refreshOnFocus: true });
@@ -87,7 +89,8 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
     <View style={styles.fill}>
       <SceneBackdrop raceDay={raceDay} leader={data?.best?.my_rank === 1} />
       <Screen transparent>
-        <View style={styles.top}>
+        {/* Clear of the status bar (full screen on the iPhone home screen). */}
+        <View style={[styles.top, { paddingTop: insets.top + Spacing.four }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
             <TeamPhoto url={photoUrl} name={team.name} size={56} ring="rgba(255,255,255,0.85)" />
           </Pressable>

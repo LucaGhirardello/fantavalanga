@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { selectionHaptic, tapHaptic } from '@/lib/haptics';
 import { strings } from '@/constants/strings';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -176,14 +177,23 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       reload,
       createTeam,
       save,
-      add: (id) => setDraft((d) => (d.athleteIds.includes(id) ? d : { ...d, athleteIds: [...d.athleteIds, id] })),
-      remove: (id) =>
+      // A light tap on every pick (Apple's guidelines, 18/11).
+      add: (id) => {
+        tapHaptic();
+        setDraft((d) => (d.athleteIds.includes(id) ? d : { ...d, athleteIds: [...d.athleteIds, id] }));
+      },
+      remove: (id) => {
+        tapHaptic();
         setDraft((d) => ({
           ...d,
           athleteIds: d.athleteIds.filter((x) => x !== id),
           captainId: d.captainId === id ? null : d.captainId,
-        })),
-      setCaptain: (id) => setDraft((d) => ({ ...d, captainId: id })),
+        }));
+      },
+      setCaptain: (id) => {
+        selectionHaptic();
+        setDraft((d) => ({ ...d, captainId: id }));
+      },
       setLineup: (ids) => setDraft((d) => ({ athleteIds: ids, captainId: d.captainId !== null && ids.includes(d.captainId) ? d.captainId : null })),
       reset: () => {
         setDraft(draftFrom(state));

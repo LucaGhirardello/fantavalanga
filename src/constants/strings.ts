@@ -806,6 +806,8 @@ export const strings = {
     today: 'punti oggi',
     round: (n: number) => `punti nella giornata ${n}`,
     season: 'punti',
+    daysToRace: (n: number) => (n === 1 ? 'giorno alla prossima gara' : 'giorni alla prossima gara'),
+    nextRaceColumn: 'Prossima gara',
     leagueRank: (rank: number, league: string) => `${rank}° in ${league}`,
     roundLabel: (n: number) => `Giornata ${n}`,
     team: 'La tua squadra',

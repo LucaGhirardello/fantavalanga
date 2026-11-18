@@ -73,8 +73,12 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
   const hasToday = (today.data?.results ?? []).some((r) => ids.includes(r.athlete_id));
   // The number: today's points on race days, otherwise those of the last round played.
   const last = data?.played.find((r) => lastPlayed !== null && r.rounds!.number <= lastPlayed);
-  const number = raceDay ? summary.points : (last?.points ?? 0);
-  const caption = raceDay ? t.today : last ? t.round(last.rounds!.number) : t.season;
+  // Before the first points: no big 0 (UX 18/11), the days to the next race instead.
+  const nextDate = (data?.next ?? []).map((r) => r.race_date).sort()[0] ?? null;
+  const daysToRace = nextDate ? Math.max(0, Math.round((Date.parse(`${nextDate}T12:00:00Z`) - Date.parse(`${romeToday()}T12:00:00Z`)) / 86_400_000)) : null;
+  const countdown = !raceDay && !last && daysToRace !== null && daysToRace > 0;
+  const number = raceDay ? summary.points : countdown ? daysToRace! : (last?.points ?? 0);
+  const caption = raceDay ? t.today : countdown ? t.daysToRace(daysToRace!) : last ? t.round(last.rounds!.number) : t.season;
   const sub = [data?.best ? t.leagueRank(data.best.my_rank!, data.best.name) : null, state.round ? t.roundLabel(state.round.number) : null]
     .filter(Boolean)
     .join(' · ');
@@ -100,8 +104,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
 
         <Glass tint={scene.info.glass}>
           {raceDay && <TodayCard lineup={lineup} captainId={captainId} today={today} />}
-          {state.round && <LockRing round={state.round} editable={state.editable === true} unlockAt={state.unlock_at ?? null} />}
-          <TeamList lineup={lineup} captainId={captainId} today={today} next={data?.next ?? []} showToday={hasToday || raceDay} />
+          {/* The main actions first, above the fold (UX 18/11), then the lock and the team. */}
           <View style={styles.actions}>
             <Button label={t.edit} onPress={onEdit} />
             {hasPlayed && (
@@ -115,12 +118,14 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
                 </View>
               </Card>
             )}
-            {hasPlayed && (
-              <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')} style={styles.center}>
-                {strings.competition.points}
-              </ThemedText>
-            )}
           </View>
+          {state.round && <LockRing round={state.round} editable={state.editable === true} unlockAt={state.unlock_at ?? null} />}
+          <TeamList lineup={lineup} captainId={captainId} today={today} next={data?.next ?? []} showToday={hasToday || raceDay} />
+          {hasPlayed && (
+            <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => router.push('/points')} style={styles.center}>
+              {strings.competition.points}
+            </ThemedText>
+          )}
         </Glass>
       </Screen>
     </View>
@@ -162,9 +167,17 @@ function TeamList({ lineup, captainId, today, next, showToday }: TeamListProps) 
   const max = Math.max(100, ...rows.map((r) => r.points ?? 0));
   return (
     <Card style={styles.list}>
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.listTitle}>
-        {t.team.toUpperCase()}
-      </ThemedText>
+      {/* Column title on the right when the dates are the next races (UX 18/11). */}
+      <View style={styles.listHead}>
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.listTitle}>
+          {t.team.toUpperCase()}
+        </ThemedText>
+        {rows.every((r) => r.points === null) && !showToday && (
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.listTitle}>
+            {t.nextRaceColumn.toUpperCase()}
+          </ThemedText>
+        )}
+      </View>
       {rows.map(({ a, points, status, captain }, i) => (
         <View key={a.id} style={[styles.athlete, i > 0 && styles.separator]} accessible accessibilityLabel={`${a.first_name} ${a.last_name}${captain ? `, ${strings.team.captain}` : ''}, ${status}`}>
           <View style={styles.nameCell}>
@@ -178,9 +191,12 @@ function TeamList({ lineup, captainId, today, next, showToday }: TeamListProps) 
               </View>
             )}
           </View>
-          <View style={styles.bar}>
-            <View style={[styles.barFill, { width: `${Math.max(0, Math.min(100, ((points ?? 0) / max) * 100))}%` }]} />
-          </View>
+          {/* The bar only when there are points to show (an empty bar said nothing, UX 18/11). */}
+          {points !== null && (
+            <View style={styles.bar}>
+              <View style={[styles.barFill, { width: `${Math.max(0, Math.min(100, (points / max) * 100))}%` }]} />
+            </View>
+          )}
           <ThemedText type={points !== null ? 'smallBold' : 'footnote'} themeColor={points !== null ? 'text' : 'textSecondary'} style={styles.points}>
             {status}
           </ThemedText>
@@ -193,6 +209,10 @@ function TeamList({ lineup, captainId, today, next, showToday }: TeamListProps) 
 const shadow = { textShadowColor: 'rgba(0, 0, 0, 0.22)', textShadowRadius: 12 };
 
 const styles = StyleSheet.create({
+  listHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   fill: {
     flex: 1,
     backgroundColor: '#2C5A9A',

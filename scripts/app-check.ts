@@ -72,6 +72,12 @@ async function main() {
   await check('athlete scores', () => db.from('athlete_race_scores').select('race_id, athlete_id, total').limit(5));
   await check('season_standings', () => db.rpc('season_standings'));
   await check('round_standings', () => db.rpc('round_standings'));
+  // Standings of each race (Standings tab, "Gara", since 16/11): the completed races and the last one's ranking.
+  const done = ((await check('completed races', () =>
+    db.from('races').select('id, race_date, location, sfondo').eq('status', 'completed').in('round_id', rounds.map((r) => r.id)).order('race_date'),
+  )) ?? []) as { id: number; race_date: string; location: string; sfondo: string | null }[];
+  for (const r of done) console.log(`      ${r.race_date} ${r.location} (scene ${r.sfondo})`);
+  if (done.length) await check('race_standings (last race)', () => db.rpc('race_standings', { p_race_id: done[done.length - 1].id }));
   await check('month_standings', () => db.rpc('month_standings'));
   await check('worlds_standings', () => db.rpc('worlds_standings'));
   await check('super_league_standings', () => db.rpc('super_league_standings'));

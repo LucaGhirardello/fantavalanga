@@ -114,7 +114,7 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Scelta della squadra, salvataggio automatico (18/11, Luca):** omini della dimensione di prima (Luca non li vuole più piccoli), «Fammi una squadra» a tutta larghezza come la ricerca, niente «N atleti», istruzione e omini fissi in alto (scorre solo la lista). Niente più «Hai modifiche non salvate» né pulsante «Salva»: una squadra valida (3+3, budget, capitano, cambio consentito) si salva da sola 0,7 s dopo l'ultimo tocco; nel riepilogo «✓ Squadra salvata» / «Salvataggio…» / «Non ancora salvata» (con «Torna alla squadra salvata» se non è valida). La prima squadra in assoluto, appena salvata, apre la presentazione al tramonto.
 
-- **Omini (18/11, Luca):** tolta la scritta «DONNE»/«UOMINI» sopra le caselle; caselle vuote rosa (donne) e blu (uomini), atleti scelti con la tuta della nazionale; le donne hanno un codino più grande e scuro che sporge dal casco (opzione `tail` aggiunta al motore da `scripts/build-grafica.mjs`, spenta di default così i disegni di riferimento restano identici).
+- **Omini (18/11, Luca):** tolta la scritta «DONNE»/«UOMINI» sopra le caselle; caselle vuote rosa chiaro (donne, tuta e berretto rosa: «rosa, non rosso») e blu (uomini), atleti scelti con la tuta della nazionale; le donne hanno un codino più grande e scuro che sporge dal casco (opzione `tail` aggiunta al motore da `scripts/build-grafica.mjs`, spenta di default così i disegni di riferimento restano identici).
 
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 

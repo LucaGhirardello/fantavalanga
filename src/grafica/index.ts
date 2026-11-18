@@ -21,11 +21,22 @@ export interface SkierOptions {
 /** Nations the engine has colours for (SUIT and SUIT_X), lower case. */
 const KNOWN = new Set([...Object.keys(SUIT), ...Object.keys(SUIT_X)]);
 
+// Women not chosen yet: a soft, clearly pink suit (Luca, 18/11: "rosa, non rosso"); the
+// engine's own pastel woman has a raspberry helmet and shadows that read as red. Added as
+// a pseudo-nation so the engine (identical to the reference page) is not touched.
+const PINK = 'rosa';
+(SUIT as Record<string, { suit: string; suit2: string; stripe: string[]; helmet: string }>)[PINK] = {
+  suit: '#F7A3CC',
+  suit2: '#EF8DBE',
+  stripe: ['#FFE6F2'],
+  helmet: '#F7A3CC',
+};
+
 export const hasSuit = (nation: string | null | undefined) => !!nation && KNOWN.has(nation.toLowerCase());
 
 /** The skier as an SVG group: feet at (0, 0), facing right, about 60 units tall. */
 export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject, cross }: SkierOptions): string {
-  const n = hasSuit(nation) ? nation!.toLowerCase() : undefined;
+  const n = hasSuit(nation) ? nation!.toLowerCase() : gender === 'F' ? PINK : undefined;
   // Women with the bigger ponytail, so they read as women at a glance (Luca, 18/11).
   return sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross, tail: gender === 'F' ? 1 : 0 });
 }

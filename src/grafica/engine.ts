@@ -549,7 +549,7 @@ function skPuff2(o, cfg){
   g += lineS(P3(add(tb,d,1),.4),P3(add(tt,d,-1),.4),shadeC(jacket,-.28),.4);
   const hr=cfg.hr||8, hc=add(p.sh,d,hr*(cfg.neck||1.02)), hx=hc[0], hy=hc[1];
   if (cfg.head==='hood') g += hoodBack(hx,hy,hr,jacket);
-  if (o.f && cfg.head!=='hood') g += ponytail(hx,hy,hr,'#8A5530',c.stripe[0]);
+  if (o.f && cfg.head!=='hood') g += (o.tail ? ponytailBig : ponytail)(hx,hy,hr,'#8A5530',c.stripe[0]);
   if (cfg.collar!==false && !cfg.scarf && cfg.head!=='hood') g += polyS(ngon(P3(add(p.sh,d,1.4),.4)[0],P3(add(p.sh,d,1.4),.4)[1],4.6,1.6,10),cfg.collarC||c.stripe[0]);
   g += faceP(hx,hy,hr);
   const hat = o.n ? c.helmet : (cfg.hatC==='stripe' ? c.stripe[0] : c.suit2);
@@ -700,5 +700,9 @@ function bonusFrame(ph){
   out += tag('+20','VALANGA', 196, 40, '#1F5FB4', clamp((ph - pOf(xb))/.35));
   return out;
 }
+function ponytailBig(hx,hy,hr,col,tie){
+  return prismS(capsule([hx-hr*.62,hy-hr*.15],[hx-hr*1.5,hy+hr*1.45],hr*.62,.35),1.5,3.5,'#5E3418')
+    + prismS(capsule([hx-hr*1.45,hy+hr*1.2],[hx-hr*1.3,hy+hr*2.05],hr*.44,.35),1.5,3.5,'#6E3F1F')
+    + polyS(ngon(hx-hr*.78,hy+hr*.12,hr*.27,hr*.21,6),tie); }
 
 export { sk, colorsFor, shadeC, POSE, lerpPose, DEFS, tree, T, gate, spray, capBadge, catSvg, groomBand, box, pr, PP, CD, CAT_TAIL, bonusFrame, BG, BG4, SL, SLA, smooth01, clamp, SUIT, SUIT_X, PASTEL, f2, P3, prismS, polyS, lineS, rectS, ngon, capsule };

@@ -114,6 +114,8 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Scelta della squadra, salvataggio automatico (18/11, Luca):** omini della dimensione di prima (Luca non li vuole più piccoli), «Fammi una squadra» a tutta larghezza come la ricerca, niente «N atleti», istruzione e omini fissi in alto (scorre solo la lista). Niente più «Hai modifiche non salvate» né pulsante «Salva»: una squadra valida (3+3, budget, capitano, cambio consentito) si salva da sola 0,7 s dopo l'ultimo tocco; nel riepilogo «✓ Squadra salvata» / «Salvataggio…» / «Non ancora salvata» (con «Torna alla squadra salvata» se non è valida). La prima squadra in assoluto, appena salvata, apre la presentazione al tramonto.
 
+- **Omini (18/11, Luca):** tolta la scritta «DONNE»/«UOMINI» sopra le caselle; caselle vuote rosa (donne) e blu (uomini), atleti scelti con la tuta della nazionale; le donne hanno un codino più grande e scuro che sporge dal casco (opzione `tail` aggiunta al motore da `scripts/build-grafica.mjs`, spenta di default così i disegni di riferimento restano identici).
+
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.

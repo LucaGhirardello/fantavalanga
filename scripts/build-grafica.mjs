@@ -15,7 +15,19 @@ const pieces = [
   [at('const CD = '), at('function cat(')],
   [at('const BG = '), at('let e1t')],
 ];
-const body = pieces.map(([a, b]) => page.slice(a, b).join('\n')).join('\n');
+// One addition, off by default so the reference skiers stay identical: o.tail draws a
+// bigger, darker ponytail that sticks out beside the helmet (Luca, 18/11/2026).
+const TAIL_CALL = "if (o.f && cfg.head!=='hood') g += ponytail(hx,hy,hr,'#8A5530',c.stripe[0]);";
+const BIG_TAIL = `function ponytailBig(hx,hy,hr,col,tie){
+  return prismS(capsule([hx-hr*.62,hy-hr*.15],[hx-hr*1.5,hy+hr*1.45],hr*.62,.35),1.5,3.5,'#5E3418')
+    + prismS(capsule([hx-hr*1.45,hy+hr*1.2],[hx-hr*1.3,hy+hr*2.05],hr*.44,.35),1.5,3.5,'#6E3F1F')
+    + polyS(ngon(hx-hr*.78,hy+hr*.12,hr*.27,hr*.21,6),tie); }`;
+const body = pieces
+  .map(([a, b]) => page.slice(a, b).join('\n'))
+  .join('\n')
+  .replace(TAIL_CALL, "if (o.f && cfg.head!=='hood') g += (o.tail ? ponytailBig : ponytail)(hx,hy,hr,'#8A5530',c.stripe[0]);")
+  .concat('\n', BIG_TAIL);
+if (!body.includes('o.tail ? ponytailBig')) throw new Error('ponytail call not found: update the patch');
 if (/document\.|window\./.test(body)) throw new Error('the engine must not touch the page');
 
 writeFileSync(

@@ -26,7 +26,8 @@ export const hasSuit = (nation: string | null | undefined) => !!nation && KNOWN.
 /** The skier as an SVG group: feet at (0, 0), facing right, about 60 units tall. */
 export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject, cross }: SkierOptions): string {
   const n = hasSuit(nation) ? nation!.toLowerCase() : undefined;
-  return sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross });
+  // Women with the bigger ponytail, so they read as women at a glance (Luca, 18/11).
+  return sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross, tail: gender === 'F' ? 1 : 0 });
 }
 
 /** Shared definitions (gradients, fir tree symbol) every drawing may use. */

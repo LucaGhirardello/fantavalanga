@@ -25,8 +25,6 @@ import { budgetBar, BUDGET_BAR, SLOT, slotBackground, slotSkier } from '@/grafic
 import { useTheme } from '@/hooks/use-theme';
 
 const t = strings.team.slots;
-const WOMEN = '#C4467F';
-const MEN = '#2457B0';
 
 interface SlotsProps {
   lineup: ListedAthlete[];
@@ -56,10 +54,8 @@ export function SkierSlots({ lineup, captainId, editable, onRemove, spinning, on
   });
   const byId = new Map(lineup.map((a) => [a.id, a]));
   const group = (gender: 'F' | 'M', offset: number) => (
+    // No "DONNE"/"UOMINI" label (Luca, 18/11): pink and blue skiers and the page title say it.
     <View style={styles.group}>
-      <ThemedText type="caption" style={[styles.groupLabel, { color: gender === 'F' ? WOMEN : MEN }]}>
-        {(gender === 'F' ? t.women : t.men).toUpperCase()}
-      </ThemedText>
       <View style={styles.row}>
         {Array.from({ length: PER_GENDER }, (_, i) => {
           const id = slots[offset + i];

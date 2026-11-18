@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import { StyleSheet, View, type ScrollViewProps } from 'react-native';
 import Animated, {
   Extrapolation,
@@ -10,6 +11,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useChrome } from '@/components/chrome';
+import { useGlass } from '@/grafica/glass';
+import { OnScene } from '@/grafica/on-scene';
 import { SceneBackdrop } from '@/grafica/scene-backdrop';
 import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
@@ -41,7 +44,30 @@ interface ScreenProps extends ScrollViewProps {
 }
 
 /** Scrollable page with the content centered and limited in width. */
-export function Screen({ children, contentContainerStyle, title, headerRight, footer, transparent, scene, top: fixedTop, ...rest }: ScreenProps) {
+/**
+ * Every page over this week's scene (UX 18/11: one style in the whole app). In the tabs the
+ * layout already gives the glass palette; elsewhere (pages opened from the tabs, the price
+ * list, the rules…) the page brings the scene and the glass itself. The admin pages stay plain.
+ */
+function useOwnScene(transparent?: boolean) {
+  const chrome = useChrome();
+  const glass = useGlass();
+  const path = usePathname();
+  return !chrome && !glass && !transparent && !path.startsWith('/admin');
+}
+
+export function Screen(props: ScreenProps) {
+  const own = useOwnScene(props.transparent);
+  return own ? (
+    <OnScene>
+      <ScreenBody {...props} />
+    </OnScene>
+  ) : (
+    <ScreenBody {...props} />
+  );
+}
+
+function ScreenBody({ children, contentContainerStyle, title, headerRight, footer, transparent, scene, top: fixedTop, ...rest }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const chrome = useChrome();
@@ -117,7 +143,18 @@ export function Screen({ children, contentContainerStyle, title, headerRight, fo
 }
 
 /** Full-page message (or the snowball while loading when no text is given). */
-export function Message({ text, children }: { text?: string; children?: React.ReactNode }) {
+export function Message(props: { text?: string; children?: React.ReactNode }) {
+  const own = useOwnScene();
+  return own ? (
+    <OnScene>
+      <MessageBody {...props} />
+    </OnScene>
+  ) : (
+    <MessageBody {...props} />
+  );
+}
+
+function MessageBody({ text, children }: { text?: string; children?: React.ReactNode }) {
   const chrome = useChrome();
   return (
     <ThemedView style={[styles.container, styles.center]}>

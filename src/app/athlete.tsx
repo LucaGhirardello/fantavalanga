@@ -54,7 +54,8 @@ function AthleteDetails() {
     <Screen>
       <Stack.Screen options={{ title: name }} />
       <View style={styles.head}>
-        <Avatar athlete={athlete} size={140} />
+        {/* Big for a photo; only the flag is smaller, it said little for half the card (UX 18/11). */}
+        <Avatar athlete={athlete} size={athlete.photo_path ? 140 : 84} />
         <ThemedText type="subtitle" style={styles.center}>
           {name}
         </ThemedText>

@@ -14,6 +14,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Glass } from '@/grafica/glass';
+import { useScene } from '@/grafica/scene-context';
 import { ThemedText } from '@/components/themed-text';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -33,8 +35,12 @@ interface SheetProps {
  * between half and full screen, down to close; a tap on the shade closes it.
  * Used by routes presented as transparent modals.
  */
+/** Background of the bottom sheets (a deep blue, under the glass palette). */
+const SHEET_BG = '#1B3460';
+
 export function Sheet({ title, startFull = false, children }: SheetProps) {
   const theme = useTheme();
+  const scene = useScene();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
@@ -97,12 +103,14 @@ export function Sheet({ title, startFull = false, children }: SheetProps) {
       </Animated.View>
       <Animated.View
         accessibilityViewIsModal
-        style={[styles.panel, { height: full, backgroundColor: theme.background }, panelStyle]}>
+        // Dark blue with the glass palette, like the rest of the app (UX 18/11).
+        style={[styles.panel, { height: full, backgroundColor: SHEET_BG }, panelStyle]}>
+        <Glass tint={scene.info.glass}>
         <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
           <View style={styles.head} accessibilityHint={strings.sheet.handleHint}>
-            <View style={[styles.handle, { backgroundColor: theme.textSecondary }]} />
+            <View style={[styles.handle, { backgroundColor: '#FFFFFF' }]} />
             <View style={styles.titleRow}>
-              <ThemedText type="smallBold" style={styles.title} numberOfLines={1} accessibilityRole="header">
+              <ThemedText type="smallBold" style={[styles.title, { color: '#FFFFFF' }]} numberOfLines={1} accessibilityRole="header">
                 {title ?? ''}
               </ThemedText>
               <Pressable
@@ -110,13 +118,14 @@ export function Sheet({ title, startFull = false, children }: SheetProps) {
                 accessibilityLabel={strings.sheet.close}
                 onPress={close}
                 hitSlop={8}
-                style={[styles.closeButton, { backgroundColor: theme.backgroundSelected }]}>
-                <Ionicons name="close" size={18} color={theme.textSecondary} />
+                style={[styles.closeButton, { backgroundColor: 'rgba(255, 255, 255, 0.18)' }]}>
+                <Ionicons name="close" size={18} color="#FFFFFF" />
               </Pressable>
             </View>
           </View>
         </GestureDetector>
         <View style={[styles.body, { paddingBottom: 0 }]}>{children}</View>
+        </Glass>
       </Animated.View>
     </View>
   );

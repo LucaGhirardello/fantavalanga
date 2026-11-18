@@ -9,7 +9,8 @@ import { strings } from '@/constants/strings';
 import { Colors } from '@/constants/theme';
 import { TeamProvider } from '@/features/team/team-context';
 import { TourProvider } from '@/features/tour/tour-context';
-import { SceneProvider } from '@/grafica/scene-context';
+import { OnScene } from '@/grafica/on-scene';
+import { SceneProvider, useScene } from '@/grafica/scene-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AppearanceProvider } from '@/lib/appearance';
 import { AuthProvider } from '@/lib/auth';
@@ -17,6 +18,11 @@ import { AuthProvider } from '@/lib/auth';
 // Detail screens open as panels from the bottom (S4): the route is a
 // transparent modal and the screen draws its own <Sheet>.
 const sheet = { presentation: 'transparentModal', headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
+
+// Pages opened from the tabs, over this week's scene with the glass palette, the whole
+// page inside it (UX 18/11: one style in the whole app). Tabs, login and /prova bring their
+// own; sheets draw a dark panel; the admin pages stay plain.
+const ON_SCENE = new Set(['league', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'points', 'athletes', 'prices', 'join']);
 
 export default function RootLayout() {
   return (
@@ -39,6 +45,7 @@ export default function RootLayout() {
 }
 
 function Navigation() {
+  const scene = useScene();
   const scheme = useColorScheme();
   // Navigation colors (headers, screen background) from the app palette.
   const navigationTheme = useMemo<Theme>(() => {
@@ -61,7 +68,17 @@ function Navigation() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ title: strings.appName, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack
+        screenLayout={({ children, route }) => (ON_SCENE.has(route.name) ? <OnScene>{children}</OnScene> : children)}
+        screenOptions={{
+          title: strings.appName,
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+          // Pages opened from the tabs: the bar in the scene's colour, white text (UX 18/11).
+          headerStyle: { backgroundColor: scene.info.bar },
+          headerTintColor: '#FFFFFF',
+          headerTitleStyle: { color: '#FFFFFF' },
+        }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
         <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />

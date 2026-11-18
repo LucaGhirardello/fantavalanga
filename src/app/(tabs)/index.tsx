@@ -292,13 +292,12 @@ function TeamEditor() {
         <ThemedText type="smallBold">{[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}</ThemedText>
         {/* "Fammi una squadra" (A5) on its own line under the instruction (Luca, 18/11). */}
         {editable && (current === 0 || current === 1) && !styleOpen && (
-          <View style={styles.chipLine}>
-            <Chip
-              label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
-              selected={false}
-              onPress={() => (current === 1 && randomStyle ? makeMen(randomStyle) : setStyleOpen(true))}
-            />
-          </View>
+          // Full width, like the search and the athletes (Luca, 18/11).
+          <Button
+            label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
+            variant="secondary"
+            onPress={() => (current === 1 && randomStyle ? makeMen(randomStyle) : setStyleOpen(true))}
+          />
         )}
 
         {picking && (
@@ -556,9 +555,6 @@ const styles = StyleSheet.create({
   unsavedText: {
     color: '#FFFFFF',
     fontWeight: 600,
-  },
-  chipLine: {
-    flexDirection: 'row',
   },
   head: {
     gap: Spacing.two,

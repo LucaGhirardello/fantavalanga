@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -165,6 +165,28 @@ function TeamEditor() {
   const current = step ?? (complete && captainsOk && !team.dirty ? SUMMARY : 0);
   const insets = useSafeAreaInsets();
 
+  // Saved by itself (Luca, 18/11): no "unsaved changes" and no Save button. A valid
+  // lineup (3 + 3, budget, captain, the change allowed) is saved a moment after the
+  // last tap; a lineup the server refused is not sent again until it changes.
+  const draftKey = `${[...draft.athleteIds].sort((x, y) => x - y).join(',')}|${draft.captainId}`;
+  const failed = useRef<string | null>(null);
+  const transfersNow = countTransfers(state?.previous_lineup ?? null, draft.athleteIds);
+  const canSave =
+    state?.editable === true && team.dirty && problems.length === 0 && !tooManyTransfers(state?.free_transfers ?? null, transfersNow);
+  const firstSave = state?.team?.first_round_number === null;
+  const saveNow = team.save;
+  useEffect(() => {
+    if (!canSave || failed.current === draftKey) return;
+    const id = setTimeout(() => {
+      void saveNow().then((ok) => {
+        if (!ok) failed.current = draftKey;
+        // The very first team: its presentation at sunset (A7), as after the old Save button.
+        else if (firstSave) router.push('/presentation');
+      });
+    }, 700);
+    return () => clearTimeout(id);
+  }, [canSave, draftKey, saveNow, firstSave]);
+
   // Opened from the "you still have your change" notification (/?cambia=1): straight
   // into the editor while the round is open, then the address is cleaned up.
   const { cambia } = useLocalSearchParams<{ cambia?: string }>();
@@ -248,27 +270,77 @@ function TeamEditor() {
     );
   }
 
-  const save = () => {
-    void team.save();
-    // The presentation starts at once (optimistic save); a failure shows here afterwards.
-    router.push('/presentation');
-  };
+  // Pages of the athletes (women, men): the instruction and the three skiers stay fixed at
+  // the top and only the list scrolls (Luca, 18/11).
+  const picking = current === 0 || current === 1;
+  const head = (
+    <View style={styles.head}>
+        {complete && captainsOk && !team.dirty && (
+          <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => setStep(SUMMARY)}>
+            {strings.home.back}
+          </ThemedText>
+        )}
+        {/* No lock ring here (Luca, 16/11): the lock time is in the rules and the Races tab. */}
+        {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
+        {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
+        {team.error && (
+          <View style={[styles.errorBox, { borderColor: theme.danger }]} accessibilityLiveRegion="assertive">
+            <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>
+          </View>
+        )}
+
+        <ThemedText type="smallBold">{[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}</ThemedText>
+        {/* "Fammi una squadra" (A5) on its own line under the instruction (Luca, 18/11). */}
+        {editable && (current === 0 || current === 1) && !styleOpen && (
+          <View style={styles.chipLine}>
+            <Chip
+              label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
+              selected={false}
+              onPress={() => (current === 1 && randomStyle ? makeMen(randomStyle) : setStyleOpen(true))}
+            />
+          </View>
+        )}
+
+        {picking && (
+          <>
+            <SkierSlots
+              lineup={lineup}
+              captainId={draft.captainId}
+              editable={editable}
+              onRemove={team.remove}
+              spinning={spinning}
+              only={current === 0 ? 'F' : 'M'}
+            />
+            {editable && styleOpen && (
+              <View style={styles.makeRow}>
+                {TEAM_STYLES.map((s) => (
+                  <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => (current === 0 ? makeWomen(s) : makeMen(s))} />
+                ))}
+              </View>
+            )}
+            {editable && current === 0 && styleOpen && <PresetTeams onPick={(ids) => spin(ids)} />}
+            {current === 1 && !complete && lineup.length === 6 &&
+              problems
+                .filter((p) => p !== 'captain')
+                .map((p) => (
+                  <ThemedText key={p} type="small" style={{ color: theme.danger }}>
+                    {strings.team.problems[p]}
+                  </ThemedText>
+                ))}
+          </>
+        )}
+
+    </View>
+  );
 
   return (
     <Screen
       // No big title with the team name (Luca, 18/11): more room for the athletes.
-      contentContainerStyle={{ paddingTop: insets.top + Spacing.two }}
+      top={picking ? <View style={{ paddingTop: insets.top + Spacing.two }}>{head}</View> : undefined}
+      contentContainerStyle={{ paddingTop: picking ? Spacing.two : insets.top + Spacing.two }}
       keyboardShouldPersistTaps="handled"
       footer={
         <View style={[styles.footer, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
-          {team.dirty && editable && (
-            <View style={[styles.unsaved, { backgroundColor: theme.warning }]} accessibilityLiveRegion="polite">
-              <Ionicons name="alert-circle" size={16} color="#FFFFFF" />
-              <ThemedText type="footnote" style={styles.unsavedText}>
-                {strings.lock.unsaved}
-              </ThemedText>
-            </View>
-          )}
           <View style={styles.footerInner}>
             {/* One low band (Luca, 18/11): back, the budget slope, next. */}
             <StepBar
@@ -285,67 +357,16 @@ function TeamEditor() {
           </View>
         </View>
       }>
-      {complete && captainsOk && !team.dirty && (
-        <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => setStep(SUMMARY)}>
-          {strings.home.back}
-        </ThemedText>
-      )}
-      {/* No lock ring here (Luca, 16/11): the lock time is in the rules and the Races tab. */}
-      {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
-      {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
-      {team.error && (
-        <View style={[styles.errorBox, { borderColor: theme.danger }]} accessibilityLiveRegion="assertive">
-          <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>
-        </View>
-      )}
-
-      <ThemedText type="smallBold">{[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}</ThemedText>
-      {/* "Fammi una squadra" (A5) on its own line under the instruction (Luca, 18/11). */}
-      {editable && (current === 0 || current === 1) && !styleOpen && (
-        <View style={styles.chipLine}>
-          <Chip
-            label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
-            selected={false}
-            onPress={() => (current === 1 && randomStyle ? makeMen(randomStyle) : setStyleOpen(true))}
-          />
-        </View>
-      )}
-
-      {(current === 0 || current === 1) && (
-        <>
-          <SkierSlots
-            lineup={lineup}
-            captainId={draft.captainId}
-            editable={editable}
-            onRemove={team.remove}
-            spinning={spinning}
-            only={current === 0 ? 'F' : 'M'}
-          />
-          {editable && styleOpen && (
-            <View style={styles.makeRow}>
-              {TEAM_STYLES.map((s) => (
-                <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => (current === 0 ? makeWomen(s) : makeMen(s))} />
-              ))}
-            </View>
-          )}
-          {editable && current === 0 && styleOpen && <PresetTeams onPick={(ids) => spin(ids)} />}
-          {current === 1 && !complete && lineup.length === 6 &&
-            problems
-              .filter((p) => p !== 'captain')
-              .map((p) => (
-                <ThemedText key={p} type="small" style={{ color: theme.danger }}>
-                  {strings.team.problems[p]}
-                </ThemedText>
-              ))}
-          <AthletePicker
-            key={current}
-            gender={current === 0 ? 'F' : 'M'}
-            lineup={lineup}
-            editable={editable}
-            onAdd={(a) => team.add(a.id)}
-            onRemove={team.remove}
-          />
-        </>
+      {!picking && head}
+      {picking && (
+        <AthletePicker
+          key={current}
+          gender={current === 0 ? 'F' : 'M'}
+          lineup={lineup}
+          editable={editable}
+          onAdd={(a) => team.add(a.id)}
+          onRemove={team.remove}
+        />
       )}
 
       {current === 2 && (
@@ -401,18 +422,15 @@ function TeamEditor() {
                     {strings.team.problems[p]}
                   </ThemedText>
                 ))}
-              {team.dirty ? (
-                <Button label={strings.team.save} onPress={save} disabled={problems.length > 0 || overTransfers} />
-              ) : (
-                // Nothing changed since the last save: say so instead of a greyed-out button.
-                <View style={[styles.savedBox, { backgroundColor: theme.backgroundElement }]}>
-                  <ThemedText type="smallBold">{strings.team.savedState}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {strings.team.savedHint}
-                  </ThemedText>
-                </View>
-              )}
-              {team.dirty && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
+              {/* Saved by itself: say whether it is saved, or being saved. */}
+              <View style={[styles.savedBox, { backgroundColor: theme.backgroundElement }]} accessibilityLiveRegion="polite">
+                <ThemedText type="smallBold">{team.dirty ? (canSave ? strings.team.autoSaving : strings.team.notSavedYet) : strings.team.savedState}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {team.dirty ? (canSave ? strings.team.autoSavingHint : strings.team.notSavedHint) : strings.team.savedHint}
+                </ThemedText>
+              </View>
+              {/* Back to the saved team when the changes cannot be saved (incomplete, over budget…). */}
+              {team.dirty && !canSave && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
               {!team.dirty && lineup.length === 6 && (
                 <Button label={strings.presentation.replay} variant="secondary" onPress={() => router.push('/presentation')} />
               )}
@@ -541,6 +559,9 @@ const styles = StyleSheet.create({
   },
   chipLine: {
     flexDirection: 'row',
+  },
+  head: {
+    gap: Spacing.two,
   },
   makeRow: {
     flexDirection: 'row',

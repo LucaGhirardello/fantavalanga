@@ -121,9 +121,12 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
         ))}
       </ChipRow>
 
-      <ThemedText type="footnote" themeColor="textSecondary">
-        {t.count(visible.length)}
-      </ThemedText>
+      {/* No "N atleti" while picking a team (Luca, 18/11): more athletes on screen. */}
+      {!gender && (
+        <ThemedText type="footnote" themeColor="textSecondary">
+          {t.count(visible.length)}
+        </ThemedText>
+      )}
 
       <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
         {visible.length === 0 && (

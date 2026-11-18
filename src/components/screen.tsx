@@ -36,10 +36,12 @@ interface ScreenProps extends ScrollViewProps {
   transparent?: boolean;
   /** In the tabs: show this scene instead of this week's (the venue of the race chosen in the standings). */
   scene?: string | null;
+  /** Fixed above the scrolling content (the team editor's skiers, Luca 18/11): only what is below scrolls. */
+  top?: React.ReactNode;
 }
 
 /** Scrollable page with the content centered and limited in width. */
-export function Screen({ children, contentContainerStyle, title, headerRight, footer, transparent, scene, ...rest }: ScreenProps) {
+export function Screen({ children, contentContainerStyle, title, headerRight, footer, transparent, scene, top: fixedTop, ...rest }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const chrome = useChrome();
@@ -78,6 +80,7 @@ export function Screen({ children, contentContainerStyle, title, headerRight, fo
     <ThemedView style={[styles.container, transparent && styles.transparent]}>
       {/* In the tabs: this week's scene behind the page (H2, all tabs since 16/11). */}
       {chrome && !transparent && <SceneBackdrop shade={0.3} sceneKey={scene} />}
+      {fixedTop && <View style={styles.fixedTop}>{fixedTop}</View>}
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -175,6 +178,12 @@ const styles = StyleSheet.create({
   },
   smallTitleText: {
     fontSize: 17,
+  },
+  fixedTop: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.three,
   },
   message: {
     width: '100%',

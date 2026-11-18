@@ -39,11 +39,11 @@ interface SlotsProps {
   only?: 'F' | 'M';
 }
 
-/** Width of one slot: three in a row, at most 104 points. */
+/** Width of one slot: three in a row, at most 80 points (smaller since 18/11: more athletes on screen). */
 function useSlotWidth() {
   const { width } = useWindowDimensions();
   const content = Math.min(width, MaxContentWidth) - Spacing.three * 2;
-  return Math.min(104, Math.floor((content - Spacing.two * 2) / 3));
+  return Math.min(80, Math.floor((content - Spacing.two * 2) / 3));
 }
 
 /** Three slots for the women and three for the men. */

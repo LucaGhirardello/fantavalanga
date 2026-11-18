@@ -175,6 +175,13 @@ function TeamEditor() {
     state?.editable === true && team.dirty && problems.length === 0 && !tooManyTransfers(state?.free_transfers ?? null, transfersNow);
   const firstSave = state?.team?.first_round_number === null;
   const saveNow = team.save;
+  // A short "✓ Salvato" by the top of every page after an automatic save (UX 18/11).
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const id = setTimeout(() => setJustSaved(false), 2500);
+    return () => clearTimeout(id);
+  }, [justSaved]);
   useEffect(() => {
     if (!canSave || failed.current === draftKey) return;
     const id = setTimeout(() => {
@@ -182,6 +189,7 @@ function TeamEditor() {
         if (!ok) failed.current = draftKey;
         // The very first team: its presentation at sunset (A7), as after the old Save button.
         else if (firstSave) router.push('/presentation');
+        else setJustSaved(true);
       });
     }, 700);
     return () => clearTimeout(id);
@@ -275,10 +283,22 @@ function TeamEditor() {
   const picking = current === 0 || current === 1;
   const head = (
     <View style={styles.head}>
-        {complete && captainsOk && !team.dirty && (
-          <ThemedText type="linkPrimary" accessibilityRole="link" onPress={() => setStep(SUMMARY)}>
-            {strings.home.back}
-          </ThemedText>
+        {/* Back to the team (a full-height touch target, UX 18/11) and the save status. */}
+        {((complete && captainsOk && !team.dirty) || justSaved || team.saving) && (
+          <View style={styles.topRow}>
+            {complete && captainsOk && !team.dirty ? (
+              <Pressable accessibilityRole="link" onPress={() => setStep(SUMMARY)} hitSlop={8} style={styles.backLink}>
+                <ThemedText type="linkPrimary">{strings.home.back}</ThemedText>
+              </Pressable>
+            ) : (
+              <View />
+            )}
+            {(team.saving || justSaved) && (
+              <ThemedText type="footnote" themeColor="textSecondary" accessibilityLiveRegion="polite">
+                {team.saving ? strings.team.autoSaving : strings.team.savedShort}
+              </ThemedText>
+            )}
+          </View>
         )}
         {/* No lock ring here (Luca, 16/11): the lock time is in the rules and the Races tab. */}
         {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
@@ -558,6 +578,15 @@ const styles = StyleSheet.create({
   },
   head: {
     gap: Spacing.two,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  backLink: {
+    minHeight: 44,
+    justifyContent: 'center',
   },
   makeRow: {
     flexDirection: 'row',

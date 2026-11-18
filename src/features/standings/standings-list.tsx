@@ -138,8 +138,8 @@ function Step({ row, place, delay, mine, photo }: { row: StandingRow; place: num
       <ThemedText type="caption" themeColor="textSecondary">
         {strings.standings.points(row.points)}
       </ThemedText>
-      <Animated.View style={[styles.block, { backgroundColor: place === 0 ? theme.accent : theme.backgroundSelected }, style]}>
-        <ThemedText type="smallBold" style={{ color: place === 0 ? theme.onAccent : theme.text }}>
+      <Animated.View style={[styles.block, { backgroundColor: theme.backgroundSelected, borderColor: place === 0 ? '#F2B21B' : 'transparent', borderWidth: place === 0 ? 2 : 0 }, style]}>
+        <ThemedText type="smallBold" style={{ color: place === 0 ? '#F2B21B' : theme.text }}>
           {place + 1}
         </ThemedText>
       </Animated.View>

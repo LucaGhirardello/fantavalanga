@@ -5,6 +5,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Wordmark } from '@/components/wordmark';
@@ -156,6 +157,8 @@ function LoginForm() {
                 <View style={[styles.orLine, { backgroundColor: theme.backgroundSelected }]} />
               </View>
             )}
+            {/* The email part in one glass card, readable over the scene (UX 18/11). */}
+            <Card style={styles.emailCard}>
             <ThemedText type="small" themeColor="textSecondary">
               {strings.login.intro}
             </ThemedText>
@@ -172,6 +175,7 @@ function LoginForm() {
               style={inputStyle}
             />
             <Button label={strings.login.sendCode} onPress={sendCode} loading={busy} />
+            </Card>
           </>
         ) : (
           <>
@@ -229,6 +233,9 @@ function LoginForm() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  emailCard: {
+    gap: Spacing.two,
   },
   fill: {
     flex: 1,

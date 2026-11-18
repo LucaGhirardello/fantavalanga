@@ -40,7 +40,8 @@ export function LockRing({ round, editable, unlockAt }: { round: NonNullable<Tea
   const lockAt = Date.parse(round.lock_at);
   const left = lockAt - now;
   const level = editable ? lockLevel(left) : 'locked';
-  const color = level === 'last' || level === 'locked' ? theme.danger : level === 'soon' ? theme.warning : theme.accent;
+  // Red only for the last hour (urgent); a locked round is a normal state, not an error (UX 18/11).
+  const color = level === 'last' ? theme.danger : level === 'locked' ? theme.textSecondary : level === 'soon' ? theme.warning : theme.accent;
   const parts = ringParts(left);
 
   const loadFirst = useCallback(async () => {

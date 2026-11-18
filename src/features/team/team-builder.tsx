@@ -105,7 +105,7 @@ export function AthleteSlot({ athlete, gender, editable, onSelect, onRemove, bad
       <Avatar athlete={athlete} />
       <View style={styles.flex}>
         <ThemedText type="smallBold" numberOfLines={1}>
-          {athlete.first_name} {athlete.last_name.toUpperCase()}
+          {athlete.first_name} {athlete.last_name}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
           {athlete.nation}
@@ -179,7 +179,7 @@ export function CaptainRow({
     <View style={styles.slot}>
       <Avatar athlete={athlete} />
       <ThemedText type="smallBold" numberOfLines={1} style={styles.flex}>
-        {athlete.first_name} {athlete.last_name.toUpperCase()}
+        {athlete.first_name} {athlete.last_name}
       </ThemedText>
       {toggle(strings.team.captain, captain, onCaptain)}
     </View>
@@ -255,8 +255,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   priceUnit: {
-    fontSize: 10,
-    lineHeight: 12,
+    fontSize: 11,
+    lineHeight: 13,
   },
   slot: {
     flexDirection: 'row',

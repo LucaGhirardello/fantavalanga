@@ -213,17 +213,23 @@ export function BudgetSlope({ lineup, compact }: { lineup: ListedAthlete[]; /** 
 
   return (
     <Animated.View
-      style={[styles.budget, shakeStyle]}
+      style={[styles.budget, compact && styles.budgetColumn, shakeStyle]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={t.budgetLabel(spent, remaining)}
       accessibilityValue={{ min: 0, max: BUDGET, now: Math.min(spent, BUDGET) }}>
-      {(!compact || over) && (
+      {!compact && (
         <ThemedText type="caption" style={[styles.groupLabel, { color: over ? theme.danger : theme.textSecondary }]}>
           {over ? t.overBudget : t.budget.toUpperCase()}
         </ThemedText>
       )}
       <Illustration xml={xml} style={[styles.budgetBar, compact && styles.budgetCompact]} />
+      {/* The number too (UX 18/11): how many credits are left is what matters while picking. */}
+      {compact && (
+        <ThemedText type="caption" style={[styles.left, { color: over ? theme.danger : theme.textSecondary }]}>
+          {over ? t.over(-remaining) : t.left(remaining)}
+        </ThemedText>
+      )}
     </Animated.View>
   );
 }
@@ -257,6 +263,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 34,
     maxWidth: (34 * BUDGET_BAR.width) / BUDGET_BAR.height,
+  },
+  budgetColumn: {
+    flexDirection: 'column',
+    gap: 0,
+  },
+  left: {
+    fontWeight: 700,
+    textAlign: 'center',
   },
   budgetCompact: {
     height: 28,

@@ -40,4 +40,12 @@ describe('makeTeam', () => {
   it('gives up when there are not enough athletes', () => {
     expect(makeTeam(athletes.slice(0, 4), 'balanced')).toBeNull();
   });
+  it('with three women kept, draws only the men within the budget left', () => {
+    const base = makeTeam(athletes, 'balanced', new Map(), seeded(3))!;
+    const women = base.filter((a) => a.gender === 'F');
+    const team = makeTeam(athletes, 'gamble', new Map(), seeded(9), 1500, women)!;
+    expect(team.filter((a) => a.gender === 'F').map((a) => a.id)).toEqual(women.map((a) => a.id));
+    expect(team.filter((a) => a.gender === 'M')).toHaveLength(3);
+    expect(team.reduce((s, a) => s + a.price, 0)).toBeLessThanOrEqual(100);
+  });
 });

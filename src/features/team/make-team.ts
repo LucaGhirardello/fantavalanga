@@ -46,7 +46,10 @@ export function makeTeam(
   stats: Map<number, AthleteStats> = new Map(),
   rng: Rng = Math.random,
   tries = 1500,
+  /** Three athletes of one gender already chosen: only the other gender is drawn, within the budget left. */
+  keep: ListedAthlete[] = [],
 ): ListedAthlete[] | null {
+  const kept = keep.length === PER_GENDER && keep.every((a) => a.gender === keep[0].gender) ? keep : [];
   const pool = (gender: string) => {
     const all = athletes.filter((a) => a.gender === gender).sort((a, b) => b.popularity - a.popularity);
     if (style === 'italy') {
@@ -66,6 +69,10 @@ export function makeTeam(
   for (let i = 0; i < tries; i++) {
     const team: ListedAthlete[] = [];
     for (const group of [women, men]) {
+      if (kept.length && group[0]?.gender === kept[0].gender) {
+        team.push(...kept);
+        continue;
+      }
       const chosen = new Set<number>();
       while (chosen.size < PER_GENDER) chosen.add(pickRandom(group, rng).id);
       team.push(...group.filter((a) => chosen.has(a.id)));

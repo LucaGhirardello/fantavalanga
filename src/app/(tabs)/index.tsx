@@ -179,18 +179,38 @@ function TeamEditor() {
   // "Fammi una squadra" (A5): the slots spin like reels and stop one after the other.
   const [spinning, setSpinning] = useState<boolean[] | undefined>(undefined);
   const [styleOpen, setStyleOpen] = useState(false);
+  // The style used for the random women: the men page then draws the men in the same style.
+  const [randomStyle, setRandomStyle] = useState<TeamStyle | null>(null);
   const spin = (ids: number[]) => {
     setStyleOpen(false);
-    setStep(0);
     if (reduceMotion) return team.setLineup(ids);
     setSpinning([true, true, true, true, true, true]);
     team.setLineup(ids);
     for (let i = 0; i < 6; i++) setTimeout(() => setSpinning((s) => s && s.map((v, j) => (j <= i ? false : v))), 500 + i * 260);
     setTimeout(() => setSpinning(undefined), 500 + 6 * 260);
   };
-  const makeOne = (style: TeamStyle) => {
-    const made = makeTeam(athletes, style, stats);
-    if (made) spin(made.map((a) => a.id));
+  // Random by page (Luca, 18/11): the women page draws the 3 women (keeping room in the
+  // budget for the men, or fitting the men already chosen); the men page draws the 3 men
+  // within what the women left.
+  const ofGender = (g: string) => lineup.filter((a) => a.gender === g);
+  const makeWomen = (style: TeamStyle) => {
+    const men = ofGender('M');
+    const made = makeTeam(athletes, style, stats, Math.random, 1500, men.length === PER_GENDER ? men : []);
+    if (!made) return;
+    setRandomStyle(style);
+    spin([...made.filter((a) => a.gender === 'F').map((a) => a.id), ...men.map((a) => a.id)]);
+  };
+  const makeMen = (style: TeamStyle) => {
+    const women = ofGender('F');
+    const made = makeTeam(athletes, style, stats, Math.random, 1500, women);
+    if (!made) return;
+    spin([...women.map((a) => a.id), ...made.filter((a) => a.gender === 'M').map((a) => a.id)]);
+  };
+  const next = () => {
+    setStyleOpen(false);
+    // Women drawn at random and men still to choose: draw the men too, same style.
+    if (current === 0 && editable && randomStyle && ofGender('M').length === 0) makeMen(randomStyle);
+    setStep(Math.min(SUMMARY, current + 1));
   };
 
   if (!state?.team) return null;
@@ -254,8 +274,11 @@ function TeamEditor() {
             <StepBar
               step={current}
               steps={SUMMARY + 1}
-              onBack={() => setStep(Math.max(0, current - 1))}
-              onNext={() => setStep(Math.min(SUMMARY, current + 1))}
+              onBack={() => {
+                setStyleOpen(false);
+                setStep(Math.max(0, current - 1));
+              }}
+              onNext={next}
               nextEnabled={nextEnabled}
               center={<BudgetSlope lineup={lineup} compact />}
             />
@@ -278,9 +301,13 @@ function TeamEditor() {
 
       <ThemedText type="smallBold">{[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}</ThemedText>
       {/* "Fammi una squadra" (A5) on its own line under the instruction (Luca, 18/11). */}
-      {editable && current === 0 && !styleOpen && (
+      {editable && (current === 0 || current === 1) && !styleOpen && (
         <View style={styles.chipLine}>
-          <Chip label={strings.makeTeam.button} selected={false} onPress={() => setStyleOpen(true)} />
+          <Chip
+            label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
+            selected={false}
+            onPress={() => (current === 1 && randomStyle ? makeMen(randomStyle) : setStyleOpen(true))}
+          />
         </View>
       )}
 
@@ -294,10 +321,10 @@ function TeamEditor() {
             spinning={spinning}
             only={current === 0 ? 'F' : 'M'}
           />
-          {editable && current === 0 && styleOpen && (
+          {editable && styleOpen && (
             <View style={styles.makeRow}>
               {TEAM_STYLES.map((s) => (
-                <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => makeOne(s)} />
+                <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => (current === 0 ? makeWomen(s) : makeMen(s))} />
               ))}
             </View>
           )}

@@ -110,6 +110,8 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **Più atleti senza scorrere (18/11, Luca):** nella scelta della squadra niente titolo grande col nome della squadra; «Fammi una squadra» su una riga sua sotto l'istruzione; il budget (solo la barra del gatto, più bassa) sta nella stessa riga di «Indietro» e «Avanti» al posto dei pallini. Su un telefono normale si vedono 4–5 atleti invece di 1–2.
 
+- **Squadra a caso per pagina (18/11, Luca):** «Fammi una squadra» nella pagina delle donne sceglie solo le 3 donne (lasciando budget per gli uomini, o adattandosi agli uomini già scelti); passando alla pagina degli uomini, se le donne erano a caso e gli uomini ancora da scegliere, sceglie da solo 3 uomini nello stesso stile dentro il budget rimasto. Nella pagina degli uomini c'è «🎰 Uomini a caso» per rifarli.
+
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.

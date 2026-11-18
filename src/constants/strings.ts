@@ -781,6 +781,7 @@ export const strings = {
   },
   makeTeam: {
     button: '🎰 Fammi una squadra',
+    menButton: '🎰 Uomini a caso',
     styles: { balanced: 'Equilibrata', italy: 'Tutta Italia', gamble: 'Azzardo' },
     presets: 'Oppure copia una squadra pronta:',
   },

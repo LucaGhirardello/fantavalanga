@@ -18,7 +18,7 @@ const t = strings.deleteAccount;
 
 /**
  * "Elimina account" (L3): what goes and the button, two taps with a confirmation.
- * Public page too (fantavalanga.it/elimina-account, the web address Google asks for):
+ * Public page too (fantavalanga.com/elimina-account, the web address Google asks for):
  * without an account it explains how to do it.
  */
 export default function DeleteAccountScreen() {

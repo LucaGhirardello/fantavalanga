@@ -13,11 +13,11 @@ La soluzione è collegare a Supabase un servizio email esterno ("SMTP personaliz
 
 ## La decisione da prendere: serve un dominio?
 
-Un dominio è un indirizzo come `fantavalanga.it`. Serve perché le email arrivino in posta in arrivo e non nello spam: il servizio email "firma" le email a nome del dominio.
+Un dominio è un indirizzo come `fantavalanga.com`. Serve perché le email arrivino in posta in arrivo e non nello spam: il servizio email "firma" le email a nome del dominio.
 
 **Opzione consigliata: comprare un dominio (costo, circa 10-15 € l'anno) e usare Resend (gratuito).**
 - Resend gratuito: indicativamente 3.000 email al mese, 100 al giorno, più che sufficienti per la lega pilota.
-- Le email partono da un indirizzo come `accesso@fantavalanga.it`, con buona probabilità di arrivare in posta in arrivo.
+- Le email partono da un indirizzo come `accesso@fantavalanga.com`, con buona probabilità di arrivare in posta in arrivo.
 - Il dominio servirà comunque in futuro (sito, app negli store, eventuale indirizzo dell'app web al posto di fantavalanga.expo.app).
 
 **Alternativa senza spendere: Brevo gratuito (300 email al giorno) senza dominio.**

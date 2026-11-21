@@ -33,7 +33,7 @@ Perché è urgente: per gli account personali nuovi Google chiede **12 tester is
 4. **Avanti → Salva → Invia per la revisione** (la prima revisione del test chiuso può richiedere qualche giorno).
 
 Prima dell'invio Play Console chiede di completare alcune schede in **Contenuti dell'app** (si possono compilare dopo per le versioni successive, ma per il test chiuso servono quasi tutte):
-- **Norme sulla privacy:** per ora https://fantavalanga.expo.app/privacy (poi fantavalanga.it/privacy).
+- **Norme sulla privacy:** per ora https://fantavalanga.expo.app/privacy (poi fantavalanga.com/privacy).
 - **Accesso alle app:** «Tutte le funzionalità sono disponibili senza limitazioni»? No: serve l'accesso. Scegli «Alcune funzionalità sono limitate» e aggiungi l'account demo (L3, te lo preparo io).
 - **Annunci:** No. **Classificazione dei contenuti:** questionario (nessuna violenza, nessun gioco con soldi veri). **Pubblico di destinazione:** 18+. **Sicurezza dei dati:** ti preparo il riepilogo io (L6). **App governative / finanziarie / salute:** No.
 

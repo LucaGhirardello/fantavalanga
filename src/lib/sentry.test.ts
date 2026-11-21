@@ -8,7 +8,7 @@ describe('scrub', () => {
     expect(scrub('fantavalanga://auth#access_token=eyJabc.def&refresh_token=xyz&type=magiclink')).toBe(
       'fantavalanga://auth#access_token=[removed]&refresh_token=[removed]&type=magiclink',
     );
-    expect(scrub('https://fantavalanga.it/?code=123abc')).toBe('https://fantavalanga.it/?code=[removed]');
+    expect(scrub('https://fantavalanga.com/?code=123abc')).toBe('https://fantavalanga.com/?code=[removed]');
   });
   it('blanks email addresses', () => {
     expect(scrub('failed for mario.rossi@gmail.com')).toBe('failed for [email]');

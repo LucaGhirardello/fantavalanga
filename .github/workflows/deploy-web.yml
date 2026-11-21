@@ -64,9 +64,9 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
-      # Cloudflare Pages (L2, fantavalanga.it): published too once its secrets exist
+      # Cloudflare Pages (L2, fantavalanga.com): published too once its secrets exist
       # (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID); with the functions in functions/
-      # (invite previews, www → fantavalanga.it). The public Supabase address and key
+      # (invite previews, www → fantavalanga.com). The public Supabase address and key
       # become variables of the Pages project, for the invite previews.
       - name: Publish on Cloudflare Pages
         env:

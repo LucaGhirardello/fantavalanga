@@ -22,7 +22,7 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] Creare gli account gratuiti **Brevo** e **Sentry** e inserire le chiavi dove Claude Code indica. (OneSignal: vedi la nota in L4, forse non serve.)
 - [ ] Incollare a Claude Code il testo della **bozza di privacy e termini**.
 - [ ] Scegliere il **logo** entro l'1/12 e mandare i file.
-- [ ] Controllare i moduli privacy degli store prima dell'invio.
+- [ ] Controllare i moduli privacy degli store prima dell'invio: leggere `docs/STORE-TESTI.md` (scegliere il sottotitolo, decidere l'email di supporto pubblica).
 
 ## Lancio di dicembre (deciso da Luca il 21/11/2026)
 Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e dominio; il resto sui piani gratuiti. Niente premi.
@@ -61,6 +61,8 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] Pronto il 21/11: workflow «Load test» (prepare → run → cleanup), 5.000 utenti finti con squadre, 30% in leghe da 12, risultati finti delle giornate passate (provato sul database locale: 5.000 squadre in 6 s, 19 MB); scenari lancio (500 iscrizioni in 10 min), blocco (300 salvataggi in 5 min), dopo la gara (1.000 aperture in 1 min), ricalcolo dei punti; resoconto con tempi, errori, traffico per visita, connessioni e spazio. Manca il progetto di prova (Luca)
   - [x] Prime correzioni per migliaia di utenti (21/11, `docs/LIMITI.md`): ricalcolo dei punti raggruppato e incrementale, notifiche a pagine e in parallelo, classifiche limitate alle prime 100 + la tua. Provati sul database vero l'import completo e quello «durante le gare»
 - [ ] **L6 – Schede degli store e invio (entro 6/12)**: testi, screenshot, moduli privacy, invio iPhone
+  - [x] Bozza di testi, sottotitolo (3 proposte), parole chiave, età e dati raccolti: `docs/STORE-TESTI.md` (21/11) – **da controllare da Luca**
+  - [ ] Screenshot (dopo il logo), account demo, invio
 - [ ] **L7 – Modifiche dell'app per il lancio (entro 10/12)**, stato al 21/11:
   - [ ] D4 Inviti: QR e ingresso automatico nella lega **pronti**; anteprima con nome della lega e squadre pronta (21/11), si attiva con Cloudflare Pages e la migrazione
   - [x] A7 Presentazione e «Condividi» con immagine e link

@@ -68,6 +68,13 @@ const staticPages = {
     ...legal.privacy.flatMap((section) => [`<h2>${escape(section.title)}</h2>`, ...section.text.map((t) => `<p>${escape(t)}</p>`)]),
   ],
   'eliminazione-dati': [`<h1>${escape(legal.deletionTitle)}</h1>`, ...legal.deletion.map((t) => `<p>${escape(t)}</p>`)],
+  'elimina-account': [
+    `<h1>${escape(strings.deleteAccount.title)}</h1>`,
+    `<p>${escape(strings.deleteAccount.intro)}</p>`,
+    `<ul>${strings.deleteAccount.what.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>`,
+    `<p>${escape(strings.deleteAccount.final)}</p>`,
+    ...strings.deleteAccount.howTo.map((t) => `<p>${escape(t)}</p>`),
+  ],
 };
 for (const [route, html] of Object.entries(staticPages)) {
   const file = join(distDir, `${route}.html`);

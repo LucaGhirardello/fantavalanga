@@ -83,6 +83,7 @@ export default function ProfileScreen() {
 
       <Group title={t.appSection}>
         <Item icon="shield-checkmark-outline" label={t.privacy} onPress={() => go('/privacy')} last={!session} />
+        {session && <Item icon="trash-outline" label={t.deleteAccount} onPress={() => go('/elimina-account')} />}
         {session && (
           <Item
             icon="log-out-outline"

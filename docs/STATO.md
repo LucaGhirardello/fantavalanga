@@ -5,6 +5,7 @@ Aggiornato: 21/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] **Confermare gli identificativi dell'app:** `it.fantavalanga.app` per iPhone e Android (proposta di Claude). Una volta caricata la prima app su Play Console non si può più cambiare: dillo prima di creare l'app negli store.
+- [ ] **Applicare le migrazioni nuove:** Actions → «DB migrate» → Run workflow con «apply» spuntato. Ora c'è `20261121120000_delete_account.sql` (Elimina account). Finché non è applicata, il pulsante «Elimina il mio account» dà errore.
 - [ ] Iscriversi ad **Apple Developer** come persona fisica (99 € l'anno). ➜ `docs/STORE.md`
 - [ ] Aprire l'account **Google Play Console** (25 $) e completare la verifica dell'identità. ➜ `docs/STORE.md`
 - [ ] Trovare **12 tester con Android** (indirizzi Gmail) disposti a restare nel test per 14 giorni.
@@ -41,7 +42,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
 - [ ] **L3 – Accessi e account (entro 29/11)**
   - [ ] Accesso con Google attivo
   - [ ] Accedi con Apple (iPhone e web)
-  - [ ] «Elimina account» nel Profilo + pagina `fantavalanga.it/elimina-account`
+  - [x] «Elimina account» nel Profilo + pagina pubblica `/elimina-account` (21/11; serve applicare la migrazione)
   - [ ] Account demo per i revisori (credenziali solo nelle note per la revisione)
 - [ ] **L4 – Privacy, backup, errori, notifiche (entro 29/11)**
   - [ ] Privacy e termini su `/privacy` e `/termini` (serve il testo di Luca)

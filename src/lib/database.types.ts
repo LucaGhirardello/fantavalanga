@@ -897,6 +897,7 @@ export type Database = {
       app_now: { Args: never; Returns: string }
       create_team: { Args: { p_name: string }; Returns: Json }
       current_season: { Args: never; Returns: string }
+      delete_my_account: { Args: never; Returns: undefined }
       team_name_check: { Args: { p_name: string }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
       is_league_member: { Args: { p_league_id: number }; Returns: boolean }

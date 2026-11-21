@@ -120,7 +120,7 @@ export const strings = {
       },
     ],
     deletion: [
-      `Per cancellare il tuo account e tutti i tuoi dati di gioco (squadra, formazioni, punti, partecipazione alle leghe) scrivi a ${LEGAL.contact} dall’indirizzo con cui accedi, con oggetto "Cancellazione account ${APP_NAME}".`,
+      `Per cancellare il tuo account e tutti i tuoi dati di gioco (squadra, formazioni, punti, partecipazione alle leghe): nell’app vai su Profilo → Elimina account. In alternativa scrivi a ${LEGAL.contact} dall’indirizzo con cui accedi, con oggetto "Cancellazione account ${APP_NAME}".`,
       'Cancelliamo tutto entro 30 giorni e ti confermiamo per email. Le leghe che hai creato vengono cancellate insieme alla tua squadra.',
       'Se hai effettuato l’accesso con Facebook, puoi anche togliere l’autorizzazione all’app da Facebook: Impostazioni e privacy → Impostazioni → App e siti web.',
     ],
@@ -143,6 +143,7 @@ export const strings = {
     admin: 'Pannello admin',
     tutorial: 'Rivedi il benvenuto',
     tour: 'Giro delle sezioni',
+    deleteAccount: 'Elimina account',
     logout: 'Esci',
     privacy: 'Informativa privacy',
     superLeague: 'Super Lega',
@@ -714,6 +715,29 @@ export const strings = {
       noneAffordable: `Con i ${CURRENCY.many} rimasti non puoi completare la squadra: togli un atleta più caro toccando la sua casella in alto.`,
       noneWithFilters: 'Nessun atleta che puoi comprare con questi filtri.',
     },
+  },
+  // L3 (lancio di dicembre): delete the account from the app, as Apple and Google require.
+  deleteAccount: {
+    title: 'Elimina account',
+    intro: `Puoi eliminare il tuo account ${APP_NAME} quando vuoi. Insieme all’account cancelliamo subito:`,
+    what: [
+      'il tuo indirizzo email e i dati di accesso;',
+      'la tua squadra, le formazioni, i capitani e i punti;',
+      'le leghe che hai creato (anche per gli altri partecipanti) e la tua presenza nelle leghe degli altri;',
+      'la foto della squadra;',
+      'le preferenze e i dispositivi per gli avvisi.',
+    ],
+    final: 'Non si può annullare. Se poi vuoi tornare a giocare, puoi creare un nuovo account con la stessa email, ma ripartirai da zero.',
+    button: 'Elimina il mio account',
+    confirmTitle: 'Sei sicuro?',
+    confirmText: (email: string) => `L’account ${email} e tutti i suoi dati verranno eliminati definitivamente.`,
+    confirmButton: 'Sì, elimina definitivamente',
+    cancel: 'Annulla',
+    error: 'Non è stato possibile eliminare l’account. Controlla la connessione e riprova.',
+    howTo: [
+      `Per eliminare l’account: apri ${APP_NAME} (app o sito), accedi, vai su Profilo → Elimina account e conferma.`,
+      `Se non riesci ad accedere, scrivi a ${LEGAL.contact} dall’indirizzo con cui ti sei registrato, con oggetto "Elimina account ${APP_NAME}": cancelliamo tutto entro 30 giorni e ti confermiamo per email.`,
+    ],
   },
   account: {
     title: 'Account',

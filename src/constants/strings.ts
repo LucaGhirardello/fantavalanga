@@ -1124,5 +1124,11 @@ export const strings = {
     invalidCode: 'Codice non valido o scaduto. Riprova.',
     sendError: 'Non siamo riusciti a mandare l’email. Riprova tra qualche minuto.',
     button: 'Accedi',
+    // Email + password, small and secondary: for the store reviewers' demo account (L3).
+    withPassword: 'Hai una password? Entra con email e password',
+    passwordLabel: 'Password',
+    passwordButton: 'Entra',
+    passwordError: 'Email o password non corretti.',
+    backToLink: 'Torna all’accesso con il link',
   },
 } as const;

@@ -51,6 +51,9 @@ function LoginForm() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
+  // Email + password (L3): only accounts made with a password, e.g. the reviewers' demo.
+  const [withPassword, setWithPassword] = useState(false);
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [providers, setProviders] = useState<OAuthProvider[]>([]);
@@ -104,6 +107,15 @@ function LoginForm() {
     }
     setEmail(address);
     setStep('code');
+  }
+
+  async function signInWithPassword() {
+    setBusy(true);
+    setError(null);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    setBusy(false);
+    if (signInError) setError(strings.login.passwordError);
+    // On success the session effect closes the screen.
   }
 
   async function verifyCode() {
@@ -175,7 +187,7 @@ function LoginForm() {
             <TextInput
               value={email}
               onChangeText={setEmail}
-              onSubmitEditing={sendCode}
+              onSubmitEditing={withPassword ? undefined : sendCode}
               placeholder={strings.login.emailPlaceholder}
               placeholderTextColor={theme.textSecondary}
               autoCapitalize="none"
@@ -183,8 +195,36 @@ function LoginForm() {
               keyboardType="email-address"
               style={inputStyle}
             />
-            <Button label={strings.login.sendCode} onPress={sendCode} loading={busy} />
+            {withPassword ? (
+              <>
+                <ThemedText type="smallBold">{strings.login.passwordLabel}</ThemedText>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  onSubmitEditing={signInWithPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="current-password"
+                  accessibilityLabel={strings.login.passwordLabel}
+                  style={inputStyle}
+                />
+                <Button label={strings.login.passwordButton} onPress={signInWithPassword} loading={busy} disabled={!email.trim() || !password} />
+              </>
+            ) : (
+              <Button label={strings.login.sendCode} onPress={sendCode} loading={busy} />
+            )}
             </Card>
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              accessibilityRole="button"
+              style={styles.center}
+              onPress={() => {
+                setWithPassword((v) => !v);
+                setError(null);
+              }}>
+              {withPassword ? strings.login.backToLink : strings.login.withPassword}
+            </ThemedText>
           </>
         ) : (
           <>

@@ -30,6 +30,18 @@ begin
   if due is distinct from 'live' then raise exception 'check failed: 15:20 should be live, got %', due; end if;
   due := public.fis_sync_due('2026-11-14 15:35+01');
   if due is not null then raise exception 'check failed: 15:35 should be nothing, got %', due; end if;
+  -- Live every 10 minutes (21/11): the tick at :55 is skipped.
+  due := public.fis_sync_due('2026-11-14 10:55+01');
+  if due is not null then raise exception 'check failed: 10:55 should be nothing, got %', due; end if;
+  due := public.fis_sync_due('2026-11-14 11:00+01');
+  if due is distinct from 'live' then raise exception 'check failed: 11:00 should be live, got %', due; end if;
+  -- A quiet day (no races today or tomorrow, no lock soon): every 3 hours.
+  due := public.fis_sync_due('2026-08-10 08:07+02');
+  if due is not null then raise exception 'check failed: quiet 08:07 should be nothing, got %', due; end if;
+  due := public.fis_sync_due('2026-08-10 10:07+02');
+  if due is distinct from 'hourly' then raise exception 'check failed: quiet 10:07 should be hourly, got %', due; end if;
+  due := public.fis_sync_due('2026-08-10 03:07+02');
+  if due is distinct from 'hourly' then raise exception 'check failed: quiet 03:07 should be hourly, got %', due; end if;
 end $$;
 
 -- Cancelled races do not count.

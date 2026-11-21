@@ -46,7 +46,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [ ] Account demo per i revisori (credenziali solo nelle note per la revisione)
 - [ ] **L4 – Privacy, backup, errori, notifiche (entro 29/11)**
   - [ ] Privacy e termini su `/privacy` e `/termini` (serve il testo di Luca)
-  - [ ] Backup notturno del database (artifact della Action, 14 giorni) + guida al ripristino
+  - [x] Backup notturno del database (workflow «DB backup», ogni notte alle 3:17, conservato 14 giorni) + guida al ripristino `docs/BACKUP.md` (21/11, provato: 3 file, dati, account e foto)
   - [ ] Sentry su web, iPhone e Android (serve il DSN)
   - [ ] Notifiche: web push (oggi già attive, gratis, senza OneSignal) + notifiche Expo sulle app native
 - [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero

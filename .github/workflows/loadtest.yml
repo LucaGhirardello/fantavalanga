@@ -1,0 +1,116 @@
+# Load test (L5, lancio di dicembre) on the TEST Supabase project, NEVER the real one:
+# the workflow refuses to start if the test secrets point to the real project, and the
+# fake data refuses a database with real users. Started by hand ("Run workflow"):
+#   1. prepare – all migrations, athletes and calendar, 5,000 fake users with teams, 30%
+#      in leagues, fake results for the rounds already played;
+#   2. run     – the four scenarios (launch day, lock rush, after the race, points
+#      recompute); report in the run's summary and as an artifact;
+#   3. cleanup – deletes the fake users and everything of theirs. Then pause the test
+#      project from the Supabase dashboard.
+# Secrets: LOADTEST_SUPABASE_URL, LOADTEST_PUBLISHABLE_KEY, LOADTEST_SECRET_KEY, LOADTEST_DB_URL
+# (and the real SUPABASE_URL / SUPABASE_DB_URL, only to refuse them).
+name: Load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'prepare, run or cleanup'
+        type: choice
+        options: [prepare, run, cleanup]
+        default: prepare
+      speed:
+        description: 'run: 1 = real durations (about 20 minutes), 2 = twice as fast'
+        type: string
+        default: '1'
+
+concurrency:
+  group: loadtest
+  cancel-in-progress: false
+
+jobs:
+  loadtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LT_URL: ${{ secrets.LOADTEST_SUPABASE_URL }}
+      LT_DB: ${{ secrets.LOADTEST_DB_URL }}
+      LT_SECRET: ${{ secrets.LOADTEST_SECRET_KEY }}
+      REAL_URL: ${{ secrets.SUPABASE_URL }}
+      REAL_DB: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Never the real project
+        run: |
+          [ -n "$LT_URL" ] && [ -n "$LT_DB" ] && [ -n "$LT_SECRET" ] || { echo "Missing LOADTEST_* secrets: see docs/STATO.md"; exit 1; }
+          [ "${LT_URL%/}" != "${REAL_URL%/}" ] || { echo "LOADTEST_SUPABASE_URL is the REAL project: refused."; exit 1; }
+          [ "$LT_DB" != "$REAL_DB" ] || { echo "LOADTEST_DB_URL is the REAL database: refused."; exit 1; }
+          # The fake users' password: derived from the test key, never written anywhere.
+          echo "LOADTEST_PASSWORD=$(printf '%s' "$LT_SECRET" | sha256sum | cut -c1-24)" >> "$GITHUB_ENV"
+          echo "Test project: $(echo "$LT_URL" | sed 's#https://\([a-z0-9]\{4\}\).*#\1…#')"
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Prepare the test project
+        if: inputs.step == 'prepare'
+        run: |
+          npx supabase db push --db-url "$LT_DB"
+          if [ "$(psql "$LT_DB" -q -t -A -c 'select count(*) from public.athletes')" = "0" ]; then
+            psql "$LT_DB" -v ON_ERROR_STOP=1 -q -f supabase/seed.sql
+          else
+            echo "Athletes and calendar already there."
+          fi
+          psql "$LT_DB" -v ON_ERROR_STOP=1 -q -v users=5000 -v pw="$LOADTEST_PASSWORD" -f scripts/loadtest/seed.sql
+
+      - name: Run the scenarios
+        if: inputs.step == 'run'
+        env:
+          LOADTEST_SUPABASE_URL: ${{ secrets.LOADTEST_SUPABASE_URL }}
+          LOADTEST_PUBLISHABLE_KEY: ${{ secrets.LOADTEST_PUBLISHABLE_KEY }}
+          LOADTEST_SECRET_KEY: ${{ secrets.LOADTEST_SECRET_KEY }}
+          REAL_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          LOADTEST_SPEED: ${{ inputs.speed }}
+          LOADTEST_REPORT: loadtest-report.md
+        run: |
+          # Database connections every 5 seconds while the scenarios run.
+          ( while true; do psql "$LT_DB" -q -t -c "select count(*) from pg_stat_activity" >> connections.txt 2>/dev/null; sleep 5; done ) &
+          SAMPLER=$!
+          npx tsx scripts/loadtest/run.ts
+          kill $SAMPLER || true
+          {
+            echo ""
+            echo "## Database"
+            echo "- Connessioni: massimo $(sort -n connections.txt | tail -1 | tr -d ' ') (campioni ogni 5 s)."
+            psql "$LT_DB" -q -t -A -c "select '- Spazio occupato: ' || pg_size_pretty(pg_database_size(current_database())) || ' (limite gratuito 500 MB).'"
+            echo "- Tabelle più grandi:"
+            psql "$LT_DB" -q -t -A -c "select '  - ' || relname || ': ' || pg_size_pretty(pg_total_relation_size(relid)) from pg_catalog.pg_statio_user_tables order by pg_total_relation_size(relid) desc limit 6"
+          } >> loadtest-report.md
+          cat loadtest-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.step == 'run'
+        with:
+          name: loadtest-report-${{ github.run_id }}
+          path: loadtest-report.md
+          retention-days: 30
+
+      - name: Delete the fake users
+        if: inputs.step == 'cleanup'
+        run: |
+          psql "$LT_DB" -v ON_ERROR_STOP=1 -q <<'SQL'
+          delete from auth.users where email like 'carico%@example.com';
+          select count(*) as fake_users_left from auth.users where email like 'carico%@example.com';
+          SQL
+          echo "Done. Now pause the test project: Supabase dashboard → project → Settings → General → Pause project."

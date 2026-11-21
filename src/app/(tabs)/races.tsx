@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
@@ -14,8 +14,7 @@ import { SCENES } from '@/grafica/sfondi.generated';
 import { strings } from '@/constants/strings';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { loadCalendar, type CalendarRace } from '@/features/races/api';
-import { eventDates, groupEvents, type RaceEvent } from '@/features/races/events';
-import { currentRoundIndex } from '@/features/races/race-detail';
+import { groupEvents } from '@/features/races/events';
 import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
 import { selectionHaptic } from '@/lib/haptics';
@@ -27,29 +26,42 @@ const t = strings.calendar;
 const todayInItaly = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
 
 type Round = Awaited<ReturnType<typeof loadCalendar>>[number];
+type Item = { race: CalendarRace; round: Round };
 
-const CARD_WIDTH = 132;
+const CARD_WIDTH = 148;
 const CARD_GAP = Spacing.two;
 
+const disciplineOf = (race: CalendarRace) => strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
+const genderOf = (race: CalendarRace) => strings.genders[race.gender as 'M' | 'F']?.toLowerCase() ?? race.gender;
+const timeOf = (race: CalendarRace) =>
+  race.start_time ? (race.run2_time ? t.twoRuns(isoToRomeTime(race.start_time), isoToRomeTime(race.run2_time)) : isoToRomeTime(race.start_time)) : null;
+
+/** The race to show first: the first one from today on (Italian date) not finished, or the last. */
+function currentRaceIndex(items: Item[], today: string) {
+  const i = items.findIndex(({ race }) => race.race_date >= today && race.status !== 'completed' && race.status !== 'cancelled');
+  return i === -1 ? Math.max(0, items.length - 1) : i;
+}
+
 /**
- * The season as a row of round cards, all the same colour, each with the flags of
- * its venues (SPEC 5b, B7); below, the races of the chosen round in Italian time.
+ * The season race by race (Luca, 21/11: "per gare, non per giornate"): a row of cards,
+ * one per race, each with the picture of its venue; tapping one puts that venue's scene
+ * behind the whole page. Below, the chosen race and the other races at the same venue.
  */
 export default function CalendarScreen() {
   const { data, error, reload } = useAsync(loadCalendar, { refreshOnFocus: true });
   const refresh = usePullRefresh(reload);
   const [chosen, setChosen] = useState<number | null>(null);
-  // The venue whose scene is behind the page: the first of the chosen round, or the one tapped.
-  const [venue, setVenue] = useState<string | null>(null);
   const strip = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
-  const current = data ? currentRoundIndex(data, todayInItaly()) : 0;
-  // Bring the current round into view once, when the calendar arrives.
-  const ready = data !== null && data !== undefined;
+  const items = useMemo<Item[]>(() => (data ?? []).flatMap((round) => round.races.map((race) => ({ race, round }))), [data]);
+  const current = currentRaceIndex(items, todayInItaly());
+  const scrollTo = (i: number, animated: boolean) =>
+    strip.current?.scrollTo({ x: Math.max(0, i * (CARD_WIDTH + CARD_GAP) - Spacing.three), animated });
+  // Bring the next race into view once, when the calendar arrives.
+  const ready = items.length > 0;
   useEffect(() => {
     if (!ready) return;
-    const x = Math.max(0, current * (CARD_WIDTH + CARD_GAP) - Spacing.three);
-    const id = setTimeout(() => strip.current?.scrollTo({ x, animated: false }), 0);
+    const id = setTimeout(() => strip.current?.scrollTo({ x: Math.max(0, current * (CARD_WIDTH + CARD_GAP) - Spacing.three), animated: false }), 0);
     return () => clearTimeout(id);
   }, [ready, current]);
 
@@ -62,96 +74,129 @@ export default function CalendarScreen() {
   }
   if (!data) return <Message />;
 
-  const index = chosen ?? current;
-  const round = data[index];
-  // The whole screen takes the scene of the chosen round's venue (Luca, 21/11): Sölden,
-  // Levi, Gurgl… change the background as you pick them.
-  const events = round ? groupEvents(round.races) : [];
-  const shown = events.find((e) => e.key === venue) ?? events[0];
-  const backdrop = shown ? sceneKeyOf(shown) : null;
+  const index = items.findIndex((it) => it.race.id === chosen);
+  const shownIndex = index === -1 ? current : index;
+  const item = items[shownIndex];
+  const pick = (raceId: number, scroll = false) => {
+    selectionHaptic();
+    setChosen(raceId);
+    if (scroll) scrollTo(items.findIndex((it) => it.race.id === raceId), true);
+  };
 
   return (
-    <Screen title={strings.tabs.races} refreshControl={refresh} scene={backdrop}>
+    <Screen title={strings.tabs.races} refreshControl={refresh} scene={item ? sceneKeyOfRace(item.race) : null}>
       <ScrollView
         ref={strip}
         horizontal
         showsHorizontalScrollIndicator={false}
-        accessibilityLabel={t.roundsLabel}
+        accessibilityLabel={t.racesLabel}
         style={styles.strip}
         contentContainerStyle={styles.stripContent}>
-        {data.map((r, i) => (
-          <RoundCard
-            key={r.id}
-            round={r}
-            selected={i === index}
-            current={i === current}
-            onPress={() => {
-              selectionHaptic();
-              setChosen(i);
-              setVenue(null);
-            }}
-          />
+        {items.map((it, i) => (
+          <RaceCard key={it.race.id} race={it.race} selected={i === shownIndex} next={i === current} onPress={() => pick(it.race.id)} />
         ))}
       </ScrollView>
-      {round && <RoundRaces key={round.id} round={round} shown={shown?.key ?? null} onVenue={setVenue} />}
+      {items.length === 0 && <ThemedText themeColor="textSecondary">{t.noRaces}</ThemedText>}
+      {item && <RaceFocus key={item.race.id} item={item} onPick={(id) => pick(id, true)} />}
       {/* "Aggiungi al calendario" is in Profile, next to the notifications (UX 18/11). */}
     </Screen>
   );
 }
 
-/** One round in the strip: number, flags, venues, dates. Same colour for every round. */
-function RoundCard({ round, selected, current, onPress }: { round: Round; selected: boolean; current: boolean; onPress: () => void }) {
+/** One race in the strip: the venue's picture with its flag, the race, the place and the day. */
+function RaceCard({ race, selected, next, onPress }: { race: CalendarRace; selected: boolean; next: boolean; onPress: () => void }) {
   const theme = useTheme();
-  const events = groupEvents(round.races);
-  const venues = events.map((e) => e.location).join(', ');
-  const dates = events.length > 0 ? eventDates(events[0].from, events[events.length - 1].to) : eventDates(round.start_date, round.end_date);
-  // The scene of each venue as a small picture at the top of the card (B7 of 16/11):
-  // weeks with two or three places show them side by side, each with its flag.
-  const places = events.length > 0 ? events.slice(0, 3) : [];
+  const cancelled = race.status === 'cancelled';
+  const title = `${disciplineOf(race)} ${race.gender === 'F' ? 'F' : 'M'}`;
   return (
     <PressableScale
       accessibilityRole="tab"
       accessibilityState={{ selected }}
-      accessibilityLabel={t.roundCardLabel(round.number, venues, dates)}
+      accessibilityLabel={t.raceCardLabel(`${disciplineOf(race)} ${genderOf(race)}`, race.location, formatWeekday(race.race_date))}
       onPress={onPress}
-      style={[styles.roundCard, { backgroundColor: theme.backgroundElement, borderColor: selected ? theme.accent : 'transparent' }]}>
+      style={[styles.raceCard, { backgroundColor: theme.backgroundElement, borderColor: selected ? '#FFFFFF' : 'transparent' }]}>
       <View style={styles.thumb}>
-        {places.length === 0 ? (
-          <Image source={SCENES.normale.image} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors />
-        ) : (
-          places.map((e, i) => (
-            <View key={e.key} style={[styles.thumbPart, i > 0 && styles.thumbDivider]}>
-              <Image source={sceneOf(e).image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
-              <View style={styles.thumbFlags}>
-                <Flag country={e.country} />
-              </View>
-            </View>
-          ))
-        )}
+        <Image source={SCENES[sceneKeyOfRace(race)].image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
+        <View style={styles.thumbFlags}>
+          <Flag country={race.country} />
+        </View>
       </View>
-      <View style={styles.roundHead}>
-        <ThemedText type="caption" themeColor={selected ? 'accent' : 'textSecondary'} style={styles.roundNumber}>
-          {t.roundShort(round.number).toUpperCase()}
+      <View style={styles.cardHead}>
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.cardDate}>
+          {formatWeekday(race.race_date).toUpperCase()}
         </ThemedText>
-        {current && <View style={[styles.nowDot, { backgroundColor: theme.accent }]} accessibilityLabel={t.now} />}
+        {next && <View style={[styles.nowDot, { backgroundColor: '#FFFFFF' }]} accessibilityLabel={t.next} />}
       </View>
-      <ThemedText type="smallBold" numberOfLines={2} style={styles.venues}>
-        {venues || '–'}
+      <ThemedText type="smallBold" numberOfLines={1} style={cancelled && styles.strike}>
+        {title}
       </ThemedText>
-      <ThemedText type="caption" themeColor="textSecondary">
-        {dates}
+      <ThemedText type="footnote" themeColor="textSecondary" numberOfLines={1}>
+        {race.location}
       </ThemedText>
     </PressableScale>
   );
 }
 
-/** The scene of a venue (its first race not cancelled; "normale" without one). */
-function sceneKeyOf(event: RaceEvent<CalendarRace>) {
-  const race = event.races.find((r) => r.status !== 'cancelled') ?? event.races[0];
-  return race?.sfondo && SCENES[race.sfondo] ? race.sfondo : 'normale';
+/** The chosen race, big, with its link to start list and results; then the other races at the same venue. */
+function RaceFocus({ item, onPick }: { item: Item; onPick: (raceId: number) => void }) {
+  const { race, round } = item;
+  const cancelled = race.status === 'cancelled';
+  const status = cancelled ? t.cancelled : race.status === 'completed' ? (race.results_official ? t.official : t.provisional) : null;
+  const badge = race.is_world_champs ? t.worldsBadge : race.is_finals ? t.finalsBadge : null;
+  const venue = groupEvents(round.races).find((e) => e.races.some((r) => r.id === race.id));
+  const others = venue ? venue.races.filter((r) => r.id !== race.id) : [];
+  return (
+    <View style={styles.focus}>
+      <Appear index={0}>
+        <Card style={styles.event}>
+          <View style={styles.eventHead}>
+            <Flag country={race.country} large />
+            <View style={styles.flex}>
+              <ThemedText type="smallBold" style={[styles.venue, cancelled && styles.strike]} numberOfLines={2}>
+                {disciplineOf(race)} {genderOf(race)}
+              </ThemedText>
+              <ThemedText type="footnote" themeColor="textSecondary">
+                {[race.location, badge].filter(Boolean).join(' · ')}
+              </ThemedText>
+            </View>
+          </View>
+          <ThemedText type="small">{[formatWeekday(race.race_date), timeOf(race) ?? t.estimated].join(' · ')}</ThemedText>
+          {status && (
+            <ThemedText type="footnote" themeColor="textSecondary">
+              {status}
+            </ThemedText>
+          )}
+          {round.lock_at && (
+            <ThemedText type="footnote" themeColor="textSecondary">
+              {t.lockAt(formatDateTime(round.lock_at))}
+            </ThemedText>
+          )}
+          <View style={styles.focusButton}>
+            <Button
+              label={race.status === 'completed' ? t.results : t.startList}
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/race', params: { id: String(race.id) } })}
+            />
+          </View>
+        </Card>
+      </Appear>
+      {others.length > 0 && (
+        <Appear index={1}>
+          <Card style={styles.event}>
+            <ThemedText type="smallBold">{t.sameVenue(race.location)}</ThemedText>
+            {others.map((r) => (
+              <RaceLine key={r.id} race={r} onPress={() => onPick(r.id)} />
+            ))}
+          </Card>
+        </Appear>
+      )}
+    </View>
+  );
 }
-function sceneOf(event: RaceEvent<CalendarRace>) {
-  return SCENES[sceneKeyOf(event)];
+
+/** The scene of a race's venue ("normale" without one). */
+function sceneKeyOfRace(race: CalendarRace) {
+  return race.sfondo && SCENES[race.sfondo] ? race.sfondo : 'normale';
 }
 
 function Flag({ country, large }: { country: string; large?: boolean }) {
@@ -168,79 +213,20 @@ function Flag({ country, large }: { country: string; large?: boolean }) {
   return <Image source={flag} style={[size, styles.flagBox, { borderColor: theme.barBorder }]} contentFit="cover" accessibilityLabel={country} />;
 }
 
-/** The races of the chosen round, grouped by venue; tapping a venue puts its scene behind the page. */
-function RoundRaces({ round, shown, onVenue }: { round: Round; shown: string | null; onVenue: (key: string) => void }) {
-  const events = groupEvents(round.races);
-  return (
-    <View style={styles.round}>
-      <View>
-        <ThemedText type="subtitle" accessibilityRole="header">
-          {t.roundShort(round.number)}
-        </ThemedText>
-        {round.lock_at && (
-          <ThemedText type="footnote" themeColor="textSecondary">
-            {t.lockAt(formatDateTime(round.lock_at))}
-          </ThemedText>
-        )}
-      </View>
-      {events.length === 0 && <ThemedText themeColor="textSecondary">{t.noRaces}</ThemedText>}
-      {events.map((event, i) => (
-        <Appear key={event.key} index={i}>
-          <EventCard event={event} selected={events.length > 1 && event.key === shown} onPress={events.length > 1 ? () => onVenue(event.key) : undefined} />
-        </Appear>
-      ))}
-    </View>
-  );
-}
-
-function EventCard({ event, selected, onPress }: { event: RaceEvent<CalendarRace>; selected: boolean; onPress?: () => void }) {
-  const badge = event.worlds ? t.worldsBadge : event.finals ? t.finalsBadge : null;
-  // No picture inside the card any more: the venue's scene is the whole background (21/11).
-  return (
-    <Card style={[styles.event, selected && styles.eventSelected]}>
-      <Pressable
-        disabled={!onPress}
-        accessibilityRole={onPress ? 'button' : undefined}
-        onPress={() => {
-          selectionHaptic();
-          onPress?.();
-        }}
-        style={styles.eventHead}>
-        <Flag country={event.country} large />
-        <View style={styles.flex}>
-          <ThemedText type="smallBold" style={styles.venue} numberOfLines={1}>
-            {event.location}
-          </ThemedText>
-          <ThemedText type="footnote" themeColor="textSecondary">
-            {[eventDates(event.from, event.to), badge].filter(Boolean).join(' · ')}
-          </ThemedText>
-        </View>
-      </Pressable>
-      {event.races.map((race) => (
-        <RaceLine key={race.id} race={race} />
-      ))}
-    </Card>
-  );
-}
-
-function RaceLine({ race }: { race: CalendarRace }) {
+function RaceLine({ race, onPress }: { race: CalendarRace; onPress: () => void }) {
   const theme = useTheme();
   const cancelled = race.status === 'cancelled';
-  const discipline = strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
-  const time = race.start_time
-    ? race.run2_time
-      ? t.twoRuns(isoToRomeTime(race.start_time), isoToRomeTime(race.run2_time))
-      : isoToRomeTime(race.start_time)
-    : null;
+  const discipline = disciplineOf(race);
+  const time = timeOf(race);
   const status = cancelled ? t.cancelled : race.status === 'completed' ? (race.results_official ? t.official : t.provisional) : null;
   return (
     <PressableScale
-      accessibilityRole="link"
-      onPress={() => router.push({ pathname: '/race', params: { id: String(race.id) } })}
+      accessibilityRole="button"
+      onPress={onPress}
       style={[styles.raceLine, { borderTopColor: theme.backgroundSelected }]}>
       <View style={styles.flex}>
         <ThemedText type="smallBold" themeColor={cancelled ? 'textSecondary' : 'text'} style={cancelled && styles.strike}>
-          {discipline} {strings.genders[race.gender as 'M' | 'F']?.toLowerCase() ?? race.gender}
+          {discipline} {genderOf(race)}
         </ThemedText>
         <ThemedText type="footnote" themeColor="textSecondary">
           {[formatWeekday(race.race_date), time, status].filter(Boolean).join(' · ')}
@@ -261,9 +247,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     gap: CARD_GAP,
   },
-  roundCard: {
+  raceCard: {
     width: CARD_WIDTH,
-    minHeight: 150,
+    minHeight: 140,
     borderRadius: Radius.card,
     borderWidth: 2,
     padding: Spacing.two,
@@ -271,32 +257,26 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   thumb: {
-    height: 52,
+    height: 58,
     marginHorizontal: -Spacing.two,
     marginTop: -Spacing.two,
     marginBottom: Spacing.half,
     flexDirection: 'row',
   },
-  thumbPart: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-  },
-  thumbDivider: {
-    borderLeftWidth: 2,
-    borderLeftColor: '#FFFFFF',
-  },
   thumbFlags: {
+    position: 'absolute',
+    left: 0,
+    bottom: 0,
     flexDirection: 'row',
     gap: Spacing.one,
     padding: Spacing.one + 2,
   },
-  roundHead: {
+  cardHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  roundNumber: {
+  cardDate: {
     fontWeight: 700,
     letterSpacing: 0.4,
   },
@@ -329,17 +309,16 @@ const styles = StyleSheet.create({
   venues: {
     flexGrow: 1,
   },
-  round: {
+  focus: {
     gap: Spacing.three,
+  },
+  focusButton: {
+    marginTop: Spacing.two,
   },
   event: {
     gap: 0,
     paddingBottom: Spacing.one,
     overflow: 'hidden',
-  },
-  eventSelected: {
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
   },
   eventHead: {
     flexDirection: 'row',

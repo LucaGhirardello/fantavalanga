@@ -173,6 +173,8 @@ Squadra da 100 crediti: Odermatt (35, capitano), Franzoni (17), outsider (6), Go
 - RLS: ogni utente modifica solo la propria squadra; solo gli admin scrivono atleti, gare, risultati e bonus; le classifiche sono leggibili da tutti.
 
 ## 5. Schermate MVP
+Organizzazione delle schede aggiornata da Luca il 21/11/2026: **Leghe** mostra solo le tue leghe (senza nessuna: la seggiovia); **Classifiche** è divisa in tre: Le mie leghe (classifica di ogni tua lega), Super Lega, Generale (totale, gara, mese, Mondiali); **Gare** è un carosello di singole gare (non di giornate), toccandone una lo sfondo diventa la località di quella gara; **Squadra** ha il titolo grande come le altre schede, «Fammi una squadra» sotto i filtri con lo stesso stile della ricerca (si apre con Equilibrata / Tutta Italia / Azzardo dentro lo stesso riquadro) e gli atleti scelti restano in cima all'elenco.
+
 Struttura dell'app (decisa da Luca il 05/11/2026, sul modello dell'app del FantaSanremo; grafica, testi e regole restano di FantaValanga): 5 schede in basso, Squadra · Leghe · Super Lega · Gare · Regolamento; in alto a sinistra 🏆 apre le Classifiche, a destra ☰ apre il menu (profilo, classifiche, i miei punti, classifica atleti, quotazioni, calendario, regolamento, pannello admin, esci).
 1. Accesso (email + magic link) e scelta nome squadra. Nomi unici nella stagione (deciso da Luca il 21/11/2026): maiuscole e spazi non contano («valanga rosa» = «Valanga Rosa» = «ValangaRosa»); se il nome è già preso l'app lo dice mentre si scrive («Nome già preso») e propone nomi liberi da toccare («Valanga Rosa 2», «Valanga Rosa 3», …).
 2. Regolamento in breve (onboarding).

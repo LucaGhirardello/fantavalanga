@@ -48,7 +48,7 @@ function NoTeam() {
   if (NO_TEAM_STYLE === 'gate') {
     return (
       <Screen title={strings.tabs.leagues}>
-        <EmptyState scene={<StartGateScene />} title={t.noTeamTitle} text={t.noTeamText}>
+        <EmptyState scene={<StartGateScene fit />} title={t.noTeamTitle} text={t.noTeamText}>
           <Button label={t.noTeamButton} onPress={goTeam} />
         </EmptyState>
       </Screen>
@@ -132,26 +132,27 @@ function MyLeagues() {
   }
   if (!data) return <Message />;
 
+  const buttons = (
+    <View style={styles.buttons}>
+      <View style={styles.flex}>
+        <Button label={t.create} variant={form === 'create' ? 'primary' : 'secondary'} onPress={() => openForm('create')} />
+      </View>
+      <View style={styles.flex}>
+        <Button label={t.joinShort} variant={form === 'join' ? 'primary' : 'secondary'} onPress={() => openForm('join')} />
+      </View>
+    </View>
+  );
+
   return (
     <Screen title={strings.tabs.leagues} keyboardShouldPersistTaps="handled" refreshControl={refresh}>
-      {/* The general standings are in the Standings tab (no copy here, UX 18/11). */}
-      <Card onPress={() => router.push('/super-league')}>
-        <View style={styles.linkRow}>
-          <Ionicons name="ribbon" size={22} color={theme.accent} />
-          <View style={styles.flex}>
-            <ThemedText type="smallBold">{strings.menu.superLeague}</ThemedText>
-            <ThemedText type="footnote" themeColor="textSecondary">
-              {strings.menu.superLeagueText}
-            </ThemedText>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
-        </View>
-      </Card>
-      <ThemedText type="smallBold">{t.title}</ThemedText>
-      {data.length === 0 && (
-        <EmptyState scene={<ChairliftScene />} title={strings.empty.noLeaguesTitle} text={strings.empty.noLeaguesText}>
-          <Button label={strings.empty.noLeaguesButton} onPress={() => openForm('create')} />
+      {/* Only your leagues here: Super Lega and the general standings are in the
+          Standings tab (Luca, 21/11). */}
+      {data.length === 0 ? (
+        <EmptyState scene={<ChairliftScene fit />} title={strings.empty.noLeaguesTitle} text={strings.empty.noLeaguesText}>
+          {buttons}
         </EmptyState>
+      ) : (
+        <ThemedText type="smallBold">{t.title}</ThemedText>
       )}
       {data.map((league, index) => (
         <Appear key={league.id} index={index}>
@@ -171,14 +172,7 @@ function MyLeagues() {
       ))}
       {message && <ThemedText style={{ color: theme.danger }}>{message}</ThemedText>}
 
-      <View style={styles.buttons}>
-        <View style={styles.flex}>
-          <Button label={t.create} variant={form === 'create' ? 'primary' : 'secondary'} onPress={() => openForm('create')} />
-        </View>
-        <View style={styles.flex}>
-          <Button label={t.joinShort} variant={form === 'join' ? 'primary' : 'secondary'} onPress={() => openForm('join')} />
-        </View>
-      </View>
+      {data.length > 0 && buttons}
 
       {form === 'join' && (
       <Card outlined style={styles.form}>
@@ -263,6 +257,7 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: 'row',
+    alignSelf: 'stretch',
     gap: Spacing.two,
   },
 });

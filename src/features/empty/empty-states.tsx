@@ -15,12 +15,21 @@ import { EMPTY_SCENE, pisteBackground, snowcatSvg, snowcatX, startGateScene } fr
 const t = strings.empty;
 const PISTE_BG = pisteBackground();
 
-/** About 260 points wide, less on small phones; the scene keeps its proportions. */
-function useSceneSize() {
-  const { width } = useWindowDimensions();
-  const w = Math.min(280, width - Spacing.three * 4);
+/**
+ * About 260 points wide, less on small phones; the scene keeps its proportions.
+ * `fit`: the scene shrinks so that the whole empty page (title, text, buttons) stays
+ * above the tab bar without scrolling (Luca, 21/11: the button went under the tabs).
+ */
+function useSceneSize(fit = false) {
+  const { width, height } = useWindowDimensions();
+  const ratio = EMPTY_SCENE.width / EMPTY_SCENE.height;
+  const room = fit ? Math.max(150, height - FIT_RESERVE) * ratio : Infinity;
+  const w = Math.round(Math.min(280, width - Spacing.three * 4, room));
   return { width: w, height: Math.round((w * EMPTY_SCENE.height) / EMPTY_SCENE.width) };
 }
+
+/** Points of a tab page that are not the scene: header, large title, text, buttons, tab bar. */
+const FIT_RESERVE = 410;
 
 // Each chairlift frame is a whole new drawing: about 25 a second in the browser is
 // smooth, fewer on phones where every frame is parsed again.
@@ -29,8 +38,8 @@ const CHAIR_STILL = chairliftFrame(0, true);
 
 /** No league yet: the six-seat chair seen from the side, one skier on the nearest seat and
  * five empty seats behind him; pylons with their sheave trains pass by (approved 16/11). */
-export function ChairliftScene() {
-  const size = useSceneSize();
+export function ChairliftScene({ fit = false }: { fit?: boolean }) {
+  const size = useSceneSize(fit);
   const reduceMotion = useReducedMotion();
   const [time, setTime] = useState(0);
   useEffect(() => {
@@ -60,8 +69,8 @@ export function ChairliftScene() {
 const GATE_STILL = startGateScene(0, true);
 
 /** No team yet (Leagues): the empty start gate at the top of the slope, waiting for you. */
-export function StartGateScene() {
-  const size = useSceneSize();
+export function StartGateScene({ fit = false }: { fit?: boolean }) {
+  const size = useSceneSize(fit);
   const reduceMotion = useReducedMotion();
   const [time, setTime] = useState(0);
   useEffect(() => {

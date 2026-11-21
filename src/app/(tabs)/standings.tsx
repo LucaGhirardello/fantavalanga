@@ -17,7 +17,11 @@ import { loadPeriods, loadStandings, type StandingKind } from '@/features/standi
 import { rankChanges } from '@/features/standings/movement';
 import { monthLabel } from '@/features/standings/periods';
 import { Podium, StandingRowView, StandingsList } from '@/features/standings/standings-list';
+import { loadMyLeagues } from '@/features/leagues/api';
+import { MyLeaguesStandings } from '@/features/standings/my-leagues-standings';
+import { SuperLeagueList } from '@/features/standings/super-league-list';
 import { useTeam } from '@/features/team/team-context';
+import { useAuth } from '@/lib/auth';
 import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -26,20 +30,30 @@ import { selectionHaptic } from '@/lib/haptics';
 const t = strings.standings;
 // "Gara" instead of "Giornata" (Luca, 16/11): one standing per race, as FIS counts them.
 const KINDS: { kind: StandingKind; label: string }[] = [
-  { kind: 'general', label: t.general },
+  { kind: 'general', label: t.total },
   { kind: 'race', label: t.race },
   { kind: 'month', label: t.month },
   { kind: 'worlds', label: t.worlds },
 ];
 
+type Section = 'leagues' | 'superLeague' | 'general';
+const SECTIONS: Section[] = ['leagues', 'superLeague', 'general'];
+
 /**
- * General, race, month and World Championship standings (D1), readable without
- * signing in: podium, arrows with the change, your row pinned at the bottom.
+ * Three sections (Luca, 21/11): your leagues, Super Lega and the general standings
+ * (total, race, month and World Championships; D1), readable without signing in:
+ * podium, arrows with the change, your row pinned at the bottom.
  */
 export default function StandingsScreen() {
   const theme = useTheme();
+  const { session } = useAuth();
   const { state } = useTeam();
   const myTeamId = state?.team?.id ?? null;
+  const loadLeagues = useCallback(() => (session && myTeamId ? loadMyLeagues() : Promise.resolve([])), [session, myTeamId]);
+  const leagues = useAsync(loadLeagues, { refreshOnFocus: true });
+  const [picked, setPicked] = useState<Section | null>(null);
+  // Your leagues first when you have some, otherwise the general standings.
+  const section: Section = picked ?? (leagues.data && leagues.data.length > 0 ? 'leagues' : 'general');
   const periods = useAsync(loadPeriods, { refreshOnFocus: true });
   const [kind, setKind] = useState<StandingKind>('general');
   const [raceId, setRaceId] = useState<number | null>(null);
@@ -55,7 +69,8 @@ export default function StandingsScreen() {
 
   const load = useCallback(() => loadStandings(kind, ref), [kind, ref]);
   const standings = useAsync(load, { refreshOnFocus: true });
-  const refresh = usePullRefresh(() => Promise.all([periods.reload(), standings.reload()]));
+  const refresh = usePullRefresh(() => Promise.all([periods.reload(), standings.reload(), leagues.reload()]));
+  const general = section === 'general';
   const rows = standings.data;
   const changes = useMemo(() => (kind === 'general' && rows ? rankChanges(rows) : undefined), [kind, rows]);
   const mine = rows?.find((r) => r.team_id === myTeamId);
@@ -75,11 +90,11 @@ export default function StandingsScreen() {
       title={strings.tabs.standings}
       refreshControl={refresh}
       // A race chosen: its venue's scene behind the page.
-      scene={kind === 'race' ? (race?.sfondo ?? null) : null}
+      scene={general && kind === 'race' ? (race?.sfondo ?? null) : null}
       // Your row pinned at the bottom only when it is not already in view: not on the
       // podium and in a list long enough to scroll (UX 18/11).
       footer={
-        mine && mine.rank > 3 && (rows?.length ?? 0) > 8 ? (
+        general && mine && mine.rank > 3 && (rows?.length ?? 0) > 8 ? (
           <View style={[styles.pinned, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
             <View style={styles.pinnedInner}>
               <StandingRowView row={mine} mine change={changes?.get(mine.team_id) ?? 0} king={king && mine.rank === 1 ? king : undefined} />
@@ -88,24 +103,41 @@ export default function StandingsScreen() {
         ) : undefined
       }>
       <View accessibilityRole="tablist" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
-        {KINDS.map((k) => {
-          const on = kind === k.kind;
+        {SECTIONS.map((k) => {
+          const on = section === k;
           return (
             <PressableScale
-              key={k.kind}
+              key={k}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               onPress={() => {
                 selectionHaptic();
-                setKind(k.kind);
+                setPicked(k);
               }}
               style={[styles.segment, on && { backgroundColor: theme.backgroundElement }]}>
               <ThemedText type={on ? 'smallBold' : 'small'} numberOfLines={1}>
-                {k.label}
+                {t.sections[k]}
               </ThemedText>
             </PressableScale>
           );
         })}
+      </View>
+      {section === 'leagues' && <MyLeaguesStandings leagues={session ? (leagues.data ?? null) : []} myTeamId={myTeamId} />}
+      {section === 'superLeague' && <SuperLeagueList />}
+      {general && (
+      <>
+      <View accessibilityRole="tablist" style={styles.wrap}>
+        {KINDS.map((k) => (
+          <Chip
+            key={k.kind}
+            label={k.label}
+            selected={kind === k.kind}
+            onPress={() => {
+              selectionHaptic();
+              setKind(k.kind);
+            }}
+          />
+        ))}
       </View>
       {kind === 'race' && races.length > 0 && (
         <>
@@ -157,13 +189,18 @@ export default function StandingsScreen() {
         </>
       )}
 
+      </>
+      )}
+
       {/* The tie-break rule on request, not always on screen (UX 18/11). */}
+      {section !== 'superLeague' && (
       <PressableScale accessibilityRole="button" onPress={() => setTieOpen((o) => !o)} style={styles.tieRow}>
         <Ionicons name="information-circle-outline" size={18} color={theme.textSecondary} />
         <ThemedText type="footnote" themeColor="textSecondary">
           {tieOpen ? t.tieBreak : t.tieBreakAsk}
         </ThemedText>
       </PressableScale>
+      )}
       <Card onPress={() => router.push('/athletes')}>
         <View style={styles.linkRow}>
           <Ionicons name="trending-up" size={22} color={theme.accent} />

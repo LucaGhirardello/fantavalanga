@@ -48,9 +48,9 @@ export const strings = {
     steps: {
       team: { title: 'Sezione "Squadra"', text: 'Qui crei la tua squadra, scegli il capitano, fai il cambio prima del blocco e guardi i tuoi punti.' },
       races: { title: 'Sezione "Gare"', text: 'Il calendario della Coppa del Mondo e i risultati di ogni gara, con i punti di ogni atleta.' },
-      standings: { title: 'Sezione "Classifiche"', text: 'La classifica generale, di giornata, del mese e dei Mondiali, più quella degli atleti.' },
-      leagues: { title: 'Sezione "Leghe"', text: 'Crea una lega o entra con il codice di un amico. Qui trovi anche la Super Lega, la classifica delle leghe.' },
-      profile: { title: 'Sezione "Profilo"', text: 'Il regolamento, le quotazioni, l’aspetto chiaro o scuro e questo tutorial, da rivedere quando vuoi.' },
+      standings: { title: 'Sezione "Classifiche"', text: 'Le classifiche delle tue leghe, la Super Lega (la classifica delle leghe) e la classifica generale: totale, gara per gara, del mese e dei Mondiali.' },
+      leagues: { title: 'Sezione "Leghe"', text: 'Le tue leghe: creane una o entra con il codice di un amico.' },
+      profile: { title: 'Sezione "Profilo"', text: 'Il regolamento, le quotazioni, gli avvisi, il calendario e questo tutorial, da rivedere quando vuoi.' },
     },
     next: 'Avanti',
     done: 'Fine',
@@ -331,7 +331,14 @@ export const strings = {
     now: 'la giornata di adesso',
     lockAt: (when: string) => `Squadre bloccate da ${when}`,
     twoRuns: (first: string, second: string) => `${first} e ${second}`,
-    noRaces: 'Nessuna gara in questa giornata.',
+    noRaces: 'Nessuna gara in calendario.',
+    // Race by race (21/11).
+    racesLabel: 'Gare della stagione',
+    raceCardLabel: (race: string, location: string, day: string) => `${race}, ${location}, ${day}`,
+    next: 'la prossima gara',
+    startList: 'Lista di partenza e dove vederla ›',
+    results: 'Risultati e punti ›',
+    sameVenue: (location: string) => `Le altre gare di ${location}`,
   },
   ics: {
     calendarName: `${APP_NAME} – Coppa del Mondo`,
@@ -467,6 +474,13 @@ export const strings = {
   },
   standings: {
     title: 'Classifiche',
+    // Three sections (Luca, 21/11): your leagues, Super Lega, general.
+    sections: { leagues: 'Le mie leghe', superLeague: 'Super Lega', general: 'Generale' },
+    noLeagues: 'Non sei ancora in nessuna lega: creane una o entra con il codice di un amico.',
+    noLeaguesNoTeam: 'Per stare in una lega ti serve prima una squadra.',
+    goLeagues: 'Vai a Leghe',
+    openLeague: 'Apri la lega ›',
+    total: 'Totale',
     general: 'Generale',
     race: 'Gara',
     month: 'Mese',
@@ -550,6 +564,10 @@ export const strings = {
   },
   athletes: {
     searchPlaceholder: 'Cerca un atleta',
+    // Pinned at the top while picking (21/11).
+    pinned: (n: number, of: number) => `Nella tua squadra · ${n} di ${of}`,
+    allWomen: 'Tutte le atlete',
+    allMen: 'Tutti gli atleti',
     all: 'Tutti',
     men: 'Uomini',
     women: 'Donne',
@@ -800,9 +818,17 @@ export const strings = {
     points: (n: number) => (n > 0 ? `+${n}` : String(n)),
   },
   makeTeam: {
-    button: '🎰 Fammi una squadra',
-    menButton: '🎰 Uomini a caso',
+    // Quiet, like the search field (Luca, 21/11): no emoji, no bold.
+    button: 'Fammi una squadra',
+    menButton: 'Fammi gli uomini',
+    how: 'Come la vuoi?',
+    close: 'Chiudi',
     styles: { balanced: 'Equilibrata', italy: 'Tutta Italia', gamble: 'Azzardo' },
+    styleText: {
+      balanced: 'Prezzi simili, tutto il budget usato bene',
+      italy: 'Più azzurri possibile',
+      gamble: 'Due big e il resto scommesse a poco prezzo',
+    },
     presets: 'Oppure copia una squadra pronta:',
   },
   lock: {

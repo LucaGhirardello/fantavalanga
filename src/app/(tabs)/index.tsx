@@ -28,8 +28,9 @@ import {
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useNameCheck } from '@/features/team/name-check';
+import { MakeTeamBox } from '@/features/team/make-team-box';
 import { useTeam } from '@/features/team/team-context';
-import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team';
+import { makeTeam, type TeamStyle } from '@/features/team/make-team';
 import { BudgetSlope, SkierSlots } from '@/features/team/team-slots';
 import { PresetTeams } from '@/features/team/preset-teams';
 import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/team-builder';
@@ -324,10 +325,14 @@ function TeamEditor() {
   // Pages of the athletes (women, men): the instruction and the three skiers stay fixed at
   // the top and only the list scrolls (Luca, 18/11).
   const picking = current === 0 || current === 1;
+  const showTopRow = (complete && captainsOk && !team.dirty) || justSaved || team.saving;
+  // The large title at the same height as on the other tabs (under a 44-point bar); the
+  // back link and the save status take the place of that bar when shown.
+  const headTop = insets.top + Spacing.three + (showTopRow ? 0 : 44);
   const head = (
     <View style={styles.head}>
         {/* Back to the team (a full-height touch target, UX 18/11) and the save status. */}
-        {((complete && captainsOk && !team.dirty) || justSaved || team.saving) && (
+        {showTopRow && (
           <View style={styles.topRow}>
             {complete && captainsOk && !team.dirty ? (
               <Pressable accessibilityRole="link" onPress={() => setStep(SUMMARY)} hitSlop={8} style={styles.backLink}>
@@ -343,6 +348,13 @@ function TeamEditor() {
             )}
           </View>
         )}
+        {/* The tab's name, large, as on the other tabs (Luca, 21/11); the step below it. */}
+        <ThemedText type="title" accessibilityRole="header">
+          {strings.tabs.team}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}
+        </ThemedText>
         {/* No lock ring here (Luca, 16/11): the lock time is in the rules and the Races tab. */}
         {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
         {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
@@ -350,17 +362,6 @@ function TeamEditor() {
           <View style={[styles.errorBox, { borderColor: theme.danger }]} accessibilityLiveRegion="assertive">
             <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>
           </View>
-        )}
-
-        <ThemedText type="smallBold">{[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}</ThemedText>
-        {/* "Fammi una squadra" (A5) on its own line under the instruction (Luca, 18/11). */}
-        {editable && (current === 0 || current === 1) && !styleOpen && (
-          // Full width, like the search and the athletes (Luca, 18/11).
-          <Button
-            label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
-            variant="secondary"
-            onPress={() => (current === 1 && randomStyle ? makeMen(randomStyle) : setStyleOpen(true))}
-          />
         )}
 
         {picking && (
@@ -373,14 +374,6 @@ function TeamEditor() {
               spinning={spinning}
               only={current === 0 ? 'F' : 'M'}
             />
-            {editable && styleOpen && (
-              <View style={styles.makeRow}>
-                {TEAM_STYLES.map((s) => (
-                  <Chip key={s} label={strings.makeTeam.styles[s]} selected={false} onPress={() => (current === 0 ? makeWomen(s) : makeMen(s))} />
-                ))}
-              </View>
-            )}
-            {editable && current === 0 && styleOpen && <PresetTeams onPick={(ids) => spin(ids)} />}
             {current === 1 && !complete && lineup.length === 6 &&
               problems
                 .filter((p) => p !== 'captain')
@@ -397,9 +390,8 @@ function TeamEditor() {
 
   return (
     <Screen
-      // No big title with the team name (Luca, 18/11): more room for the athletes.
-      top={picking ? <View style={{ paddingTop: insets.top + Spacing.two }}>{head}</View> : undefined}
-      contentContainerStyle={{ paddingTop: picking ? Spacing.two : insets.top + Spacing.two }}
+      top={picking ? <View style={{ paddingTop: headTop }}>{head}</View> : undefined}
+      contentContainerStyle={{ paddingTop: picking ? Spacing.two : headTop }}
       keyboardShouldPersistTaps="handled"
       footer={
         <View style={[styles.footer, { backgroundColor: theme.bar, borderTopColor: theme.barBorder }]}>
@@ -428,6 +420,19 @@ function TeamEditor() {
           editable={editable}
           onAdd={(a) => team.add(a.id)}
           onRemove={team.remove}
+          extra={
+            editable ? (
+              // Under the filters (Luca, 21/11): first you choose; if you don't feel like it, "Fammi una squadra".
+              <MakeTeamBox
+                open={styleOpen}
+                label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
+                onOpen={() => setStyleOpen(true)}
+                onClose={() => setStyleOpen(false)}
+                onStyle={(s) => (current === 0 ? makeWomen(s) : makeMen(s))}
+                extra={current === 0 ? <PresetTeams onPick={(ids) => spin(ids)} /> : undefined}
+              />
+            ) : undefined
+          }
         />
       )}
 

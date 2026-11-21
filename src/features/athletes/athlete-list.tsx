@@ -38,6 +38,8 @@ interface PickerProps {
   onRemove?: (id: number) => void;
   /** Only this gender, without the women/men switch (the two pages of the team editor). */
   gender?: 'F' | 'M';
+  /** Shown under the filters, above the list ("Fammi una squadra" in the team editor). */
+  extra?: React.ReactNode;
 }
 
 /**
@@ -46,7 +48,7 @@ interface PickerProps {
  * visible but faded, with the reason. A tap on a row opens the athlete card ("Confronta" removed
  * by Luca on 16/11: it took space and confused).
  */
-export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender }: PickerProps) {
+export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender, extra }: PickerProps) {
   const theme = useTheme();
   const { athletes, status, reload } = useAthletes();
   const { stats } = useSeasonStats();
@@ -60,7 +62,14 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
   };
   const toggleQuick = (q: QuickFilter) => set({ quick: filters.quick.includes(q) ? filters.quick.filter((x) => x !== q) : [...filters.quick, q] });
 
-  const visible = useMemo(() => filterAthletes(athletes, filters, stats), [athletes, filters, stats]);
+  // While picking a team, the athletes already chosen stay pinned at the top of the list
+  // (Luca, 21/11), whatever the search or the filters; the list below shows the others.
+  const pinned = useMemo(() => (lineup ?? []).filter((a) => a.gender === filters.gender), [lineup, filters.gender]);
+  const visible = useMemo(() => {
+    const all = filterAthletes(athletes, filters, stats);
+    const ids = new Set(pinned.map((a) => a.id));
+    return all.filter((a) => !ids.has(a.id));
+  }, [athletes, filters, stats, pinned]);
 
   if (status === 'loading' && athletes.length === 0) {
     return (
@@ -120,6 +129,34 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
           <Chip key={q} label={t.quick[q]} selected={filters.quick.includes(q)} onPress={() => toggleQuick(q)} />
         ))}
       </ChipRow>
+
+      {extra}
+
+      {pinned.length > 0 && (
+        <View style={styles.block}>
+          <ThemedText type="footnote" themeColor="textSecondary" style={styles.sectionTitle}>
+            {t.pinned(pinned.length, PER_GENDER).toUpperCase()}
+          </ThemedText>
+          <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
+            {pinned.map((a, i) => (
+              <AthleteRow
+                key={a.id}
+                athlete={a}
+                stats={stats.get(a.id)}
+                lineup={lineup}
+                editable={editable}
+                separator={i > 0}
+                onPress={() => onRow(a)}
+                onAdd={onAdd}
+                onRemove={onRemove}
+              />
+            ))}
+          </View>
+          <ThemedText type="footnote" themeColor="textSecondary" style={styles.sectionTitle}>
+            {(filters.gender === 'F' ? t.allWomen : t.allMen).toUpperCase()}
+          </ThemedText>
+        </View>
+      )}
 
       {/* No "N atleti" while picking a team (Luca, 18/11): more athletes on screen. */}
       {!gender && (
@@ -252,6 +289,10 @@ const styles = StyleSheet.create({
     minHeight: MinTouch,
     borderRadius: Radius.small + 2,
     paddingHorizontal: Spacing.three - 4,
+  },
+  sectionTitle: {
+    letterSpacing: 0.4,
+    paddingHorizontal: Spacing.two,
   },
   searchInput: {
     flex: 1,

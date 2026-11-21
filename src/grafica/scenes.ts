@@ -101,6 +101,12 @@ export function snowcatSvg(x: number, opacity = 1, withCat = true): string {
 
 // ---------- E1: welcome, scenes of 260 × 160 ----------
 
+// The welcome pages sit on this week's scene in a glass card (Luca, 21/11: no white page,
+// iPhone-like): their own sky and far mountains go, the snow in front stays.
+const bare = (s: string) => s.replace(/<rect width="260" height="160" fill="url\(#skyd\)"\/>/, '').replace(/<path d="[^"]*" fill="url\(#mt\)"[^>]*\/>/, '');
+const BG_GLASS = bare(BG);
+const BG4_GLASS = bare(BG4);
+
 export const INTRO_SCENE = { width: 260, height: 160 };
 const SYS_FONT = 'font-family="-apple-system,system-ui,Segoe UI,Roboto,sans-serif"';
 
@@ -108,7 +114,7 @@ const SYS_FONT = 'font-family="-apple-system,system-ui,Segoe UI,Roboto,sans-seri
 export function introSixBackground(): string {
   return svgDoc(
     '0 0 260 160',
-    `${BG}<text x="62" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#C4467F" ${SYS_FONT}>DONNE</text><text x="174" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#2457B0" ${SYS_FONT}>UOMINI</text>`,
+    `${BG_GLASS}<text x="62" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#C4467F" ${SYS_FONT}>DONNE</text><text x="174" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#2457B0" ${SYS_FONT}>UOMINI</text>`,
   );
 }
 
@@ -128,12 +134,12 @@ export function introCredits(v: number, unit: string): string {
   const fresh = [...Array(15)].map((_, i) => `<ellipse cx="${x0 + 8 + i * 14}" cy="${by + 5 + (i % 3) * 6}" rx="${2.4 + (i % 2)}" ry="1.3" fill="#DCE6F3"/>`).join('');
   return svgDoc(
     '0 0 260 160',
-    `${BG}<svg x="0" y="34" width="260" height="96" viewBox="0 0 300 110">
+    `${BG_GLASS}<svg x="0" y="34" width="260" height="96" viewBox="0 0 300 110">
       <rect x="${x0}" y="${by}" width="${W}" height="22" rx="11" fill="#FFFFFF" stroke="#C9D6EA"/>${fresh}
       <clipPath id="intro-clip"><rect x="${x0}" y="${by}" width="${W}" height="22" rx="11"/></clipPath>
       <g clip-path="url(#intro-clip)"><g transform="translate(${xx} ${gy}) scale(${K})">${groomBand((x0 - 20 - xx) / K, null)}</g></g>
       <g transform="translate(${xx} ${gy}) scale(${K})">${catSvg(true)}</g>
-      <text x="150" y="26" text-anchor="middle" font-size="22" font-weight="800" fill="#0E2240" ${SYS_FONT}>${Math.round(v)} <tspan font-size="13">${unit}</tspan></text>
+      <text x="150" y="26" text-anchor="middle" font-size="22" font-weight="800" fill="#FFFFFF" ${SYS_FONT}>${Math.round(v)} <tspan font-size="13">${unit}</tspan></text>
     </svg>`,
   );
 }
@@ -142,13 +148,13 @@ export function introCredits(v: number, unit: string): string {
 export function introCaptain(): string {
   return svgDoc(
     '0 0 260 160',
-    `${BG}${T(118, 130, 1.9, skierGroup({ gender: 'M', nation: 'SUI', captain: true }))}<text x="180" y="80" font-size="28" font-weight="800" fill="#F2B21B" stroke="#fff" stroke-width="1" paint-order="stroke" ${SYS_FONT}>×2</text>`,
+    `${BG_GLASS}${T(118, 130, 1.9, skierGroup({ gender: 'M', nation: 'SUI', captain: true }))}<text x="180" y="80" font-size="28" font-weight="800" fill="#F2B21B" stroke="#fff" stroke-width="1" paint-order="stroke" ${SYS_FONT}>×2</text>`,
   );
 }
 
 /** Page 4: the skier crosses the skis, falls and rolls into a snowball (phase 0–1). */
 export function introFall(phase: number): string {
-  return svgDoc('0 0 260 160', `${BG4}${bonusFrame(phase)}`);
+  return svgDoc('0 0 260 160', `${BG4_GLASS}${bonusFrame(phase)}`);
 }
 
 // ---------- A7: the team presented at sunset, 252 × 542 ----------

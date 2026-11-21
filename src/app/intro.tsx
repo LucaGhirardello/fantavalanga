@@ -16,22 +16,33 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { CURRENCY, strings } from '@/constants/strings';
 import { MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { useGlass } from '@/grafica/glass';
 import { Illustration } from '@/grafica/illustration';
+import { OnScene } from '@/grafica/on-scene';
+import { useScene } from '@/grafica/scene-context';
 import { INTRO_SCENE, INTRO_SIX, introCaptain, introCredits, introFall, introSixBackground, introSixSkier } from '@/grafica/scenes';
 import { useTour } from '@/features/tour/tour-context';
-import { useTheme } from '@/hooks/use-theme';
+import { webBlur } from '@/lib/web-style';
 
 const t = strings.intro;
 
 /**
  * Welcome in 4 animated pages with the illustrated skier (SPEC 5b, E1 of 16/11). "Salta" is
- * always visible; at the end the user goes straight to picking the team.
+ * always visible; at the end the user goes straight to picking the team. Since 21/11 (Luca):
+ * on this week's scene, like Apple's welcome screens: big white title, the drawing in a
+ * glass card, one big button at the bottom, "Salta" as a glass capsule at the top.
  */
 export default function IntroScreen() {
-  const theme = useTheme();
+  return (
+    <OnScene shade={0.48}>
+      <Welcome />
+    </OnScene>
+  );
+}
+
+function Welcome() {
   const reduceMotion = useReducedMotion();
   const { markIntroSeen } = useTour();
   const [page, setPage] = useState(0);
@@ -46,21 +57,20 @@ export default function IntroScreen() {
   const entering = reduceMotion ? FadeIn.duration(150) : FadeInRight.springify().damping(20);
 
   return (
-    <ThemedView style={styles.fill}>
+    <View style={styles.fill}>
       <SafeAreaView style={styles.fill}>
         <View style={styles.top}>
-          <ThemedText type="smallBold">{strings.appName}</ThemedText>
-          <ThemedText type="smallBold" themeColor="accent" accessibilityRole="button" onPress={finish} style={styles.skip}>
+          <ThemedText type="smallBold" accessibilityRole="button" onPress={finish} style={[styles.skip, webBlur]}>
             {t.skip}
           </ThemedText>
         </View>
 
         <Animated.View key={page} entering={entering} style={styles.content}>
           <View style={styles.scene}>{[<SixSkiers key={0} />, <Credits key={1} />, <Captain key={2} />, <Bonuses key={3} />][page]}</View>
-          <ThemedText type="title" style={styles.center} accessibilityRole="header">
+          <ThemedText type="title" style={[styles.center, styles.title]} accessibilityRole="header">
             {t.pages[page].title}
           </ThemedText>
-          <ThemedText themeColor="textSecondary" style={styles.center}>
+          <ThemedText themeColor="textSecondary" style={[styles.center, styles.lead]}>
             {t.pages[page].text}
           </ThemedText>
         </Animated.View>
@@ -68,7 +78,7 @@ export default function IntroScreen() {
         <View style={styles.bottom}>
           <View style={styles.dots} accessibilityLabel={t.pageOf(page + 1, t.pages.length)}>
             {t.pages.map((_, i) => (
-              <View key={i} style={[styles.dot, { backgroundColor: i === page ? theme.accent : theme.backgroundSelected }, i === page && styles.dotActive]} />
+              <View key={i} style={[styles.dot, { backgroundColor: i === page ? '#FFFFFF' : 'rgba(255, 255, 255, 0.35)' }, i === page && styles.dotActive]} />
             ))}
           </View>
           <Button label={last ? t.pickTeam : t.next} onPress={() => (last ? finish() : setPage(page + 1))} />
@@ -79,8 +89,15 @@ export default function IntroScreen() {
           )}
         </View>
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
+}
+
+/** The drawing's frame: frosted glass tinted with the scene, rounded like an iOS card. */
+function GlassCard({ children, size }: { children: React.ReactNode; size: { width: number; height: number } }) {
+  const scene = useScene();
+  const glass = useGlass();
+  return <View style={[styles.sceneBox, webBlur, size, { backgroundColor: glass ? scene.info.glass : 'transparent' }]}>{children}</View>;
 }
 
 /** Scene box of the welcome pages (260 × 160), as wide as the page allows. */
@@ -120,14 +137,14 @@ const SIX = INTRO_SIX.map((_, i) => introSixSkier(i));
 function SixSkiers() {
   const size = useSceneSize();
   return (
-    <View style={[styles.sceneBox, size]}>
+    <GlassCard size={size}>
       <Illustration xml={SIX_BG} style={StyleSheet.absoluteFill} />
       {SIX.map((xml, i) => (
         <Breathing key={i} index={i} origin={`${(INTRO_SIX[i].x / INTRO_SCENE.width) * 100}% ${(INTRO_SIX[i].y / INTRO_SCENE.height) * 100}%`}>
           <Illustration xml={xml} style={StyleSheet.absoluteFill} />
         </Breathing>
       ))}
-    </View>
+    </GlassCard>
   );
 }
 
@@ -151,7 +168,11 @@ function Credits() {
   const phase = useLoop(6600, 1);
   const v = phase < 0.7 ? (phase / 0.7) * 100 : 100;
   const xml = useMemo(() => introCredits(v, CURRENCY.many), [v]);
-  return <Illustration xml={xml} style={[styles.sceneBox, size]} />;
+  return (
+    <GlassCard size={size}>
+      <Illustration xml={xml} style={StyleSheet.absoluteFill} />
+    </GlassCard>
+  );
 }
 
 const CAPTAIN = introCaptain();
@@ -159,7 +180,11 @@ const CAPTAIN = introCaptain();
 /** Page 3: the captain with the "C" on the chest. */
 function Captain() {
   const size = useSceneSize();
-  return <Illustration xml={CAPTAIN} style={[styles.sceneBox, size]} />;
+  return (
+    <GlassCard size={size}>
+      <Illustration xml={CAPTAIN} style={StyleSheet.absoluteFill} />
+    </GlassCard>
+  );
 }
 
 /** Page 4: down the slope, the skis cross, a fall that rolls into a snowball (one smooth loop). */
@@ -167,7 +192,11 @@ function Bonuses() {
   const size = useSceneSize();
   const phase = useLoop(5200, 0.92);
   const xml = useMemo(() => introFall(phase), [phase]);
-  return <Illustration xml={xml} style={[styles.sceneBox, size]} />;
+  return (
+    <GlassCard size={size}>
+      <Illustration xml={xml} style={StyleSheet.absoluteFill} />
+    </GlassCard>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -176,13 +205,26 @@ const styles = StyleSheet.create({
   },
   top: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     paddingHorizontal: Spacing.three,
     minHeight: MinTouch + Spacing.two,
   },
   skip: {
-    padding: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  title: {
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: 800,
+  },
+  lead: {
+    fontSize: 17,
+    lineHeight: 24,
   },
   content: {
     flex: 1,
@@ -227,7 +269,9 @@ const styles = StyleSheet.create({
     width: 22,
   },
   sceneBox: {
-    borderRadius: Radius.card,
+    borderRadius: Radius.card + 12,
     overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
   },
 });

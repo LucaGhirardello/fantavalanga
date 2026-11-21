@@ -1101,6 +1101,7 @@ export const strings = {
     },
   },
   login: {
+    signingIn: 'Accesso in corso…',
     title: 'Accedi',
     welcome: 'Il fantasy game della Coppa del Mondo di sci alpino',
     rules: 'Regolamento',

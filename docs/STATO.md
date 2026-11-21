@@ -6,6 +6,7 @@ Aggiornato: 21/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] **Confermare gli identificativi dell'app:** `it.fantavalanga.app` per iPhone e Android (proposta di Claude). Una volta caricata la prima app su Play Console non si può più cambiare: dillo prima di creare l'app negli store.
 - [ ] **Applicare le migrazioni nuove:** Actions → «DB migrate» → Run workflow con «apply» spuntato. Ora c'è `20261121120000_delete_account.sql` (Elimina account). Finché non è applicata, il pulsante «Elimina il mio account» dà errore.
+- [ ] **Supabase → Authentication → URL Configuration → Redirect URLs:** aggiungere `fantavalanga://**` (serve perché il link dell'email e Google riaprano l'app sul telefono). Lasciare quelli che ci sono.
 - [ ] Iscriversi ad **Apple Developer** come persona fisica (99 € l'anno). ➜ `docs/STORE.md`
 - [ ] Aprire l'account **Google Play Console** (25 $) e completare la verifica dell'identità. ➜ `docs/STORE.md`
 - [ ] Trovare **12 tester con Android** (indirizzi Gmail) disposti a restare nel test per 14 giorni.
@@ -31,7 +32,8 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
 - [ ] **L1 – Prime build per gli store (entro 25/11)**
   - [x] Configurazione per le app native (`app.json`, `eas.json`): nome, `it.fantavalanga.app`, versione, schema `fantavalanga://`, icona e splash attuali (21/11)
   - [x] Workflow «EAS build» (Android e iPhone, piano gratuito: 15 + 15 build al mese); guida per Luca in `docs/STORE.md` (21/11)
-  - [ ] Prima build Android: avviata il 21/11 (in coda su expo.dev, keystore creato da EAS)
+  - [x] Prima build Android **pronta** (21/11, versione 1.0.0 (2), file .aab su expo.dev: https://expo.dev/accounts/luca1909/projects/skigame/builds/53e2eca0-3c13-47d8-9277-adae9972de15). Da caricare a mano nel test chiuso appena c'è la Play Console
+  - [x] Accesso dentro le app: link dell'email e Google tornano nell'app (`fantavalanga://auth`), «Accedi con Apple» con il foglio di Apple su iPhone (21/11; arriva con la prossima build)
   - [ ] Prima build Android caricata nel test chiuso (serve Luca: Play Console)
   - [ ] Prima build iPhone su TestFlight (serve Luca: Apple Developer)
 - [ ] **L2 – Dominio, sito ed email (entro 29/11)**

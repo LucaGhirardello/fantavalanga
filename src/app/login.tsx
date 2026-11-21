@@ -16,6 +16,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
 import { useAuth } from '@/lib/auth';
 import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
+import { appleAvailable, authRedirect, signInWithAppleNative, signInWithProviderInApp } from '@/lib/native-auth';
 import { supabase } from '@/lib/supabase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -55,17 +56,24 @@ function LoginForm() {
   const [providers, setProviders] = useState<OAuthProvider[]>([]);
 
   useEffect(() => {
-    // "Sign in with…" works in the browser for now; the phone app will need its own setup.
-    if (Platform.OS === 'web') enabledProviders().then(setProviders);
+    // The providers switched on in Supabase; on iPhone, Apple only where its sheet exists.
+    void (async () => {
+      const list = await enabledProviders();
+      const apple = Platform.OS !== 'ios' || (await appleAvailable());
+      setProviders(list.filter((p) => p !== 'apple' || apple));
+    })();
   }, []);
 
   async function withProvider(provider: OAuthProvider) {
     setError(null);
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: window.location.origin },
-    });
-    if (oauthError) setError(strings.login.oauthError);
+    if (Platform.OS === 'web') {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: authRedirect() } });
+      if (oauthError) setError(strings.login.oauthError);
+      return;
+    }
+    // In the apps: Apple's own sheet on iPhone, the provider's page in a secure sheet otherwise.
+    const ok = provider === 'apple' && Platform.OS === 'ios' ? await signInWithAppleNative() : await signInWithProviderInApp(provider);
+    if (!ok) setError(strings.login.oauthError);
   }
 
   // Signing in through the email link (even in another browser tab) closes this screen.
@@ -86,7 +94,8 @@ function LoginForm() {
     setError(null);
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: address,
-      options: { emailRedirectTo: Platform.OS === 'web' ? window.location.origin : undefined },
+      // The link opens the app on the phone (fantavalanga://auth) or the site in the browser.
+      options: { emailRedirectTo: authRedirect() },
     });
     setBusy(false);
     if (sendError) {

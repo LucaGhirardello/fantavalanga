@@ -1,6 +1,62 @@
 # Stato del progetto
 
-Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della versione del 16/11 fatta e online; restano D4 (anteprima per lega) ed E2 (Google da attivare).
+Aggiornato: 21/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+
+## Da fare per Luca
+Le voci con ➜ hanno i passaggi precisi nel file indicato.
+- [ ] **Confermare gli identificativi dell'app:** `it.fantavalanga.app` per iPhone e Android (proposta di Claude). Una volta caricata la prima app su Play Console non si può più cambiare: dillo prima di creare l'app negli store.
+- [ ] Iscriversi ad **Apple Developer** come persona fisica (99 € l'anno). ➜ `docs/STORE.md`
+- [ ] Aprire l'account **Google Play Console** (25 $) e completare la verifica dell'identità. ➜ `docs/STORE.md`
+- [ ] Trovare **12 tester con Android** (indirizzi Gmail) disposti a restare nel test per 14 giorni.
+- [ ] Creare l'app nella Play Console, il **test chiuso** con i 12 indirizzi e caricare a mano la prima build Android. ➜ `docs/STORE.md`
+- [ ] Creare l'app in **App Store Connect** e collegare EAS all'account Apple. ➜ `docs/STORE.md`
+- [ ] Registrare **fantavalanga.it** presso un registrar italiano e spostare i nameserver su **Cloudflare** (account gratuito).
+- [ ] Creare gli account gratuiti **Brevo** e **Sentry** e inserire le chiavi dove Claude Code indica. (OneSignal: vedi la nota in L4, forse non serve.)
+- [ ] Incollare a Claude Code il testo della **bozza di privacy e termini**.
+- [ ] Scegliere il **logo** entro l'1/12 e mandare i file.
+- [ ] Controllare i moduli privacy degli store prima dell'invio.
+
+## Lancio di dicembre (deciso da Luca il 21/11/2026)
+Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e dominio; il resto sui piani gratuiti. Niente premi.
+
+| Entro | Cosa |
+|---|---|
+| mer 25/11 | L1: prime build iPhone e Android, test chiuso Android avviato |
+| dom 29/11 | L2, L3, L4: dominio, email, accessi, privacy, backup, errori, notifiche |
+| gio 3/12 | L5: test di carico fatto e correzioni applicate |
+| dom 6/12 | L6: build finale iPhone inviata ad Apple, schede degli store pronte |
+| ven 11/12 | Lancio: sito su fantavalanga.it e app su App Store; Android su Play appena finiti i 14 giorni di test |
+
+- [ ] **L1 – Prime build per gli store (entro 25/11)**
+  - [ ] Configurazione per le app native (`app.json`, `eas.json`): nome, `it.fantavalanga.app`, versione, schema `fantavalanga://`, icona e splash attuali
+  - [ ] Workflow «EAS build» (Android e iPhone, piano gratuito: 15 + 15 build al mese)
+  - [ ] Prima build Android caricata nel test chiuso (serve Luca: Play Console)
+  - [ ] Prima build iPhone su TestFlight (serve Luca: Apple Developer)
+- [ ] **L2 – Dominio, sito ed email (entro 29/11)**
+  - [ ] Sito su Cloudflare Pages con `fantavalanga.it` e `www`, deploy automatico da GitHub; `fantavalanga.expo.app` rimanda o avvisa
+  - [ ] Supabase Auth: Site URL e Redirect URLs per il dominio e per `fantavalanga://`; link dell'email che apre l'app se installata
+  - [ ] Link di invito sul nuovo dominio (+ universal links / app links se resta tempo)
+  - [ ] Email di accesso con Brevo (record DNS, SMTP in Supabase, limite alzato), modelli in italiano, sessione più lunga
+- [ ] **L3 – Accessi e account (entro 29/11)**
+  - [ ] Accesso con Google attivo
+  - [ ] Accedi con Apple (iPhone e web)
+  - [ ] «Elimina account» nel Profilo + pagina `fantavalanga.it/elimina-account`
+  - [ ] Account demo per i revisori (credenziali solo nelle note per la revisione)
+- [ ] **L4 – Privacy, backup, errori, notifiche (entro 29/11)**
+  - [ ] Privacy e termini su `/privacy` e `/termini` (serve il testo di Luca)
+  - [ ] Backup notturno del database (artifact della Action, 14 giorni) + guida al ripristino
+  - [ ] Sentry su web, iPhone e Android (serve il DSN)
+  - [ ] Notifiche: web push (oggi già attive, gratis, senza OneSignal) + notifiche Expo sulle app native
+- [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero
+- [ ] **L6 – Schede degli store e invio (entro 6/12)**: testi, screenshot, moduli privacy, invio iPhone
+- [ ] **L7 – Modifiche dell'app per il lancio (entro 10/12)**, stato al 21/11:
+  - [ ] D4 Inviti: QR e ingresso automatico nella lega **pronti**; manca l'anteprima del link con nome della lega e squadre (si fa con Cloudflare Pages in L2)
+  - [x] A7 Presentazione e «Condividi» con immagine e link
+  - [x] S7 palla di neve, H3 bandiere, E1 benvenuto, E4 schermate vuote
+  - [x] A1 scelta della squadra con gli sciatori illustrati, B2 conto alla rovescia del blocco
+  - [x] H2 sfondi `gardena`, `altabadia`, `altabadiaN` (già pronti)
+  - [x] E5 «Aggiungi alla schermata Home» per iPhone
+  - [ ] Logo e icone (dopo la scelta di Luca, entro l'1/12)
 
 ## Fatto
 - **Fase 1 (setup):** app Expo (TypeScript, Expo Router) che si apre nel browser, collegata a Supabase tramite `.env`, codice su GitHub (repository privato).

@@ -1,0 +1,109 @@
+# Builds the phone apps (iPhone and Android) on EAS Build, free plan: 15 iOS and
+# 15 Android builds a month, low-priority queue, so start one only when needed.
+# Started by hand from the "Actions" tab ("Run workflow"):
+#   - action "build": starts the build and ends at once (the build goes on at Expo;
+#     its page on expo.dev shows progress and the file to download);
+#   - action "status": lists the last builds with their state and download link;
+#   - action "submit-ios": sends the latest iPhone build to TestFlight.
+# Needs these repository secrets:
+#   EXPO_TOKEN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY  (already there)
+#   for iPhone only (docs/STORE.md): ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID
+name: EAS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'build, status or submit-ios'
+        type: choice
+        options: [build, status, submit-ios]
+        default: build
+      platform:
+        description: 'Platform (for build)'
+        type: choice
+        options: [android, ios, all]
+        default: android
+      profile:
+        description: 'production (stores) or preview (Android file to install by hand)'
+        type: choice
+        options: [production, preview]
+        default: production
+
+concurrency:
+  group: eas-build
+  cancel-in-progress: false
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      # Link the Expo project (the same one as the web version).
+      - run: npx eas-cli@27 init --non-interactive --force
+
+      - name: Apple key for the App Store (iPhone only)
+        if: inputs.action == 'submit-ios' || (inputs.action == 'build' && inputs.platform != 'android')
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          [ -n "$ASC_API_KEY_P8" ] || { echo "Missing secret ASC_API_KEY_P8: see docs/STORE.md"; exit 1; }
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+
+      - name: Tests
+        if: inputs.action == 'build'
+        run: npm test
+
+      # The public Supabase address and publishable key go into the app (as on the web);
+      # they are copied from the GitHub secrets to the EAS environment of the build.
+      - name: Public settings for the build
+        if: inputs.action == 'build'
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          ENVIRONMENT: ${{ inputs.profile }}
+        run: |
+          npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --visibility plaintext --force --non-interactive
+          npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SUPABASE_KEY --value "$KEY" --visibility plaintext --force --non-interactive
+
+      - name: Start the build
+        if: inputs.action == 'build'
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          PROFILE: ${{ inputs.profile }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+        run: npx eas-cli@27 build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait
+
+      - name: Send the latest iPhone build to TestFlight
+        if: inputs.action == 'submit-ios'
+        env:
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+        run: npx eas-cli@27 submit --platform ios --profile production --latest --non-interactive
+
+      - name: Last builds
+        run: |
+          npx eas-cli@27 build:list --limit 6 --non-interactive --json \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const b of JSON.parse(s)){console.log([b.platform,b.buildProfile,b.status,b.appVersion+"("+(b.appBuildVersion??"")+")",b.createdAt,b.artifacts?.buildUrl??"",("https://expo.dev/accounts/"+b.project?.ownerAccount?.name+"/projects/"+b.project?.slug+"/builds/"+b.id)].join("  "));if(b.error)console.log("   error:",b.error.message)}})'

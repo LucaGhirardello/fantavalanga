@@ -103,3 +103,29 @@ export function logoSvg({ size = 1024, background = true } = {}) {
   const body = background ? `${bg.b}${scene}${back}${B.b}${H.b}` : `${back}${B.b}${H.b}`;
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><defs>${bg.d}${B.d}${H.d}</defs>${body}</svg>`;
 }
+
+/**
+ * The logo's pieces one by one, in its 100 × 100 frame (for animations that build it):
+ * defs, background (sky, sun, cloud, mountains, ground), the two skis, the two poles,
+ * the snowball and the head. Drawn in this order they make logoSvg().
+ */
+export function logoParts() {
+  U = 0;
+  const P = PAL, bg = skyBg(P);
+  const R = 24, bx = 48, by = 60;
+  const B = snowball(bx, by, R, P);
+  const H = headF(bx + 2, by - R * 0.9, 10.5, P.ground);
+  const scene = rangeF(P, 66) + cloudF(24, 24, 26, '#fff', '#CFE0F4') +
+    `<path d="M-6 84 Q50 74 106 82 V106 H-6Z" fill="${P.ground}"/><path d="M-6 96 Q50 88 106 94 V106 H-6Z" fill="${P.groundSh}" opacity=".6"/>`;
+  return {
+    defs: bg.d + B.d + H.d,
+    bg: bg.b + scene,
+    skiRed: { svg: skiF(bx + R * 1.05, by + R * 1.0, bx - R * 1.35, by - R * 0.75, '#E23B3B'), at: [bx - R * 0.15, by + R * 0.12] },
+    skiBlue: { svg: skiF(bx - R * 1.05, by + R * 1.0, bx + R * 1.4, by - R * 0.7, '#1F5FB4'), at: [bx + R * 0.18, by + R * 0.15] },
+    poleL: { svg: poleF(bx - R * 0.7, by + R * 0.1, bx - R * 1.55, by + R * 0.85), at: [bx - R * 1.12, by + R * 0.48] },
+    poleR: { svg: poleF(bx + R * 0.75, by + R * 0.15, bx + R * 1.6, by + R * 0.9), at: [bx + R * 1.18, by + R * 0.52] },
+    ball: { svg: B.b, at: [bx, by] },
+    head: { svg: H.b, at: [bx + 2, by - R * 0.9] },
+    snowball: (cx, cy, r) => snowball(cx, cy, r, P).b,
+  };
+}

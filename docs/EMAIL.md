@@ -1,44 +1,44 @@
-# Email di accesso per la lega pilota
+# Email di accesso con Brevo (L2, lancio di dicembre)
 
-Preparato il 05/11/2026. Le offerte dei servizi cambiano spesso: i numeri qui sotto sono da ricontrollare sui siti ufficiali prima di decidere.
+Aggiornato il 21/11/2026. Decisi con Luca: dominio **fantavalanga.com** (comprato su Cloudflare) e **Brevo gratuito**, che manda 300 email al giorno: va bene a Luca. Il mittente è `noreply@fantavalanga.com`.
 
-## Il problema
+Perché serve: il servizio email incluso in Supabase manda circa 2 email l'ora e non permette di cambiare il testo. Con Brevo arrivano le email in italiano con il **codice a 6 cifre**, che serve per entrare dall'app sul telefono.
 
-Oggi le email con il link di accesso le manda il servizio incluso in Supabase. Per una lega di 30-50 amici non basta:
-- manda pochissime email l'ora (circa 2 l'ora sul piano gratuito);
-- arrivano solo agli indirizzi del team del progetto (cioè a Luca), non agli amici;
-- non si può cambiare il testo, quindi niente codice a 6 cifre (serve per entrare dall'app Expo Go sul telefono, dove il link non funziona).
+Chi entra con Google o Apple non usa email: per questo nella pagina di accesso stanno in alto.
 
-La soluzione è collegare a Supabase un servizio email esterno ("SMTP personalizzato"), disponibile anche sul piano gratuito di Supabase.
+## Passi per Luca (dopo aver comprato fantavalanga.com)
 
-## La decisione da prendere: serve un dominio?
+### 1. Account Brevo e dominio
+1. Crea l'account gratuito su https://www.brevo.com (piano Free).
+2. In alto a destra apri il menu del tuo nome → **Senders, Domains & Dedicated IPs** → scheda **Domains** → **Add a domain** → `fantavalanga.com`.
+3. Brevo propone di configurare il dominio **in automatico su Cloudflare**: accetta ed entra con il tuo account Cloudflare. Se non lo propone, Brevo mostra 3–4 record da copiare in Cloudflare (**dash.cloudflare.com → fantavalanga.com → DNS → Records → Add record**), di solito:
+   - un record **TXT** `brevo-code:…` (verifica del dominio);
+   - due record **CNAME** `brevo1._domainkey` e `brevo2._domainkey` (firma DKIM);
+   - un record **TXT** `_dmarc` con `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`;
+   - se Brevo lo chiede, un record **TXT** SPF sulla radice (`@`) con `v=spf1 include:spf.brevo.com ~all`. Se esiste già un record SPF, Brevo va aggiunto dentro quello: due record SPF non funzionano.
 
-Un dominio è un indirizzo come `fantavalanga.com`. Serve perché le email arrivino in posta in arrivo e non nello spam: il servizio email "firma" le email a nome del dominio.
+   Copia i valori **esattamente** come li mostra Brevo. Per i CNAME, in Cloudflare lascia la **nuvoletta grigia** («DNS only»), non arancione.
+4. Torna su Brevo e premi **Authenticate**: dopo qualche minuto il dominio diventa «Authenticated».
+5. Scheda **Senders** → **Add a sender**: nome `FantaValanga`, email `noreply@fantavalanga.com`.
 
-**Opzione consigliata: comprare un dominio (costo, circa 10-15 € l'anno) e usare Resend (gratuito).**
-- Resend gratuito: indicativamente 3.000 email al mese, 100 al giorno, più che sufficienti per la lega pilota.
-- Le email partono da un indirizzo come `accesso@fantavalanga.com`, con buona probabilità di arrivare in posta in arrivo.
-- Il dominio servirà comunque in futuro (sito, app negli store, eventuale indirizzo dell'app web al posto di fantavalanga.expo.app).
+### 2. Chiave SMTP
+Su Brevo: menu del tuo nome → **SMTP & API** → scheda **SMTP** → **Generate a new SMTP key** (nome «Supabase»). Copia la chiave e il **Login** mostrato nella stessa pagina (tipo `9xxxxx001@smtp-brevo.com`). Non mandarli in chat e non metterli su GitHub: vanno solo su Supabase.
 
-**Alternativa senza spendere: Brevo gratuito (300 email al giorno) senza dominio.**
-- Si può partire subito, ma senza un dominio verificato Brevo cambia l'indirizzo del mittente e le email rischiano di finire nello spam (o di essere rifiutate da Gmail). Sconsigliato per la lega pilota.
+### 3. Supabase (progetto vero)
+1. **Authentication → Emails → SMTP Settings → Enable Custom SMTP**:
+   - Sender email: `noreply@fantavalanga.com`; Sender name: `FantaValanga`;
+   - Host: `smtp-relay.brevo.com`; Port: `587`;
+   - Username: il Login di Brevo; Password: la chiave SMTP. Salva.
+2. **Authentication → Rate Limits → «Rate limit for sending emails»**: metti **300** (l'ora). Il tetto vero sono le 300 email al giorno di Brevo.
+3. **Authentication → Emails → Templates**:
+   - **Magic Link**: oggetto `Il tuo codice per FantaValanga: {{ .Token }}`; nel riquadro del testo incolla tutto il file `supabase/templates/magic_link.html`;
+   - **Confirm signup**: oggetto `Benvenuto su FantaValanga: il tuo codice è {{ .Token }}`; testo: tutto il file `supabase/templates/confirmation.html`.
 
-## Passi (con dominio + Resend)
+   Salva ciascuno.
+4. **Authentication → Sign In / Providers → Email**: controlla che «Email OTP Length» sia **6**.
+5. **Authentication → URL Configuration**: Site URL `https://fantavalanga.com`. Nei Redirect URLs aggiungi `https://fantavalanga.com/**`, `https://www.fantavalanga.com/**` e `fantavalanga://**`, lasciando quelli che ci sono.
 
-Li fa Luca (servono i suoi account e un pagamento); Claude guida passo passo.
+Durata dell'accesso: sul piano gratuito chi entra **resta collegato finché non esce**. Le sessioni non scadono da sole: non c'è niente da allungare e si mandano poche email.
 
-1. **Comprare il dominio** da un registrar (es. Cloudflare, Aruba, Register.it, OVH). Va bene il più economico.
-2. **Creare un account su resend.com** e aggiungere il dominio ("Domains" → "Add domain"). Resend mostra 3-4 righe "DNS" da copiare nelle impostazioni del dominio sul sito del registrar. Dopo qualche minuto il dominio risulta "Verified".
-3. **Creare una chiave API** su Resend ("API Keys" → "Create"), con permesso solo di invio. Non va scritta nel codice né in chat: si incolla solo su Supabase.
-4. **Su Supabase**: Authentication → Emails → SMTP Settings → abilitare "Custom SMTP":
-   - Sender email: `accesso@<dominio>`; Sender name: `FantaValanga`
-   - Host: `smtp.resend.com`; Port: `465`; Username: `resend`; Password: la chiave API di Resend.
-5. **Su Supabase**: Authentication → Rate Limits → "Emails sent": alzare il limite (es. 60 l'ora), altrimenti Supabase stesso blocca gli invii.
-6. **Testo dell'email** (Authentication → Emails → Templates → "Magic Link"): Claude prepara un testo in italiano con il link e il codice a 6 cifre (`{{ .Token }}`), da incollare.
-7. **Avvisare Claude**: attiva nell'app il campo per il codice a 6 cifre (è già pronto, nascosto) e si prova l'accesso con un indirizzo di un amico.
-
-## Fonti consultate (da ricontrollare)
-
-- Supabase SMTP personalizzato e limiti del servizio incluso: [rapidevelopers.com](https://www.rapidevelopers.com/supabase-tutorial/how-to-change-smtp-settings-in-supabase), [docs.sequenzy.com](https://docs.sequenzy.com/guides/supabase-custom-smtp), [dev.to](https://dev.to/yeagoo/a-practical-guide-to-supabase-setting-up-a-database-auth-and-integrating-resend-obe)
-- Brevo gratuito e invio senza dominio: [brevo.com](https://www.brevo.com/free-smtp-server), [captaindns.com](https://www.captaindns.com/en/blog/brevo-transactional-email-technical-guide), [agentpedia.codes](https://agentpedia.codes/blog/free-custom-domain-email-cloudflare-brevo-gmail)
-- Sui siti ufficiali di Resend e Supabase vanno verificati limiti e prezzi attuali.
+### 4. Avvisa Claude
+Claude attiva nell'app il campo per il codice a 6 cifre, che è già pronto. Poi si prova l'accesso con l'indirizzo di un amico, dal sito e dal telefono.

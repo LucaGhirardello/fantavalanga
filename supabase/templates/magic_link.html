@@ -1,0 +1,12 @@
+<!-- Supabase → Authentication → Emails → Templates → "Magic Link". Oggetto: Il tuo codice per FantaValanga: {{ .Token }} -->
+<div style="margin:0;padding:24px;background:#0E2240;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#FFFFFF">
+  <div style="max-width:440px;margin:0 auto;background:#1B3460;border-radius:16px;padding:28px 24px;text-align:center">
+    <p style="margin:0 0 4px;font-size:22px;font-weight:700">❄ FantaValanga</p>
+    <p style="margin:0 0 24px;font-size:15px;color:#C9D6EA">Il fantasy game gratuito della Coppa del Mondo di sci alpino</p>
+    <p style="margin:0 0 8px;font-size:16px">Il tuo codice per entrare:</p>
+    <p style="margin:0 0 20px;font-size:36px;font-weight:700;letter-spacing:8px">{{ .Token }}</p>
+    <p style="margin:0 0 20px;font-size:15px;color:#C9D6EA">Scrivilo nell'app. Oppure tocca il pulsante qui sotto dal telefono o dal computer su cui vuoi giocare.</p>
+    <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#FFFFFF;color:#0E2240;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px">Entra in FantaValanga</a>
+    <p style="margin:24px 0 0;font-size:13px;color:#9FB2CF">Codice e pulsante valgono un'ora e una volta sola. Se non hai chiesto tu di entrare, ignora questa email: senza il codice nessuno può accedere.</p>
+  </div>
+</div>

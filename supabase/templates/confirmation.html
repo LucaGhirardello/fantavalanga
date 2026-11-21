@@ -1,0 +1,12 @@
+<!-- Supabase → Authentication → Emails → Templates → "Confirm signup". Oggetto: Benvenuto su FantaValanga: il tuo codice è {{ .Token }} -->
+<div style="margin:0;padding:24px;background:#0E2240;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#FFFFFF">
+  <div style="max-width:440px;margin:0 auto;background:#1B3460;border-radius:16px;padding:28px 24px;text-align:center">
+    <p style="margin:0 0 4px;font-size:22px;font-weight:700">❄ Benvenuto su FantaValanga!</p>
+    <p style="margin:0 0 24px;font-size:15px;color:#C9D6EA">Sei a un passo dalla tua squadra: 6 sciatori, 100 fiocchi e un capitano.</p>
+    <p style="margin:0 0 8px;font-size:16px">Il tuo codice:</p>
+    <p style="margin:0 0 20px;font-size:36px;font-weight:700;letter-spacing:8px">{{ .Token }}</p>
+    <p style="margin:0 0 20px;font-size:15px;color:#C9D6EA">Scrivilo nell'app, oppure tocca il pulsante qui sotto.</p>
+    <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#FFFFFF;color:#0E2240;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px">Conferma ed entra</a>
+    <p style="margin:24px 0 0;font-size:13px;color:#9FB2CF">Codice e pulsante valgono un'ora e una volta sola. Se non ti sei iscritto tu, ignora questa email.</p>
+  </div>
+</div>

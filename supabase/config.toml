@@ -244,6 +244,16 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# FantaValanga's emails in Italian, with the 6-digit code (L2). The live project uses
+# the same text, pasted in the dashboard (docs/EMAIL.md).
+[auth.email.template.magic_link]
+subject = "Il tuo codice per FantaValanga: {{ .Token }}"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.confirmation]
+subject = "Benvenuto su FantaValanga: il tuo codice è {{ .Token }}"
+content_path = "./supabase/templates/confirmation.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

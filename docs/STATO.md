@@ -126,6 +126,9 @@ Aggiornato: 16/11/2026, stile illustrato al posto del pixel art: Ondata 1 della 
 
 - **21/11, fluidità e giro guidato (Luca):** niente più lampo bianco passando da una scheda all'altra: sotto ogni schermata c'è un blu notte e lo sfondo della località compare subito, senza dissolvenza. Alla prima apertura, finito il benvenuto (o premuto «Salta»), parte da solo il «Giro delle sezioni»; si può sempre saltare. Leghe senza squadra: confermata da Luca la A (cancelletto di partenza).
 
+- **21/11, nomi delle squadre unici (approvato da Luca):** due squadre della stessa stagione non possono avere lo stesso nome; maiuscole e spazi non contano. Mentre si scrive il nome compare «Nome già preso» con tre nomi liberi da toccare (es. «Valanga Rosa 2»). La seconda «Valanga Rosa» (squadra 18, creata il 6/11, in nessuna lega) è diventata «Valanga Rosa 2»; la tua resta «Valanga Rosa». Migrazione `20261121090000_unique_team_names.sql` applicata, test in `supabase/tests/unique_team_names.test.sql`.
+- **21/11, logo:** brief da usare con ChatGPT in `docs/LOGO-BRIEF.md`; quando Luca ha un logo che gli piace, Claude lo rifà nello stile dell'app (icone, schermata d'avvio, animazione).
+
 - **Nome della moneta (16/11):** «fiocchi» (un fiocco), scelto da Luca; cambiato in `CURRENCY` di `src/constants/strings.ts`, vale in tutta l'app.
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.

@@ -27,6 +27,7 @@ import {
 } from '@/features/team/rules';
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
+import { useNameCheck } from '@/features/team/name-check';
 import { useTeam } from '@/features/team/team-context';
 import { makeTeam, TEAM_STYLES, type TeamStyle } from '@/features/team/make-team';
 import { BudgetSlope, SkierSlots } from '@/features/team/team-slots';
@@ -89,6 +90,22 @@ function CreateTeam() {
   const { createTeam, saving, error } = useTeam();
   const [name, setName] = useState('');
   const [open, setOpen] = useState(false);
+  // Unique names (21/11/2026): "Nome già preso" while typing, with free names to tap.
+  const [recheck, setRecheck] = useState(0);
+  const check = useNameCheck(name, recheck);
+  const refused = error === 'name_taken';
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- ask again when the server refused the name
+    if (refused) setRecheck((n) => n + 1);
+  }, [refused]);
+  const taken = check.taken && !check.checking;
+  // A server message is about the name sent: it goes away once the name changes.
+  const [sent, setSent] = useState('');
+  const create = () => {
+    if (taken || name.trim().length < 2) return;
+    setSent(name);
+    createTeam(name);
+  };
   return (
     <Screen title={strings.tabs.team} keyboardShouldPersistTaps="handled">
         <CompetitionCard teamId={null} />
@@ -102,20 +119,40 @@ function CreateTeam() {
             <TextInput
               value={name}
               onChangeText={setName}
-              onSubmitEditing={() => createTeam(name)}
+              onSubmitEditing={create}
               placeholder={strings.team.create.namePlaceholder}
               placeholderTextColor={theme.textSecondary}
               maxLength={30}
               autoFocus
-              style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }]}
+              accessibilityLabel={strings.team.create.nameLabel}
+              style={[styles.input, { backgroundColor: theme.backgroundElement, color: theme.text }, taken && { borderWidth: 1.5, borderColor: theme.danger }]}
             />
+            {taken && (
+              <View style={styles.taken} accessibilityLiveRegion="polite">
+                <ThemedText type="smallBold" style={{ color: theme.danger }}>
+                  {strings.team.create.taken}
+                </ThemedText>
+                {check.suggestions.length > 0 && (
+                  <>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {strings.team.create.tryThese}
+                    </ThemedText>
+                    <View style={styles.suggestions}>
+                      {check.suggestions.map((s) => (
+                        <Chip key={s} label={s} selected={false} onPress={() => setName(s)} />
+                      ))}
+                    </View>
+                  </>
+                )}
+              </View>
+            )}
             <Button
               label={strings.team.create.button}
-              onPress={() => createTeam(name)}
+              onPress={create}
               loading={saving}
-              disabled={name.trim().length < 2}
+              disabled={name.trim().length < 2 || taken}
             />
-            {error && <ThemedText style={{ color: theme.danger }}>{strings.team.errors[error]}</ThemedText>}
+            {error && sent === name && !taken && <ThemedText style={{ color: theme.danger }}>{strings.team.errors[error]}</ThemedText>}
           </View>
         ) : (
           <FirstTeamBox onPress={() => setOpen(true)} />
@@ -520,6 +557,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.three,
     padding: Spacing.four,
+  },
+  taken: {
+    gap: Spacing.two,
+  },
+  suggestions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
   },
   firstTeamOpen: {
     alignItems: 'stretch',

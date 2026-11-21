@@ -593,6 +593,9 @@ export const strings = {
       nameLabel: 'Nome della squadra',
       namePlaceholder: 'Es. Valanga Rosa',
       button: 'Crea la squadra',
+      // Unique names (21/11/2026): capitals and spaces do not count.
+      taken: 'Nome già preso',
+      tryThese: 'Prova con uno di questi (tocca per sceglierlo):',
     },
     round: (n: number, from: string, to: string) => `Giornata ${n} · ${from} – ${to}`,
     locksAt: (when: string) => `Modifiche possibili fino a ${when}`,
@@ -631,6 +634,7 @@ export const strings = {
       not_authenticated: 'Devi accedere di nuovo.',
       team_exists: 'Hai già una squadra per questa stagione.',
       invalid_name: 'Il nome deve avere da 2 a 30 caratteri.',
+      name_taken: 'Nome già preso: scegline un altro.',
       no_team: 'Prima crea la squadra.',
       season_over: 'La stagione è finita.',
       market_closed: 'La giornata è in corso: le modifiche riaprono dopo l’ultima gara.',

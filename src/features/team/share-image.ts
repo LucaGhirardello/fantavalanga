@@ -7,6 +7,7 @@ import { Asset } from 'expo-asset';
 import { teamInitials } from '@/features/team-photo/initials';
 import type { SkierOptions } from '@/grafica/index';
 import { sharePoster } from '@/grafica/scenes';
+import { SITE_HOST } from '@/constants/site';
 
 export type ShareFormat = 'story' | 'square';
 
@@ -16,7 +17,7 @@ export interface ShareSkier {
   captain: boolean;
 }
 
-export const SITE_URL = 'fantavalanga.expo.app';
+export const SITE_URL = SITE_HOST;
 const LOGO = require('../../../assets/images/icon.png');
 
 const loadImage = (src: string, cors = false) =>

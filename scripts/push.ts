@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import webpush from 'web-push';
 
+import { SITE_ORIGIN } from '@/constants/site';
 import type { Database } from '@/lib/database.types';
 import { planPushes, romeDate, type PushPrefs, type PushUser } from '@/push/plan';
 import { must, readAll } from '@/sync/recompute';
@@ -91,7 +92,7 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
     const key = keys.data?.[0];
     if (keys.error || !key?.public_key || !key.private_key) {
       note(`  ! push: web keys not available (${keys.error?.message ?? 'run the Push setup workflow'})`);
-    } else webpush.setVapidDetails('https://fantavalanga.expo.app', key.public_key, key.private_key);
+    } else webpush.setVapidDetails(SITE_ORIGIN, key.public_key, key.private_key);
   }
 
   const now = Date.now();

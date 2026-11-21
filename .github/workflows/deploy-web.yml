@@ -60,7 +60,16 @@ jobs:
 
       - run: npx tsx scripts/web-routes.mjs dist
 
-      - run: npx eas-cli@27 deploy --prod --non-interactive --export-dir dist --dev-domain fantavalanga
+      # fantavalanga.expo.app: the app until the site moves to fantavalanga.com (SITE_ORIGIN
+      # in src/constants/site.ts); then pages that send people to the new address.
+      - name: Publish on EAS Hosting (fantavalanga.expo.app)
+        run: |
+          if npx tsx -e "import { SITE_ORIGIN } from './src/constants/site.ts'; process.exit(SITE_ORIGIN.includes('expo.app') ? 0 : 1)"; then
+            npx eas-cli@27 deploy --prod --non-interactive --export-dir dist --dev-domain fantavalanga
+          else
+            npx tsx scripts/redirect-site.mjs dist dist-redirect
+            npx eas-cli@27 deploy --prod --non-interactive --export-dir dist-redirect --dev-domain fantavalanga
+          fi
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 

@@ -4,6 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 import webpush from 'web-push';
 
+import { SITE_ORIGIN } from '@/constants/site';
 import type { Database } from '@/lib/database.types';
 import { must } from '@/sync/recompute';
 
@@ -15,7 +16,7 @@ const db = createClient<Database>(url, key, { auth: { persistSession: false } })
 async function main() {
   const keys = must(await db.rpc('push_keys'), 'read keys')[0];
   if (!keys?.public_key || !keys.private_key) throw new Error('No keys: run the Push setup workflow');
-  webpush.setVapidDetails('https://fantavalanga.expo.app', keys.public_key, keys.private_key);
+  webpush.setVapidDetails(SITE_ORIGIN, keys.public_key, keys.private_key);
   const admins = must(await db.from('profiles').select('user_id').eq('role', 'admin'), 'read admins').map((p) => p.user_id);
   const subs = must(await db.from('push_subscriptions').select('id, endpoint, p256dh, auth, expo_token').in('user_id', admins), 'read devices');
   console.log(`${subs.length} admin devices with notifications on`);

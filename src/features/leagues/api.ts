@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { must } from '@/sync/recompute';
 
 import type { StandingRow } from '../standings/api';
+import { SITE_ORIGIN } from '@/constants/site';
 
 /** Shape of league_json() (supabase/migrations/20261104120000_standings_leagues.sql). */
 export interface League {
@@ -77,6 +78,6 @@ export async function lastRoundNumber(): Promise<number> {
 
 /** Link that opens the app and joins the league. */
 export function inviteLink(code: string): string {
-  const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://fantavalanga.expo.app';
+  const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : SITE_ORIGIN;
   return `${origin}/join?code=${code}`;
 }

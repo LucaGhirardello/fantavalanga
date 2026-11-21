@@ -8,6 +8,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFile
 import { join, relative, sep } from 'node:path';
 
 import { strings } from '../src/constants/strings.ts';
+import { SITE_ORIGIN } from '../src/constants/site.ts';
 
 const distDir = process.argv[2] ?? 'dist';
 const appDir = 'src/app';
@@ -94,7 +95,7 @@ const og = (title, description) =>
     `<meta property="og:title" content="${escape(title)}">`,
     `<meta property="og:description" content="${escape(description)}">`,
     '<meta property="og:type" content="website">',
-    '<meta property="og:image" content="https://fantavalanga.expo.app/pwa/og.png">',
+    `<meta property="og:image" content="${SITE_ORIGIN}/pwa/og.png">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
     '<meta name="twitter:card" content="summary_large_image">',

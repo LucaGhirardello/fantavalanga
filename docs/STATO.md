@@ -5,7 +5,7 @@ Aggiornato: 21/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] **Confermare gli identificativi dell'app:** `it.fantavalanga.app` per iPhone e Android (proposta di Claude). Una volta caricata la prima app su Play Console non si può più cambiare: dillo prima di creare l'app negli store.
-- [ ] **Applicare le migrazioni nuove:** Actions → «DB migrate» → Run workflow con «apply» spuntato. Ora ci sono `20261121120000_delete_account.sql` (Elimina account: finché non è applicata il pulsante dà errore) `20261121130000_expo_push.sql` (notifiche sulle app; senza, le notifiche del browser continuano a funzionare) e `20261121140000_sync_schedule.sql` (import FIS meno frequente: meno minuti di GitHub).
+- [ ] **Applicare le migrazioni nuove:** Actions → «DB migrate» → Run workflow con «apply» spuntato. Ora ci sono `20261121120000_delete_account.sql` (Elimina account: finché non è applicata il pulsante dà errore) `20261121130000_expo_push.sql` (notifiche sulle app; senza, le notifiche del browser continuano a funzionare) `20261121140000_sync_schedule.sql` (import FIS meno frequente: meno minuti di GitHub) e `20261121150000_league_invite_preview.sql` (anteprima degli inviti).
 - [ ] **Supabase → Authentication → URL Configuration → Redirect URLs:** aggiungere `fantavalanga://**` (serve perché il link dell'email e Google riaprano l'app sul telefono). Lasciare quelli che ci sono.
 - [ ] **Firebase (gratis, per le notifiche su Android):** https://console.firebase.google.com → Aggiungi progetto «FantaValanga» (Analytics: no) → icona Android → nome pacchetto `it.fantavalanga.app` → Registra (il file google-services.json non serve) → Impostazioni progetto → Account di servizio → «Genera nuova chiave privata» (file JSON). Poi su https://expo.dev → progetto skigame → Credentials → Android → it.fantavalanga.app → «FCM V1 service account key» → carica quel file. Non mandarlo in chat né su GitHub.
 - **Deciso con Luca il 21/11:** vanno bene 300 iscrizioni via email al giorno (Brevo gratuito); il repository resta **privato** (le copie del database e i registri delle Action conterrebbero dati degli utenti); per i minuti di GitHub l'import FIS gira ogni 10 minuti durante le gare e ogni 3 ore nei giorni senza gare né blocchi vicini.
@@ -16,6 +16,7 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] Creare l'app nella Play Console, il **test chiuso** con i 12 indirizzi e caricare a mano la prima build Android. ➜ `docs/STORE.md`
 - [ ] Creare l'app in **App Store Connect** e collegare EAS all'account Apple. ➜ `docs/STORE.md`
 - [ ] Registrare **fantavalanga.it** presso un registrar italiano e spostare i nameserver su **Cloudflare** (account gratuito).
+- [ ] **Cloudflare, chiave per pubblicare il sito:** https://dash.cloudflare.com → in alto a destra il profilo → **My Profile → API Tokens → Create Token** → modello «Edit Cloudflare Workers» va bene, oppure «Custom token» con permesso **Account → Cloudflare Pages → Edit** → Create → copia il token. Poi l'**Account ID**: nella home del dashboard, colonna a destra («Account ID», oppure nell'indirizzo della pagina). Su GitHub → Settings → Secrets and variables → Actions aggiungi `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. Dal deploy successivo il sito è anche su https://fantavalanga.pages.dev; poi in Cloudflare → Workers & Pages → fantavalanga → **Custom domains** → aggiungi `fantavalanga.it` e `www.fantavalanga.it`.
 - [ ] Creare gli account gratuiti **Brevo** e **Sentry** e inserire le chiavi dove Claude Code indica. (OneSignal: vedi la nota in L4, forse non serve.)
 - [ ] Incollare a Claude Code il testo della **bozza di privacy e termini**.
 - [ ] Scegliere il **logo** entro l'1/12 e mandare i file.
@@ -40,9 +41,9 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [ ] Prima build Android caricata nel test chiuso (serve Luca: Play Console)
   - [ ] Prima build iPhone su TestFlight (serve Luca: Apple Developer)
 - [ ] **L2 – Dominio, sito ed email (entro 29/11)**
-  - [ ] Sito su Cloudflare Pages con `fantavalanga.it` e `www`, deploy automatico da GitHub; `fantavalanga.expo.app` rimanda o avvisa
+  - [ ] Sito su Cloudflare Pages con `fantavalanga.it` e `www`, deploy automatico da GitHub; `fantavalanga.expo.app` rimanda o avvisa. Pronto il 21/11 (provato in locale con lo strumento di Cloudflare): pubblicazione nel workflow «Deploy web» appena ci sono i secret `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`; www → fantavalanga.it; cache lunga per i file dell'app. Restano: collegare il dominio, cambiare gli indirizzi nell'app (link di invito, immagine da condividere), rimando da expo.app
   - [ ] Supabase Auth: Site URL e Redirect URLs per il dominio e per `fantavalanga://`; link dell'email che apre l'app se installata
-  - [ ] Link di invito sul nuovo dominio (+ universal links / app links se resta tempo)
+  - [ ] Link di invito sul nuovo dominio (+ universal links / app links se resta tempo). Anteprima con nome della lega e numero di squadre pronta il 21/11 (funzione Cloudflare + migrazione `20261121150000_league_invite_preview.sql`)
   - [ ] Email di accesso con Brevo (record DNS, SMTP in Supabase, limite alzato), modelli in italiano, sessione più lunga
 - [ ] **L3 – Accessi e account (entro 29/11)**
   - [ ] Accesso con Google attivo
@@ -58,7 +59,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] Prime correzioni per migliaia di utenti (21/11, `docs/LIMITI.md`): ricalcolo dei punti raggruppato e incrementale, notifiche a pagine e in parallelo, classifiche limitate alle prime 100 + la tua. Provati sul database vero l'import completo e quello «durante le gare»
 - [ ] **L6 – Schede degli store e invio (entro 6/12)**: testi, screenshot, moduli privacy, invio iPhone
 - [ ] **L7 – Modifiche dell'app per il lancio (entro 10/12)**, stato al 21/11:
-  - [ ] D4 Inviti: QR e ingresso automatico nella lega **pronti**; manca l'anteprima del link con nome della lega e squadre (si fa con Cloudflare Pages in L2)
+  - [ ] D4 Inviti: QR e ingresso automatico nella lega **pronti**; anteprima con nome della lega e squadre pronta (21/11), si attiva con Cloudflare Pages e la migrazione
   - [x] A7 Presentazione e «Condividi» con immagine e link
   - [x] S7 palla di neve, H3 bandiere, E1 benvenuto, E4 schermate vuote
   - [x] A1 scelta della squadra con gli sciatori illustrati, B2 conto alla rovescia del blocco

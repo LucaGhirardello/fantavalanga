@@ -1,0 +1,12 @@
+# Cloudflare Pages (L2): the app's code and pictures have a fingerprint in the name and
+# never change, so phones keep them; the pages themselves are always checked again.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+/sw.js
+  Cache-Control: no-cache

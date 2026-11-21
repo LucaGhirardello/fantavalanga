@@ -38,8 +38,10 @@ export function SceneBackdrop({ raceDay = false, leader = false, shade = 0.12, s
   const focused = useIsFocused();
   const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hour12: false }));
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Image source={scene.info.image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" transition={300} accessibilityIgnoresInvertColors />
+    // Dark night-blue base and no fade-in: while a tab's picture is decoded the screen stays
+    // dark instead of flashing white (Luca, 21/11/2026: "tutto molto smooth").
+    <View style={[StyleSheet.absoluteFill, styles.base]} pointerEvents="none">
+      <Image source={scene.info.image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" transition={0} cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: skyTint(hour, raceDay, leader, shade) }]} />
       {snow && focused && !reduceMotion && Array.from({ length: 16 }, (_, i) => <Flake key={i} i={i} width={width} height={height} />)}
     </View>
@@ -56,7 +58,10 @@ function Flake({ i, width, height }: { i: number; width: number; height: number 
   return <Animated.View style={[styles.flake, { left: (i * 47) % width, width: size, height: size, borderRadius: size, opacity: 0.45 + (i % 3) * 0.2 }, style]} />;
 }
 
+export const SCENE_BASE = '#0E2240';
+
 const styles = StyleSheet.create({
+  base: { backgroundColor: SCENE_BASE },
   flake: {
     position: 'absolute',
     top: 0,

@@ -8,6 +8,11 @@
   --font-serif: Georgia, 'Times New Roman', serif;
 }
 
+html,
+body {
+  /* Night blue under the app, never white between screens (21/11/2026). */
+  background-color: #0e2240;
+}
 body {
   -webkit-font-smoothing: antialiased;
 }

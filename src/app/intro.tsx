@@ -44,7 +44,7 @@ export default function IntroScreen() {
 
 function Welcome() {
   const reduceMotion = useReducedMotion();
-  const { markIntroSeen } = useTour();
+  const { markIntroSeen, start } = useTour();
   const [page, setPage] = useState(0);
   const last = page === t.pages.length - 1;
 
@@ -52,6 +52,9 @@ function Welcome() {
     markIntroSeen();
     if (router.canGoBack()) router.back();
     router.navigate('/');
+    // First open: the tour of the sections follows the welcome pages, once the tabs are
+    // on screen (Luca, 21/11/2026). It can always be skipped ("Salta il giro").
+    setTimeout(start, 450);
   }
 
   const entering = reduceMotion ? FadeIn.duration(150) : FadeInRight.springify().damping(20);

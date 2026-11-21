@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Launch } from '@/components/launch';
 import { strings } from '@/constants/strings';
 import { Colors } from '@/constants/theme';
+import { SCENE_BASE } from '@/grafica/scene-backdrop';
 import { TeamProvider } from '@/features/team/team-context';
 import { TourProvider } from '@/features/tour/tour-context';
 import { OnScene } from '@/grafica/on-scene';
@@ -56,8 +57,9 @@ function Navigation() {
       colors: {
         ...base.colors,
         primary: c.accent,
-        background: c.background,
-        card: c.background,
+        // Night blue behind every screen, so no white shows between tabs (21/11/2026).
+        background: SCENE_BASE,
+        card: SCENE_BASE,
         text: c.text,
         border: c.barBorder,
         notification: c.danger,

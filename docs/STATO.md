@@ -28,8 +28,9 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
 | ven 11/12 | Lancio: sito su fantavalanga.it e app su App Store; Android su Play appena finiti i 14 giorni di test |
 
 - [ ] **L1 – Prime build per gli store (entro 25/11)**
-  - [ ] Configurazione per le app native (`app.json`, `eas.json`): nome, `it.fantavalanga.app`, versione, schema `fantavalanga://`, icona e splash attuali
-  - [ ] Workflow «EAS build» (Android e iPhone, piano gratuito: 15 + 15 build al mese)
+  - [x] Configurazione per le app native (`app.json`, `eas.json`): nome, `it.fantavalanga.app`, versione, schema `fantavalanga://`, icona e splash attuali (21/11)
+  - [x] Workflow «EAS build» (Android e iPhone, piano gratuito: 15 + 15 build al mese); guida per Luca in `docs/STORE.md` (21/11)
+  - [ ] Prima build Android: avviata il 21/11 (in coda su expo.dev, keystore creato da EAS)
   - [ ] Prima build Android caricata nel test chiuso (serve Luca: Play Console)
   - [ ] Prima build iPhone su TestFlight (serve Luca: Apple Developer)
 - [ ] **L2 – Dominio, sito ed email (entro 29/11)**

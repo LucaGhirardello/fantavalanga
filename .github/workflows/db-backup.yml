@@ -47,7 +47,8 @@ jobs:
           # A short check: every file must exist and the data must hold the teams table.
           for f in roles schema data auth-data; do [ -s "backup/$f.sql" ] || { echo "EMPTY $f.sql"; exit 1; }; done
           grep -q 'COPY "public"."teams"' backup/data.sql && echo "OK teams in data.sql"
-          grep -c '^COPY ' backup/data.sql | xargs echo "tables with data:"
+          echo "tables with data, by schema:"; grep '^COPY ' backup/data.sql | cut -d. -f1 | sort | uniq -c
+          echo "auth-data.sql:"; grep '^COPY ' backup/auth-data.sql | cut -d' ' -f2 | tr '\n' ' '; echo
           gzip -9 backup/*.sql
 
       - uses: actions/upload-artifact@v4

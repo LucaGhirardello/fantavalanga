@@ -436,9 +436,9 @@ export type Database = {
         Relationships: []
       }
       push_subscriptions: {
-        Row: { auth: string; created_at: string; endpoint: string; id: number; p256dh: string; user_id: string }
-        Insert: { auth: string; created_at?: string; endpoint: string; id?: never; p256dh: string; user_id?: string }
-        Update: { auth?: string; created_at?: string; endpoint?: string; id?: never; p256dh?: string; user_id?: string }
+        Row: { auth: string | null; created_at: string; endpoint: string | null; expo_token: string | null; id: number; p256dh: string | null; user_id: string }
+        Insert: { auth?: string | null; created_at?: string; endpoint?: string | null; expo_token?: string | null; id?: never; p256dh?: string | null; user_id?: string }
+        Update: { auth?: string | null; created_at?: string; endpoint?: string | null; expo_token?: string | null; id?: never; p256dh?: string | null; user_id?: string }
         Relationships: []
       }
       race_results: {

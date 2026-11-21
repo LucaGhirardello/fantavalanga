@@ -7,6 +7,8 @@ import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import type { PushPrefs } from '@/push/plan';
 
+import { disableNativePush, enableNativePush, nativePushState, nativePushSupported } from './push-native';
+
 const ASKED_KEY = 'skigame.pushAsked';
 /** Set when the user turns the notifications off here: then they are never turned on by themselves. */
 const OFF_KEY = 'skigame.pushOff';
@@ -15,8 +17,13 @@ export const DEFAULT_PREFS: PushPrefs = { lock: true, results: true, start: fals
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
 
 /** Browsers with web push (on iPhone only when the app is on the Home Screen). */
-export function pushSupported(): boolean {
+function webPushSupported(): boolean {
   return Platform.OS === 'web' && typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+
+/** Web push in the browsers, Expo notifications in the phone apps (L4). */
+export function pushSupported(): boolean {
+  return webPushSupported() || nativePushSupported();
 }
 
 async function registration() {
@@ -24,6 +31,7 @@ async function registration() {
 }
 
 export async function pushState(): Promise<PushState> {
+  if (nativePushSupported()) return nativePushState();
   if (!pushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
   const reg = await navigator.serviceWorker.getRegistration('/');
@@ -45,6 +53,7 @@ export async function enablePush(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
   markPushAsked();
   AsyncStorage.removeItem(OFF_KEY).catch(() => {});
+  if (nativePushSupported()) return enableNativePush();
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
   const { data: key, error } = await supabase.rpc('push_public_key');
@@ -63,6 +72,7 @@ export async function enablePush(): Promise<PushState> {
 export async function disablePush(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
   AsyncStorage.setItem(OFF_KEY, '1').catch(() => {});
+  if (nativePushSupported()) return disableNativePush();
   const reg = await navigator.serviceWorker.getRegistration('/');
   const sub = await reg?.pushManager.getSubscription();
   if (sub) {
@@ -87,7 +97,7 @@ export async function savePrefs(prefs: PushPrefs) {
 
 /** After the first team save: ask once, where push works and nothing was decided yet. */
 export async function shouldAskPush(): Promise<boolean> {
-  if (!pushSupported() || Notification.permission !== 'default') return false;
+  if (!webPushSupported() || Notification.permission !== 'default') return false;
   try {
     return (await AsyncStorage.getItem(ASKED_KEY)) !== '1';
   } catch {
@@ -109,6 +119,21 @@ export async function autoEnablePush(): Promise<() => void> {
   const none = () => {};
   if (!pushSupported()) return none;
   const off = await AsyncStorage.getItem(OFF_KEY).catch(() => null);
+  // Phone apps: the system asks once by itself (once the team exists); then silently.
+  if (nativePushSupported()) {
+    if (off === '1') return none;
+    const state = await nativePushState().catch(() => 'off' as const);
+    const asked = (await AsyncStorage.getItem(ASKED_KEY).catch(() => null)) === '1';
+    if (state === 'off' && !asked) {
+      markPushAsked();
+      await enableNativePush().catch(() => {});
+    } else if (state === 'off') {
+      // Allowed in the past (e.g. after reinstalling): save the token again, no dialog.
+      const { status } = await import('expo-notifications').then((n) => n.getPermissionsAsync());
+      if (status === 'granted') await enableNativePush().catch(() => {});
+    }
+    return none;
+  }
   if (off === '1' || Notification.permission === 'denied') return none;
   if (Notification.permission === 'granted') {
     if ((await pushState()) !== 'on') await enablePush().catch(() => {});

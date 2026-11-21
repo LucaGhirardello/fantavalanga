@@ -7,22 +7,92 @@ import webpush from 'web-push';
 
 import type { Database } from '@/lib/database.types';
 import { planPushes, romeDate, type PushPrefs, type PushUser } from '@/push/plan';
-import { must } from '@/sync/recompute';
+import { must, readAll } from '@/sync/recompute';
 
 type Db = SupabaseClient<Database>;
 const DEFAULT_PREFS: PushPrefs = { lock: true, results: true, start: false };
 const DAY = 86_400_000;
 
-export async function sendPushes(db: Db, season: string, note: (line: string) => void) {
-  const subs = must(await db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth'), 'read subscriptions');
-  if (subs.length === 0) return;
-  const keys = await db.rpc('push_keys');
-  const key = keys.data?.[0];
-  if (keys.error || !key?.public_key || !key.private_key) {
-    note(`  ! push: keys not available (${keys.error?.message ?? 'run the Push setup workflow'})`);
-    return;
+/** Runs `work` on every item, `limit` at a time (thousands of devices, L4/L5). */
+export async function eachLimited<T>(items: T[], limit: number, work: (item: T) => Promise<void>) {
+  let next = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await work(item);
+    }
+  });
+  await Promise.all(runners);
+}
+
+const group = <T, K>(list: T[], key: (x: T) => K) => {
+  const map = new Map<K, T[]>();
+  for (const x of list) {
+    const k = key(x);
+    const arr = map.get(k);
+    if (arr) arr.push(x);
+    else map.set(k, [x]);
   }
-  webpush.setVapidDetails('https://fantavalanga.expo.app', key.public_key, key.private_key);
+  return map;
+};
+
+const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
+type ExpoTicket = { status: 'ok' | 'error'; details?: { error?: string } };
+
+/** Sends to the phone apps through Expo, 100 messages per request (Expo's limit). */
+async function sendExpo(messages: { to: string; title: string; body: string; data: Record<string, string> }[]) {
+  const gone: string[] = [];
+  let ok = 0;
+  const failed: string[] = [];
+  const batches: (typeof messages)[] = [];
+  for (let i = 0; i < messages.length; i += 100) batches.push(messages.slice(i, i + 100));
+  await eachLimited(batches, 4, async (batch) => {
+    try {
+      const res = await fetch(EXPO_PUSH_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(batch.map((m) => ({ ...m, sound: 'default', channelId: 'default' }))),
+      });
+      const json = (await res.json()) as { data?: ExpoTicket[]; errors?: { message: string }[] };
+      if (!res.ok || !json.data) {
+        failed.push(json.errors?.[0]?.message ?? `HTTP ${res.status}`);
+        return;
+      }
+      json.data.forEach((t, i) => {
+        if (t.status === 'ok') ok++;
+        else if (t.details?.error === 'DeviceNotRegistered') gone.push(batch[i].to);
+        else failed.push(t.details?.error ?? 'error');
+      });
+    } catch (e) {
+      failed.push(e instanceof Error ? e.message : String(e));
+    }
+  });
+  return { ok, gone, failed };
+}
+
+export async function sendPushes(db: Db, season: string, note: (line: string) => void) {
+  // Page by page: Supabase gives at most 1000 rows per request.
+  // The expo_token column arrives with a migration: until it is applied, browsers only.
+  const subs = await readAll(
+    (from, to) => db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, expo_token').order('id').range(from, to),
+    'read subscriptions',
+  ).catch(async () =>
+    (
+      await readAll(
+        (from, to) => db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth').order('id').range(from, to),
+        'read subscriptions',
+      )
+    ).map((s) => ({ ...s, expo_token: null as string | null })),
+  );
+  if (subs.length === 0) return;
+  const hasWeb = subs.some((s) => s.endpoint);
+  if (hasWeb) {
+    const keys = await db.rpc('push_keys');
+    const key = keys.data?.[0];
+    if (keys.error || !key?.public_key || !key.private_key) {
+      note(`  ! push: web keys not available (${keys.error?.message ?? 'run the Push setup workflow'})`);
+    } else webpush.setVapidDetails('https://fantavalanga.expo.app', key.public_key, key.private_key);
+  }
 
   const now = Date.now();
   const today = romeDate(now);
@@ -51,38 +121,63 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
   const latest = [...races].sort((a, b) => b.race_date.localeCompare(a.race_date))[0];
   const round = latest ? rounds.find((r) => r.id === latest.round_id) : undefined;
 
-  const userIds = [...new Set(subs.map((s) => s.user_id))];
+  // Everything read by season or by date, never with lists of thousands of ids.
+  const since = new Date(now - 3 * DAY).toISOString();
   const [prefs, teams, log] = await Promise.all([
-    db.from('push_prefs').select('user_id, lock, results, start').in('user_id', userIds),
-    db.from('teams').select('id, user_id, name, first_round_id').eq('season', season).in('user_id', userIds),
-    db.from('push_log').select('user_id, kind, ref, sent_at').in('user_id', userIds).gte('sent_at', new Date(now - 3 * DAY).toISOString()),
-  ]).then(([a, b, c]) => [must(a, 'read push prefs'), must(b, 'read teams'), must(c, 'read push log')] as const);
-
-  const teamIds = teams.map((t) => t.id);
+    readAll((from, to) => db.from('push_prefs').select('user_id, lock, results, start').order('user_id').range(from, to), 'read push prefs'),
+    readAll((from, to) => db.from('teams').select('id, user_id, name, first_round_id').eq('season', season).order('id').range(from, to), 'read teams'),
+    readAll(
+      (from, to) => db.from('push_log').select('user_id, kind, ref, sent_at').gte('sent_at', since).order('sent_at').range(from, to),
+      'read push log',
+    ),
+  ]);
   // Members also outside race days: the day-before reminder needs the changes made.
-  const members = teamIds.length
-    ? must(await db.from('team_members').select('team_id, athlete_id, from_round, to_round').in('team_id', teamIds), 'read team members')
+  const members = await readAll(
+    (from, to) =>
+      db
+        .from('team_members')
+        .select('team_id, athlete_id, from_round, to_round, teams!inner(season)')
+        .eq('teams.season', season)
+        .order('id')
+        .range(from, to),
+    'read team members',
+  );
+  const teamRounds = round
+    ? await readAll(
+        (from, to) =>
+          db
+            .from('team_rounds')
+            .select('team_id, captain_id, teams!inner(season)')
+            .eq('teams.season', season)
+            .eq('round_id', round.id)
+            .order('team_id')
+            .range(from, to),
+        'read captains',
+      )
     : [];
-  const teamRounds =
-    round && teamIds.length
-      ? must(await db.from('team_rounds').select('team_id, captain_id').eq('round_id', round.id).in('team_id', teamIds), 'read captains')
-      : [];
   const athleteIds = [...new Set(members.map((m) => m.athlete_id))];
   const athletes = athleteIds.length
     ? must(await db.from('athletes').select('id, first_name, last_name').in('id', athleteIds), 'read athletes')
     : [];
 
+  const teamByUser = new Map(teams.map((t) => [t.user_id, t]));
+  const prefsByUser = new Map(prefs.map((p) => [p.user_id, p]));
+  const logByUser = group(log, (l) => l.user_id);
+  const membersByTeam = group(members, (m) => m.team_id);
+  const captainByTeam = new Map(teamRounds.map((r) => [r.team_id, r.captain_id]));
+  const userIds = [...new Set(subs.map((s) => s.user_id))];
+
   const startOfToday = Date.parse(`${today}T00:00:00Z`) - 2 * 3_600_000; // safe side of midnight in Italy
   const users: PushUser[] = userIds.map((userId) => {
-    const team = teams.find((t) => t.user_id === userId);
-    const p = prefs.find((x) => x.user_id === userId);
-    const mine = log.filter((l) => l.user_id === userId);
+    const team = teamByUser.get(userId);
+    const p = prefsByUser.get(userId);
+    const mine = logByUser.get(userId) ?? [];
+    const teamMembers = team ? (membersByTeam.get(team.id) ?? []) : [];
     const lineup =
       team && round
-        ? members
+        ? teamMembers
             .filter(
               (m) =>
-                m.team_id === team.id &&
                 (number.get(m.from_round) ?? 0) <= round.number &&
                 (m.to_round === null || (number.get(m.to_round) ?? 0) > round.number),
             )
@@ -94,17 +189,13 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
       teamName: team?.name ?? '',
       firstRound: team?.first_round_id ? (number.get(team.first_round_id) ?? null) : null,
       lineup,
-      captainId: team ? (teamRounds.find((r) => r.team_id === team.id)?.captain_id ?? null) : null,
+      captainId: team ? (captainByTeam.get(team.id) ?? null) : null,
       // Athletes entering the lineup in each round: in the rounds after the first, the changes used.
-      changes: team
-        ? members
-            .filter((m) => m.team_id === team.id)
-            .reduce<Record<number, number>>((acc, m) => {
-              const n = number.get(m.from_round) ?? 0;
-              acc[n] = (acc[n] ?? 0) + 1;
-              return acc;
-            }, {})
-        : {},
+      changes: teamMembers.reduce<Record<number, number>>((acc, m) => {
+        const n = number.get(m.from_round) ?? 0;
+        acc[n] = (acc[n] ?? 0) + 1;
+        return acc;
+      }, {}),
       sentToday: mine.filter((l) => l.kind !== 'start' && Date.parse(l.sent_at) >= startOfToday && romeDate(Date.parse(l.sent_at)) === today).length,
       sent: new Set(mine.map((l) => `${l.kind}:${l.ref}`)),
     };
@@ -119,30 +210,72 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
     athletes: new Map(athletes.map((a) => [a.id, a])),
     users: users.filter((u) => u.teamName !== ''),
   });
+  if (messages.length === 0) return;
 
+  // Recorded first, 500 at a time: a message already in the log (an overlapping import
+  // sent it) comes back as not inserted and is not sent twice.
+  const toSend: typeof messages = [];
+  for (let i = 0; i < messages.length; i += 500) {
+    const chunk = messages.slice(i, i + 500);
+    const logged = await db
+      .from('push_log')
+      .upsert(
+        chunk.map((m) => ({ user_id: m.userId, kind: m.kind, ref: m.ref })),
+        { onConflict: 'user_id,kind,ref', ignoreDuplicates: true },
+      )
+      .select('user_id, kind, ref');
+    if (logged.error) {
+      note(`  ! push log not written (${logged.error.message}): ${chunk.length} notifications skipped`);
+      continue;
+    }
+    const done = new Set(logged.data.map((l) => `${l.user_id}:${l.kind}:${l.ref}`));
+    toSend.push(...chunk.filter((m) => done.has(`${m.userId}:${m.kind}:${m.ref}`)));
+  }
+
+  const subsByUser = group(subs, (s) => s.user_id);
   let sent = 0;
   let gone = 0;
-  for (const m of messages) {
-    // Recorded first: if two imports overlap, only one of them sends.
-    const logged = await db.from('push_log').insert({ user_id: m.userId, kind: m.kind, ref: m.ref }).select('user_id');
-    if (logged.error || logged.data.length === 0) continue;
+  const problems = new Map<string, number>();
+  const problem = (what: string) => problems.set(what, (problems.get(what) ?? 0) + 1);
+
+  // Browsers: web push, 25 at a time.
+  const webJobs = toSend.flatMap((m) =>
+    (subsByUser.get(m.userId) ?? [])
+      .filter((s) => s.endpoint && s.p256dh && s.auth)
+      .map((s) => ({ m, s })),
+  );
+  await eachLimited(webJobs, 25, async ({ m, s }) => {
     const payload = JSON.stringify({ title: m.title, body: m.body, url: m.url, tag: `${m.kind}:${m.ref}` });
-    for (const s of subs.filter((x) => x.user_id === m.userId)) {
-      try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, {
-          TTL: m.kind === 'start' ? 600 : 12 * 3600,
-          urgency: m.kind === 'start' ? 'high' : 'normal',
-        });
-        sent++;
-      } catch (e) {
-        const status = (e as { statusCode?: number }).statusCode;
-        // The browser dropped the subscription (app removed, permission revoked).
-        if (status === 404 || status === 410) {
-          await db.from('push_subscriptions').delete().eq('id', s.id);
-          gone++;
-        } else note(`  ! push to a device failed (${status ?? (e instanceof Error ? e.message : e)})`);
-      }
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint!, keys: { p256dh: s.p256dh!, auth: s.auth! } }, payload, {
+        TTL: m.kind === 'start' ? 600 : 12 * 3600,
+        urgency: m.kind === 'start' ? 'high' : 'normal',
+      });
+      sent++;
+    } catch (e) {
+      const status = (e as { statusCode?: number }).statusCode;
+      // The browser dropped the subscription (app removed, permission revoked).
+      if (status === 404 || status === 410) {
+        await db.from('push_subscriptions').delete().eq('id', s.id);
+        gone++;
+      } else problem(`web ${status ?? (e instanceof Error ? e.message : String(e))}`);
     }
+  });
+
+  // Phone apps: Expo, 100 per request.
+  const expo = toSend.flatMap((m) =>
+    (subsByUser.get(m.userId) ?? [])
+      .filter((s) => s.expo_token)
+      .map((s) => ({ to: s.expo_token!, title: m.title, body: m.body, data: { url: m.url } })),
+  );
+  if (expo.length > 0) {
+    const r = await sendExpo(expo);
+    sent += r.ok;
+    for (let i = 0; i < r.gone.length; i += 100) await db.from('push_subscriptions').delete().in('expo_token', r.gone.slice(i, i + 100));
+    gone += r.gone.length;
+    for (const f of r.failed) problem(`app ${f}`);
   }
-  if (messages.length > 0 || gone > 0) note(`push: ${messages.length} notifications, ${sent} delivered${gone ? `, ${gone} old devices removed` : ''}`);
+
+  note(`push: ${toSend.length} notifications, ${sent} delivered${gone ? `, ${gone} old devices removed` : ''}`);
+  for (const [what, n] of problems) note(`  ! push failed ${n}× (${what})`);
 }

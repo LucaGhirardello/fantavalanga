@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Launch } from '@/components/launch';
 import { strings } from '@/constants/strings';
 import { Colors } from '@/constants/theme';
+import { NotificationTaps } from '@/features/push/notification-taps';
 import { SCENE_BASE } from '@/grafica/scene-backdrop';
 import { TeamProvider } from '@/features/team/team-context';
 import { TourProvider } from '@/features/tour/tour-context';
@@ -69,6 +70,7 @@ function Navigation() {
 
   return (
     <ThemeProvider value={navigationTheme}>
+      <NotificationTaps />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenLayout={({ children, route }) => (ON_SCENE.has(route.name) ? <OnScene>{children}</OnScene> : children)}

@@ -17,13 +17,26 @@ async function main() {
   if (!keys?.public_key || !keys.private_key) throw new Error('No keys: run the Push setup workflow');
   webpush.setVapidDetails('https://fantavalanga.expo.app', keys.public_key, keys.private_key);
   const admins = must(await db.from('profiles').select('user_id').eq('role', 'admin'), 'read admins').map((p) => p.user_id);
-  const subs = must(await db.from('push_subscriptions').select('id, endpoint, p256dh, auth').in('user_id', admins), 'read devices');
+  const subs = must(await db.from('push_subscriptions').select('id, endpoint, p256dh, auth, expo_token').in('user_id', admins), 'read devices');
   console.log(`${subs.length} admin devices with notifications on`);
+  const title = '⛷️ Avviso di prova';
+  const body = 'Se leggi questo, gli avvisi di FantaValanga funzionano.';
+  // Phone apps: Expo's push service.
+  const phones = subs.filter((s) => s.expo_token);
+  if (phones.length > 0) {
+    const res = await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(phones.map((s) => ({ to: s.expo_token, title, body, data: { url: '/profile' }, sound: 'default', channelId: 'default' }))),
+    });
+    console.log(`  app (${phones.length}): ${res.status} ${JSON.stringify(await res.json())}`);
+  }
   for (const s of subs) {
+    if (!s.endpoint || !s.p256dh || !s.auth) continue;
     try {
       const res = await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify({ title: '⛷️ Avviso di prova', body: 'Se leggi questo, gli avvisi di FantaValanga funzionano.', url: '/profile', tag: 'test' }),
+        JSON.stringify({ title, body, url: '/profile', tag: 'test' }),
         { TTL: 600 },
       );
       console.log(`  ${new URL(s.endpoint).host}: ${res.statusCode} OK`);

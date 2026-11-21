@@ -47,7 +47,13 @@
           "microphonePermission": false
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#0E2240"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -66,6 +72,12 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "luca1909",
+    "extra": {
+      "eas": {
+        "projectId": "df5bcf86-ce00-42e6-af58-ce5d1025865d"
+      }
     }
   }
 }

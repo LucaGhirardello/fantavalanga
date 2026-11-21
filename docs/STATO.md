@@ -5,8 +5,9 @@ Aggiornato: 21/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] **Confermare gli identificativi dell'app:** `it.fantavalanga.app` per iPhone e Android (proposta di Claude). Una volta caricata la prima app su Play Console non si può più cambiare: dillo prima di creare l'app negli store.
-- [ ] **Applicare le migrazioni nuove:** Actions → «DB migrate» → Run workflow con «apply» spuntato. Ora c'è `20261121120000_delete_account.sql` (Elimina account). Finché non è applicata, il pulsante «Elimina il mio account» dà errore.
+- [ ] **Applicare le migrazioni nuove:** Actions → «DB migrate» → Run workflow con «apply» spuntato. Ora ci sono `20261121120000_delete_account.sql` (Elimina account: finché non è applicata il pulsante dà errore) e `20261121130000_expo_push.sql` (notifiche sulle app; senza, le notifiche del browser continuano a funzionare).
 - [ ] **Supabase → Authentication → URL Configuration → Redirect URLs:** aggiungere `fantavalanga://**` (serve perché il link dell'email e Google riaprano l'app sul telefono). Lasciare quelli che ci sono.
+- [ ] **Firebase (gratis, per le notifiche su Android):** https://console.firebase.google.com → Aggiungi progetto «FantaValanga» (Analytics: no) → icona Android → nome pacchetto `it.fantavalanga.app` → Registra (il file google-services.json non serve) → Impostazioni progetto → Account di servizio → «Genera nuova chiave privata» (file JSON). Poi su https://expo.dev → progetto skigame → Credentials → Android → it.fantavalanga.app → «FCM V1 service account key» → carica quel file. Non mandarlo in chat né su GitHub.
 - [ ] Iscriversi ad **Apple Developer** come persona fisica (99 € l'anno). ➜ `docs/STORE.md`
 - [ ] Aprire l'account **Google Play Console** (25 $) e completare la verifica dell'identità. ➜ `docs/STORE.md`
 - [ ] Trovare **12 tester con Android** (indirizzi Gmail) disposti a restare nel test per 14 giorni.
@@ -50,7 +51,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [ ] Privacy e termini su `/privacy` e `/termini` (serve il testo di Luca)
   - [x] Backup notturno del database (workflow «DB backup», ogni notte alle 3:17, conservato 14 giorni) + guida al ripristino `docs/BACKUP.md` (21/11, provato: 3 file, dati, account e foto)
   - [ ] Sentry su web, iPhone e Android (serve il DSN)
-  - [ ] Notifiche: web push (oggi già attive, gratis, senza OneSignal) + notifiche Expo sulle app native
+  - [ ] Notifiche: web push (già attive, gratis, senza OneSignal) + notifiche Expo sulle app (codice pronto il 21/11: token del telefono salvato dopo la squadra, tocco che apre la pagina giusta; servono la migrazione e, per Android, la chiave Firebase: vedi «Da fare per Luca»)
 - [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero
 - [ ] **L6 – Schede degli store e invio (entro 6/12)**: testi, screenshot, moduli privacy, invio iPhone
 - [ ] **L7 – Modifiche dell'app per il lancio (entro 10/12)**, stato al 21/11:

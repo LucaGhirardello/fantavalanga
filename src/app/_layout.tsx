@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Launch } from '@/components/launch';
@@ -10,10 +10,11 @@ import { Colors } from '@/constants/theme';
 import { TeamProvider } from '@/features/team/team-context';
 import { TourProvider } from '@/features/tour/tour-context';
 import { OnScene } from '@/grafica/on-scene';
-import { SceneProvider, useScene } from '@/grafica/scene-context';
+import { SceneProvider } from '@/grafica/scene-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AppearanceProvider } from '@/lib/appearance';
 import { AuthProvider } from '@/lib/auth';
+import { webBlur } from '@/lib/web-style';
 
 // Detail screens open as panels from the bottom (S4): the route is a
 // transparent modal and the screen draws its own <Sheet>.
@@ -45,7 +46,6 @@ export default function RootLayout() {
 }
 
 function Navigation() {
-  const scene = useScene();
   const scheme = useColorScheme();
   // Navigation colors (headers, screen background) from the app palette.
   const navigationTheme = useMemo<Theme>(() => {
@@ -74,8 +74,12 @@ function Navigation() {
           title: strings.appName,
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
-          // Pages opened from the tabs: the bar in the scene's colour, white text (UX 18/11).
-          headerStyle: { backgroundColor: scene.info.bar },
+          // Pages opened from the tabs: no coloured band (Luca, 21/11), the title in white
+          // straight over the scene; the page leaves room for it (Screen reads its height).
+          headerTransparent: true,
+          headerStyle: { backgroundColor: 'transparent' },
+          // A light frosted glass, as iOS navigation bars, so the list does not run under the title.
+          headerBackground: () => <View style={[StyleSheet.absoluteFill, webBlur, styles.headerGlass]} />,
           headerTintColor: '#FFFFFF',
           headerTitleStyle: { color: '#FFFFFF' },
         }}>
@@ -107,6 +111,9 @@ function Navigation() {
 }
 
 const styles = StyleSheet.create({
+  headerGlass: {
+    backgroundColor: 'rgba(8, 20, 48, 0.22)',
+  },
   fill: {
     flex: 1,
   },

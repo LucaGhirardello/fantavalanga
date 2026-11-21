@@ -37,7 +37,7 @@ export default function NotificationsAsk() {
           <SkierPicture gender="M" nation="ITA" size={100} />
           <ThemedText style={styles.center}>{t.askText}</ThemedText>
         </View>
-        <Button label={t.enable} onPress={() => void enable()} loading={busy} />
+        <Button label={t.enableFirst} onPress={() => void enable()} loading={busy} />
         <Button
           label={t.notNow}
           variant="secondary"

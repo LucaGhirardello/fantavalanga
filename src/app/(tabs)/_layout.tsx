@@ -14,6 +14,8 @@ import { TourOverlay } from "@/features/tour/tour-overlay";
 import { Glass } from "@/grafica/glass";
 import { useScene } from "@/grafica/scene-context";
 import { useAuth } from "@/lib/auth";
+import { autoEnablePush } from "@/features/push/push";
+import { useTeam } from "@/features/team/team-context";
 
 // Five tabs (SPEC 5b, S3, chosen by Luca on 07/11/2026; leagues and races swapped
 // on 12/11): team (with points), leagues (with Super Lega), standings, races, profile.
@@ -56,6 +58,24 @@ export default function TabsLayout() {
   useEffect(() => {
     if (session && introSeen === false && onTab) router.push("/intro");
   }, [session, introSeen, onTab]);
+
+  // Notifications on by default once the team exists (Luca, 21/11): the first tap asks
+  // the browser's permission (or subscribes silently if it was already allowed).
+  const { state: teamState } = useTeam();
+  const hasTeam = !!teamState?.team?.first_round_number;
+  useEffect(() => {
+    if (!session || !hasTeam) return;
+    let cleanup = () => {};
+    let active = true;
+    void autoEnablePush().then((c) => {
+      if (active) cleanup = c;
+      else c();
+    });
+    return () => {
+      active = false;
+      cleanup();
+    };
+  }, [session, hasTeam]);
 
   // Sign in first, as in FantaSanremo's app (decided by Luca, 06/11/2026).
   // Standings stay readable without an account.

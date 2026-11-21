@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
@@ -18,6 +18,7 @@ import { eventDates, groupEvents, type RaceEvent } from '@/features/races/events
 import { currentRoundIndex } from '@/features/races/race-detail';
 import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
+import { selectionHaptic } from '@/lib/haptics';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateTime, formatWeekday } from '@/lib/format';
 import { isoToRomeTime } from '@/lib/rome-time';
@@ -38,6 +39,8 @@ export default function CalendarScreen() {
   const { data, error, reload } = useAsync(loadCalendar, { refreshOnFocus: true });
   const refresh = usePullRefresh(reload);
   const [chosen, setChosen] = useState<number | null>(null);
+  // The venue whose scene is behind the page: the first of the chosen round, or the one tapped.
+  const [venue, setVenue] = useState<string | null>(null);
   const strip = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const current = data ? currentRoundIndex(data, todayInItaly()) : 0;
@@ -61,9 +64,14 @@ export default function CalendarScreen() {
 
   const index = chosen ?? current;
   const round = data[index];
+  // The whole screen takes the scene of the chosen round's venue (Luca, 21/11): Sölden,
+  // Levi, Gurgl… change the background as you pick them.
+  const events = round ? groupEvents(round.races) : [];
+  const shown = events.find((e) => e.key === venue) ?? events[0];
+  const backdrop = shown ? sceneKeyOf(shown) : null;
 
   return (
-    <Screen title={strings.tabs.races} refreshControl={refresh}>
+    <Screen title={strings.tabs.races} refreshControl={refresh} scene={backdrop}>
       <ScrollView
         ref={strip}
         horizontal
@@ -72,10 +80,20 @@ export default function CalendarScreen() {
         style={styles.strip}
         contentContainerStyle={styles.stripContent}>
         {data.map((r, i) => (
-          <RoundCard key={r.id} round={r} selected={i === index} current={i === current} onPress={() => setChosen(i)} />
+          <RoundCard
+            key={r.id}
+            round={r}
+            selected={i === index}
+            current={i === current}
+            onPress={() => {
+              selectionHaptic();
+              setChosen(i);
+              setVenue(null);
+            }}
+          />
         ))}
       </ScrollView>
-      {round && <RoundRaces key={round.id} round={round} />}
+      {round && <RoundRaces key={round.id} round={round} shown={shown?.key ?? null} onVenue={setVenue} />}
       {/* "Aggiungi al calendario" is in Profile, next to the notifications (UX 18/11). */}
     </Screen>
   );
@@ -128,9 +146,12 @@ function RoundCard({ round, selected, current, onPress }: { round: Round; select
 }
 
 /** The scene of a venue (its first race not cancelled; "normale" without one). */
-function sceneOf(event: RaceEvent<CalendarRace>) {
+function sceneKeyOf(event: RaceEvent<CalendarRace>) {
   const race = event.races.find((r) => r.status !== 'cancelled') ?? event.races[0];
-  return SCENES[race?.sfondo ?? 'normale'] ?? SCENES.normale;
+  return race?.sfondo && SCENES[race.sfondo] ? race.sfondo : 'normale';
+}
+function sceneOf(event: RaceEvent<CalendarRace>) {
+  return SCENES[sceneKeyOf(event)];
 }
 
 function Flag({ country, large }: { country: string; large?: boolean }) {
@@ -147,8 +168,8 @@ function Flag({ country, large }: { country: string; large?: boolean }) {
   return <Image source={flag} style={[size, styles.flagBox, { borderColor: theme.barBorder }]} contentFit="cover" accessibilityLabel={country} />;
 }
 
-/** The races of the chosen round, grouped by venue. */
-function RoundRaces({ round }: { round: Round }) {
+/** The races of the chosen round, grouped by venue; tapping a venue puts its scene behind the page. */
+function RoundRaces({ round, shown, onVenue }: { round: Round; shown: string | null; onVenue: (key: string) => void }) {
   const events = groupEvents(round.races);
   return (
     <View style={styles.round}>
@@ -165,21 +186,26 @@ function RoundRaces({ round }: { round: Round }) {
       {events.length === 0 && <ThemedText themeColor="textSecondary">{t.noRaces}</ThemedText>}
       {events.map((event, i) => (
         <Appear key={event.key} index={i}>
-          <EventCard event={event} />
+          <EventCard event={event} selected={events.length > 1 && event.key === shown} onPress={events.length > 1 ? () => onVenue(event.key) : undefined} />
         </Appear>
       ))}
     </View>
   );
 }
 
-function EventCard({ event }: { event: RaceEvent<CalendarRace> }) {
+function EventCard({ event, selected, onPress }: { event: RaceEvent<CalendarRace>; selected: boolean; onPress?: () => void }) {
   const badge = event.worlds ? t.worldsBadge : event.finals ? t.finalsBadge : null;
+  // No picture inside the card any more: the venue's scene is the whole background (21/11).
   return (
-    <Card style={styles.event}>
-      <View style={styles.banner}>
-        <Image source={sceneOf(event).image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
-      </View>
-      <View style={styles.eventHead}>
+    <Card style={[styles.event, selected && styles.eventSelected]}>
+      <Pressable
+        disabled={!onPress}
+        accessibilityRole={onPress ? 'button' : undefined}
+        onPress={() => {
+          selectionHaptic();
+          onPress?.();
+        }}
+        style={styles.eventHead}>
         <Flag country={event.country} large />
         <View style={styles.flex}>
           <ThemedText type="smallBold" style={styles.venue} numberOfLines={1}>
@@ -189,7 +215,7 @@ function EventCard({ event }: { event: RaceEvent<CalendarRace> }) {
             {[eventDates(event.from, event.to), badge].filter(Boolean).join(' · ')}
           </ThemedText>
         </View>
-      </View>
+      </Pressable>
       {event.races.map((race) => (
         <RaceLine key={race.id} race={race} />
       ))}
@@ -265,13 +291,6 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     padding: Spacing.one + 2,
   },
-  banner: {
-    height: 96,
-    marginHorizontal: -Spacing.three,
-    marginTop: -Spacing.three,
-    marginBottom: Spacing.three,
-    overflow: 'hidden',
-  },
   roundHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -317,6 +336,10 @@ const styles = StyleSheet.create({
     gap: 0,
     paddingBottom: Spacing.one,
     overflow: 'hidden',
+  },
+  eventSelected: {
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   eventHead: {
     flexDirection: 'row',

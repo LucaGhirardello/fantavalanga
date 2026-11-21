@@ -8,6 +8,8 @@ import { supabase } from '@/lib/supabase';
 import type { PushPrefs } from '@/push/plan';
 
 const ASKED_KEY = 'skigame.pushAsked';
+/** Set when the user turns the notifications off here: then they are never turned on by themselves. */
+const OFF_KEY = 'skigame.pushOff';
 export const DEFAULT_PREFS: PushPrefs = { lock: true, results: true, start: false };
 
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
@@ -42,6 +44,7 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
 export async function enablePush(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
   markPushAsked();
+  AsyncStorage.removeItem(OFF_KEY).catch(() => {});
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
   const { data: key, error } = await supabase.rpc('push_public_key');
@@ -59,6 +62,7 @@ export async function enablePush(): Promise<PushState> {
 
 export async function disablePush(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
+  AsyncStorage.setItem(OFF_KEY, '1').catch(() => {});
   const reg = await navigator.serviceWorker.getRegistration('/');
   const sub = await reg?.pushManager.getSubscription();
   if (sub) {
@@ -93,4 +97,25 @@ export async function shouldAskPush(): Promise<boolean> {
 
 export function markPushAsked() {
   AsyncStorage.setItem(ASKED_KEY, '1').catch(() => {});
+}
+
+/**
+ * Notifications on by default (Luca, 21/11: without them the game is easy to forget).
+ * Browsers turn them on only with the person's "Allow", asked after a tap: so, once the
+ * team exists, the first tap anywhere asks for it; if it was already allowed, this
+ * device is subscribed silently. Never again after "Disattiva" or a refusal.
+ */
+export async function autoEnablePush(): Promise<() => void> {
+  const none = () => {};
+  if (!pushSupported()) return none;
+  const off = await AsyncStorage.getItem(OFF_KEY).catch(() => null);
+  if (off === '1' || Notification.permission === 'denied') return none;
+  if (Notification.permission === 'granted') {
+    if ((await pushState()) !== 'on') await enablePush().catch(() => {});
+    return none;
+  }
+  if ((await AsyncStorage.getItem(ASKED_KEY).catch(() => null)) === '1') return none;
+  const ask = () => void enablePush().catch(() => {});
+  window.addEventListener('pointerup', ask, { once: true });
+  return () => window.removeEventListener('pointerup', ask);
 }

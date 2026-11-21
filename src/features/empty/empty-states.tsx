@@ -10,7 +10,7 @@ import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
 import { chairliftFrame } from '@/grafica/chairlift';
 import { Illustration } from '@/grafica/illustration';
-import { EMPTY_SCENE, pisteBackground, snowcatSvg, snowcatX } from '@/grafica/scenes';
+import { EMPTY_SCENE, pisteBackground, snowcatSvg, snowcatX, startGateScene } from '@/grafica/scenes';
 
 const t = strings.empty;
 const PISTE_BG = pisteBackground();
@@ -52,6 +52,37 @@ export function ChairliftScene() {
   const xml = useMemo(() => (reduceMotion ? CHAIR_STILL : chairliftFrame(time)), [time, reduceMotion]);
   return (
     <View style={[styles.frame, size]} accessibilityRole="image" accessibilityLabel={t.chairliftLabel}>
+      <Illustration xml={xml} style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
+
+const GATE_STILL = startGateScene(0, true);
+
+/** No team yet (Leagues): the empty start gate at the top of the slope, waiting for you. */
+export function StartGateScene() {
+  const size = useSceneSize();
+  const reduceMotion = useReducedMotion();
+  const [time, setTime] = useState(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    const start = Date.now();
+    let raf = 0;
+    let last = 0;
+    const step = () => {
+      const now = Date.now();
+      if (now - last > 60) {
+        last = now;
+        setTime((now - start) / 1000);
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [reduceMotion]);
+  const xml = useMemo(() => (reduceMotion ? GATE_STILL : startGateScene(time)), [time, reduceMotion]);
+  return (
+    <View style={[styles.frame, size]} accessibilityRole="image" accessibilityLabel={strings.leagues.gateLabel}>
       <Illustration xml={xml} style={StyleSheet.absoluteFill} />
     </View>
   );

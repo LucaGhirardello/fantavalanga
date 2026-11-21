@@ -50,7 +50,15 @@ export function PushSettings() {
     <View style={styles.box}>
       {state === 'unsupported' && <ThemedText type="small" themeColor="textSecondary">{t.unsupported}</ThemedText>}
       {state === 'denied' && <ThemedText type="small" themeColor="textSecondary">{t.denied}</ThemedText>}
-      {state === 'off' && <Button label={t.enable} onPress={() => void run(enablePush)} loading={busy} />}
+      {/* On by default (21/11): when off, it was turned off here; a quiet way to turn it back on. */}
+      {state === 'off' && (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t.offNow}
+          </ThemedText>
+          <Button label={t.enable} variant="secondary" onPress={() => void run(enablePush)} loading={busy} />
+        </>
+      )}
       {state === 'on' && (
         <>
           <ThemedText type="smallBold">{t.enabled}</ThemedText>

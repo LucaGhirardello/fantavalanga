@@ -71,6 +71,37 @@ export function loaderSvg(still: boolean | 'slope' = false): string {
 
 export const EMPTY_SCENE = { width: 252, height: 300 };
 
+/**
+ * No team yet (Leagues, 21/11): the start gate at the top of the slope, empty, waiting for
+ * you. t in seconds: the timing lights blink, the wand sways a little, snow falls.
+ */
+export function startGateScene(t: number, still = false): string {
+  const T0 = still ? 0 : t;
+  const wand = still ? 0 : Math.sin(T0 * 2.2) * 4;
+  const on = still || Math.floor(T0 * 1.6) % 2 === 0;
+  const flakes = [...Array(18).keys()]
+    .map((i) => {
+      const x = (i * 53) % 252;
+      const y = ((i * 37 + T0 * (14 + (i % 4) * 4)) % 320) - 10;
+      return `<circle cx="${x + Math.sin(T0 + i) * 4}" cy="${y}" r="${1 + (i % 3) * 0.5}" fill="#fff" opacity=".8"/>`;
+    })
+    .join('');
+  return svgDoc(
+    '0 0 252 300',
+    `<rect width="252" height="300" fill="url(#skyd)"/>
+    <path d="M-10 170 L40 120 L80 142 L130 92 L176 136 L214 112 L262 150 V300 H-10Z" fill="url(#mt)" opacity=".75"/>
+    <path d="M130 92 L116 120 L126 116 L134 128 L142 114 L152 122Z" fill="#FBFCFE"/>
+    <path d="M-10 196 Q60 184 126 186 Q200 188 262 198 V300 H-10Z" fill="url(#snowg)"/>
+    <path d="M86 214 L60 300 M166 214 L192 300" stroke="#D6E2F2" stroke-width="2" opacity=".8"/>
+    <path d="M110 214 Q100 260 92 300 M142 214 Q152 260 160 300" stroke="#E3EBF6" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+    ${tree(14, 196, 1)}${tree(32, 208, 0.8)}${tree(206, 196, 1)}${tree(226, 210, 0.9)}
+    <g transform="translate(126 214) scale(1.35)">${gate()}
+      <g transform="rotate(${wand.toFixed(2)} -24 -8)"><path d="M-24 -8 H24" stroke="#F2F4F8" stroke-width="2.4"/><path d="M-24 -8 H24" stroke="#59606F" stroke-width=".7"/></g>
+      <circle cx="-26" cy="-58" r="2.4" fill="${on ? '#3DDC84' : '#1F6E43'}"/><circle cx="26" cy="-58" r="2.4" fill="${on ? '#3DDC84' : '#1F6E43'}"/>
+    </g>${flakes}`,
+  );
+}
+
 /** No points yet: mountains, firs and the fresh, bumpy slope. */
 export function pisteBackground(): string {
   return svgDoc(

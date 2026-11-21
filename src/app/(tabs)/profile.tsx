@@ -16,15 +16,13 @@ import { PushSettings } from '@/features/push/push-settings';
 import { useTeam } from '@/features/team/team-context';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
-import { useAppearance, type AppearanceChoice } from '@/lib/appearance';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
 const t = strings.menu;
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
-const CHOICES: AppearanceChoice[] = ['system', 'light', 'dark'];
 
-/** Profile tab: who you are, the screens that are not tabs, light/dark and sign out. */
+/** Profile tab: who you are, the screens that are not tabs, and sign out. */
 export default function ProfileScreen() {
   const theme = useTheme();
   const { session } = useAuth();
@@ -81,12 +79,7 @@ export default function ProfileScreen() {
       {/* The races in the phone's calendar (was in the Races tab, UX 18/11). */}
       <CalendarCard />
 
-      <Group title={t.appearance}>
-        <AppearancePicker />
-      </Group>
-      <ThemedText type="footnote" themeColor="textSecondary" style={styles.hint}>
-        {t.appearanceHint}
-      </ThemedText>
+      {/* No light/dark picker any more (Luca, 21/11): every page sits on the venue's scene. */}
 
       <Group title={t.appSection}>
         <Item icon="shield-checkmark-outline" label={t.privacy} onPress={() => go('/privacy')} last={!session} />
@@ -110,29 +103,6 @@ export default function ProfileScreen() {
         </ThemedText>
       </View>
     </Screen>
-  );
-}
-
-/** Automatic / Light / Dark, as a segmented control. */
-function AppearancePicker() {
-  const theme = useTheme();
-  const { choice, setChoice } = useAppearance();
-  return (
-    <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
-      {CHOICES.map((c) => {
-        const selected = c === choice;
-        return (
-          <PressableScale
-            key={c}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            onPress={() => setChoice(c)}
-            style={[styles.segment, selected && { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText type={selected ? 'smallBold' : 'small'}>{t.appearanceChoices[c]}</ThemedText>
-          </PressableScale>
-        );
-      })}
-    </View>
   );
 }
 

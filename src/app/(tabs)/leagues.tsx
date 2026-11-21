@@ -13,7 +13,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { createLeague, joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
-import { ChairliftScene, EmptyState } from '@/features/empty/empty-states';
+import { ChairliftScene, EmptyState, StartGateScene } from '@/features/empty/empty-states';
 import { useTeam } from '@/features/team/team-context';
 import { usePullRefresh } from '@/components/pull-refresh';
 import { useAsync } from '@/hooks/use-async';
@@ -34,8 +34,44 @@ export default function LeaguesScreen() {
     );
   }
   if (!state) return <Message />;
-  if (!state.team) return <Message text={t.noTeam} />;
+  if (!state.team) return <NoTeam />;
   return <MyLeagues />;
+}
+
+/** Which "no team yet" page to show while Luca chooses (21/11): 'gate' (illustrated) or 'card' (text). */
+const NO_TEAM_STYLE: 'gate' | 'card' = 'gate';
+
+/** Leagues without a team yet: a clear page with the way to make the team. */
+function NoTeam() {
+  const theme = useTheme();
+  const goTeam = () => router.navigate('/');
+  if (NO_TEAM_STYLE === 'gate') {
+    return (
+      <Screen title={strings.tabs.leagues}>
+        <EmptyState scene={<StartGateScene />} title={t.noTeamTitle} text={t.noTeamText}>
+          <Button label={t.noTeamButton} onPress={goTeam} />
+        </EmptyState>
+      </Screen>
+    );
+  }
+  return (
+    <Screen title={strings.tabs.leagues} contentContainerStyle={styles.noTeamPage}>
+      <Card style={styles.noTeamCard}>
+        <View style={[styles.noTeamIcon, { backgroundColor: theme.backgroundSelected }]}>
+          <Ionicons name="people" size={34} color="#FFFFFF" />
+        </View>
+        <ThemedText type="subtitle" style={styles.center}>
+          {t.noTeamTitleText}
+        </ThemedText>
+        <ThemedText themeColor="textSecondary" style={styles.center}>
+          {t.noTeamText}
+        </ThemedText>
+        <View style={styles.noTeamButton}>
+          <Button label={t.noTeamButton} onPress={goTeam} />
+        </View>
+      </Card>
+    </Screen>
+  );
 }
 
 const openLeague = (league: League) => router.push({ pathname: '/league', params: { id: String(league.id) } });
@@ -202,6 +238,28 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: Spacing.two,
+  },
+  noTeamPage: {
+    paddingTop: Spacing.five,
+  },
+  noTeamCard: {
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingVertical: Spacing.five,
+    paddingHorizontal: Spacing.four,
+  },
+  noTeamIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noTeamButton: {
+    alignSelf: 'stretch',
+  },
+  center: {
+    textAlign: 'center',
   },
   buttons: {
     flexDirection: 'row',

@@ -1,4 +1,6 @@
 import { usePathname } from 'expo-router';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { useContext } from 'react';
 import { StyleSheet, View, type ScrollViewProps } from 'react-native';
 import Animated, {
   Extrapolation,
@@ -99,7 +101,9 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
     transform: [{ scale: interpolate(scrollY.value, [-120, 0], [1.12, 1], Extrapolation.CLAMP) }],
   }));
 
-  const top = title ? insets.top + BAR_HEIGHT : 0;
+  // Under a transparent navigator header (pages opened from the tabs): start below it.
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const top = title ? insets.top + BAR_HEIGHT : headerHeight;
   const bottom = (chrome ? chrome.bottomSpace : insets.bottom) + Spacing.three;
 
   return (

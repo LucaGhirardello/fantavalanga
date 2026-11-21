@@ -53,6 +53,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [ ] Sentry su web, iPhone e Android (serve il DSN)
   - [ ] Notifiche: web push (già attive, gratis, senza OneSignal) + notifiche Expo sulle app (codice pronto il 21/11: token del telefono salvato dopo la squadra, tocco che apre la pagina giusta; servono la migrazione e, per Android, la chiave Firebase: vedi «Da fare per Luca»)
 - [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero
+  - [x] Prime correzioni per migliaia di utenti (21/11, `docs/LIMITI.md`): ricalcolo dei punti raggruppato e incrementale, notifiche a pagine e in parallelo, classifiche limitate alle prime 100 + la tua. Provati sul database vero l'import completo e quello «durante le gare»
 - [ ] **L6 – Schede degli store e invio (entro 6/12)**: testi, screenshot, moduli privacy, invio iPhone
 - [ ] **L7 – Modifiche dell'app per il lancio (entro 10/12)**, stato al 21/11:
   - [ ] D4 Inviti: QR e ingresso automatico nella lega **pronti**; manca l'anteprima del link con nome della lega e squadre (si fa con Cloudflare Pages in L2)

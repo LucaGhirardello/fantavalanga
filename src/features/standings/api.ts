@@ -43,20 +43,47 @@ export async function loadPeriods() {
   return { rounds: played, months: playedMonths(played), races: playedRaces };
 }
 
-export async function loadStandings(kind: StandingKind, ref: number | string | null): Promise<StandingRow[]> {
+/** Rows shown: the top of the standings, plus your team wherever it is (L5: thousands of teams). */
+export const TOP = 100;
+
+/** The standings call of each kind (a new query each time: one for the top, one for your row). */
+function query(kind: StandingKind, ref: number | string | null) {
   switch (kind) {
     case 'general':
-      return must(await supabase.rpc('season_standings'), 'read standings');
+      return supabase.rpc('season_standings');
     case 'race':
-      return ref === null ? [] : must(await supabase.rpc('race_standings', { p_race_id: Number(ref) }), 'read standings');
+      return ref === null ? null : supabase.rpc('race_standings', { p_race_id: Number(ref) });
     case 'round':
-      return must(
-        await supabase.rpc('round_standings', ref === null ? {} : { p_round_number: Number(ref) }),
-        'read standings',
-      );
+      return supabase.rpc('round_standings', ref === null ? {} : { p_round_number: Number(ref) });
     case 'month':
-      return must(await supabase.rpc('month_standings', ref === null ? {} : { p_month: String(ref) }), 'read standings');
+      return supabase.rpc('month_standings', ref === null ? {} : { p_month: String(ref) });
     case 'worlds':
-      return must(await supabase.rpc('worlds_standings'), 'read standings');
+      return supabase.rpc('worlds_standings');
   }
+}
+
+/**
+ * The first TOP teams and, if it is further down, your own row: never the whole list,
+ * which with thousands of teams would weigh on every phone and on the free plan's traffic.
+ */
+export async function loadStandings(kind: StandingKind, ref: number | string | null, myTeamId: number | null = null): Promise<StandingRow[]> {
+  const topQuery = query(kind, ref);
+  if (!topQuery) return [];
+  const mineQuery = myTeamId === null ? null : query(kind, ref);
+  const [top, mine] = await Promise.all([
+    topQuery.order('rank').order('team_id').range(0, TOP - 1),
+    mineQuery ? mineQuery.eq('team_id', myTeamId!) : Promise.resolve(null),
+  ]);
+  const rows = must(top, 'read standings') as StandingRow[];
+  const me = mine ? (must(mine, 'read standings') as StandingRow[]) : [];
+  return me.length > 0 && !rows.some((r) => r.team_id === me[0].team_id) ? [...rows, me[0]] : rows;
+}
+
+/** Only your row of the general standings (the card on the Team tab), and whether there is any. */
+export async function loadMyGeneralRow(myTeamId: number | null): Promise<{ mine: StandingRow | null; any: boolean }> {
+  const [first, mine] = await Promise.all([
+    supabase.rpc('season_standings').range(0, 0),
+    myTeamId === null ? Promise.resolve(null) : supabase.rpc('season_standings').eq('team_id', myTeamId),
+  ]);
+  return { any: must(first, 'read standings').length > 0, mine: mine ? (must(mine, 'read standings')[0] ?? null) : null };
 }

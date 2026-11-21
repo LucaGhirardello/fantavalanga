@@ -45,7 +45,8 @@ export async function loadLeague(id: number): Promise<{ league: League; standing
   const all = await loadMyLeagues();
   const league = all.find((l) => l.id === id);
   if (!league) throw new LeagueError('not_league_member');
-  const standings = check(await supabase.rpc('league_standings', { p_league_id: id })) ?? [];
+  // At most 500 rows: leagues are among friends, but nothing stops a very big one.
+  const standings = check(await supabase.rpc('league_standings', { p_league_id: id }).order('rank').range(0, 499)) ?? [];
   return { league, standings };
 }
 

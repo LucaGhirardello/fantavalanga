@@ -10,16 +10,17 @@ import { Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 
-import { loadStandings } from './api';
+import { loadMyGeneralRow } from './api';
 
 const t = strings.competition;
 
 /** The championship everyone plays in: position of my team, opens the general standings. */
 export function CompetitionCard({ teamId }: { teamId: number | null }) {
   const theme = useTheme();
-  const load = useCallback(() => loadStandings('general', null), []);
+  // Only your row (thousands of teams: never the whole list here).
+  const load = useCallback(() => loadMyGeneralRow(teamId), [teamId]);
   const { data } = useAsync(load, { refreshOnFocus: true });
-  const mine = data?.find((r) => r.team_id === teamId);
+  const mine = data?.mine;
 
   return (
     <Card onPress={() => router.push('/standings')} style={styles.card}>
@@ -29,7 +30,7 @@ export function CompetitionCard({ teamId }: { teamId: number | null }) {
       <View style={styles.flex}>
         <ThemedText type="smallBold">{t.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {mine ? t.position(mine.rank, mine.points) : data && data.length > 0 ? t.open : t.notYet}
+          {mine ? t.position(mine.rank, mine.points) : data?.any ? t.open : t.notYet}
         </ThemedText>
       </View>
       <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />

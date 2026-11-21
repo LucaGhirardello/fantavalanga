@@ -7,7 +7,8 @@ export type SuperLeagueRow = Fns['super_league_standings']['Returns'][number];
 export type AthleteStandingRow = Fns['athlete_standings']['Returns'][number];
 
 export async function loadSuperLeague(): Promise<SuperLeagueRow[]> {
-  return must(await supabase.rpc('super_league_standings'), 'read Super Lega');
+  // The first 100 leagues (thousands of leagues possible at the launch).
+  return must(await supabase.rpc('super_league_standings').order('rank').range(0, 99), 'read Super Lega');
 }
 
 export async function loadAthleteStandings(round: number | null): Promise<AthleteStandingRow[]> {

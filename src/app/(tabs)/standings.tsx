@@ -67,7 +67,7 @@ export default function StandingsScreen() {
   const monthValue = month ?? months.at(-1) ?? null;
   const ref = kind === 'race' ? raceRef : kind === 'month' ? monthValue : null;
 
-  const load = useCallback(() => loadStandings(kind, ref), [kind, ref]);
+  const load = useCallback(() => loadStandings(kind, ref, myTeamId), [kind, ref, myTeamId]);
   const standings = useAsync(load, { refreshOnFocus: true });
   const refresh = usePullRefresh(() => Promise.all([periods.reload(), standings.reload(), leagues.reload()]));
   const general = section === 'general';

@@ -266,9 +266,14 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
 
 // --- 3. Points -----------------------------------------------------------------
 
-async function syncScores(season: string) {
-  const { athleteScores, teamRounds } = await recomputeSeasonScores(db, season);
-  note(`points: ${athleteScores} athlete scores, ${teamRounds} team rounds`);
+// The frequent imports recompute the team points of the recent rounds only (races in the
+// last 3 days); the 4 o'clock import and "--full" recompute the whole season. Only the
+// rows that changed are written (built for thousands of teams, L5).
+async function syncScores(season: string, wholeSeason: boolean) {
+  const r = await recomputeSeasonScores(db, season, wholeSeason ? {} : { recentDays: 3 });
+  note(
+    `points (${wholeSeason ? 'whole season' : `recent rounds: ${r.rounds}`}): ${r.athleteScores} athlete scores written, ${r.removedScores} removed, ${r.teamRounds} team rounds written`,
+  );
 }
 
 // --- 4. Calendar file (SPEC 5b, F5) ---------------------------------------------
@@ -317,7 +322,7 @@ async function main() {
       await syncLockTimes(races, seasonRounds);
     }
     await syncRaces(seasonCode, races, athletes, live);
-    await syncScores(season);
+    await syncScores(season, full);
     if (!live) await syncCalendarFile(seasonRounds.map((r) => r.id));
     // Notifications never stop the import.
     await sendPushes(db, season, note).catch((e) => note(`  ! push: ${e instanceof Error ? e.message : String(e)}`));

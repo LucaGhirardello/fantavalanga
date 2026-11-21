@@ -948,7 +948,7 @@ export const strings = {
     recompute: 'Ricalcola i punti ora',
     recomputeHint:
       'I punti si ricalcolano da soli a ogni import (ogni ora). Usa il pulsante per vedere subito l’effetto di una modifica.',
-    recomputed: (athletes: number, teams: number) => `Fatto: ${athletes} punteggi atleta, ${teams} punteggi squadra.`,
+    recomputed: (athletes: number, teams: number) => `Fatto: aggiornati ${athletes} punteggi atleta e ${teams} punteggi squadra (gli altri erano già giusti).`,
     error: (message: string) => `Errore: ${message}`,
     save: 'Salva',
     saved: 'Salvato.',

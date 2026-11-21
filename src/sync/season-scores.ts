@@ -168,37 +168,52 @@ export function toAthleteScoreRows(scores: AthleteRaceScore[]): AthleteScoreRow[
   }));
 }
 
-/** Team points for every round with scored races, from each team's first round on. */
-export function computeTeamRounds(data: SeasonData, scores: AthleteRaceScore[]): TeamRoundRow[] {
+/**
+ * Team points for every round with scored races, from each team's first round on.
+ * `onlyRounds`: just these rounds (the automatic imports recompute the recent ones).
+ * Members, captains and scores are grouped first, so the work grows with the number of
+ * teams, not with teams × all lineups (thousands of teams at the launch, L5).
+ */
+export function computeTeamRounds(data: SeasonData, scores: AthleteRaceScore[], onlyRounds?: Set<number>): TeamRoundRow[] {
   const roundNumber = new Map(data.rounds.map((r) => [r.id, r.number]));
   const raceRound = new Map(data.races.map((r) => [String(r.id), r.round_id]));
-  const playedRounds = [...new Set(scoredRaces(data).map((r) => r.round_id))].sort(
-    (a, b) => roundNumber.get(a)! - roundNumber.get(b)!,
-  );
+  const playedRounds = [...new Set(scoredRaces(data).map((r) => r.round_id))]
+    .filter((id) => !onlyRounds || onlyRounds.has(id))
+    .sort((a, b) => roundNumber.get(a)! - roundNumber.get(b)!);
+
+  const group = <T, K>(list: T[], key: (x: T) => K) => {
+    const map = new Map<K, T[]>();
+    for (const x of list) {
+      const k = key(x);
+      const arr = map.get(k);
+      if (arr) arr.push(x);
+      else map.set(k, [x]);
+    }
+    return map;
+  };
+  const membersByTeam = group(data.members, (m) => m.team_id);
+  const choicesByTeam = group(data.teamRounds, (tr) => tr.team_id);
+  for (const list of choicesByTeam.values()) list.sort((a, b) => roundNumber.get(b.round_id)! - roundNumber.get(a.round_id)!);
+  const scoresByRound = group(scores, (s) => raceRound.get(s.raceId));
 
   const rows: TeamRoundRow[] = [];
   for (const team of data.teams) {
     if (team.first_round_id === null) continue;
     const first = roundNumber.get(team.first_round_id)!;
+    const members = membersByTeam.get(team.id) ?? [];
+    const choices = choicesByTeam.get(team.id) ?? [];
     for (const roundId of playedRounds) {
       const n = roundNumber.get(roundId)!;
       if (n < first) continue;
 
-      const lineup = data.members
-        .filter(
-          (m) =>
-            m.team_id === team.id &&
-            roundNumber.get(m.from_round)! <= n &&
-            (m.to_round === null || roundNumber.get(m.to_round)! > n),
-        )
+      const lineup = members
+        .filter((m) => roundNumber.get(m.from_round)! <= n && (m.to_round === null || roundNumber.get(m.to_round)! > n))
         .map((m) => String(m.athlete_id));
 
-      // The captain carries over from the latest round that set it.
-      const choice = data.teamRounds
-        .filter((tr) => tr.team_id === team.id && roundNumber.get(tr.round_id)! <= n)
-        .sort((a, b) => roundNumber.get(b.round_id)! - roundNumber.get(a.round_id)!)[0];
+      // The captain carries over from the latest round that set it (choices: newest first).
+      const choice = choices.find((tr) => roundNumber.get(tr.round_id)! <= n);
 
-      const roundScores = scores.filter((s) => raceRound.get(s.raceId) === roundId);
+      const roundScores = scoresByRound.get(roundId) ?? [];
       const result = scoreTeamRound({
         athleteIds: lineup,
         captainId: choice?.captain_id != null ? String(choice.captain_id) : null,

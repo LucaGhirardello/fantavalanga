@@ -180,9 +180,11 @@ function LoginForm() {
             )}
             {/* The email part in one glass card, readable over the scene (UX 18/11). */}
             <Card style={styles.emailCard}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {strings.login.intro}
-            </ThemedText>
+            {!withPassword && (
+              <ThemedText type="small" themeColor="textSecondary">
+                {strings.login.intro}
+              </ThemedText>
+            )}
             <ThemedText type="smallBold">{strings.login.emailLabel}</ThemedText>
             <TextInput
               value={email}

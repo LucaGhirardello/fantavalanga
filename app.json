@@ -20,6 +20,28 @@
       "package": "it.fantavalanga.app",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "fantavalanga.com",
+              "pathPrefix": "/join"
+            },
+            {
+              "scheme": "https",
+              "host": "www.fantavalanga.com",
+              "pathPrefix": "/join"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "web": {
@@ -69,7 +91,11 @@
       "infoPlist": {
         "CFBundleDevelopmentRegion": "it"
       },
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:fantavalanga.com",
+        "applinks:www.fantavalanga.com"
+      ]
     },
     "runtimeVersion": {
       "policy": "appVersion"

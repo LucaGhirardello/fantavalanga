@@ -10,3 +10,5 @@
   X-Frame-Options: DENY
 /sw.js
   Cache-Control: no-cache
+/.well-known/apple-app-site-association
+  Content-Type: application/json

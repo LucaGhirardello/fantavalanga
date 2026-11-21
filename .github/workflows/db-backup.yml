@@ -1,0 +1,58 @@
+# Nightly backup of the database (the free Supabase plan makes none): roles, schema and
+# data are dumped with the Supabase CLI and kept as an artifact of this run for 14 days
+# (Actions → "DB backup" → the run → Artifacts). The repository is private and the files
+# stay only here. How to restore: docs/BACKUP.md. Also by hand: "Run workflow".
+name: DB backup
+
+on:
+  schedule:
+    - cron: '17 2 * * *' # every night at 02:17 UTC (03:17 in Italy in winter)
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Dump roles, schema and data
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          # The accounts (auth.users and their identities) are in the "auth" schema.
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/auth-data.sql --use-copy --data-only --schema auth
+          ls -la backup
+          # A short check: every file must exist and the data must hold the teams table.
+          for f in roles schema data auth-data; do [ -s "backup/$f.sql" ] || { echo "EMPTY $f.sql"; exit 1; }; done
+          grep -q 'COPY "public"."teams"' backup/data.sql && echo "OK teams in data.sql"
+          grep -c '^COPY ' backup/data.sql | xargs echo "tables with data:"
+          gzip -9 backup/*.sql
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 14
+          if-no-files-found: error

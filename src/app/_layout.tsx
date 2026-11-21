@@ -16,6 +16,7 @@ import { SceneProvider } from '@/grafica/scene-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AppearanceProvider } from '@/lib/appearance';
 import { AuthProvider } from '@/lib/auth';
+import { Sentry, sentryOn } from '@/lib/sentry';
 import { webBlur } from '@/lib/web-style';
 
 // Detail screens open as panels from the bottom (S4): the route is a
@@ -27,7 +28,7 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 // own; sheets draw a dark panel; the admin pages stay plain.
 const ON_SCENE = new Set(['league', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'points', 'athletes', 'prices', 'join']);
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.fill}>
       <AppearanceProvider>
@@ -123,3 +124,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+
+// Errors reported to Sentry when its DSN is set (L4).
+export default sentryOn ? Sentry.wrap(RootLayout) : RootLayout;

@@ -9,6 +9,7 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] **Supabase → Authentication → URL Configuration → Redirect URLs:** aggiungere `fantavalanga://**` (serve perché il link dell'email e Google riaprano l'app sul telefono). Lasciare quelli che ci sono.
 - [ ] **Firebase (gratis, per le notifiche su Android):** https://console.firebase.google.com → Aggiungi progetto «FantaValanga» (Analytics: no) → icona Android → nome pacchetto `it.fantavalanga.app` → Registra (il file google-services.json non serve) → Impostazioni progetto → Account di servizio → «Genera nuova chiave privata» (file JSON). Poi su https://expo.dev → progetto skigame → Credentials → Android → it.fantavalanga.app → «FCM V1 service account key» → carica quel file. Non mandarlo in chat né su GitHub.
 - **Deciso con Luca il 21/11:** vanno bene 300 iscrizioni via email al giorno (Brevo gratuito); il repository resta **privato** (le copie del database e i registri delle Action conterrebbero dati degli utenti); per i minuti di GitHub l'import FIS gira ogni 10 minuti durante le gare e ogni 3 ore nei giorni senza gare né blocchi vicini.
+- [ ] **Sentry (gratis, piano Developer):** https://sentry.io/signup → crea l'organizzazione → nuovo progetto, piattaforma **React Native**, nome `fantavalanga` → copia il **DSN** (un indirizzo che inizia con https://…ingest…sentry.io/…). Su GitHub → Settings → Secrets and variables → Actions → New repository secret: nome `SENTRY_DSN`, valore il DSN. Dal deploy successivo gli errori arrivano su Sentry. In Sentry → Settings → Security & Privacy lascia attivo «Data Scrubber» e attiva «Prevent Storing of IP Addresses».
 - [ ] Iscriversi ad **Apple Developer** come persona fisica (99 € l'anno). ➜ `docs/STORE.md`
 - [ ] Aprire l'account **Google Play Console** (25 $) e completare la verifica dell'identità. ➜ `docs/STORE.md`
 - [ ] Trovare **12 tester con Android** (indirizzi Gmail) disposti a restare nel test per 14 giorni.
@@ -51,7 +52,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
 - [ ] **L4 – Privacy, backup, errori, notifiche (entro 29/11)**
   - [ ] Privacy e termini su `/privacy` e `/termini` (serve il testo di Luca)
   - [x] Backup notturno del database (workflow «DB backup», ogni notte alle 3:17, conservato 14 giorni) + guida al ripristino `docs/BACKUP.md` (21/11, provato: 3 file, dati, account e foto)
-  - [ ] Sentry su web, iPhone e Android (serve il DSN)
+  - [ ] Sentry su web, iPhone e Android: codice pronto e provato sul web (21/11: niente email né IP, solo l'id utente, token dei link cancellati); si accende con il secret `SENTRY_DSN` (vedi «Da fare per Luca»)
   - [ ] Notifiche: web push (già attive, gratis, senza OneSignal) + notifiche Expo sulle app (codice pronto il 21/11: token del telefono salvato dopo la squadra, tocco che apre la pagina giusta; servono la migrazione e, per Android, la chiave Firebase: vedi «Da fare per Luca»)
 - [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero
   - [x] Prime correzioni per migliaia di utenti (21/11, `docs/LIMITI.md`): ricalcolo dei punti raggruppato e incrementale, notifiche a pagine e in parallelo, classifiche limitate alle prime 100 + la tua. Provati sul database vero l'import completo e quello «durante le gare»

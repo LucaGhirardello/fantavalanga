@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Platform } from 'react-native';
 
 import { completeSignIn } from './native-auth';
+import { setSentryUser } from './sentry';
 import { supabase } from './supabase';
 
 interface AuthState {
@@ -21,6 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Fires once with the stored session, then on every sign-in / sign-out.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setState({ session, loading: false });
+      setSentryUser(session?.user.id ?? null);
     });
     return () => data.subscription.unsubscribe();
   }, []);

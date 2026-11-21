@@ -79,8 +79,10 @@ jobs:
         env:
           URL: ${{ secrets.SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           ENVIRONMENT: ${{ inputs.profile }}
         run: |
+          if [ -n "$SENTRY_DSN" ]; then npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SENTRY_DSN --value "$SENTRY_DSN" --visibility plaintext --force --non-interactive; fi
           npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --visibility plaintext --force --non-interactive
           npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SUPABASE_KEY --value "$KEY" --visibility plaintext --force --non-interactive
 

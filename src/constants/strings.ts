@@ -671,8 +671,9 @@ export const strings = {
     builder: {
       steps: ['Donne', 'Uomini', 'Capitano', 'Riepilogo'],
       // Women first, then men, each on its own page (Luca, 16/11).
-      womenTitle: 'Scegli le 3 donne della tua squadra',
-      menTitle: 'Scegli i 3 uomini della tua squadra',
+      // Shorter (Luca, 22/11: «Scegli le 3 donne della tua squadra» non piaceva).
+      womenTitle: 'Scegli 3 sciatrici',
+      menTitle: 'Ora scegli 3 sciatori',
       men: 'Uomini',
       women: 'Donne',
       left: 'rimasti',

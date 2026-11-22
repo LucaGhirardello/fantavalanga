@@ -26,7 +26,7 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 // Pages opened from the tabs, over this week's scene with the glass palette, the whole
 // page inside it (UX 18/11: one style in the whole app). Tabs, login and /prova bring their
 // own; sheets draw a dark panel; the admin pages stay plain.
-const ON_SCENE = new Set(['league', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'points', 'athletes', 'prices', 'join']);
+const ON_SCENE = new Set(['league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'points', 'athletes', 'prices', 'join']);
 
 function RootLayout() {
   return (

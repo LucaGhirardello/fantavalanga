@@ -28,11 +28,9 @@ import {
 import { hasPendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useNameCheck } from '@/features/team/name-check';
-import { MakeTeamBox } from '@/features/team/make-team-box';
 import { useTeam } from '@/features/team/team-context';
-import { makeTeam, type TeamStyle } from '@/features/team/make-team';
+import { makeTeam, TEAM_STYLES } from '@/features/team/make-team';
 import { BudgetSlope, SkierSlots } from '@/features/team/team-slots';
-import { PresetTeams } from '@/features/team/preset-teams';
 import { AthleteSlot, CaptainRow, SlotGroup, StepBar } from '@/features/team/team-builder';
 import { useToday } from '@/features/today/today-card';
 import { TeamHome } from '@/features/team/team-home';
@@ -250,42 +248,29 @@ function TeamEditor() {
     router.setParams({ cambia: undefined });
   }, [cambia, editableNow, state]);
 
-  // "Fammi una squadra" (A5): the slots spin like reels and stop one after the other.
+  // "Fammi una squadra" (A5, Luca 22/11): one tap makes the whole team at random, no
+  // styles to choose. The women's slots spin and stop on the women page, then the men's
+  // page opens and its slots stop too.
   const [spinning, setSpinning] = useState<boolean[] | undefined>(undefined);
-  const [styleOpen, setStyleOpen] = useState(false);
-  // The style used for the random women: the men page then draws the men in the same style.
-  const [randomStyle, setRandomStyle] = useState<TeamStyle | null>(null);
-  const spin = (ids: number[]) => {
-    setStyleOpen(false);
-    if (reduceMotion) return team.setLineup(ids);
-    setSpinning([true, true, true, true, true, true]);
+  const makeWholeTeam = () => {
+    const style = TEAM_STYLES[Math.floor(Math.random() * TEAM_STYLES.length)];
+    const made = makeTeam(athletes, style, stats, Math.random, 1500, []);
+    if (!made) return;
+    const ids = [...made.filter((a) => a.gender === 'F'), ...made.filter((a) => a.gender === 'M')].map((a) => a.id);
     team.setLineup(ids);
-    for (let i = 0; i < 6; i++) setTimeout(() => setSpinning((s) => s && s.map((v, j) => (j <= i ? false : v))), 500 + i * 260);
-    setTimeout(() => setSpinning(undefined), 500 + 6 * 260);
+    setStep(0);
+    if (reduceMotion) {
+      setStep(1);
+      return;
+    }
+    setSpinning([true, true, true, true, true, true]);
+    const stop = (i: number) => setSpinning((s) => s && s.map((v, j) => (j === i ? false : v)));
+    for (let i = 0; i < 3; i++) setTimeout(() => stop(i), 500 + i * 260);
+    setTimeout(() => setStep(1), 1500);
+    for (let i = 3; i < 6; i++) setTimeout(() => stop(i), 1900 + (i - 3) * 260);
+    setTimeout(() => setSpinning(undefined), 1900 + 3 * 260);
   };
-  // Random by page (Luca, 18/11): the women page draws the 3 women (keeping room in the
-  // budget for the men, or fitting the men already chosen); the men page draws the 3 men
-  // within what the women left.
-  const ofGender = (g: string) => lineup.filter((a) => a.gender === g);
-  const makeWomen = (style: TeamStyle) => {
-    const men = ofGender('M');
-    const made = makeTeam(athletes, style, stats, Math.random, 1500, men.length === PER_GENDER ? men : []);
-    if (!made) return;
-    setRandomStyle(style);
-    spin([...made.filter((a) => a.gender === 'F').map((a) => a.id), ...men.map((a) => a.id)]);
-  };
-  const makeMen = (style: TeamStyle) => {
-    const women = ofGender('F');
-    const made = makeTeam(athletes, style, stats, Math.random, 1500, women);
-    if (!made) return;
-    spin([...women.map((a) => a.id), ...made.filter((a) => a.gender === 'M').map((a) => a.id)]);
-  };
-  const next = () => {
-    setStyleOpen(false);
-    // Women drawn at random and men still to choose: draw the men too, same style.
-    if (current === 0 && editable && randomStyle && ofGender('M').length === 0) makeMen(randomStyle);
-    setStep(Math.min(SUMMARY, current + 1));
-  };
+  const next = () => setStep(Math.min(SUMMARY, current + 1));
 
   if (!state?.team) return null;
   const round = state.round;
@@ -348,10 +333,23 @@ function TeamEditor() {
             )}
           </View>
         )}
-        {/* The tab's name, large, as on the other tabs (Luca, 21/11); the step below it. */}
-        <ThemedText type="title" accessibilityRole="header">
-          {strings.tabs.team}
-        </ThemedText>
+        {/* The tab's name, large, as on the other tabs (Luca, 21/11); "Fammi una squadra"
+            on the same line, at the right (22/11), so the list has more room. */}
+        <View style={styles.titleRow}>
+          <ThemedText type="title" accessibilityRole="header" style={styles.flex}>
+            {strings.tabs.team}
+          </ThemedText>
+          {editable && current === 0 && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={makeWholeTeam}
+              disabled={spinning !== undefined}
+              style={({ pressed }) => [styles.makeButton, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
+              <Ionicons name="shuffle" size={18} color={theme.text} />
+              <ThemedText type="smallBold">{strings.makeTeam.button}</ThemedText>
+            </Pressable>
+          )}
+        </View>
         <ThemedText type="small" themeColor="textSecondary">
           {[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}
         </ThemedText>
@@ -400,10 +398,7 @@ function TeamEditor() {
             <StepBar
               step={current}
               steps={SUMMARY + 1}
-              onBack={() => {
-                setStyleOpen(false);
-                setStep(Math.max(0, current - 1));
-              }}
+              onBack={() => setStep(Math.max(0, current - 1))}
               onNext={next}
               nextEnabled={nextEnabled}
               center={<BudgetSlope lineup={lineup} compact />}
@@ -420,19 +415,6 @@ function TeamEditor() {
           editable={editable}
           onAdd={(a) => team.add(a.id)}
           onRemove={team.remove}
-          extra={
-            editable ? (
-              // Under the filters (Luca, 21/11): first you choose; if you don't feel like it, "Fammi una squadra".
-              <MakeTeamBox
-                open={styleOpen}
-                label={current === 0 ? strings.makeTeam.button : strings.makeTeam.menButton}
-                onOpen={() => setStyleOpen(true)}
-                onClose={() => setStyleOpen(false)}
-                onStyle={(s) => (current === 0 ? makeWomen(s) : makeMen(s))}
-                extra={current === 0 ? <PresetTeams onPick={(ids) => spin(ids)} /> : undefined}
-              />
-            ) : undefined
-          }
         />
       )}
 
@@ -565,6 +547,14 @@ const styles = StyleSheet.create({
   },
   taken: {
     gap: Spacing.two,
+  },
+  makeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    minHeight: 40,
+    paddingHorizontal: Spacing.three,
+    borderRadius: 999,
   },
   suggestions: {
     flexDirection: 'row',

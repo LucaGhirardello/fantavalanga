@@ -59,6 +59,8 @@ jobs:
           EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           # Error reports (L4); empty until the secret exists: then Sentry stays off.
           EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # Google's own sign-in button on the site (22/11); empty: the old redirect.
+          EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
 
       - run: npx tsx scripts/web-routes.mjs dist
 

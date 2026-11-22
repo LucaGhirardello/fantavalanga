@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { GoogleWebButton } from '@/components/google-web-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Wordmark } from '@/components/wordmark';
@@ -16,6 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
 import { useAuth } from '@/lib/auth';
 import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
+import { googleButtonAvailable } from '@/lib/google-web';
 import { appleAvailable, authRedirect, signInWithAppleNative, signInWithProviderInApp } from '@/lib/native-auth';
 import { supabase } from '@/lib/supabase';
 
@@ -137,7 +139,13 @@ function LoginForm() {
     </Pressable>
   );
 
-  const providerButton = (provider: OAuthProvider) => (
+  const googleError = useCallback(() => setError(strings.login.oauthError), []);
+  const providerButton = (provider: OAuthProvider) =>
+    // On the website, Google's own button: Google then shows fantavalanga.com (22/11).
+    provider === 'google' && googleButtonAvailable() ? (
+      <GoogleWebButton key={provider} onError={googleError} />
+    ) : (
+
     <Pressable
       key={provider}
       accessibilityRole="button"
@@ -146,7 +154,7 @@ function LoginForm() {
       <Ionicons name={PROVIDER_ICONS[provider]} size={20} color={theme.text} />
       <ThemedText type="smallBold">{strings.login[provider]}</ThemedText>
     </Pressable>
-  );
+    );
 
   return (
     <ThemedView style={styles.container}>

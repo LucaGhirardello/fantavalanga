@@ -18,7 +18,7 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
   2. https://console.cloud.google.com → il progetto dell'accesso con Google → **Google Auth Platform → Branding**: Nome app `FantaValanga`; email di assistenza; logo (facoltativo, quadrato 120×120); Home page `https://fantavalanga.com`; Privacy `https://fantavalanga.com/privacy`; Termini `https://fantavalanga.com/privacy` (finché non c'è la pagina dei termini); **Domini autorizzati**: `fantavalanga.com` e il dominio di Supabase (`…supabase.co`, è già lì). Salva.
   3. **Audience**: «In produzione» (Publish app). Poi in **Branding** (o «Verification Center») → **Verify branding** / Invia per la verifica. Per un'app che chiede solo nome ed email la verifica è gratuita e di solito richiede pochi giorni lavorativi. Quando è approvata, Google scrive «Accedi a FantaValanga».
 - [ ] Iscriversi ad **Apple Developer** come persona fisica (99 € l'anno). ➜ `docs/STORE.md`
-- [ ] Aprire l'account **Google Play Console** (25 $) e completare la verifica dell'identità. ➜ `docs/STORE.md`
+- [x] Account **Google Play Console** aperto e verificato (22/11); l'app FantaValanga la crea Luca (con l'altro assistente).
 - [ ] Trovare **12 tester con Android** (indirizzi Gmail) disposti a restare nel test per 14 giorni.
 - [ ] Creare l'app nella Play Console, il **test chiuso** con i 12 indirizzi e caricare a mano la prima build Android. ➜ `docs/STORE.md`
 - [ ] Creare l'app in **App Store Connect** e collegare EAS all'account Apple. ➜ `docs/STORE.md`
@@ -45,6 +45,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] Configurazione per le app native (`app.json`, `eas.json`): nome, `com.fantavalanga.app`, versione, schema `fantavalanga://`, icona e splash attuali (21/11)
   - [x] Workflow «EAS build» (Android e iPhone, piano gratuito: 15 + 15 build al mese); guida per Luca in `docs/STORE.md` (21/11)
   - [x] Prima build Android pronta (21/11, vecchio identificativo it.fantavalanga.app: non va caricata, versione 1.0.0 (2), file .aab su expo.dev: https://expo.dev/accounts/luca1909/projects/skigame/builds/53e2eca0-3c13-47d8-9277-adae9972de15).
+  - [ ] **Build Android con `com.fantavalanga.app`** avviata il 22/11 alle 12:39 (versione 1.0.0 (2), nuova chiave di firma creata da EAS per il nuovo identificativo): https://expo.dev/accounts/luca1909/projects/skigame/builds/35f4a0bd-ca41-4924-a8b6-fa899fc19b98 – **è questa da caricare nel test chiuso**. Attenzione: anche una build vecchia si chiama 1.0.0 (2); quella giusta è la 35f4a0bd del 22/11
   - [x] Seconda build Android 1.0.0 (3) pronta (22/11) con accesso, notifiche, Sentry e link che aprono l'app. **Non va più caricata:** è con il vecchio identificativo it.fantavalanga.app; serve una nuova build con `com.fantavalanga.app` (file .aab: https://expo.dev/artifacts/eas/e3fWWOMcPRFDuasQYVVMFISdwzE8s7TQ2uK_oOIEmNc.aab)
   - [x] Accesso dentro le app: link dell'email e Google tornano nell'app (`fantavalanga://auth`), «Accedi con Apple» con il foglio di Apple su iPhone (21/11; arriva con la prossima build)
   - [ ] Prima build Android caricata nel test chiuso (serve Luca: Play Console)

@@ -109,4 +109,4 @@ jobs:
       - name: Last builds
         run: |
           npx eas-cli@27 build:list --limit 6 --non-interactive --json \
-            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const b of JSON.parse(s)){console.log([b.platform,b.buildProfile,b.status,b.appVersion+"("+(b.appBuildVersion??"")+")",b.createdAt,b.artifacts?.buildUrl??"",("https://expo.dev/accounts/luca1909/projects/skigame/builds/"+b.id)].join("  "));if(b.error)console.log("   error:",b.error.message)}})'
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const b of JSON.parse(s)){console.log([b.platform,b.appIdentifier??"",b.buildProfile,b.status,b.appVersion+"("+(b.appBuildVersion??"")+")",b.createdAt,b.artifacts?.buildUrl??"",("https://expo.dev/accounts/luca1909/projects/skigame/builds/"+b.id)].join("  "));if(b.error)console.log("   error:",b.error.message)}})'

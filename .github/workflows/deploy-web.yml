@@ -101,6 +101,15 @@ jobs:
           TOML
           npx wrangler@4 pages project create fantavalanga --production-branch main 2>/dev/null || true
           npx wrangler@4 pages deploy --project-name fantavalanga --branch main --commit-dirty=true
+          # Quick check of the published site (pages, invite preview, cache headers).
+          sleep 15
+          for path in / /rules /privacy /elimina-account "/join?code=TEST00" /manifest.json; do
+            echo "$(curl -s -o /dev/null -w '%{http_code}' "https://fantavalanga.pages.dev$path") $path"
+          done
+          curl -s "https://fantavalanga.pages.dev/join?code=TEST00" | grep -o '<meta property="og:title"[^>]*>' || echo "no og:title on /join"
+          js=$(ls dist/_expo/static/js/web | head -1)
+          curl -sI "https://fantavalanga.pages.dev/_expo/static/js/web/$js" | grep -i '^cache-control' || true
+          curl -sI "https://www.fantavalanga.com/rules" 2>/dev/null | grep -i '^location' || echo "www.fantavalanga.com not connected yet"
 
       # The icons the browser shows must be the FantaValanga logo, not Expo's: compare
       # what the live site serves with what was just built (prints OK or DIFFERENT).

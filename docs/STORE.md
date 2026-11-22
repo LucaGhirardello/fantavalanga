@@ -2,7 +2,7 @@
 
 Guida per Luca. Le build le fa **EAS Build** (Expo, piano gratuito: 15 build iPhone e 15 Android al mese, in coda a bassa priorità: può volerci anche un'ora). Si avviano da GitHub: **Actions → «EAS build» → Run workflow**.
 
-Identificativo dell'app (proposto da Claude, da confermare): **`it.fantavalanga.app`**, uguale per iPhone e Android. Dopo il primo caricamento su Play Console non si può più cambiare.
+Identificativo dell'app (confermato da Luca il 22/11): **`com.fantavalanga.app`**, uguale per iPhone e Android. Dopo il primo caricamento su Play Console non si può più cambiare.
 
 ---
 
@@ -59,7 +59,7 @@ Le build successive arrivano ai tester come **aggiornamenti**: le carichi nella 
 
 ### 2.3 Creare l'app in App Store Connect
 1. App Store Connect → **App** → **+** → **Nuova app**.
-2. Piattaforma **iOS** · Nome **FantaValanga** · Lingua principale **Italiano** · ID pacchetto: **it.fantavalanga.app** (se non compare nell'elenco, lo crea la prima build: riprova dopo) · SKU: `fantavalanga` · Accesso completo.
+2. Piattaforma **iOS** · Nome **FantaValanga** · Lingua principale **Italiano** · ID pacchetto: **com.fantavalanga.app** (se non compare nell'elenco, lo crea la prima build: riprova dopo) · SKU: `fantavalanga` · Accesso completo.
 3. Dopo la creazione, in **Informazioni sull'app** copia l'**ID Apple** (un numero, es. 6741234567) e mandalo a Claude: va in `eas.json` per l'invio a TestFlight.
 
 ### 2.4 Build e TestFlight

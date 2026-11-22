@@ -17,7 +17,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "it.fantavalanga.app",
+      "package": "com.fantavalanga.app",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ],
@@ -83,7 +83,7 @@
       "reactCompiler": true
     },
     "ios": {
-      "bundleIdentifier": "it.fantavalanga.app",
+      "bundleIdentifier": "com.fantavalanga.app",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false

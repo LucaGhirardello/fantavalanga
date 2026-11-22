@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const dist = process.argv[2];
 if (!dist) throw new Error('usage: well-known.mjs <dist>');
-const APP_ID = 'it.fantavalanga.app';
+const APP_ID = 'com.fantavalanga.app';
 const PATHS = ['/join', '/join/*'];
 const team = (process.env.APPLE_TEAM_ID ?? '').trim();
 const certs = (process.env.ANDROID_CERT_SHA256 ?? '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);

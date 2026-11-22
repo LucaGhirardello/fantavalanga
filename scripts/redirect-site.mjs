@@ -2,7 +2,7 @@
 // (EAS Hosting, which cannot redirect by itself on the free plan) gets pages that send
 // people to the same page on the new address, keeping the query (invite codes) and #.
 // Usage: npx tsx scripts/redirect-site.mjs dist dist-redirect
-import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { SITE_ORIGIN } from '../src/constants/site.ts';
@@ -34,5 +34,14 @@ for (const file of walk(from).filter((f) => f.endsWith('.html'))) {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, page);
   n++;
+}
+// Kept as they are: the notification service worker and its icons, so browsers that
+// turned notifications on at the old address keep receiving them (a tap opens the old
+// address, which sends to the new one).
+for (const keep of ['sw.js', 'pwa/icon-192.png', 'manifest.json', 'favicon.ico']) {
+  const src = join(from, keep);
+  if (!existsSync(src)) continue;
+  mkdirSync(dirname(join(to, keep)), { recursive: true });
+  copyFileSync(src, join(to, keep));
 }
 console.log(`${n} redirect pages to ${SITE_ORIGIN}`);

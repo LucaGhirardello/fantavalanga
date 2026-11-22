@@ -1,4 +1,6 @@
-# Publishes the web version of the app on EAS Hosting (https://fantavalanga.expo.app).
+# Publishes the web version of the app: https://fantavalanga.com on Cloudflare Pages and,
+# on EAS Hosting, https://fantavalanga.expo.app (since 22/11 only pages that send people
+# to fantavalanga.com).
 # Runs on every push to main that touches the app, or by hand from the "Actions" tab
 # ("Run workflow"). Needs these repository secrets:
 #   EXPO_TOKEN               - access token from expo.dev (Account settings > Access tokens)

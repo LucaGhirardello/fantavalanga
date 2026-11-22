@@ -7,7 +7,7 @@ export const PHOTO_BUCKET = 'athlete-photos';
 export const PHOTO_SIZE = 256;
 /** Commons thumbnail width we download (a standard thumbnail step). */
 export const THUMB_WIDTH = 330;
-export const USER_AGENT = 'FantaValangaBot/1.0 (https://fantavalanga.expo.app; athlete photos from Wikimedia Commons)';
+export const USER_AGENT = 'FantaValangaBot/1.0 (https://fantavalanga.com; athlete photos from Wikimedia Commons)';
 
 export interface SparqlBinding {
   fis: { value: string };

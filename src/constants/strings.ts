@@ -398,7 +398,8 @@ export const strings = {
     googleHint: 'Con Google Calendar: dal computer, «Altri calendari» › «+» › «Da URL», e incolla il link.',
   },
   today: {
-    title: 'Oggi si gara',
+    // «Oggi si gara» non suonava italiano (Luca, 22/11).
+    title: (races: number) => (races === 1 ? 'Gara di oggi' : 'Gare di oggi'),
     raceTitle: (discipline: string, gender: string, location: string) => `${discipline} ${gender} · ${location}`,
     oneRun: (time: string) => `Partenza ${time}`,
     twoRuns: (first: string, second: string) => `1ª manche ${first} · 2ª manche ${second}`,

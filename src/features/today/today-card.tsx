@@ -130,7 +130,7 @@ export function TodayCard({ lineup, captainId, today }: Props) {
     <Card style={styles.card}>
       <View style={styles.head}>
         <ThemedText type="smallBold" themeColor="accent" style={[styles.kicker, styles.flex]} accessibilityRole="header">
-          {t.title.toUpperCase()}
+          {t.title(races.length).toUpperCase()}
         </ThemedText>
         {hasResults && (
           <View style={styles.total} accessible accessibilityLabel={`${t.todayPoints}: ${summary.points}`}>

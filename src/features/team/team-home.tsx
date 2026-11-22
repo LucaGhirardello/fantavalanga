@@ -1,6 +1,6 @@
 // The Team screen of a saved team (SPEC 5b, H1 "Il numero gigante sopra la montagna",
 // 16/11): the weekend's scene behind (H2) with falling snow, today's points huge and
-// thin, then glass panels: "Oggi si gara", the lock, the team as a list with flags.
+// thin, then glass panels: "Gara di oggi", the lock, the team as a list with flags.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';

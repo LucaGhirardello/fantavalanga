@@ -671,9 +671,9 @@ export const strings = {
     builder: {
       steps: ['Donne', 'Uomini', 'Capitano', 'Riepilogo'],
       // Women first, then men, each on its own page (Luca, 16/11).
-      // Shorter (Luca, 22/11: «Scegli le 3 donne della tua squadra» non piaceva).
-      womenTitle: 'Scegli 3 sciatrici',
-      menTitle: 'Ora scegli 3 sciatori',
+      // Chosen by Luca (22/11).
+      womenTitle: 'Scegli le tue 3 atlete',
+      menTitle: 'Scegli i tuoi 3 atleti',
       men: 'Uomini',
       women: 'Donne',
       left: 'rimasti',
@@ -845,8 +845,8 @@ export const strings = {
   },
   makeTeam: {
     // Quiet, like the search field (Luca, 21/11): no emoji, no bold.
-    button: 'Fammi una squadra',
-    menButton: 'Fammi gli uomini',
+    // Chosen by Luca (22/11).
+    button: 'Scegli una squadra casuale',
     how: 'Come la vuoi?',
     close: 'Chiudi',
     styles: { balanced: 'Equilibrata', italy: 'Tutta Italia', gamble: 'Azzardo' },

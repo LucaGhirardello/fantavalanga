@@ -336,9 +336,10 @@ function TeamEditor() {
         {/* The tab's name, large, as on the other tabs (Luca, 21/11); "Fammi una squadra"
             on the same line, at the right (22/11), so the list has more room. */}
         <View style={styles.titleRow}>
-          <ThemedText type="title" accessibilityRole="header" style={styles.flex}>
+          <ThemedText type="title" accessibilityRole="header" style={styles.noShrink} numberOfLines={1}>
             {strings.tabs.team}
           </ThemedText>
+          <View style={styles.flex} />
           {editable && current === 0 && (
             <Pressable
               accessibilityRole="button"
@@ -346,7 +347,9 @@ function TeamEditor() {
               disabled={spinning !== undefined}
               style={({ pressed }) => [styles.makeButton, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
               <Ionicons name="shuffle" size={18} color={theme.text} />
-              <ThemedText type="smallBold">{strings.makeTeam.button}</ThemedText>
+              <ThemedText type="smallBold" numberOfLines={2} style={styles.makeText}>
+                {strings.makeTeam.button}
+              </ThemedText>
             </Pressable>
           )}
         </View>
@@ -552,9 +555,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    minHeight: 40,
+    minHeight: 44,
+    flexShrink: 1,
+    maxWidth: 190,
+    paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
-    borderRadius: 999,
+    borderRadius: 22,
+  },
+  noShrink: {
+    flexShrink: 0,
+  },
+  makeText: {
+    flexShrink: 1,
+    fontSize: 14,
+    lineHeight: 17,
   },
   suggestions: {
     flexDirection: 'row',

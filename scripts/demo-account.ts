@@ -63,6 +63,13 @@ async function main() {
     const league = await user.rpc('create_league', { p_name: 'Lega Demo' });
     console.log(league.error ? `league: not created (${league.error.message})` : 'league: created');
   } else console.log('league: already there');
+  // What the account holds (no email in the log): it must not be someone's real account.
+  const me = (await user.auth.getUser()).data.user;
+  const mine = ((await user.rpc('my_team_state')).data as { team: { name: string } | null } | null)?.team;
+  const role = me ? (await admin.from('profiles').select('role').eq('user_id', me.id).maybeSingle()).data?.role : null;
+  const myLeagues = await user.rpc('my_leagues');
+  console.log(`account: created ${me?.created_at?.slice(0, 10)}, team "${mine?.name ?? '-'}", role ${role ?? 'user'}, leagues: ${Array.isArray(myLeagues.data) ? myLeagues.data.map((l: { name: string }) => l.name).join(', ') : '-'}`);
+  if (role === 'admin') console.log('WARNING: this is an ADMIN account. Use a separate address for the reviewers.');
   await user.auth.signOut();
   console.log('Done. Email and password stay in the GitHub secrets: copy them only into the review notes of the stores.');
 }

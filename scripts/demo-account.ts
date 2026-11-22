@@ -68,7 +68,7 @@ async function main() {
   const mine = ((await user.rpc('my_team_state')).data as { team: { name: string } | null } | null)?.team;
   const role = me ? (await admin.from('profiles').select('role').eq('user_id', me.id).maybeSingle()).data?.role : null;
   const myLeagues = await user.rpc('my_leagues');
-  console.log(`account: created ${me?.created_at?.slice(0, 10)}, team "${mine?.name ?? '-'}", role ${role ?? 'user'}, leagues: ${Array.isArray(myLeagues.data) ? myLeagues.data.map((l: { name: string }) => l.name).join(', ') : '-'}`);
+  console.log(`account: created ${me?.created_at?.slice(0, 10)}, team "${mine?.name ?? '-'}", role ${role ?? 'user'}, leagues: ${Array.isArray(myLeagues.data) ? (myLeagues.data as { name: string }[]).map((l) => l.name).join(', ') : '-'}`);
   if (role === 'admin') console.log('WARNING: this is an ADMIN account. Use a separate address for the reviewers.');
   await user.auth.signOut();
   console.log('Done. Email and password stay in the GitHub secrets: copy them only into the review notes of the stores.');

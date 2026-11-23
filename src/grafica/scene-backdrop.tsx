@@ -7,10 +7,12 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useScene } from './scene-context';
 import { SCENES } from './sfondi.generated';
 
-/** Light over the scene: pink when first in a league, dawn on race mornings, darker at night (H1). */
-export function skyTint(hour: number, raceDay: boolean, leader: boolean, shade = 0.12): string {
+/**
+ * Light over the scene: dawn on race mornings, darker at night (H1). No pink any more when
+ * first in a league (Luca, 23/11: "colore strano"); `leader` is kept for the callers.
+ */
+export function skyTint(hour: number, raceDay: boolean, _leader: boolean, shade = 0.12): string {
   if (hour >= 18 || hour < 6) return 'rgba(8, 16, 40, 0.42)';
-  if (leader) return 'rgba(214, 96, 150, 0.24)';
   if (raceDay && hour < 9) return 'rgba(255, 160, 90, 0.2)';
   return `rgba(8, 20, 48, ${shade})`;
 }

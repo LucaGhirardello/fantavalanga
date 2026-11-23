@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -50,7 +51,7 @@ function currentStopIndex(stops: Stop[], today: string) {
  * Donne, Uomini) keeps only those races. Tapping a card puts its venue behind the page.
  */
 export default function CalendarScreen() {
-  const theme = useTheme();
+  const panel = usePanelStyle();
   const { data, error, reload } = useAsync(loadCalendar, { refreshOnFocus: true });
   const refresh = usePullRefresh(reload);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -136,8 +137,8 @@ export default function CalendarScreen() {
       {shownStops.length === 0 && <ThemedText themeColor="textSecondary">{t.noRaces}</ThemedText>}
       {stop && (
         <Appear key={stop.key} index={0}>
-          {/* A light veil without the frosted blur, like the athletes' list (Luca, 23/11). */}
-          <View style={[styles.event, { backgroundColor: theme.backgroundElement }]}>
+          {/* Frosted glass like every other panel (Luca, 23/11: first a light veil, then this). */}
+          <View style={[styles.event, ...panel]}>
             <View style={styles.eventHead}>
               <Flag country={stop.country} large />
               <View style={styles.flex}>
@@ -167,14 +168,14 @@ export default function CalendarScreen() {
 
 /** One stop in the strip: the venue's picture with its flag, the place and the days. */
 function StopCard({ stop, selected, next, onPress }: { stop: Stop; selected: boolean; next: boolean; onPress: () => void }) {
-  const theme = useTheme();
+  const panel = usePanelStyle();
   return (
     <PressableScale
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       accessibilityLabel={`${stop.location}, ${eventDates(stop.from, stop.to)}`}
       onPress={onPress}
-      style={[styles.raceCard, { backgroundColor: theme.backgroundElement, borderColor: selected ? '#FFFFFF' : 'transparent' }]}>
+      style={[styles.raceCard, ...panel, { borderWidth: 2, borderColor: selected ? '#FFFFFF' : 'transparent' }]}>
       <View style={styles.thumb}>
         <Image source={SCENES[sceneKeyOfRace(stop.races[0])].image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
         <View style={styles.thumbFlags}>

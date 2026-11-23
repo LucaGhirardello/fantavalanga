@@ -1,0 +1,33 @@
+# Downloads a few FIS pages and keeps them as an artifact, so that new parsers can be
+# written and tested against the real HTML (the development sandbox cannot reach FIS).
+name: FIS page
+
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 'Space-separated paths under https://www.fis-ski.com/DB/ (quoted if they contain &)'
+        required: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download
+        env:
+          PATHS: ${{ inputs.paths }}
+        run: |
+          mkdir pages
+          i=0
+          for p in $PATHS; do
+            i=$((i+1))
+            curl -sS -A 'skigame-sync/0.1 (fantasy ski game)' -o "pages/page$i.html" "https://www.fis-ski.com/DB/$p"
+            echo "page$i.html <- $p ($(wc -c < pages/page$i.html) bytes)"
+            sleep 1
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fis-pages
+          path: pages
+          retention-days: 3

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
-import { Screen } from '@/components/screen';
+import { Screen, TITLE_SPACE } from '@/components/screen';
 import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -312,7 +312,7 @@ function TeamEditor() {
   const showTopRow = (complete && captainsOk && !team.dirty) || justSaved || team.saving;
   // The large title at the same height as on the other tabs (under a 44-point bar); the
   // back link and the save status take the place of that bar when shown.
-  const headTop = insets.top + Spacing.two; // P4: as high as the other tabs
+  const headTop = insets.top + TITLE_SPACE; // P4: as high as the other tabs
   const head = (
     <View style={styles.head}>
         {/* Back to the team (a full-height touch target, UX 18/11) and the save status. */}

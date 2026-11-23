@@ -144,8 +144,10 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     marginTop: Spacing.one,
   },
+  // Same space above and below the section titles (Luca, 23/11): 12 and 12 (the content gap is 16).
   group: {
-    gap: Spacing.one + Spacing.half,
+    gap: Spacing.three - Spacing.one,
+    marginTop: -Spacing.one,
   },
   groupTitle: {
     paddingHorizontal: Spacing.three,

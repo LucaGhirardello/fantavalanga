@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { Screen } from '@/components/screen';
+import { Screen, TITLE_SPACE } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WIDE_FLAGS } from '@/constants/flags.generated';
 import { strings } from '@/constants/strings';
@@ -96,7 +96,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
         {/* Clear of the status bar (full screen on the iPhone home screen). */}
         {/* P13 (prova del 23/11): the photo in a circle at the top left, next to the team's
             name and its points; everything starts higher (P4). */}
-        <View style={[styles.top, { paddingTop: insets.top + Spacing.two }]}>
+        <View style={[styles.top, { paddingTop: insets.top + TITLE_SPACE }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
             <TeamPhoto url={photoUrl} name={team.name} size={60} ring="rgba(255,255,255,0.85)" />
           </Pressable>

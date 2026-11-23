@@ -26,6 +26,8 @@ import { webBlur } from '@/lib/web-style';
 const BAR_HEIGHT = 44;
 /** Height of the large title block; past it the small title shows in the bar. */
 const LARGE_TITLE = 52;
+/** Space above and below the large title of the tabs (Luca, 23/11: the same both sides). */
+export const TITLE_SPACE = Spacing.three - Spacing.one;
 
 interface ScreenProps extends ScrollViewProps {
   /**
@@ -105,7 +107,8 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   // P4 (prova del 23/11): the large title starts just under the status bar; the small bar
   // that appears while scrolling keeps its own height.
-  const top = title ? insets.top + Spacing.two : headerHeight;
+  // Same space above and below the large title (Luca, 23/11): 12 and 12.
+  const top = title ? insets.top + TITLE_SPACE : headerHeight;
   const barTop = title ? insets.top + BAR_HEIGHT : headerHeight;
   const bottom = (chrome ? chrome.bottomSpace : insets.bottom) + Spacing.three;
 
@@ -199,6 +202,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+    // The content gap is 16: 4 less below the title, so 12 like above.
+    marginBottom: -(Spacing.three - TITLE_SPACE),
     minHeight: LARGE_TITLE - Spacing.three,
   },
   largeTitleOrigin: {

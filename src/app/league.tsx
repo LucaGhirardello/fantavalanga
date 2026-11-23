@@ -111,7 +111,7 @@ export default function LeagueScreen() {
 
       {message && <ThemedText style={message.error ? { color: theme.danger } : undefined}>{message.text}</ThemedText>}
 
-      <View style={styles.block}>
+      <View style={styles.section}>
         <ThemedText type="smallBold">{t.standings}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {t.startRound(shortDate(data.starts.get(league.start_round_number)))}
@@ -259,6 +259,11 @@ const styles = StyleSheet.create({
   },
   block: {
     gap: Spacing.two,
+  },
+  // Section title with the same space above and below (Luca, 23/11): 12 and 12.
+  section: {
+    gap: Spacing.three - Spacing.one,
+    marginTop: -Spacing.one,
   },
   wrap: {
     flexDirection: 'row',

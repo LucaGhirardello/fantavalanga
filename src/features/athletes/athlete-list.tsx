@@ -105,7 +105,7 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
           placeholderTextColor={theme.textSecondary}
           autoCorrect={false}
           accessibilityLabel={t.searchPlaceholder}
-          style={[styles.searchInput, { color: theme.text }]}
+          style={[styles.searchInput, searchSide ? styles.searchInputSmall : null, { color: theme.text }]}
         />
       </View>
       {searchSide}
@@ -303,8 +303,14 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
+    width: '100%',
     fontSize: 17,
     minHeight: MinTouch,
+  },
+  // Beside "Scegli una squadra casuale" on narrow phones: "Cerca un atleta" still fits.
+  searchInputSmall: {
+    fontSize: 15,
   },
   segments: {
     flexDirection: 'row',

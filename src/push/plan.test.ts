@@ -124,6 +124,9 @@ describe('points after each race', () => {
     expect(planPushes({ ...done, now: at('2026-11-14T22:30:00Z') })).toEqual([]);
     expect(planPushes({ ...done, users: [user({ sentToday: 5 })] })).toHaveLength(1);
   });
+  it('only on the day of the race, never the morning after', () => {
+    expect(planPushes({ ...done, now: at('2026-11-15T09:00:00Z') })).toEqual([]);
+  });
   it('not twice, and only teams already playing with an athlete in the race', () => {
     expect(planPushes({ ...done, users: [user({ sent: new Set(['results:race:3']) })] })).toEqual([]);
     expect(planPushes({ ...done, users: [user({ firstRound: 3 })] })).toEqual([]);

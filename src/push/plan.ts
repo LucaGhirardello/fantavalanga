@@ -141,9 +141,10 @@ export function planPushes(data: PushData): PushMessage[] {
     const open = !data.races.some((x) => x.round_number < r.number && x.race_date >= today && x.status !== 'cancelled');
     return (evening || lockDay) && open;
   });
-  // Races finished with points (yesterday or today): one "points" notice each (23/11).
+  // Races finished with points today: one "points" notice each (23/11), on the day of the
+  // race only (Luca, 23/11: yesterday's Gurgl slalom arrived the morning after).
   const finished = data.races.filter(
-    (r) => r.status === 'completed' && data.results.some((x) => x.race_id === r.id && x.total !== null),
+    (r) => r.race_date === today && r.status === 'completed' && data.results.some((x) => x.race_id === r.id && x.total !== null),
   );
   const raceName = (race: PushRace) =>
     `${strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline} ${race.gender === 'F' ? 'femminile' : 'maschile'} di ${race.location}`;

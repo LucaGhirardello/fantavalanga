@@ -76,17 +76,16 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
   const hasToday = (today.data?.results ?? []).some((r) => ids.includes(r.athlete_id));
   // The number: today's points on race days, otherwise those of the last round played.
   const last = data?.played.find((r) => lastPlayed !== null && r.rounds!.number <= lastPlayed);
-  // Before the first points: no big 0 (UX 18/11), the days to the next race instead.
-  const nextDate = (data?.next ?? []).map((r) => r.race_date).sort()[0] ?? null;
-  const daysToRace = nextDate ? Math.max(0, Math.round((Date.parse(`${nextDate}T12:00:00Z`) - Date.parse(`${romeToday()}T12:00:00Z`)) / 86_400_000)) : null;
-  const countdown = !raceDay && !last && daysToRace !== null && daysToRace > 0;
   // P14 (prova del 23/11): the points of the last race, big, and the total beside them
   // (a tap opens the points race by race). No "giornata".
   const loadPts = useCallback(() => (hasPlayed ? loadTeamPoints(team.id) : Promise.resolve(null)), [hasPlayed, team.id]);
   const { data: pts } = useAsync(loadPts);
   const lastRace = pts?.rounds.flatMap((r) => r.races).sort((a, b) => b.date.localeCompare(a.date) || b.raceId - a.raceId)[0] ?? null;
-  const number = raceDay ? summary.points : countdown ? daysToRace! : (lastRace?.points ?? last?.points ?? 0);
-  const caption = raceDay ? t.today : countdown ? t.daysToRace(daysToRace!) : last ? t.lastRace : t.season;
+  const number = raceDay ? summary.points : (lastRace?.points ?? last?.points ?? 0);
+  const caption = raceDay ? t.today : last || lastRace ? t.lastRace : t.season;
+  // Before the first points nothing here: no big 0 (UX 18/11), and no "days to the next
+  // race" either (Luca, 23/11: the lock card already says it).
+  const showPoints = raceDay || !!last || !!lastRace;
   const total = pts?.total ?? (data?.played ?? []).reduce((s, r) => s + r.points, 0);
   const sub = data?.best ? t.leagueRank(data.best.my_rank!, data.best.name) : '';
 
@@ -107,6 +106,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
             </Text>
             {sub !== '' && <Text style={styles.sub} numberOfLines={2}>{sub}</Text>}
           </View>
+          {showPoints && (
           <View style={styles.pointsBox}>
             <Text style={styles.number} accessibilityLabel={`${number} ${caption}`}>
               {raceDay && number > 0 ? <Text style={styles.plus}>+</Text> : null}
@@ -119,6 +119,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
               </Text>
             )}
           </View>
+          )}
         </View>
 
         <Glass tint={scene.info.glass}>

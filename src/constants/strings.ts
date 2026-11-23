@@ -882,7 +882,6 @@ export const strings = {
     lastRace: 'punti nell’ultima gara',
     total: (n: number) => `Totale: ${n} ›`,
     season: 'punti',
-    daysToRace: (n: number) => (n === 1 ? 'giorno alla prossima gara' : 'giorni alla prossima gara'),
     nextRaceColumn: 'Prossima gara',
     leagueRank: (rank: number, league: string) => `${rank}° in ${league}`,
     roundLabel: (_n: number) => '',

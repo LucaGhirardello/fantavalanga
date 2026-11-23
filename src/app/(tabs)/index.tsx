@@ -558,10 +558,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     minHeight: 44,
-    flexShrink: 1,
-    maxWidth: 190,
+    // Half the row each, so on narrow phones the two boxes never overlap.
+    flex: 1,
+    minWidth: 0,
     paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.two + 2,
     borderRadius: 22,
   },
   noShrink: {

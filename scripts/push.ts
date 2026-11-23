@@ -132,6 +132,10 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
       'read push log',
     ),
   ]);
+  // Notices for the teams (extra snowflakes from the admin, 23/11/2026) of the last 3 days.
+  // Before the migration the table does not exist: no notices.
+  const noticeRows = await db.from('team_notices').select('id, team_id, kind, amount, total').gte('created_at', since);
+  const noticesByTeam = group(noticeRows.error ? [] : noticeRows.data, (n) => n.team_id);
   // Members also outside race days: the day-before reminder needs the changes made.
   const members = await readAll(
     (from, to) =>
@@ -199,6 +203,7 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
       }, {}),
       sentToday: mine.filter((l) => l.kind !== 'start' && Date.parse(l.sent_at) >= startOfToday && romeDate(Date.parse(l.sent_at)) === today).length,
       sent: new Set(mine.map((l) => `${l.kind}:${l.ref}`)),
+      notices: team ? (noticesByTeam.get(team.id) ?? []).map((n) => ({ id: n.id, amount: n.amount, total: n.total })) : [],
     };
   });
 

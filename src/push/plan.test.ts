@@ -141,3 +141,24 @@ describe('isQuiet', () => {
     expect(isQuiet(at('2026-11-14T07:00:00Z'))).toBe(false);
   });
 });
+
+describe('extra snowflakes from the admin (23/11/2026)', () => {
+  const quietDay = (extra: Partial<PushData> = {}) => base({ now: at('2026-11-17T10:00:00Z'), races: [], startList: [], ...extra });
+  it('tells the team once, whatever the switches, opening the team editor', () => {
+    const notices = [{ id: 7, amount: 5, total: 105 }];
+    expect(planPushes(quietDay({ users: [user({ notices, prefs: { lock: false, results: false, start: false } })] }))).toEqual([
+      {
+        userId: 'u1',
+        kind: 'notice',
+        ref: 'notice:7',
+        title: '❄️ Hai ricevuto 5 fiocchi extra!',
+        body: 'Ora per la tua squadra puoi spendere fino a 105 fiocchi: usali al prossimo cambio.',
+        url: '/?cambia=1',
+      },
+    ]);
+    expect(planPushes(quietDay({ users: [user({ notices, sent: new Set(['notice:notice:7']) })] }))).toEqual([]);
+  });
+  it('waits for the morning at night', () => {
+    expect(planPushes(quietDay({ now: at('2026-11-17T23:00:00Z'), users: [user({ notices: [{ id: 7, amount: 1, total: 101 }] })] }))).toEqual([]);
+  });
+});

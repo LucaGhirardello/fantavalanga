@@ -22,7 +22,7 @@ export const LOCK_WINDOW_MIN = 90;
 /** The "you still have your change" reminder: from this hour (Italian time) of the evening before the lock. */
 export const EVE_HOUR = 19;
 
-export type PushKind = 'lock' | 'results' | 'start';
+export type PushKind = 'lock' | 'results' | 'start' | 'notice';
 /** Opens the Team tab directly in the editor (src/app/(tabs)/index.tsx reads "cambia"). */
 export const EDIT_URL = '/?cambia=1';
 
@@ -47,6 +47,8 @@ export interface PushUser {
   sentToday: number;
   /** "kind:ref" of everything already sent. */
   sent: Set<string>;
+  /** Extra snowflakes from the admin not notified yet (23/11/2026); always sent, whatever the switches. */
+  notices?: { id: number; amount: number; total: number }[];
 }
 
 export interface PushRound {
@@ -169,6 +171,9 @@ export function planPushes(data: PushData): PushMessage[] {
       if (unlimited) push('lock', `eve:${eve.id}`, t.eveFreeTitle(eve.number), t.eveFreeBody(when), EDIT_URL);
       else if ((user.changes[eve.number] ?? 0) === 0) push('lock', `eve:${eve.id}`, t.eveTitle(eve.number), t.eveBody(when), EDIT_URL);
     }
+
+    // Extra snowflakes from the admin (Luca, 23/11): sent once, not at night.
+    for (const n of user.notices ?? []) push('notice', `notice:${n.id}`, t.extraTitle(n.amount), t.extraBody(n.total), EDIT_URL);
 
     const playing = (round: number) => user.firstRound !== null && round >= user.firstRound && user.lineup.length > 0;
 

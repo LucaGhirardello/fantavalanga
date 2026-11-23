@@ -366,6 +366,9 @@ export const strings = {
     lockAlarm: (_round: number) => `Tra un'ora si chiude la tua squadra di ${APP_NAME}`,
   },
   push: {
+    // Extra snowflakes from the admin (Luca, 23/11/2026).
+    extraTitle: (n: number) => `❄️ Hai ricevuto ${n} ${n === 1 ? 'fiocco extra' : 'fiocchi extra'}!`,
+    extraBody: (total: number) => `Ora per la tua squadra puoi spendere fino a ${total} fiocchi: usali al prossimo cambio.`,
     lockTitle: (_round: number, time: string) => `🔒 La tua squadra si chiude alle ${time}`,
     lockBody: 'Ultima occasione per controllare squadra e capitano.',
     eveWhen: (weekday: string, time: string) => `${weekday} alle ${time}`,

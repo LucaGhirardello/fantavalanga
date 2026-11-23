@@ -27,6 +27,8 @@ begin
     'the bonus counts in the last round played');
   perform public.admin_set_extra_budget((select c from t_league), 10);
   perform pg_temp.check((select extra_budget from public.teams where id = (select c from t_league)) = 10, 'extra snowflakes saved');
+  -- Going down: no notice (checked below).
+  perform public.admin_set_extra_budget((select c from t_league), 4);
   perform pg_temp.expect_error(format('select public.admin_set_extra_budget(%s, 101)', (select c from t_league)), 'invalid_extra');
 end $$;
 
@@ -48,4 +50,9 @@ do $$ begin
     'bonus removed: ' || pg_temp.order_of('select * from public.season_standings()'));
 end $$;
 reset role;
+-- A notice for the team when the extra snowflakes go up (23/11/2026), none when they go down.
+do $$ begin
+  perform pg_temp.check((select count(*) from public.team_notices where team_id = (select c from t_league)) = 1, 'one notice: ' || (select count(*) from public.team_notices where team_id = (select c from t_league)));
+  perform pg_temp.check(exists (select 1 from public.team_notices where team_id = (select c from t_league) and amount = 10 and total = 110), 'notice of +10, budget 110');
+end $$;
 select 'ALL TEAM BONUS TESTS PASSED' as result;

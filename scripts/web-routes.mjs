@@ -22,8 +22,15 @@ const pwaHead = readFileSync('public/pwa/head.html', 'utf8');
 const ICON_VERSION = 'logo1';
 // Full screen on the iPhone home screen (Apple's guidelines, 18/11): the scene goes under the
 // status bar and the home indicator; the safe areas keep the content clear of them.
+// The app is in Italian: said to the browser, so that phones do not offer to "translate"
+// it (Luca, 23/11: Chrome on the iPhone turned "Classifica della lega" into
+// "Classificazione della legge"); translate="no" and the Google tag stop it for good.
+const italian = (html) =>
+  html
+    .replace(/<html lang="[^"]*"/, '<html lang="it" translate="no"')
+    .replace('<head>', '<head><meta name="google" content="notranslate">');
 const fullScreen = (html) =>
-  html.replace('content="width=device-width, initial-scale=1, shrink-to-fit=no"', 'content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"');
+  italian(html).replace('content="width=device-width, initial-scale=1, shrink-to-fit=no"', 'content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"');
 const versioned = (html) =>
   fullScreen(html).replace(/href="(\/favicon\.ico|\/pwa\/icon-192\.png|\/pwa\/apple-touch-icon\.png)"/g, `href="$1?v=${ICON_VERSION}"`);
 const index = readFileSync(indexFile, 'utf8');

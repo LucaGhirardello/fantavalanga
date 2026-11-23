@@ -88,6 +88,7 @@ export default function ProfileScreen() {
       {/* P3 (prova del 23/11): Profilo → Il mio account → Elimina account. */}
       {session && (
         <Group title={t.accountSection}>
+          {state?.team && <Item icon="create-outline" label={strings.teamName.title} onPress={() => go('/team-name')} />}
           <Item icon="trash-outline" label={t.deleteAccount} onPress={() => go('/elimina-account')} />
           <Item
             icon="log-out-outline"

@@ -172,6 +172,15 @@ export const strings = {
     mine: 'la tua lega',
     loadError: 'Impossibile caricare la Super Lega. Riprova.',
   },
+  // Profilo → Nome della squadra (Luca, 23/11).
+  teamName: {
+    title: 'Nome della squadra',
+    intro: 'Puoi cambiare il nome della tua squadra quando vuoi: punti, leghe e foto restano. Come alla creazione, il nome deve essere unico.',
+    label: 'Nome della squadra',
+    save: 'Salva il nome',
+    noTeam: 'Non hai ancora una squadra.',
+    error: 'Non siamo riusciti a salvare il nome. Riprova.',
+  },
   // The official World Cup standings, from FIS (Luca, 23/11).
   worldCup: {
     women: 'Donne',

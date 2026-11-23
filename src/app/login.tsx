@@ -27,7 +27,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // a custom email template, which needs a custom SMTP service. Turn on after that.
 const EMAIL_CODE_ENABLED = false;
 
-const PROVIDER_ICONS = { google: 'logo-google', facebook: 'logo-facebook', apple: 'logo-apple' } as const;
+const PROVIDER_ICONS = { google: 'logo-google', apple: 'logo-apple' } as const;
 
 // After signing in: the app (with the intro the first time).
 const leave = () => router.replace('/');
@@ -129,7 +129,7 @@ function LoginForm() {
     // On success the session effect above closes the screen.
   }
 
-  const quickLink = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, href: '/rules' | '/prices') => (
+  const quickLink = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, href: '/rules') => (
     <Pressable
       accessibilityRole="link"
       onPress={() => router.push(href)}
@@ -167,13 +167,12 @@ function LoginForm() {
             {strings.login.welcome}
           </ThemedText>
         </View>
+        {/* P1 (prova del 23/11): the rules can be read without an account, the price list
+            only after signing in; then one «Registrati o accedi» as in the other apps. */}
+        <View style={styles.quickRow}>{quickLink('book-outline', strings.login.rules, '/rules')}</View>
         <ThemedText type="subtitle" style={styles.center}>
           {strings.login.title}
         </ThemedText>
-        <View style={styles.quickRow}>
-          {quickLink('book-outline', strings.login.rules, '/rules')}
-          {quickLink('pricetags-outline', strings.login.prices, '/prices')}
-        </View>
         {step === 'email' ? (
           <>
             {providers.map(providerButton)}
@@ -278,7 +277,7 @@ function LoginForm() {
             {strings.legal.privacyLink}
           </ThemedText>
           {' · '}
-          <ThemedText type="small" themeColor="accent" onPress={() => router.push('/eliminazione-dati')}>
+          <ThemedText type="small" themeColor="accent" onPress={() => router.push('/elimina-account')}>
             {strings.legal.deletionLink}
           </ThemedText>
         </ThemedText>

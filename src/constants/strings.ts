@@ -73,7 +73,7 @@ export const strings = {
     privacyTitle: 'Informativa privacy',
     deletionTitle: 'Cancellazione dei dati',
     privacyLink: 'Privacy',
-    deletionLink: 'Cancellazione dei dati',
+    deletionLink: 'Elimina account',
     updated: `Aggiornata il ${LEGAL.updated}`,
     privacy: [
       {
@@ -83,10 +83,11 @@ export const strings = {
       {
         title: 'Quali dati raccogliamo',
         text: [
-          'L’indirizzo email con cui accedi. Se accedi con Google o Facebook, l’email e il nome che il servizio ci comunica: mai la password, i post o gli amici.',
+          'L’indirizzo email con cui accedi. Se accedi con Google o Apple, l’email (e il nome, se lo condividi) che il servizio ci comunica: mai la password.',
           `Le informazioni di gioco: nome della squadra, atleti scelti, capitano, nomi delle leghe che crei o a cui partecipi, punti e classifiche.`,
           'I dati tecnici indispensabili per funzionare: la sessione di accesso salvata sul tuo dispositivo e i registri tecnici dei nostri fornitori.',
-          'Se attivi gli avvisi: l’indirizzo tecnico che il tuo browser crea per riceverli e le tue preferenze sugli avvisi. Li cancelliamo quando disattivi gli avvisi o il browser li revoca.',
+          'Se attivi gli avvisi: l’indirizzo tecnico che il browser o il telefono crea per riceverli e le tue preferenze sugli avvisi. Li cancelliamo quando disattivi gli avvisi o il dispositivo li revoca.',
+          'Se l’app ha un errore: un rapporto tecnico sull’errore, con il solo codice anonimo del tuo account (niente email, niente indirizzo IP).',
         ],
       },
       {
@@ -105,24 +106,25 @@ export const strings = {
       {
         title: 'Dove sono i dati',
         text: [
-          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito dell’app: Expo (EAS Hosting). Accesso con Google o Facebook: secondo le regole di quei servizi.',
+          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso: Brevo. Rapporti sugli errori: Sentry. Accesso con Google o Apple: secondo le regole di quei servizi.',
         ],
       },
       {
         title: 'Per quanto tempo',
-        text: ['Finché il tuo account esiste. Se chiedi la cancellazione, cancelliamo account e dati di gioco entro 30 giorni.'],
+        text: ['Finché il tuo account esiste. Quando lo elimini (Profilo → Il mio account → Elimina account) cancelliamo subito account e dati di gioco.'],
       },
       {
         title: 'I tuoi diritti',
         text: [
-          `Puoi chiedere di vedere, correggere o cancellare i tuoi dati, o opporti al trattamento, scrivendo a ${LEGAL.contact}. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`,
+          'Puoi vedere e correggere i tuoi dati nell’app e cancellarli quando vuoi da Profilo → Il mio account → Elimina account: l’eliminazione è immediata e automatica.',
+          `Per gli altri diritti (per esempio sapere quali dati abbiamo o opporti al trattamento) puoi scrivere a ${LEGAL.contact}. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`,
         ],
       },
     ],
+    // Only from the app, automatic (Luca, 23/11): no manual way.
     deletion: [
-      `Per cancellare il tuo account e tutti i tuoi dati di gioco (squadra, formazioni, punti, partecipazione alle leghe): nell’app vai su Profilo → Elimina account. In alternativa scrivi a ${LEGAL.contact} dall’indirizzo con cui accedi, con oggetto "Cancellazione account ${APP_NAME}".`,
-      'Cancelliamo tutto entro 30 giorni e ti confermiamo per email. Le leghe che hai creato vengono cancellate insieme alla tua squadra.',
-      'Se hai effettuato l’accesso con Facebook, puoi anche togliere l’autorizzazione all’app da Facebook: Impostazioni e privacy → Impostazioni → App e siti web.',
+      `Per eliminare il tuo account e tutti i tuoi dati di gioco (squadra, formazioni, punti, partecipazione alle leghe): apri ${APP_NAME}, accedi e vai su Profilo → Il mio account → Elimina account.`,
+      'L’eliminazione è immediata e automatica. Le leghe che hai creato vengono eliminate insieme alla tua squadra.',
     ],
   },
   header: {
@@ -144,6 +146,7 @@ export const strings = {
     tutorial: 'Rivedi il benvenuto',
     tour: 'Giro delle sezioni',
     deleteAccount: 'Elimina account',
+    accountSection: 'Il mio account',
     logout: 'Esci',
     privacy: 'Informativa privacy',
     superLeague: 'Super Lega',
@@ -737,8 +740,7 @@ export const strings = {
     cancel: 'Annulla',
     error: 'Non è stato possibile eliminare l’account. Controlla la connessione e riprova.',
     howTo: [
-      `Per eliminare l’account: apri ${APP_NAME} (app o sito), accedi, vai su Profilo → Elimina account e conferma.`,
-      `Se non riesci ad accedere, scrivi a ${LEGAL.contact} dall’indirizzo con cui ti sei registrato, con oggetto "Elimina account ${APP_NAME}": cancelliamo tutto entro 30 giorni e ti confermiamo per email.`,
+      `Per eliminare l’account: apri ${APP_NAME} (app o sito fantavalanga.com), accedi e vai su Profilo → Il mio account → Elimina account. L’eliminazione è immediata.`,
     ],
   },
   account: {
@@ -1104,16 +1106,15 @@ export const strings = {
   },
   login: {
     signingIn: 'Accesso in corso…',
-    title: 'Accedi',
+    title: 'Registrati o accedi',
     welcome: 'Il fantasy game della Coppa del Mondo di sci alpino',
     rules: 'Regolamento',
     prices: 'Quotazioni',
     google: 'Continua con Google',
-    facebook: 'Continua con Facebook',
     apple: 'Continua con Apple',
     or: 'oppure con la tua email',
     oauthError: 'Accesso non riuscito. Riprova o usa la tua email.',
-    intro: 'Ti mandiamo un link per entrare: niente password.',
+    intro: 'Ti mandiamo un link per entrare: niente password, che tanto dimenticheresti!',
     emailLabel: 'Email',
     emailPlaceholder: 'nome@esempio.it',
     sendCode: 'Mandami il link',

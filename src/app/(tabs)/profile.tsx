@@ -82,9 +82,13 @@ export default function ProfileScreen() {
       {/* No light/dark picker any more (Luca, 21/11): every page sits on the venue's scene. */}
 
       <Group title={t.appSection}>
-        <Item icon="shield-checkmark-outline" label={t.privacy} onPress={() => go('/privacy')} last={!session} />
-        {session && <Item icon="trash-outline" label={t.deleteAccount} onPress={() => go('/elimina-account')} />}
-        {session && (
+        <Item icon="shield-checkmark-outline" label={t.privacy} onPress={() => go('/privacy')} last />
+      </Group>
+
+      {/* P3 (prova del 23/11): Profilo → Il mio account → Elimina account. */}
+      {session && (
+        <Group title={t.accountSection}>
+          <Item icon="trash-outline" label={t.deleteAccount} onPress={() => go('/elimina-account')} />
           <Item
             icon="log-out-outline"
             label={t.logout}
@@ -94,8 +98,8 @@ export default function ProfileScreen() {
               void supabase.auth.signOut();
             }}
           />
-        )}
-      </Group>
+        </Group>
+      )}
 
       <View style={styles.wordmark}>
         <Wordmark size={15} />

@@ -68,9 +68,9 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [ ] Sentry su web, iPhone e Android: codice pronto e provato sul web (21/11: niente email né IP, solo l'id utente, token dei link cancellati); si accende con il secret `SENTRY_DSN` (vedi «Da fare per Luca»)
   - [ ] Notifiche: web push (già attive, gratis, senza OneSignal) + notifiche Expo sulle app (codice pronto il 21/11: token del telefono salvato dopo la squadra, tocco che apre la pagina giusta; servono la migrazione e, per Android, la chiave Firebase: vedi «Da fare per Luca»)
 - [ ] **Prova del 23/11 (Luca e Chiara)** – dentro il lancio, dopo L1 e prima della build finale per Apple del 6/12. File: modifiche dalla prova del 23/11.
-  - [ ] P1 Prima schermata: niente quotazioni prima dell'accesso; FantaValanga, sottotitolo, Regolamento, un solo «Registrati o accedi», Google poi email, Apple quando c'è l'app iPhone
-  - [ ] P2 Testo: «Ti mandiamo un link per entrare: niente password, che tanto dimenticheresti!»
-  - [ ] P3 Cancellazione solo dall'app (Profilo → Il mio account → Elimina account); privacy senza strade manuali e senza Facebook
+  - [x] P1 Prima schermata: niente quotazioni prima dell'accesso; FantaValanga, sottotitolo, Regolamento, un solo «Registrati o accedi», Google poi email, Apple quando c'è l'app iPhone (23/11; Facebook tolto)
+  - [x] P2 Testo: «Ti mandiamo un link per entrare: niente password, che tanto dimenticheresti!»
+  - [x] P3 Cancellazione solo dall'app (Profilo → Il mio account → Elimina account); privacy senza strade manuali e senza Facebook (23/11; il contatto del titolare resta per gli altri diritti: lo chiede il GDPR; servizi aggiornati: Supabase, Cloudflare, Expo, Brevo, Sentry)
   - [ ] P4 Contenuto più in alto in tutte le schede
   - [ ] P5 «Cerca un atleta» e «Scegli una squadra casuale» affiancati sotto le caselle
   - [ ] P6 Fiocco di neve al posto della spunta, vibrazione alla scelta

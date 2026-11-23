@@ -44,8 +44,8 @@ export async function completeSignIn(url: string): Promise<boolean> {
   return false;
 }
 
-/** "Continua con Google/Facebook" inside the app: the provider's page in a secure sheet. */
-export async function signInWithProviderInApp(provider: 'google' | 'facebook' | 'apple'): Promise<boolean> {
+/** "Continua con Google" inside the app: the provider's page in a secure sheet. */
+export async function signInWithProviderInApp(provider: 'google' | 'apple'): Promise<boolean> {
   const redirectTo = authRedirect();
   const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) return false;

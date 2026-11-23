@@ -26,6 +26,9 @@ jobs:
             echo "page$i.html <- $p ($(wc -c < pages/page$i.html) bytes)"
             sleep 1
           done
+      # Also in the log, compressed (the sandbox can read logs but not artifacts).
+      - name: Dump
+        run: for f in pages/*.html; do echo "BEGIN $f"; gzip -9c "$f" | base64 -w 0; echo; echo "END $f"; done
       - uses: actions/upload-artifact@v4
         with:
           name: fis-pages

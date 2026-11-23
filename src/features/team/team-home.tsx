@@ -29,6 +29,7 @@ import { useScene } from '@/grafica/scene-context';
 import { useAsync } from '@/hooks/use-async';
 import { formatWeekday } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { loadTeamPoints } from '@/features/points/load-points';
 
 const t = strings.home;
 
@@ -79,11 +80,15 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
   const nextDate = (data?.next ?? []).map((r) => r.race_date).sort()[0] ?? null;
   const daysToRace = nextDate ? Math.max(0, Math.round((Date.parse(`${nextDate}T12:00:00Z`) - Date.parse(`${romeToday()}T12:00:00Z`)) / 86_400_000)) : null;
   const countdown = !raceDay && !last && daysToRace !== null && daysToRace > 0;
-  const number = raceDay ? summary.points : countdown ? daysToRace! : (last?.points ?? 0);
-  const caption = raceDay ? t.today : countdown ? t.daysToRace(daysToRace!) : last ? t.round(last.rounds!.number) : t.season;
-  const sub = [data?.best ? t.leagueRank(data.best.my_rank!, data.best.name) : null, state.round ? t.roundLabel(state.round.number) : null]
-    .filter(Boolean)
-    .join(' · ');
+  // P14 (prova del 23/11): the points of the last race, big, and the total beside them
+  // (a tap opens the points race by race). No "giornata".
+  const loadPts = useCallback(() => (hasPlayed ? loadTeamPoints(team.id) : Promise.resolve(null)), [hasPlayed, team.id]);
+  const { data: pts } = useAsync(loadPts);
+  const lastRace = pts?.rounds.flatMap((r) => r.races).sort((a, b) => b.date.localeCompare(a.date) || b.raceId - a.raceId)[0] ?? null;
+  const number = raceDay ? summary.points : countdown ? daysToRace! : (lastRace?.points ?? last?.points ?? 0);
+  const caption = raceDay ? t.today : countdown ? t.daysToRace(daysToRace!) : last ? t.lastRace : t.season;
+  const total = pts?.total ?? (data?.played ?? []).reduce((s, r) => s + r.points, 0);
+  const sub = data?.best ? t.leagueRank(data.best.my_rank!, data.best.name) : '';
 
   return (
     <View style={styles.fill}>
@@ -108,6 +113,11 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
               {number}
             </Text>
             <Text style={styles.caption} numberOfLines={2}>{caption}</Text>
+            {hasPlayed && (
+              <Text style={styles.total} accessibilityRole="link" onPress={() => router.push('/points')}>
+                {t.total(total)}
+              </Text>
+            )}
           </View>
         </View>
 
@@ -261,6 +271,14 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: 600,
+    textAlign: 'right',
+    ...shadow,
+  },
+  total: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: 700,
+    marginTop: 2,
     textAlign: 'right',
     ...shadow,
   },

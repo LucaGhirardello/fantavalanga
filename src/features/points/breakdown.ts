@@ -78,6 +78,11 @@ export interface RoundView {
   points: number;
   provisional: boolean;
   athletes: AthleteRoundView[];
+  /** First and last race day of the block (for its title: no "giornata" since 23/11). */
+  from: string;
+  to: string;
+  /** The team's points race by race, captain doubled (P14: "punti nell'ultima gara"). */
+  races: { raceId: number; label: string; date: string; points: number }[];
 }
 
 export interface PointsInput {
@@ -151,12 +156,23 @@ export function buildRounds(input: PointsInput): RoundView[] {
       });
       athletes.sort((a, b) => b.total - a.total);
 
+      const dates = input.races.filter((r) => r.round_id === tr.round_id).map((r) => r.race_date).sort();
+      const perRace = new Map<number, number>();
+      for (const a of athletes) {
+        for (const r of a.races) perRace.set(r.raceId, (perRace.get(r.raceId) ?? 0) + r.total * (a.doubled ? 2 : 1));
+      }
+      const races = [...perRace.entries()]
+        .map(([raceId, points]) => ({ raceId, points, label: racesById.get(raceId)?.label ?? '', date: racesById.get(raceId)?.race_date ?? '' }))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.raceId - b.raceId);
       return {
         roundId: tr.round_id,
         number: n,
         points: tr.points,
         provisional: input.races.some((r) => r.round_id === tr.round_id && !r.results_official),
         athletes,
+        from: dates[0] ?? '',
+        to: dates[dates.length - 1] ?? '',
+        races,
       };
     })
     .sort((a, b) => b.number - a.number);

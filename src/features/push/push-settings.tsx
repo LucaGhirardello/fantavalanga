@@ -80,9 +80,6 @@ export function PushSettings() {
               />
             </View>
           ))}
-          <ThemedText type="footnote" themeColor="textSecondary">
-            {t.rules}
-          </ThemedText>
           <Button label={t.disable} variant="secondary" onPress={() => void run(disablePush)} loading={busy} />
         </>
       )}

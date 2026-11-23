@@ -13,6 +13,7 @@ import { loadPeriods } from '@/features/standings/api';
 import { loadAthleteStandings } from '@/features/standings/more-api';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { eventDates } from '@/features/races/events';
 
 const t = strings.athleteStandings;
 
@@ -32,7 +33,7 @@ export default function AthleteStandingsScreen() {
         {(periods.data?.rounds ?? []).map((r) => (
           <Chip
             key={r.id}
-            label={strings.standings.roundLabel(r.number)}
+            label={eventDates(r.end_date, r.end_date).toLowerCase()}
             selected={round === r.number}
             onPress={() => setRound(r.number)}
           />

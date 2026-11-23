@@ -52,7 +52,6 @@ function RaceDetails() {
   const mine = new Set(state?.lineup?.map((l) => l.athlete_id) ?? []);
   const label = (code: string) => strings.scoreCodes[code] ?? juryLabels[code] ?? code;
   const info = [
-    race.round_number ? strings.points.round(race.round_number) : null,
     formatWeekday(race.race_date),
     race.start_time
       ? race.run2_time

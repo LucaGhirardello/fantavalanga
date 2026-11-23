@@ -141,7 +141,7 @@ function MyLeagues() {
             <ThemedText type="smallBold">{t.position(league.my_rank ?? null, league.members)}</ThemedText>
           </View>
           <ThemedText type="small" themeColor="textSecondary">
-            {t.code}: {league.invite_code} · {t.startRound(league.start_round_number)}
+            {t.code}: {league.invite_code}
             {league.closed ? ` · ${t.closed}` : ''}
           </ThemedText>
         </Card>

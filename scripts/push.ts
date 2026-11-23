@@ -103,7 +103,7 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
   const races = must(
     await db
       .from('races')
-      .select('id, round_id, race_date, start_time, location, discipline, gender, status')
+      .select('id, round_id, race_date, start_time, run2_time, location, discipline, gender, status')
       .in('round_id', rounds.map((r) => r.id))
       .in('race_date', [yesterday, today]),
     'read races',

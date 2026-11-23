@@ -17,6 +17,7 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime } from '@/lib/format';
+import { eventDates } from '@/features/races/events';
 
 const t = strings.points;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -91,7 +92,8 @@ function RoundCard({ round, open, onToggle, label, evidence }: RoundCardProps) {
     <Card onPress={onToggle} style={styles.round}>
       <View style={styles.line}>
         <ThemedText type="smallBold" style={styles.flex}>
-          {t.round(round.number)}
+          {/* The dates of the races, no "giornata" (P14, 23/11). */}
+          {t.roundDates(eventDates(round.from, round.to))}
         </ThemedText>
         <ThemedText type="smallBold">{t.roundPoints(round.points)}</ThemedText>
       </View>

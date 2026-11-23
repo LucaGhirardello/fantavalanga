@@ -14,6 +14,8 @@ import { Spacing } from '@/constants/theme';
 import {
   inviteLink,
   lastRoundNumber,
+  loadRoundStarts,
+  shortDate,
   leagueErrorText,
   leaveLeague,
   loadLeague,
@@ -33,7 +35,7 @@ export default function LeagueScreen() {
   const theme = useTheme();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const { state } = useTeam();
-  const load = useCallback(async () => ({ ...(await loadLeague(id)), lastRound: await lastRoundNumber() }), [id]);
+  const load = useCallback(async () => ({ ...(await loadLeague(id)), lastRound: await lastRoundNumber(), starts: await loadRoundStarts() }), [id]);
   const { data, error, reload } = useAsync(load, { refreshOnFocus: true });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -109,7 +111,7 @@ export default function LeagueScreen() {
       <View style={styles.block}>
         <ThemedText type="smallBold">{t.standings}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {t.startRound(league.start_round_number)}
+          {t.startRound(shortDate(data.starts.get(league.start_round_number)))}
         </ThemedText>
         <StandingsList
           rows={standings}
@@ -139,7 +141,7 @@ export default function LeagueScreen() {
       </View>
 
       {league.is_owner ? (
-        <OwnerSettings key={`${league.name}:${league.start_round_number}`} league={league} lastRound={lastRound} busy={busy} run={run} />
+        <OwnerSettings key={`${league.name}:${league.start_round_number}`} league={league} lastRound={lastRound} starts={data.starts} busy={busy} run={run} />
       ) : (
         <>
           {confirm === 'leave' && <ThemedText style={{ color: theme.danger }}>{t.confirmLeave}</ThemedText>}
@@ -160,11 +162,12 @@ export default function LeagueScreen() {
 interface OwnerSettingsProps {
   league: League;
   lastRound: number;
+  starts: Map<number, string>;
   busy: boolean;
   run: (action: () => Promise<unknown>) => Promise<void>;
 }
 
-function OwnerSettings({ league, lastRound, busy, run }: OwnerSettingsProps) {
+function OwnerSettings({ league, lastRound, starts, busy, run }: OwnerSettingsProps) {
   const [name, setName] = useState(league.name);
   const [start, setStart] = useState(league.start_round_number);
   const changed = name.trim() !== league.name || start !== league.start_round_number;
@@ -178,7 +181,7 @@ function OwnerSettings({ league, lastRound, busy, run }: OwnerSettingsProps) {
       </ThemedText>
       <View style={styles.stepper}>
         <Chip label="−" selected={false} onPress={() => setStart((n) => Math.max(1, n - 1))} />
-        <ThemedText type="smallBold">{strings.points.round(start)}</ThemedText>
+        <ThemedText type="smallBold">{shortDate(starts.get(start))}</ThemedText>
         <Chip label="+" selected={false} onPress={() => setStart((n) => Math.min(lastRound, n + 1))} />
       </View>
       <Button

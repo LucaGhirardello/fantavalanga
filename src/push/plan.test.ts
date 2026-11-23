@@ -30,7 +30,7 @@ const base = (extra: Partial<PushData> = {}): PushData => ({
 describe('lock reminder', () => {
   it('goes out in the import less than 90 minutes before the lock, even at night', () => {
     const msgs = planPushes(base({ now: at('2026-11-21T07:07:00Z') }));
-    expect(msgs).toEqual([expect.objectContaining({ kind: 'lock', ref: 'round:3', title: '🔒 Giornata 3: si chiude alle 09:30' })]);
+    expect(msgs).toEqual([expect.objectContaining({ kind: 'lock', ref: 'round:3', title: '🔒 La tua squadra si chiude alle 09:30' })]);
     expect(planPushes(base({ now: at('2026-11-21T06:50:00Z') }))).toEqual([]);
     expect(planPushes(base({ now: at('2026-11-21T07:07:00Z'), rounds: [{ id: 3, number: 3, lock_at: '2026-11-21T00:30:00Z' }] }))).toEqual([]);
     expect(planPushes(base({ now: at('2026-11-20T23:30:00Z'), rounds: [{ id: 3, number: 3, lock_at: '2026-11-21T00:30:00Z' }] }))[0]?.kind).toBe('lock');
@@ -50,7 +50,7 @@ describe('evening before the lock: you still have your change', () => {
     expect(eve('2026-11-20T17:50:00Z')).toEqual([]);
     const [m] = eve('2026-11-20T18:07:00Z');
     expect(m).toMatchObject({ kind: 'lock', ref: 'eve:3', url: '/?cambia=1' });
-    expect(m.title).toContain('Giornata 3');
+    expect(m.title).toBe('🔁 Puoi cambiare un giocatore');
     expect(m.body).toContain('sab alle 09:30');
   });
   it('not if the change was already used, nor at night, nor twice, nor if switched off', () => {
@@ -76,20 +76,24 @@ describe('evening before the lock: you still have your change', () => {
   });
 });
 
-describe('about to start', () => {
+describe('the race is starting (off by default)', () => {
   const on = { lock: false, results: true, start: true };
-  it('about 5 minutes before the estimated start, only if switched on', () => {
-    // Bib 7: about 10:06 Italian time; at 10:00 it is 6 minutes away.
-    const msgs = planPushes(base({ now: at('2026-11-14T09:00:00Z'), users: [user({ prefs: on })] }));
-    expect(msgs).toEqual([expect.objectContaining({ kind: 'start', title: 'Tra circa 6 minuti scende Sofia Goggia', body: 'Pettorale 7 · Slalom di Levi' })]);
-    expect(planPushes(base({ now: at('2026-11-14T09:00:00Z') }))).toEqual([]);
+  it('from 10 minutes before the start, only if switched on and with an athlete in the start list', () => {
+    const msgs = planPushes(base({ now: at('2026-11-14T08:52:00Z'), users: [user({ prefs: on })] }));
+    expect(msgs).toEqual([expect.objectContaining({ kind: 'start', ref: 'start:3:1', title: '⛷️ Sta iniziando la gara', body: 'Slalom femminile di Levi' })]);
+    expect(planPushes(base({ now: at('2026-11-14T08:52:00Z') }))).toEqual([]);
+    expect(planPushes(base({ now: at('2026-11-14T08:52:00Z'), startList: [], users: [user({ prefs: on })] }))).toEqual([]);
   });
-  it('does not count in the daily limit', () => {
-    expect(planPushes(base({ now: at('2026-11-14T09:00:00Z'), users: [user({ prefs: on, sentToday: 2 })] }))).toHaveLength(1);
+  it('two runs: the first and the second run', () => {
+    const twoRuns = { ...race, run2_time: '2026-11-14T12:00:00Z' };
+    expect(planPushes(base({ now: at('2026-11-14T08:55:00Z'), races: [twoRuns], users: [user({ prefs: on })] }))[0]?.title).toBe('⛷️ Sta iniziando la prima manche');
+    expect(planPushes(base({ now: at('2026-11-14T11:55:00Z'), races: [twoRuns], users: [user({ prefs: on })] }))).toEqual([
+      expect.objectContaining({ ref: 'start:3:2', title: '⛷️ Sta iniziando la seconda manche' }),
+    ]);
   });
 });
 
-describe('results', () => {
+describe('points after each race', () => {
   const done = base({
     now: at('2026-11-14T13:40:00Z'),
     races: [{ ...race, status: 'completed' }],
@@ -99,21 +103,31 @@ describe('results', () => {
       { race_id: 3, athlete_id: 6, rank: null, status: 'DNF', total: -10 },
     ],
   });
-  it('when the day is over: total with the captain doubled, and the winner', () => {
+  it('the race total with the captain doubled, and the winner', () => {
     expect(planPushes(done)).toEqual([
-      expect.objectContaining({ kind: 'results', ref: 'day:2026-11-14', title: 'Valanga Rosa: 250 punti oggi', body: 'Sofia Goggia vince! +200. Guarda la tua giornata.', url: '/story' }),
+      expect.objectContaining({
+        kind: 'results',
+        ref: 'race:3',
+        title: 'Valanga Rosa: 250 punti nell’ultima gara',
+        body: 'Slalom femminile di Levi · Sofia Goggia vince! +200. Guarda i tuoi punti.',
+        url: '/points',
+      }),
     ]);
   });
-  it('not while a race of the day is still on, not at night, not past the limit', () => {
-    expect(planPushes({ ...done, races: [{ ...race, status: 'completed' }, { ...race, id: 9, status: 'scheduled' }] })).toEqual([]);
+  it('one per race, even with two races the same day; none at night; no daily limit', () => {
+    const two = {
+      ...done,
+      races: [{ ...race, status: 'completed' }, { ...race, id: 9, status: 'completed' }],
+      results: [...done.results, { race_id: 9, athlete_id: 5, rank: 2, status: 'OK', total: 80 }],
+    };
+    expect(planPushes(two).map((m) => m.ref)).toEqual(['race:3', 'race:9']);
     expect(planPushes({ ...done, now: at('2026-11-14T22:30:00Z') })).toEqual([]);
-    expect(planPushes({ ...done, users: [user({ sentToday: 2 })] })).toEqual([]);
+    expect(planPushes({ ...done, users: [user({ sentToday: 5 })] })).toHaveLength(1);
   });
-  it('the next morning it still tells about yesterday', () => {
-    expect(planPushes({ ...done, now: at('2026-11-15T07:07:00Z') })[0]?.ref).toBe('day:2026-11-14');
-  });
-  it('only teams already playing', () => {
+  it('not twice, and only teams already playing with an athlete in the race', () => {
+    expect(planPushes({ ...done, users: [user({ sent: new Set(['results:race:3']) })] })).toEqual([]);
     expect(planPushes({ ...done, users: [user({ firstRound: 3 })] })).toEqual([]);
+    expect(planPushes({ ...done, users: [user({ lineup: [99] })] })).toEqual([]);
   });
 });
 

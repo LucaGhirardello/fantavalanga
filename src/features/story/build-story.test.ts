@@ -22,6 +22,9 @@ const round: RoundView = {
   number: 2,
   points: 362,
   provisional: false,
+  from: '2026-11-14',
+  to: '2026-11-15',
+  races: [],
   athletes: [
     athlete(1, 'Marco Odermatt', 220, {
       doubled: true,

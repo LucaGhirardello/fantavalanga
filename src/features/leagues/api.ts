@@ -70,6 +70,17 @@ export async function leaveLeague(id: number) {
   check(await supabase.rpc('leave_league', { p_league_id: id }));
 }
 
+/** First race day of every block of the season, by its number (labels by date, no "giornata"). */
+export async function loadRoundStarts(): Promise<Map<number, string>> {
+  const season = await fetchCurrentSeason();
+  const rounds = must(await supabase.from('rounds').select('number, start_date').eq('season', season), 'read rounds');
+  return new Map(rounds.map((r) => [r.number, r.start_date]));
+}
+
+/** "14 nov" for a date like 2026-11-14. */
+export const shortDate = (date: string | undefined) =>
+  date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '') : '–';
+
 export async function lastRoundNumber(): Promise<number> {
   const season = await fetchCurrentSeason();
   const rounds = must(await supabase.from('rounds').select('number').eq('season', season), 'read rounds');

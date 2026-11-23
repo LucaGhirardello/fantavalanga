@@ -1,8 +1,9 @@
 // Which push notifications to send now (SPEC 5b, F1). Pure: data in, messages out.
 // Rules decided by Luca:
-//   * at most 2 a day (lock reminder and results); "about to start" does not count;
+//   * no daily limit any more (23/11: "lascia perdere il limite di 2 al giorno");
 //   * nothing from 23 to 8 (Italian time), except the lock reminder;
-//   * one switch per type; "about to start" is off by default;
+//   * one switch per type; on by default: change/lock and the points after each race;
+//     "the race / the run is starting" is off by default (23/11, P16);
 //   * the evening before the lock (Luca, 16/11): "you can still change an athlete", only
 //     to teams that have not used their weekly change yet (or still have unlimited
 //     changes); same switch as the lock reminder, counts in the limit, never at night.
@@ -16,7 +17,6 @@ import { CAPTAIN_MULTIPLIER } from '@/scoring';
 const t = strings.push;
 const ROME = 'Europe/Rome';
 const MINUTE = 60_000;
-export const DAILY_LIMIT = 2;
 /** The lock reminder goes out in the first import less than 90 minutes before the lock. */
 export const LOCK_WINDOW_MIN = 90;
 /** The "you still have your change" reminder: from this hour (Italian time) of the evening before the lock. */
@@ -60,6 +60,8 @@ export interface PushRace {
   round_number: number;
   race_date: string;
   start_time: string | null;
+  /** Second run (slalom and giant slalom), Italian time decided by FIS. */
+  run2_time?: string | null;
   location: string;
   discipline: string;
   gender: string;
@@ -95,8 +97,12 @@ export const isQuiet = (ms: number) => {
   return h >= 23 || h < 8;
 };
 
+/** The window around a start in which "it is starting" goes out (imports every 10 minutes). */
+const START_BEFORE_MIN = 10;
+const START_AFTER_MIN = 5;
+
 /** The last race day (today or yesterday) whose races are all finished with points. */
-function finishedDay(data: PushData): string | null {
+export function finishedDay(data: PushData): string | null {
   const today = romeDate(data.now);
   const days = [...new Set(data.races.map((r) => r.race_date))].filter((d) => d <= today).sort().reverse();
   for (const day of days) {
@@ -135,16 +141,17 @@ export function planPushes(data: PushData): PushMessage[] {
     const open = !data.races.some((x) => x.round_number < r.number && x.race_date >= today && x.status !== 'cancelled');
     return (evening || lockDay) && open;
   });
-  const day = finishedDay(data);
-  const dayRaces = day ? data.races.filter((r) => r.race_date === day && r.status !== 'cancelled') : [];
+  // Races finished with points (yesterday or today): one "points" notice each (23/11).
+  const finished = data.races.filter(
+    (r) => r.status === 'completed' && data.results.some((x) => x.race_id === r.id && x.total !== null),
+  );
+  const raceName = (race: PushRace) =>
+    `${strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline} ${race.gender === 'F' ? 'femminile' : 'maschile'} di ${race.location}`;
 
   for (const user of data.users) {
-    let count = user.sentToday;
     const push = (kind: PushKind, ref: string, title: string, body: string, url = '/') => {
       if (user.sent.has(`${kind}:${ref}`)) return;
-      if (kind !== 'start' && count >= DAILY_LIMIT) return;
       if (kind !== 'lock' && quiet) return;
-      if (kind !== 'start') count++;
       out.push({ userId: user.userId, kind, ref, title, body, url });
     };
 
@@ -164,33 +171,38 @@ export function planPushes(data: PushData): PushMessage[] {
 
     const playing = (round: number) => user.firstRound !== null && round >= user.firstRound && user.lineup.length > 0;
 
-    if (day && user.prefs.results && dayRaces.some((r) => playing(r.round_number))) {
-      const ids = new Set(dayRaces.map((r) => r.id));
-      const mine = data.results.filter((r) => ids.has(r.race_id) && user.lineup.includes(r.athlete_id));
-      const factor = (id: number) => (id === user.captainId ? CAPTAIN_MULTIPLIER : 1);
-      const points = mine.reduce((sum, r) => sum + (r.total ?? 0) * factor(r.athlete_id), 0);
-      const best = [...mine].sort((a, b) => (b.total ?? 0) * factor(b.athlete_id) - (a.total ?? 0) * factor(a.athlete_id))[0];
-      const winner = mine.find((r) => r.status === 'OK' && r.rank === 1);
-      const body = winner
-        ? t.resultsWinner(name(winner.athlete_id), (winner.total ?? 0) * factor(winner.athlete_id))
-        : best && (best.total ?? 0) > 0
-          ? t.resultsBest(name(best.athlete_id), (best.total ?? 0) * factor(best.athlete_id))
-          : t.resultsNone;
-      push('results', `day:${day}`, t.resultsTitle(user.teamName, points), body, '/story');
+    // Points after each race where the team had an athlete: the race's total, captain doubled.
+    if (user.prefs.results) {
+      for (const race of finished) {
+        if (!playing(race.round_number)) continue;
+        const mine = data.results.filter((r) => r.race_id === race.id && user.lineup.includes(r.athlete_id));
+        if (mine.length === 0) continue;
+        const factor = (id: number) => (id === user.captainId ? CAPTAIN_MULTIPLIER : 1);
+        const points = mine.reduce((sum, r) => sum + (r.total ?? 0) * factor(r.athlete_id), 0);
+        const best = [...mine].sort((a, b) => (b.total ?? 0) * factor(b.athlete_id) - (a.total ?? 0) * factor(a.athlete_id))[0];
+        const winner = mine.find((r) => r.status === 'OK' && r.rank === 1);
+        const body = winner
+          ? t.resultsWinner(name(winner.athlete_id), (winner.total ?? 0) * factor(winner.athlete_id))
+          : best && (best.total ?? 0) > 0
+            ? t.resultsBest(name(best.athlete_id), (best.total ?? 0) * factor(best.athlete_id))
+            : t.resultsNone;
+        push('results', `race:${race.id}`, t.resultsTitle(user.teamName, points), `${raceName(race)} · ${body}`, '/points');
+      }
     }
 
+    // "The race / the run is starting" (off by default), only for races with one of the
+    // team's athletes in the start list. No estimate per athlete any more (23/11).
     if (user.prefs.start && !quiet) {
       for (const race of data.races) {
-        if (race.race_date !== romeDate(data.now) || race.status !== 'scheduled' || !race.start_time || !playing(race.round_number)) continue;
-        for (const entry of data.startList) {
-          if (entry.race_id !== race.id || !user.lineup.includes(entry.athlete_id)) continue;
-          if (data.results.some((r) => r.race_id === race.id && r.athlete_id === entry.athlete_id)) continue;
-          // About one minute per bib, as in the "Oggi" card (always "circa").
-          const minutes = Math.round((Date.parse(race.start_time) + (entry.bib - 1) * MINUTE - data.now) / MINUTE);
-          if (minutes < 2 || minutes > 8) continue;
-          const discipline = strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
-          push('start', `start:${race.id}:${entry.athlete_id}`, t.startTitle(minutes, name(entry.athlete_id)), t.startBody(entry.bib, discipline, race.location));
-        }
+        if (race.status !== 'scheduled' || !race.start_time || !playing(race.round_number)) continue;
+        if (!data.startList.some((e) => e.race_id === race.id && user.lineup.includes(e.athlete_id))) continue;
+        const near = (iso: string) => {
+          const left = Date.parse(iso) - data.now;
+          return left <= START_BEFORE_MIN * MINUTE && left >= -START_AFTER_MIN * MINUTE;
+        };
+        const twoRuns = !!race.run2_time;
+        if (near(race.start_time)) push('start', `start:${race.id}:1`, twoRuns ? t.run1Title : t.raceStartTitle, raceName(race));
+        if (race.run2_time && near(race.run2_time)) push('start', `start:${race.id}:2`, t.run2Title, raceName(race));
       }
     }
   }

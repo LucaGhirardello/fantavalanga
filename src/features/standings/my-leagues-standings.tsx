@@ -8,6 +8,7 @@ import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { loadLeague, type League } from '@/features/leagues/api';
 import { useAsync } from '@/hooks/use-async';
 
@@ -102,9 +103,8 @@ function LeagueTable({ league, myTeamId, showName }: { league: League; myTeamId:
         <ThemedText themeColor="textSecondary">{t.empty}</ThemedText>
       ) : !started ? (
         <>
-          <ThemedText type="small" themeColor="textSecondary">
-            {strings.leagues.notStarted}
-          </ThemedText>
+          {/* The snowcat of the empty standings (Luca, 23/11): the tracks come with the first points. */}
+          <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
           <StandingsList rows={rows} myTeamId={myTeamId} plain />
         </>
       ) : (

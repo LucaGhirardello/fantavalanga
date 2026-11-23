@@ -23,6 +23,7 @@ import {
   updateLeague,
   type League,
 } from '@/features/leagues/api';
+import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
@@ -123,11 +124,8 @@ export default function LeagueScreen() {
             {t.removeHint}
           </ThemedText>
         )}
-        {!started && (
-          <ThemedText type="small" themeColor="textSecondary">
-            {t.notStarted}
-          </ThemedText>
-        )}
+        {/* The snowcat of the empty standings (Luca, 23/11): the tracks come with the first points. */}
+        {!started && <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />}
         <StandingsList
           rows={standings}
           myTeamId={myTeamId}

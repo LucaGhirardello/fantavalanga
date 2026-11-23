@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { supabase } from '@/lib/supabase';
 
@@ -12,6 +12,12 @@ const RETRY_MS = 30_000;
 const cache = new Map<number, { url: string | null; until: number }>();
 const urls = new Map<number, string | null>();
 
+// Every list on screen is told when photos arrive, also those that did not ask for them:
+// a read started by a page that was left in the meantime still reaches the page now open
+// (Luca, 23/11: no photos in the league after coming from Classifiche).
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
 function remember(id: number, url: string | null, ms: number) {
   cache.set(id, { url, until: Date.now() + ms });
   urls.set(id, url);
@@ -20,12 +26,20 @@ function remember(id: number, url: string | null, ms: number) {
 /** The photos of some teams (SPEC 5b, A8 and D1), read from the public teams table. */
 export function useTeamPhotos(teamIds: number[]): Map<number, string | null> {
   const key = [...new Set(teamIds)].sort((a, b) => a - b).join(',');
-  const [, setVersion] = useState(0);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const update = () => setVersion((v) => v + 1);
+    listeners.add(update);
+    return () => {
+      listeners.delete(update);
+    };
+  }, []);
+
   useEffect(() => {
     const now = Date.now();
     const missing = key === '' ? [] : key.split(',').map(Number).filter((id) => (cache.get(id)?.until ?? 0) <= now);
     if (missing.length === 0) return;
-    let active = true;
     // While the read is on its way, the old photo (if any) stays and nobody asks again.
     for (const id of missing) cache.set(id, { url: urls.get(id) ?? null, until: now + RETRY_MS });
     supabase
@@ -36,16 +50,17 @@ export function useTeamPhotos(teamIds: number[]): Map<number, string | null> {
         if (error) return;
         for (const id of missing) remember(id, null, FRESH_MS);
         for (const row of data ?? []) remember(row.id, row.foto_url, FRESH_MS);
-        if (active) setVersion((v) => v + 1);
+        notify();
       });
-    return () => {
-      active = false;
-    };
   }, [key]);
-  return urls;
+  // A new Map at every change: the React Compiler memoizes on identity, and the shared Map
+  // is changed in place, so returning it would keep the initials on screen (23/11).
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- version is what tells that urls changed
+  return useMemo(() => new Map(urls), [version, key]);
 }
 
 /** After the user changes their own photo. */
 export function rememberTeamPhoto(teamId: number, url: string | null) {
   remember(teamId, url, FRESH_MS);
+  notify();
 }

@@ -5,7 +5,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { PressableScale } from '@/components/pressable-scale';
 import { Message, Screen } from '@/components/screen';
@@ -51,6 +50,7 @@ function currentStopIndex(stops: Stop[], today: string) {
  * Donne, Uomini) keeps only those races. Tapping a card puts its venue behind the page.
  */
 export default function CalendarScreen() {
+  const theme = useTheme();
   const { data, error, reload } = useAsync(loadCalendar, { refreshOnFocus: true });
   const refresh = usePullRefresh(reload);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -125,7 +125,8 @@ export default function CalendarScreen() {
       {shownStops.length === 0 && <ThemedText themeColor="textSecondary">{t.noRaces}</ThemedText>}
       {stop && (
         <Appear key={stop.key} index={0}>
-          <Card style={styles.event}>
+          {/* A light veil without the frosted blur, like the athletes' list (Luca, 23/11). */}
+          <View style={[styles.event, { backgroundColor: theme.backgroundElement }]}>
             <View style={styles.eventHead}>
               <Flag country={stop.country} large />
               <View style={styles.flex}>
@@ -145,7 +146,7 @@ export default function CalendarScreen() {
                 {t.lockAt(formatDateTime(stop.round.lock_at))}
               </ThemedText>
             )}
-          </Card>
+          </View>
         </Appear>
       )}
       {/* "Aggiungi al calendario" is in Profile, next to the notifications (UX 18/11). */}
@@ -308,6 +309,8 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
   },
   event: {
+    borderRadius: Radius.card,
+    padding: Spacing.three,
     gap: 0,
     paddingBottom: Spacing.one,
     overflow: 'hidden',

@@ -30,7 +30,7 @@ type Round = Awaited<ReturnType<typeof loadCalendar>>[number];
 /** One stop of the tour: a venue in a round, with its races (Sölden, sat 24 and sun 25). */
 type Stop = { key: string; round: Round; location: string; country: string; from: string; to: string; races: CalendarRace[] };
 
-const CARD_WIDTH = 148;
+const CARD_WIDTH = 160;
 const CARD_GAP = Spacing.two;
 const DISCIPLINES = ['SL', 'GS', 'SG', 'DH'] as const;
 
@@ -177,7 +177,7 @@ function StopCard({ stop, selected, next, onPress }: { stop: Stop; selected: boo
       onPress={onPress}
       style={[styles.raceCard, ...panel, { borderWidth: 2, borderColor: selected ? '#FFFFFF' : 'transparent' }]}>
       <View style={styles.thumb}>
-        <Image source={SCENES[sceneKeyOfRace(stop.races[0])].image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessibilityIgnoresInvertColors />
+        <Image source={SCENES[sceneKeyOfRace(stop.races[0])].image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '36%', left: '50%' }} accessibilityIgnoresInvertColors />
         <View style={styles.thumbFlags}>
           <Flag country={stop.country} />
         </View>
@@ -260,8 +260,10 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     overflow: 'hidden',
   },
+  // A bigger picture, framed on the peaks (Luca, 23/11: "voglio vedere le montagne
+  // caratteristiche", e.g. the Sassolungo in Val Gardena).
   thumb: {
-    height: 58,
+    height: 104,
     marginHorizontal: -Spacing.two,
     marginTop: -Spacing.two,
     marginBottom: Spacing.half,

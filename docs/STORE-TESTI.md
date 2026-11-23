@@ -46,7 +46,7 @@ Preparata il 21/11/2026. Regole del lancio: niente premi; niente loghi FIS, foto
 - **Descrizione breve** (max 80): `Il fantasy game gratuito dello sci alpino: 6 sciatori, un capitano, gli amici` (77)
 - **Descrizione completa:** la stessa dell'App Store.
 - **Categoria:** Sport. **Tag:** Sport invernali, Fantasy sport (se disponibili).
-- **Email di contatto:** quella che Luca userà per il supporto (da decidere, compare pubblicamente nella scheda).
+- **Email di contatto:** `info@fantavalanga.com` (decisa da Luca il 23/11; inoltrata alla sua Gmail con Cloudflare Email Routing).
 
 ## 4. Età
 - **Apple:** tutte le risposte «Nessuno» (niente violenza, niente gioco d'azzardo, niente contenuti generati dagli utenti visibili a sconosciuti, tranne nomi di squadre e leghe) → **4+**. Alla domanda «Contests» (concorsi): **No**, non ci sono premi.

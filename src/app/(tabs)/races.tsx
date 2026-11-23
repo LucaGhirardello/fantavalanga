@@ -260,10 +260,10 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     overflow: 'hidden',
   },
-  // A bigger picture, framed on the peaks (Luca, 23/11: "voglio vedere le montagne
-  // caratteristiche", e.g. the Sassolungo in Val Gardena).
+  // A big, tall picture framed on the peaks (Luca, 23/11: "voglio vedere le montagne
+  // caratteristiche", e.g. the Sassolungo in Val Gardena; then "più allungati verso il basso").
   thumb: {
-    height: 104,
+    height: 150,
     marginHorizontal: -Spacing.two,
     marginTop: -Spacing.two,
     marginBottom: Spacing.half,

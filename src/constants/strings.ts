@@ -11,11 +11,11 @@ export const APP_NAME = 'FantaValanga';
  */
 export const CURRENCY = { one: 'fiocco', many: 'fiocchi' } as const;
 
-/** Who runs the game, shown in the privacy pages. TO BE FILLED IN BY LUCA. */
+/** Who runs the game, shown in the privacy pages (given by Luca on 23/11/2026). */
 export const LEGAL = {
-  controller: '[nome e cognome del titolare]',
-  contact: '[email di contatto]',
-  updated: '14 novembre 2026',
+  controller: 'Luca Ghirardello',
+  contact: 'luca.ghirardello.vittone@gmail.com',
+  updated: '23 novembre 2026',
 } as const;
 
 export const strings = {

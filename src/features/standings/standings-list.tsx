@@ -26,10 +26,12 @@ interface StandingsListProps {
   onLongPress?: (row: StandingRow) => void;
   /** Something under a row (the admin's "Rimuovi dalla lega" after holding it down). */
   below?: (row: StandingRow) => ReactNode;
+  /** Nobody has points yet (23/11/2026): only the teams, no position and no points. */
+  plain?: boolean;
 }
 
 /** The standings: your row highlighted, arrows with the change, rows sliding to their new place. */
-export function StandingsList({ rows, myTeamId, king, changes, action, onLongPress, below }: StandingsListProps) {
+export function StandingsList({ rows, myTeamId, king, changes, action, onLongPress, below, plain }: StandingsListProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const photos = useTeamPhotos(rows.map((r) => r.team_id));
@@ -46,6 +48,7 @@ export function StandingsList({ rows, myTeamId, king, changes, action, onLongPre
               separator={index > 0}
               action={action?.(row)}
               onLongPress={onLongPress ? () => onLongPress(row) : undefined}
+              plain={plain}
               photo={photos.get(row.team_id) ?? null}
             />
             {below?.(row)}
@@ -65,6 +68,7 @@ export function StandingRowView({
   action,
   photo,
   onLongPress,
+  plain,
 }: {
   row: StandingRow;
   mine: boolean;
@@ -74,6 +78,7 @@ export function StandingRowView({
   action?: ReactNode;
   photo?: string | null;
   onLongPress?: () => void;
+  plain?: boolean;
 }) {
   const theme = useTheme();
   const t = strings.standings;
@@ -88,11 +93,15 @@ export function StandingRowView({
         mine && { backgroundColor: theme.backgroundSelected },
       ]}
       accessible
-      accessibilityLabel={t.rowLabel(row.rank, row.team_name, row.points, change, mine)}>
-      <ThemedText type="smallBold" style={styles.rank}>
-        {row.rank}
-      </ThemedText>
-      <Change value={change} />
+      accessibilityLabel={plain ? row.team_name : t.rowLabel(row.rank, row.team_name, row.points, change, mine)}>
+      {!plain && (
+        <>
+          <ThemedText type="smallBold" style={styles.rank}>
+            {row.rank}
+          </ThemedText>
+          <Change value={change} />
+        </>
+      )}
       <TeamPhoto url={photo} name={row.team_name} size={32} />
       <View style={styles.flex}>
         <ThemedText type={mine ? 'smallBold' : 'small'} numberOfLines={1}>
@@ -105,7 +114,7 @@ export function StandingRowView({
           </ThemedText>
         )}
       </View>
-      <ThemedText type="smallBold">{t.points(row.points)}</ThemedText>
+      {!plain && <ThemedText type="smallBold">{t.points(row.points)}</ThemedText>}
       {action}
     </Row>
   );

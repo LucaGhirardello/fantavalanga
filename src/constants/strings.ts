@@ -535,6 +535,7 @@ export const strings = {
     gateLabel: 'Il cancelletto di partenza in cima alla pista, vuoto, con le luci verdi che lampeggiano.',
     loadError: 'Impossibile caricare le leghe. Riprova.',
     none: 'Non sei ancora in nessuna lega.',
+    notStarted: 'La classifica parte con le prime gare: per ora siete tutti a zero.',
     position: (rank: number | null, members: number) =>
       rank ? `${rank}° su ${members}` : members === 1 ? '1 squadra' : `${members} squadre`,
     closed: 'chiusa',

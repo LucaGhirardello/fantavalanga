@@ -74,6 +74,8 @@ function LeagueTable({ league, myTeamId, showName }: { league: League; myTeamId:
     );
   }
   const rows = data.standings;
+  // Nobody has points yet: the teams only, no "1st" for everybody (Luca, 23/11).
+  const started = rows.some((r) => r.points !== 0);
   return (
     <View style={styles.block}>
       <View style={styles.head}>
@@ -85,7 +87,7 @@ function LeagueTable({ league, myTeamId, showName }: { league: League; myTeamId:
             </ThemedText>
           )}
           <ThemedText type="footnote" themeColor="textSecondary">
-            {strings.leagues.position(league.my_rank ?? null, league.members)}
+            {strings.leagues.position(started ? (league.my_rank ?? null) : null, league.members)}
           </ThemedText>
         </View>
         <ThemedText
@@ -98,6 +100,13 @@ function LeagueTable({ league, myTeamId, showName }: { league: League; myTeamId:
       </View>
       {rows.length === 0 ? (
         <ThemedText themeColor="textSecondary">{t.empty}</ThemedText>
+      ) : !started ? (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            {strings.leagues.notStarted}
+          </ThemedText>
+          <StandingsList rows={rows} myTeamId={myTeamId} plain />
+        </>
       ) : (
         <>
           <Podium rows={rows} myTeamId={myTeamId} />

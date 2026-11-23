@@ -173,6 +173,14 @@ begin
     perform public.create_league('Lega ' || i);
   end loop;
   perform pg_temp.check(jsonb_array_length(public.my_leagues()) = 10, '10 leagues');
+  -- A league counting from round 3 (not played): everybody at zero, so no position (23/11/2026).
+  perform public.update_league((select (x->>'id')::bigint from jsonb_array_elements(public.my_leagues()) x where x->>'name' = 'Lega 2'), p_start_round => 3::smallint);
+  perform pg_temp.check(
+    (select x->>'my_rank' is null from jsonb_array_elements(public.my_leagues()) x where x->>'name' = 'Lega 2'),
+    'no position while everybody is at zero');
+  perform pg_temp.check(
+    (select x->>'my_rank' = '1' from jsonb_array_elements(public.my_leagues()) x where x->>'name' = 'Lega 3'),
+    'a position once there are points');
   perform pg_temp.expect_error($q$select public.create_league('Lega 11')$q$, 'too_many_leagues');
 end $$;
 

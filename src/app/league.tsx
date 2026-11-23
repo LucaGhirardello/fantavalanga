@@ -51,6 +51,8 @@ export default function LeagueScreen() {
   }
   if (!data) return <Message />;
   const { league, standings, lastRound } = data;
+  // Nobody has points yet: the teams only, no "1st" for everybody (Luca, 23/11).
+  const started = standings.some((r) => r.points !== 0);
   const myTeamId = state?.team?.id ?? null;
 
   async function run(action: () => Promise<unknown>, after?: () => void) {
@@ -121,9 +123,15 @@ export default function LeagueScreen() {
             {t.removeHint}
           </ThemedText>
         )}
+        {!started && (
+          <ThemedText type="small" themeColor="textSecondary">
+            {t.notStarted}
+          </ThemedText>
+        )}
         <StandingsList
           rows={standings}
           myTeamId={myTeamId}
+          plain={!started}
           onLongPress={
             league.is_owner
               ? (row) => {

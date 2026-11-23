@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
+import { usePanelStyle } from '@/components/panel';
 import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
@@ -32,11 +33,11 @@ interface StandingsListProps {
 
 /** The standings: your row highlighted, arrows with the change, rows sliding to their new place. */
 export function StandingsList({ rows, myTeamId, king, changes, action, onLongPress, below, plain }: StandingsListProps) {
-  const theme = useTheme();
+  const panel = usePanelStyle();
   const reduceMotion = useReducedMotion();
   const photos = useTeamPhotos(rows.map((r) => r.team_id));
   return (
-    <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.list, ...panel]}>
       {rows.map((row, index) => (
         <Animated.View key={row.team_id} layout={reduceMotion ? undefined : LinearTransition.springify().damping(20)}>
           <Appear index={index}>

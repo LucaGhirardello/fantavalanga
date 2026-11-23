@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
@@ -131,7 +132,7 @@ export function AthleteSlot({ athlete, gender, editable, onSelect, onRemove, bad
 
 /** A group of slots (men or women) in one rounded box, with a title and a counter. */
 export function SlotGroup({ title, count, children }: { title: string; count: string; children: React.ReactNode }) {
-  const theme = useTheme();
+  const panel = usePanelStyle();
   return (
     <View style={styles.groupWrap}>
       <View style={styles.groupHead}>
@@ -140,7 +141,7 @@ export function SlotGroup({ title, count, children }: { title: string; count: st
           {count}
         </ThemedText>
       </View>
-      <View style={[styles.group, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }]}>
+      <View style={[styles.group, ...panel]}>
         {children}
       </View>
     </View>

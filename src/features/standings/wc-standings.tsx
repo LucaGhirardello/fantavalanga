@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
 import { PressableScale } from '@/components/pressable-scale';
@@ -54,6 +55,7 @@ const updatedLabel = (iso: string) =>
 
 export function WorldCupStandings() {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const [gender, setGender] = useState<'F' | 'M'>('F');
   const [discipline, setDiscipline] = useState<WcDiscipline>('ALL');
   const load = useCallback(() => loadWcStandings(gender, discipline), [gender, discipline]);
@@ -106,7 +108,7 @@ export function WorldCupStandings() {
       ) : data.length === 0 ? (
         <ThemedText>{t.empty}</ThemedText>
       ) : (
-        <View>
+        <View style={[styles.panel, ...panel]}>
           {data.map((row) => (
             <Pressable
               key={row.fis_competitor_id}
@@ -160,12 +162,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.four,
   },
+  panel: {
+    borderRadius: Radius.card,
+    overflow: 'hidden',
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     minHeight: 44,
-    paddingHorizontal: Spacing.one,
+    paddingHorizontal: Spacing.two,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   pressed: {

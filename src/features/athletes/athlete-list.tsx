@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { Appear } from '@/components/appear';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -53,6 +54,7 @@ interface PickerProps {
  */
 export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender, extra, searchSide }: PickerProps) {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const { athletes, status, reload } = useAthletes();
   const { stats } = useSeasonStats();
   // Start on the gender that still has empty slots.
@@ -143,7 +145,7 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
           <ThemedText type="footnote" themeColor="textSecondary" style={styles.sectionTitle}>
             {t.pinned(pinned.length, PER_GENDER).toUpperCase()}
           </ThemedText>
-          <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
+          <View style={[styles.list, ...panel]}>
             {pinned.map((a, i) => (
               <AthleteRow
                 key={a.id}
@@ -171,7 +173,7 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
         </ThemedText>
       )}
 
-      <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.list, ...panel]}>
         {visible.length === 0 && (
           <ThemedText themeColor="textSecondary" style={styles.empty}>
             {t.empty}

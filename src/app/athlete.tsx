@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Message, Screen } from '@/components/screen';
@@ -31,6 +32,7 @@ export default function AthleteScreen() {
 
 function AthleteDetails() {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const load = useCallback(() => loadAthleteCard(id), [id]);
   const { data, error, reload } = useAsync(load);
@@ -107,7 +109,7 @@ function AthleteDetails() {
       </View>
 
       {facts.length > 1 && (
-        <View style={[styles.facts, { backgroundColor: theme.backgroundElement }]}>
+        <View style={[styles.facts, ...panel]}>
           {facts.map((f, i) => (
             <View key={f.label} style={[styles.fact, i > 0 && { borderTopColor: theme.backgroundSelected, borderTopWidth: StyleSheet.hairlineWidth }]}>
               <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>

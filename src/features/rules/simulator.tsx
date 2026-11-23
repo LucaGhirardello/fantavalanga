@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { TextField } from '@/components/text-field';
@@ -27,6 +28,7 @@ const numberOr = (text: string, fallback: number | null) => {
 /** "Prova i punti": pick a result, bonuses and captain, see the points step by step (E3). */
 export function Simulator() {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const loadJury = useCallback(async () => {
     const { data } = await supabase.from('jury_bonus_types').select('code, label, points').eq('active', true).order('sort_order');
     return data ?? [];
@@ -124,7 +126,7 @@ export function Simulator() {
         </Group>
       )}
 
-      <View style={[styles.result, { backgroundColor: theme.backgroundElement, borderColor: theme.accent }]} accessibilityLiveRegion="polite">
+      <View style={[styles.result, ...panel, { borderColor: theme.accent }]} accessibilityLiveRegion="polite">
         <ThemedText type="smallBold">{t.steps}</ThemedText>
         {result.items.length === 0 && (
           <ThemedText type="small" themeColor="textSecondary">

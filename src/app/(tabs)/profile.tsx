@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CalendarCard } from '@/calendar/calendar-card';
+import { usePanelStyle } from '@/components/panel';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { PressableScale } from '@/components/pressable-scale';
@@ -114,13 +115,13 @@ export default function ProfileScreen() {
 
 /** A grouped list: footnote title over a white rounded card (iOS settings style). */
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  const theme = useTheme();
+  const panel = usePanelStyle();
   return (
     <View style={styles.group}>
       <ThemedText type="footnote" themeColor="textSecondary" style={styles.groupTitle}>
         {title.toUpperCase()}
       </ThemedText>
-      <View style={[styles.groupBox, { backgroundColor: theme.backgroundElement }]}>{children}</View>
+      <View style={[styles.groupBox, ...panel]}>{children}</View>
     </View>
   );
 }

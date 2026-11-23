@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { usePanelStyle } from '@/components/panel';
 import { PressableScale } from '@/components/pressable-scale';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -39,6 +40,7 @@ interface Section {
 /** Rules (SPEC 3) in two parts, Regole and Bonus e Malus, with search. Points come from the scoring module and the jury catalog. */
 export default function RulesScreen() {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const [tab, setTab] = useState<Tab>('faq');
   const [query, setQuery] = useState('');
   const loadJury = useCallback(async () => {
@@ -106,7 +108,7 @@ export default function RulesScreen() {
       {tab === 'sim' && !q && <Simulator />}
       {q && !showFaq && visible.length === 0 && <ThemedText>{t.noMatch}</ThemedText>}
       {showFaq && (
-        <View style={[styles.faqList, { backgroundColor: theme.backgroundElement }]}>
+        <View style={[styles.faqList, ...panel]}>
           {faq.map((f, i) => (
             <Faq key={f.q} q={f.q} a={f.a} separator={i > 0} open={!!q} />
           ))}
@@ -166,9 +168,10 @@ function Faq({ q, a, separator, open: forced }: { q: string; a: string; separato
 /** World Cup points: three columns of 10 positions each (1–10, 11–20, 21–30). */
 function PointsTable() {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const columns = [0, 1, 2].map((c) => WORLD_CUP_POINTS.slice(c * 10, c * 10 + 10).map((points, i) => ({ pos: c * 10 + i + 1, points })));
   return (
-    <View style={[styles.table, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.table, ...panel]}>
       {columns.map((col, c) => (
         <View key={c} style={[styles.tableCol, c > 0 && { borderLeftWidth: 1, borderLeftColor: theme.backgroundSelected }]}>
           <View style={[styles.tableRow, { borderBottomColor: theme.backgroundSelected, borderBottomWidth: 1 }]}>

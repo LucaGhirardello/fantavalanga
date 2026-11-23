@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { usePanelStyle } from '@/components/panel';
 import { Button } from '@/components/button';
 import { Message, Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
@@ -28,6 +29,7 @@ export default function CompareScreen() {
 
 function Compare() {
   const theme = useTheme();
+  const panel = usePanelStyle();
   const params = useLocalSearchParams<{ a: string; b: string }>();
   const { athletes } = useAthletes();
   const { stats, upcoming } = useSeasonStats();
@@ -81,7 +83,7 @@ function Compare() {
           </View>
         ))}
       </View>
-      <View style={[styles.table, { backgroundColor: theme.backgroundElement }]}>
+      <View style={[styles.table, ...panel]}>
         {rows.map((r, i) => {
           const x = va[r.key];
           const y = vb[r.key];

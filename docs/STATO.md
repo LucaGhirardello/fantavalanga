@@ -67,6 +67,30 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] Backup notturno del database (workflow «DB backup», ogni notte alle 3:17, conservato 14 giorni) + guida al ripristino `docs/BACKUP.md` (21/11, provato: 3 file, dati, account e foto)
   - [ ] Sentry su web, iPhone e Android: codice pronto e provato sul web (21/11: niente email né IP, solo l'id utente, token dei link cancellati); si accende con il secret `SENTRY_DSN` (vedi «Da fare per Luca»)
   - [ ] Notifiche: web push (già attive, gratis, senza OneSignal) + notifiche Expo sulle app (codice pronto il 21/11: token del telefono salvato dopo la squadra, tocco che apre la pagina giusta; servono la migrazione e, per Android, la chiave Firebase: vedi «Da fare per Luca»)
+- [ ] **Prova del 23/11 (Luca e Chiara)** – dentro il lancio, dopo L1 e prima della build finale per Apple del 6/12. File: modifiche dalla prova del 23/11.
+  - [ ] P1 Prima schermata: niente quotazioni prima dell'accesso; FantaValanga, sottotitolo, Regolamento, un solo «Registrati o accedi», Google poi email, Apple quando c'è l'app iPhone
+  - [ ] P2 Testo: «Ti mandiamo un link per entrare: niente password, che tanto dimenticheresti!»
+  - [ ] P3 Cancellazione solo dall'app (Profilo → Il mio account → Elimina account); privacy senza strade manuali e senza Facebook
+  - [ ] P4 Contenuto più in alto in tutte le schede
+  - [ ] P5 «Cerca un atleta» e «Scegli una squadra casuale» affiancati sotto le caselle
+  - [ ] P6 Fiocco di neve al posto della spunta, vibrazione alla scelta
+  - [ ] P7 Barra del budget più grande, gatto esattamente alla percentuale spesa e mai fuori, traccia più lunga
+  - [ ] P8 Sciatori più morbidi, coda di cavallo rifatta, niente alberello
+  - [ ] P9 **(da confermare)** sciatori grigi prima della scelta – vedi domande
+  - [ ] P10 Colori delle tute come le nazionali di quest'anno (es. Germania scura)
+  - [ ] P11 Bandiere ricontrollate (Albania)
+  - [ ] P12 Capitano toccando anche il nome
+  - [ ] P13 Foto della squadra: pallino in alto accanto a nome e punti, pagina tutta visibile, testo più semplice
+  - [ ] P14 **(da confermare)** via «giornata» – vedi domande e proposta
+  - [ ] P15 Gare: una carta per località, gare dentro, filtro per tipo
+  - [ ] P16 **(da confermare il limite)** notifiche: via «sta per scendere un tuo atleta»; «sta iniziando la gara/la manche»; punti a fine giornata di gare; ogni tipo nel Profilo
+  - [ ] P17 «Crea una lega» e «Ho un codice» dello stesso colore
+  - [ ] P18 Via «Chi vince a pari punti» dalla lega
+  - [x] P19 Sottotitolo «Il fantasy game della Coppa del Mondo di sci alpino» (è già così)
+  - **Domande per Luca (prova del 23/11):**
+    - **P9 sciatori grigi:** sfondo delle caselle grigio anche lui, oppure donne su bianco e uomini su blu scuro? Proposta di Claude: caselle grigio chiaro per tutti, così il colore della nazione «accende» la casella quando scegli.
+    - **P14 «giornata» → per località:** il 21/11 avevi deciso di tenere «giornata»; ora va tolta. Proposta di Claude, **senza cambiare il database né le regole**: il blocco resta com'è (un gruppo di gare in giorni di fila, lo stesso cambio), ma si chiama con il nome dei posti: «Tappa di Val Gardena e Alta Badia» invece di «Giornata 7», e le gare si numerano per località (Gara 1 Sölden…). Un blocco per ogni singola località non funziona quando uomini e donne gareggiano nello stesso weekend in posti diversi (es. 18–20/12: donne a St. Moritz, uomini in Val Gardena): due blocchi sovrapposti negli stessi giorni, con la stessa squadra di 3+3. Se invece vuoi davvero un blocco per località, va cambiata la regola dei cambi e la tabella `rounds`: te lo preparo come proposta a parte.
+    - **P16 limite di 2 notifiche al giorno:** proposta di Claude: «Sta iniziando la gara / la manche» non conta nel limite (come la vecchia «sta per scendere»), è spenta di default e arriva solo per le gare dove hai almeno un atleta; il limite di 2 resta per cambio, blocco e punti. Così un weekend con due gare tecniche non manda 6 avvisi a chi non li vuole.
 - [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero
   - [x] Pronto il 21/11: workflow «Load test» (prepare → run → cleanup), 5.000 utenti finti con squadre, 30% in leghe da 12, risultati finti delle giornate passate (provato sul database locale: 5.000 squadre in 6 s, 19 MB); scenari lancio (500 iscrizioni in 10 min), blocco (300 salvataggi in 5 min), dopo la gara (1.000 aperture in 1 min), ricalcolo dei punti; resoconto con tempi, errori, traffico per visita, connessioni e spazio. Manca il progetto di prova (Luca)
   - [x] Prime correzioni per migliaia di utenti (21/11, `docs/LIMITI.md`): ricalcolo dei punti raggruppato e incrementale, notifiche a pagine e in parallelo, classifiche limitate alle prime 100 + la tua. Provati sul database vero l'import completo e quello «durante le gare»

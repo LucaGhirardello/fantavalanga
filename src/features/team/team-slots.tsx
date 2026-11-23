@@ -111,15 +111,20 @@ function Slot({ index, gender, athlete, captain, editable, onRemove, spinning }:
     breath.set(withDelay((index * 270) % 900, withRepeat(withTiming(1, { duration: period, easing: Easing.linear }), -1)));
   }, [breath, index, reduceMotion]);
 
-  // A hop (about 0.6 s) when an athlete arrives.
+  // A hop (about 0.6 s) when an athlete arrives, and the colours roll for a moment
+  // before stopping on the nation's (P9, 23/11).
   const hop = useSharedValue(0);
   const previous = useRef(athlete?.id ?? null);
+  const [rolling, setRolling] = useState(false);
   useEffect(() => {
     const was = previous.current;
     previous.current = athlete?.id ?? null;
     if (!athlete || was === athlete.id || reduceMotion) return;
     hop.set(0);
     hop.set(withTiming(1, { duration: 600, easing: Easing.out(Easing.quad) }));
+    setRolling(true);
+    const id = setTimeout(() => setRolling(false), 450);
+    return () => clearTimeout(id);
   }, [athlete, hop, reduceMotion]);
 
   const skierStyle = useAnimatedStyle(() => {
@@ -140,14 +145,17 @@ function Slot({ index, gender, athlete, captain, editable, onRemove, spinning }:
   });
 
   const [reel, setReel] = useState(() => (index * 3) % REEL.length);
+  const turning = spinning || rolling;
   useEffect(() => {
-    if (!spinning) return;
+    if (!turning) return;
     const id = setInterval(() => setReel((r) => (r + 1) % REEL.length), 90);
     return () => clearInterval(id);
-  }, [spinning]);
+  }, [turning]);
 
-  const nation = spinning ? REEL[reel] : (athlete?.nation ?? null);
-  const xml = useMemo(() => slotSkier({ gender, nation, captain: !spinning && captain }), [gender, nation, captain, spinning]);
+  const nation = turning ? REEL[reel] : (athlete?.nation ?? null);
+  // Grey until an athlete is chosen (P9, 23/11), then the nation's colours.
+  const empty = !turning && !athlete;
+  const xml = useMemo(() => slotSkier({ gender, nation, captain: !turning && captain, empty }), [gender, nation, captain, turning, empty]);
 
   return (
     <Pressable

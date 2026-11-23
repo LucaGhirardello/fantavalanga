@@ -16,6 +16,8 @@ export interface SkierOptions {
   poseObject?: PoseObject;
   /** Ski tips crossing (0–1), for the fall of the welcome page. */
   cross?: number;
+  /** An empty slot of the team (P9, 23/11): the skier in grey, men and women alike. */
+  empty?: boolean;
 }
 
 /** Nations the engine has colours for (SUIT and SUIT_X), lower case. */
@@ -49,11 +51,22 @@ export function soften(svg: string): string {
   return svg.replace(/<path d="([^"]+)" fill="(#[0-9A-Fa-f]{3,8})"(\s*\/>)/g, '<path d="$1" fill="$2" stroke="$2" stroke-width=".55" stroke-linejoin="round"$3');
 }
 
+// P9 (prova del 23/11): before the choice the skiers are grey (only the skier, the slot
+// keeps its sky and snow); women are told apart by the ponytail. The nation's colours come
+// with the athlete.
+const GREY = 'grigio';
+(SUIT as Record<string, { suit: string; suit2: string; stripe: string[]; helmet: string }>)[GREY] = {
+  suit: '#A3A9B4',
+  suit2: '#868D9A',
+  stripe: ['#D3D7DE'],
+  helmet: '#B9BEC8',
+};
+
 export const hasSuit = (nation: string | null | undefined) => !!nation && KNOWN.has(nation.toLowerCase());
 
 /** The skier as an SVG group: feet at (0, 0), facing right, about 60 units tall. */
-export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject, cross }: SkierOptions): string {
-  const n = hasSuit(nation) ? nation!.toLowerCase() : gender === 'F' ? PINK : undefined;
+export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject, cross, empty }: SkierOptions): string {
+  const n = empty ? GREY : hasSuit(nation) ? nation!.toLowerCase() : gender === 'F' ? PINK : undefined;
   // Women with the bigger ponytail, so they read as women at a glance (Luca, 18/11).
   return soften(sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross, tail: gender === 'F' ? 1 : 0 }));
 }

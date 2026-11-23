@@ -1,10 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { PressableScale } from '@/components/pressable-scale';
 import { Message, Screen } from '@/components/screen';
@@ -20,6 +17,7 @@ import { Podium, StandingRowView, StandingsList } from '@/features/standings/sta
 import { loadMyLeagues } from '@/features/leagues/api';
 import { MyLeaguesStandings } from '@/features/standings/my-leagues-standings';
 import { SuperLeagueList } from '@/features/standings/super-league-list';
+import { WorldCupStandings } from '@/features/standings/wc-standings';
 import { useTeam } from '@/features/team/team-context';
 import { useAuth } from '@/lib/auth';
 import { usePullRefresh } from '@/components/pull-refresh';
@@ -36,12 +34,13 @@ const KINDS: { kind: StandingKind; label: string }[] = [
   { kind: 'worlds', label: t.worlds },
 ];
 
-type Section = 'leagues' | 'superLeague' | 'general';
-const SECTIONS: Section[] = ['leagues', 'superLeague', 'general'];
+type Section = 'leagues' | 'superLeague' | 'general' | 'worldCup';
+const SECTIONS: Section[] = ['leagues', 'superLeague', 'general', 'worldCup'];
 
 /**
- * Three sections (Luca, 21/11): your leagues, Super Lega and the general standings
- * (total, race, month and World Championships; D1), readable without signing in:
+ * Four sections (Luca, 21/11 and 23/11): your leagues, Super Lega, the general standings
+ * (total, race, month and World Championships; D1) and the official World Cup standings
+ * (FIS), readable without signing in:
  * podium, arrows with the change, your row pinned at the bottom.
  */
 export default function StandingsScreen() {
@@ -114,7 +113,7 @@ export default function StandingsScreen() {
                 setPicked(k);
               }}
               style={[styles.segment, on && { backgroundColor: theme.backgroundElement }]}>
-              <ThemedText type={on ? 'smallBold' : 'small'} numberOfLines={1}>
+              <ThemedText type={on ? 'smallBold' : 'small'} numberOfLines={2} style={styles.segmentText}>
                 {t.sections[k]}
               </ThemedText>
             </PressableScale>
@@ -123,6 +122,7 @@ export default function StandingsScreen() {
       </View>
       {section === 'leagues' && <MyLeaguesStandings leagues={session ? (leagues.data ?? null) : []} myTeamId={myTeamId} />}
       {section === 'superLeague' && <SuperLeagueList />}
+      {section === 'worldCup' && <WorldCupStandings />}
       {general && (
       <>
       <View accessibilityRole="tablist" style={styles.wrap}>
@@ -191,16 +191,8 @@ export default function StandingsScreen() {
       </>
       )}
 
-      {/* No tie-break line here any more (P18, 23/11): it is in the rules. */}
-      <Card onPress={() => router.push('/athletes')}>
-        <View style={styles.linkRow}>
-          <Ionicons name="trending-up" size={22} color={theme.accent} />
-          <ThemedText type="smallBold" style={styles.flex}>
-            {strings.menu.athletes}
-          </ThemedText>
-          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
-        </View>
-      </Card>
+      {/* No tie-break line here any more (P18, 23/11): it is in the rules. No "Classifica
+          atleti" either (Luca, 23/11): the official World Cup standings take its place. */}
     </Screen>
   );
 }
@@ -213,7 +205,8 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
-    minHeight: 36,
+    minHeight: 40,
+    paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Radius.small - 2,
@@ -230,19 +223,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.four,
   },
-  tieRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.one,
-    minHeight: 32,
-  },
-  linkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  flex: {
-    flex: 1,
+  segmentText: {
+    textAlign: 'center',
+    fontSize: 14,
+    lineHeight: 17,
   },
   pinned: {
     borderTopWidth: StyleSheet.hairlineWidth,

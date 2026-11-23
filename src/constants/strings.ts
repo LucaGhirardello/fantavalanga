@@ -48,7 +48,7 @@ export const strings = {
     steps: {
       team: { title: 'Sezione "Squadra"', text: 'Qui crei la tua squadra, scegli il capitano, fai il cambio prima del blocco e guardi i tuoi punti.' },
       races: { title: 'Sezione "Gare"', text: 'Il calendario della Coppa del Mondo e i risultati di ogni gara, con i punti di ogni atleta.' },
-      standings: { title: 'Sezione "Classifiche"', text: 'Le classifiche delle tue leghe, la Super Lega (la classifica delle leghe) e la classifica generale: totale, gara per gara, del mese e dei Mondiali.' },
+      standings: { title: 'Sezione "Classifiche"', text: 'Le classifiche delle tue leghe, la Super Lega (la classifica delle leghe), la classifica generale (totale, gara per gara, del mese e dei Mondiali) e la classifica ufficiale della Coppa del Mondo.' },
       leagues: { title: 'Sezione "Leghe"', text: 'Le tue leghe: creane una o entra con il codice di un amico.' },
       profile: { title: 'Sezione "Profilo"', text: 'Il regolamento, le quotazioni, gli avvisi, il calendario e questo tutorial, da rivedere quando vuoi.' },
     },
@@ -138,7 +138,6 @@ export const strings = {
     login: 'Accedi ›',
     standings: 'Classifiche',
     points: 'I miei punti',
-    athletes: 'Classifica atleti',
     prices: 'Quotazioni',
     races: 'Calendario e risultati',
     rules: 'Regolamento',
@@ -173,13 +172,14 @@ export const strings = {
     mine: 'la tua lega',
     loadError: 'Impossibile caricare la Super Lega. Riprova.',
   },
-  athleteStandings: {
-    title: 'Classifica atleti',
-    season: 'Stagione',
-    intro: 'Punti FantaValanga di ogni atleta (piazzamento, bonus e malus; senza il ×2 del capitano).',
-    empty: 'Ancora nessun punto: la classifica parte dopo le prime gare.',
-    races: (n: number) => (n === 1 ? '1 gara' : `${n} gare`),
-    search: 'Cerca un atleta',
+  // The official World Cup standings, from FIS (Luca, 23/11).
+  worldCup: {
+    women: 'Donne',
+    men: 'Uomini',
+    disciplines: { ALL: 'Generale', DH: 'Discesa', SG: 'SuperG', GS: 'Gigante', SL: 'Slalom' },
+    empty: 'Ancora nessun punto in questa classifica.',
+    loadError: 'Impossibile caricare la classifica della Coppa del Mondo. Riprova.',
+    source: (when: string) => `Classifica ufficiale FIS · aggiornata il ${when}`,
   },
   prices: {
     title: 'Quotazioni',
@@ -481,7 +481,8 @@ export const strings = {
   standings: {
     title: 'Classifiche',
     // Three sections (Luca, 21/11): your leagues, Super Lega, general.
-    sections: { leagues: 'Le mie leghe', superLeague: 'Super Lega', general: 'Generale' },
+    // Plus the official World Cup standings (Luca, 23/11).
+    sections: { leagues: 'Le mie leghe', superLeague: 'Super Lega', general: 'Generale', worldCup: 'Coppa del Mondo' },
     noLeagues: 'Non sei ancora in nessuna lega: creane una o entra con il codice di un amico.',
     noLeaguesNoTeam: 'Per stare in una lega ti serve prima una squadra.',
     goLeagues: 'Vai a Leghe',

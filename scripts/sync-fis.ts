@@ -13,14 +13,15 @@ import { createClient } from '@supabase/supabase-js';
 import { CALENDAR_BUCKET, CALENDAR_FILE } from '@/calendar/file';
 import { buildIcs } from '@/calendar/ics';
 
-import { hasResults, parseCalendar, parseCupPoints, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
+import { hasResults, parseCalendar, parseCupPoints, parseCupStandings, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
 import type { Database } from '@/lib/database.types';
 import { returningPrice } from '@/scoring/price';
-import { fetchCalendar, fetchCupPoints, fetchEvent, fetchRace } from '@/sync/fis-client';
+import { fetchCalendar, fetchCupPoints, fetchCupStandings, fetchEvent, fetchRace } from '@/sync/fis-client';
 import { matchAthlete, titleCase } from '@/sync/match';
 import { toResultRows } from '@/sync/results';
 import { roundLockAt } from '@/sync/lock';
-import { must, recomputeSeasonScores } from '@/sync/recompute';
+import { must, readAll, recomputeSeasonScores } from '@/sync/recompute';
+import { compareCupStandings, ourCupPoints, toStandingRows } from '@/sync/wc-standings';
 
 import { sendPushes } from './push';
 
@@ -276,6 +277,52 @@ async function syncScores(season: string, wholeSeason: boolean) {
   );
 }
 
+// --- 3b. Official World Cup standings (Luca, 23/11) ----------------------------
+
+// Copied from FIS as they are (two pages, women and men), and checked against the points
+// our own results give: a difference means a race we missed or read wrong, and is
+// written in the log. Never stops the import.
+async function syncCupStandings(season: string, seasonCode: number, races: DbRace[]) {
+  const athletes = must(await db.from('athletes').select('id, fis_competitor_id').not('fis_competitor_id', 'is', null), 'read athletes');
+  const byCompetitor = new Map(athletes.map((a) => [a.fis_competitor_id!, a.id]));
+  const athleteOf = (competitorId: string) => byCompetitor.get(competitorId) ?? null;
+  const counted = races.filter((r) => r.status === 'completed' && !r.is_world_champs);
+  const results = await readAll(
+    (from, to) =>
+      db
+        .from('race_results')
+        .select('race_id, athlete_id, rank, status')
+        .in('race_id', counted.map((r) => r.id))
+        .order('race_id')
+        .order('athlete_id')
+        .range(from, to),
+    'read results',
+  );
+  for (const gender of ['F', 'M'] as const) {
+    const fis = parseCupStandings(await fetchCupStandings(seasonCode, gender));
+    if (fis.length === 0) {
+      note(`world cup standings ${gender}: none on FIS yet`);
+      continue;
+    }
+    const startedAt = new Date().toISOString();
+    const rows = toStandingRows(fis, season, gender, athleteOf).map((r) => ({ ...r, updated_at: startedAt }));
+    must(await db.from('wc_standings').upsert(rows), 'save world cup standings');
+    must(
+      await db.from('wc_standings').delete().eq('season', season).eq('gender', gender).lt('updated_at', startedAt),
+      'remove old world cup standings',
+    );
+    const provisional = counted.some((r) => r.gender === gender && !r.results_official);
+    const differences = compareCupStandings(fis, ourCupPoints(counted, results, gender), athleteOf);
+    note(
+      `world cup standings ${gender}: ${fis.length} athletes from FIS; ` +
+        (differences.length === 0
+          ? 'aligned with our results'
+          : `${differences.length} differences with our results${provisional ? ' (some results still provisional)' : ''}`),
+    );
+    for (const line of differences.slice(0, 10)) note(`  ! ${line}`);
+  }
+}
+
 // --- 4. Calendar file (SPEC 5b, F5) ---------------------------------------------
 
 /** Rewrites the .ics file phones subscribe to. Never stops the import. */
@@ -323,6 +370,7 @@ async function main() {
     }
     await syncRaces(seasonCode, races, athletes, live);
     await syncScores(season, full);
+    await syncCupStandings(season, seasonCode, races).catch((e) => note(`  ! world cup standings: ${e instanceof Error ? e.message : String(e)}`));
     if (!live) await syncCalendarFile(seasonRounds.map((r) => r.id));
     // Notifications never stop the import.
     await sendPushes(db, season, note).catch((e) => note(`  ! push: ${e instanceof Error ? e.message : String(e)}`));

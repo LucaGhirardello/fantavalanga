@@ -26,7 +26,7 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 // Pages opened from the tabs, over this week's scene with the glass palette, the whole
 // page inside it (UX 18/11: one style in the whole app). Tabs, login and /prova bring their
 // own; sheets draw a dark panel; the admin pages stay plain.
-const ON_SCENE = new Set(['league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'points', 'athletes', 'prices', 'join']);
+const ON_SCENE = new Set(['league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'points', 'prices', 'join']);
 
 function RootLayout() {
   return (
@@ -100,7 +100,6 @@ function Navigation() {
         <Stack.Screen name="elimina-account" options={{ title: strings.deleteAccount.title }} />
         <Stack.Screen name="intro" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="points" options={{ title: strings.points.title }} />
-        <Stack.Screen name="athletes" options={{ title: strings.athleteStandings.title }} />
         <Stack.Screen name="prices" options={{ title: strings.prices.title }} />
         <Stack.Screen name="race" options={{ title: strings.race.title, ...sheet }} />
         <Stack.Screen name="athlete" options={{ title: strings.athleteCard.title, ...sheet }} />

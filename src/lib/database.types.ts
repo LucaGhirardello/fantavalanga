@@ -788,6 +788,56 @@ export type Database = {
           },
         ]
       }
+      wc_standings: {
+        Row: {
+          season: string
+          gender: string
+          discipline: string
+          fis_competitor_id: string
+          rank: number
+          points: number
+          athlete_id: number | null
+          first_name: string
+          last_name: string
+          nation: string
+          updated_at: string
+        }
+        Insert: {
+          season: string
+          gender: string
+          discipline: string
+          fis_competitor_id: string
+          rank: number
+          points: number
+          athlete_id?: number | null
+          first_name: string
+          last_name: string
+          nation: string
+          updated_at?: string
+        }
+        Update: {
+          season?: string
+          gender?: string
+          discipline?: string
+          fis_competitor_id?: string
+          rank?: number
+          points?: number
+          athlete_id?: number | null
+          first_name?: string
+          last_name?: string
+          nation?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wc_standings_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

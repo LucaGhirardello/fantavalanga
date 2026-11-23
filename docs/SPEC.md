@@ -127,7 +127,7 @@ Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza
 - Leghe private con codice invito, fino a 10 leghe per squadra. Chi crea la lega ne è l'admin (rinomina, rimuove squadre, chiude, sceglie la giornata di partenza).
 - Spareggi: più giornate vinte → più punti nell'ultima giornata disputata → squadra creata prima.
 - Super Lega (deciso da Luca il 05/11/2026): classifica delle leghe con almeno 3 squadre; ogni lega vale la media dei punti delle sue squadre dalla giornata di partenza della lega (gli stessi punti della sua classifica). A pari media: più squadre, poi la lega creata prima. Sono pubblici solo nome della lega, numero di squadre e media.
-- Classifica atleti: punti FantaValanga di ogni atleta (piazzamento, bonus e malus, senza il ×2 del capitano), in stagione o per giornata.
+- Classifica ufficiale della Coppa del Mondo (Luca, 23/11/2026, al posto della «Classifica atleti»): donne e uomini, generale e le 4 specialità, copiata dalla FIS a ogni import e confrontata con i punti di Coppa dei nostri risultati (le differenze finiscono nel registro dell'import).
 - Decisi da Luca (04/11/2026): nella classifica del mese una giornata conta nel mese del suo ultimo giorno di gara (es. 30/11–6/12 → dicembre); nelle classifiche si vede solo il nome della squadra. Giornate vinte: quelle in cui la squadra ha fatto più punti tra le squadre di quella classifica (a pari merito, contano per tutte). Speciale Mondiali: le giornate fatte solo di gare dei Mondiali.
 
 ### 3.9 Gare valide e casi particolari

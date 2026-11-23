@@ -1,10 +1,11 @@
 # Stato del progetto
 
-Aggiornato: 21/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 23/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
 
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [x] **Identificativo dell'app confermato da Luca il 22/11: `com.fantavalanga.app`** per iPhone e Android (il dominio è fantavalanga.com). Una volta caricata la prima app su Play Console non si può più cambiare.
+- [ ] **DB migrate per la classifica della Coppa del Mondo** (23/11): GitHub → Actions → «DB migrate» → Run workflow (prima senza «apply» per il controllo, poi con «apply»). Applica `20261123090000_wc_standings.sql`. Finché non c'è, la sezione «Coppa del Mondo» in Classifiche mostra «Impossibile caricare…» e l'import scrive un avviso (non si ferma).
 - [x] **Migrazioni applicate** (22/11, «DB migrate» run #20; run #21 di Luca con «apply»: niente di nuovo, test delle regole superati): `delete_account`, `expo_push`, `sync_schedule`, `league_invite_preview`. «Elimina account» ora funziona anche lato database.
 - [x] **Supabase → Redirect URLs** (22/11, Luca): localhost, expo.app, `https://fantavalanga.com/**`, `https://www.fantavalanga.com/**`, `fantavalanga://**`.
 - [ ] **Firebase (gratis, per le notifiche su Android):** https://console.firebase.google.com → Aggiungi progetto «FantaValanga» (Analytics: no) → icona Android → nome pacchetto `com.fantavalanga.app` → Registra (il file google-services.json non serve) → Impostazioni progetto → Account di servizio → «Genera nuova chiave privata» (file JSON). Poi su https://expo.dev → progetto skigame → Credentials → Android → com.fantavalanga.app → «FCM V1 service account key» → carica quel file. Non mandarlo in chat né su GitHub.
@@ -88,6 +89,8 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] P18 Via «Chi vince a pari punti» dalla lega
   - [x] P19 Sottotitolo «Il fantasy game della Coppa del Mondo di sci alpino» (è già così)
   - Domande P9, P14, P16: risposte di Luca il 23/11 (vedi sopra).
+  - [x] Dopo la prova (23/11): «Cerca un atleta» e «Scegli una squadra casuale» non si sovrappongono più sui telefoni stretti; tolto «N giorni alla prossima gara» in alto a destra nella Squadra (lo dice già il riquadro del blocco: prima dei primi punti lì non c'è niente); notifica «punti a fine gara» **solo il giorno stesso della gara** (lo slalom maschile di Gurgl del 22/11 era arrivato la mattina dopo: era il primo import con il nuovo tipo di notifica).
+  - [x] **Classifiche ufficiali della Coppa del Mondo** (chieste da Luca il 23/11): quarta sezione «Coppa del Mondo» in Classifiche, Donne/Uomini, Generale, Discesa, SuperG, Gigante, Slalom, con «Classifica ufficiale FIS · aggiornata il …». Le copia l'import FIS dalla pagina ufficiale (2 pagine, una per genere, a ogni import) e ogni volta le **confronta con i punti di Coppa calcolati dai nostri risultati**: se non tornano scrive nel registro dell'import le differenze (atleta, classifica, punti FIS e nostri), così una gara letta male o mancante salta fuori. Tolta la vecchia «Classifica atleti» (pagina, link e testi). Serve la migrazione (vedi «Da fare per Luca»).
 - [ ] **L5 – Test di carico (entro 3/12)** su un secondo progetto Supabase gratuito, mai su quello vero
   - [x] Pronto il 21/11: workflow «Load test» (prepare → run → cleanup), 5.000 utenti finti con squadre, 30% in leghe da 12, risultati finti delle giornate passate (provato sul database locale: 5.000 squadre in 6 s, 19 MB); scenari lancio (500 iscrizioni in 10 min), blocco (300 salvataggi in 5 min), dopo la gara (1.000 aperture in 1 min), ricalcolo dei punti; resoconto con tempi, errori, traffico per visita, connessioni e spazio. Manca il progetto di prova (Luca)
   - [x] Prime correzioni per migliaia di utenti (21/11, `docs/LIMITI.md`): ricalcolo dei punti raggruppato e incrementale, notifiche a pagine e in parallelo, classifiche limitate alle prime 100 + la tua. Provati sul database vero l'import completo e quello «durante le gare»

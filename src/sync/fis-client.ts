@@ -53,3 +53,10 @@ export const fetchBiography = (competitorId: string) =>
 /** Individual podiums by season in one category (WC, WSC = World Championships, OWG = Olympics). */
 export const fetchPodiums = (competitorId: string, category: 'WC' | 'WSC' | 'OWG') =>
   get(`${BASE}/general/athlete-biography.html?sectorcode=al&competitorid=${competitorId}&type=podiums&categorycode=${category}`);
+
+/** World Cup standings of one gender: overall and every discipline on one page. */
+export const fetchCupStandings = (seasonCode: number, gender: 'M' | 'F') =>
+  get(
+    `${BASE}/alpine-skiing/cup-standings.html?sectorcode=AL&seasoncode=${seasonCode}&cupcode=WC&disciplinecode=ALL` +
+      `&gendercode=${gender === 'F' ? 'W' : 'M'}&nationcode=`,
+  );

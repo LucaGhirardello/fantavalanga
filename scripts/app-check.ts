@@ -81,7 +81,7 @@ async function main() {
   await check('month_standings', () => db.rpc('month_standings'));
   await check('worlds_standings', () => db.rpc('worlds_standings'));
   await check('super_league_standings', () => db.rpc('super_league_standings'));
-  await check('athlete_standings', () => db.rpc('athlete_standings'));
+  await check('wc_standings', () => db.from('wc_standings').select('rank').limit(1));
   await check('jury bonus types', () => db.from('jury_bonus_types').select('code, label').eq('active', true));
   await check('athletes', () => db.from('athletes').select('id, last_name, price').eq('active', true).limit(5));
   // Photos are paused (decided by Luca, 06/11/2026): no photo should be shown.

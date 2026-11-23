@@ -301,3 +301,43 @@ export function parseCupHistory(html: string, seasonInProgress: number | null = 
   }
   return { firstSeason, globes };
 }
+
+/** A World Cup standing: overall (ALL) or one discipline. */
+export type CupStandingCode = 'ALL' | FisDiscipline;
+export const CUP_STANDING_CODES: CupStandingCode[] = ['ALL', 'DH', 'SG', 'GS', 'SL'];
+
+export interface FisCupStandingRow {
+  competitorId: string;
+  lastName: string;
+  firstName: string;
+  nation: string;
+  /** Rank and points in each standing the athlete is in (missing = no points there). */
+  standings: Partial<Record<CupStandingCode, { rank: number; points: number }>>;
+}
+
+/**
+ * The World Cup standings page of one gender (cup-standings.html, discipline "ALL"): one
+ * row per athlete with points, with the overall and every discipline side by side.
+ * Other codes (e.g. AC, the alpine combined) are left out.
+ */
+export function parseCupStandings(html: string): FisCupStandingRow[] {
+  const rows: FisCupStandingRow[] = [];
+  for (const chunk of html.split(/class="table-row/).slice(1)) {
+    const id = chunk.match(/competitorid=(\d+)/)?.[1];
+    const name = chunk.match(/justify-left bold[^"]*">([\s\S]*?)<\/div>/)?.[1];
+    const nation = chunk.match(/country__name-short">([A-Z]{3})</)?.[1];
+    if (!id || !name || !nation) continue;
+    const { lastName, firstName } = splitFisName(decode(name.replace(/<[^>]+>/g, ' ')));
+    const standings: FisCupStandingRow['standings'] = {};
+    const block = /hidden-sm-up justify-left">([A-Z]+)<\/div>[\s\S]*?justify-right[^"]*">([^<]*)<\/div>[\s\S]*?justify-right[^"]*">([^<]*)<\/div>/g;
+    for (const m of chunk.matchAll(block)) {
+      const code = m[1] as CupStandingCode;
+      const rank = Number(decode(m[2]));
+      const points = Number(decode(m[3]));
+      if (!CUP_STANDING_CODES.includes(code) || !(rank > 0) || !Number.isFinite(points)) continue;
+      standings[code] ??= { rank, points };
+    }
+    if (Object.keys(standings).length > 0) rows.push({ competitorId: id, lastName, firstName, nation, standings });
+  }
+  return rows;
+}

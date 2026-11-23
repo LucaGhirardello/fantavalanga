@@ -14,6 +14,7 @@ const SECTIONS: { label: string; href: Href }[] = [
   { label: strings.admin.catalog, href: '/admin/catalog' },
   { label: strings.admin.presetsLink, href: '/admin/presets' },
   { label: strings.admin.photosLink, href: '/admin/photos' },
+  { label: strings.admin.teamsLink, href: '/admin/teams' },
   { label: strings.admin.athletes, href: '/admin/athletes' },
   { label: strings.admin.runs, href: '/admin/runs' },
 ];

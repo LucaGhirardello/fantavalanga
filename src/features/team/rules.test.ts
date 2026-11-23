@@ -77,3 +77,15 @@ describe('canPick', () => {
     expect(canPick(full, f(8, 5))).toBe(false);
   });
 });
+
+describe('extra snowflakes (admin, 23/11/2026)', () => {
+  const pricey = [man(1, 35), man(2, 17), man(3, 6), woman(4, 23), woman(5, 11), woman(6, 13)];
+  it('a team with +5 can spend 105', () => {
+    expect(lineupProblems(pricey, 1)).toContain('over_budget');
+    expect(lineupProblems(pricey, 1, 105)).toEqual([]);
+    expect(summarizeLineup(specTeam, 110).remaining).toBe(10);
+    expect(addBlock(specTeam.slice(0, 5), woman(7, 12))).toBe('over_budget');
+    expect(addBlock(specTeam.slice(0, 5), woman(7, 12), 105)).toBeNull();
+    expect(canPick(specTeam.slice(0, 5), woman(7, 12), 105)).toBe(true);
+  });
+});

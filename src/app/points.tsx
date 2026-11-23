@@ -64,6 +64,16 @@ function TeamPoints({ teamId }: { teamId: number }) {
           {t.updated(formatDateTime(data.updatedAt))}
         </ThemedText>
       )}
+      {data.bonuses.length > 0 && (
+        <Card>
+          <ThemedText type="smallBold">{t.bonusTitle}</ThemedText>
+          {data.bonuses.map((b) => (
+            <ThemedText key={b.id} type="small">
+              {b.points > 0 ? `+${b.points}` : b.points} · {b.reason}
+            </ThemedText>
+          ))}
+        </Card>
+      )}
       {data.rounds.length === 0 && <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />}
       {data.rounds.map((round) => (
         <RoundCard

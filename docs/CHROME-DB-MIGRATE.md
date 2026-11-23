@@ -5,10 +5,10 @@ Regole:
 - Non toccare niente su Supabase: si fa tutto da GitHub.
 - Se qualcosa non corrisponde a quello che descrivo, fermati e chiedimi.
 
-COMPITO – Applicare la migrazione «classifica generale salvata»
+COMPITO – Applicare la migrazione «bonus e fiocchi extra»
 1. Apri https://github.com/LucaGhirardello/fantavalanga/actions e, nella colonna a sinistra, il workflow «DB migrate».
 2. Premi «Run workflow», lascia NON spuntata la casella «Apply the migrations» e avvialo. Aspetta che finisca (spunta verde).
-3. Apri il run e controlla nel registro che l'unica migrazione elencata sia «20261123120000_standings_snapshot.sql». Se ce ne sono altre, oppure nessuna, fermati e dimmelo.
+3. Apri il run e controlla nel registro che l'unica migrazione elencata sia «20261123150000_admin_team_extras.sql». Se ce ne sono altre, oppure nessuna, fermati e dimmelo.
 4. Ripeti «Run workflow», questa volta con la casella «Apply the migrations» SPUNTATA. Aspetta la fine.
 5. Dimmi se è verde. Se è rosso, copiami le ultime righe dell'errore (non contengono segreti).
 

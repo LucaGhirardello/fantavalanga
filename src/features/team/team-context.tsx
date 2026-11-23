@@ -4,6 +4,7 @@ import { pickHaptic, selectionHaptic, tapHaptic } from '@/lib/haptics';
 import { strings } from '@/constants/strings';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
+import { BUDGET } from './rules';
 
 /** Shape of my_team_state() (supabase/migrations/20261025090000_team_management.sql). */
 export interface TeamState {
@@ -33,6 +34,8 @@ interface TeamContextValue {
   photoUrl: string | null;
   /** After uploading or removing the photo. */
   setPhotoUrl: (url: string | null) => void;
+  /** Snowflakes to spend: 100 plus the extra ones the admin may give a team (23/11/2026). */
+  budget: number;
   status: 'idle' | 'loading' | 'ready' | 'error';
   draft: Draft;
   dirty: boolean;
@@ -76,6 +79,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [extraBudget, setExtraBudget] = useState(0);
 
   const apply = useCallback((next: TeamState) => {
     setState(next);
@@ -148,27 +152,34 @@ export function TeamProvider({ children }: { children: ReactNode }) {
     return true;
   }, [state, draft, apply]);
 
-  // The photo is read apart: my_team_state() does not return it (A8, 16/11/2026).
+  // The photo and the extra snowflakes are read apart: my_team_state() does not return
+  // them (A8, 16/11/2026; admin tools, 23/11/2026). "*" so that it works before and after
+  // the migration that adds extra_budget. Read again after every save or reload.
   const teamId = state?.team?.id ?? null;
   useEffect(() => {
     if (teamId === null) return;
     let active = true;
     supabase
       .from('teams')
-      .select('foto_url')
+      .select('*')
       .eq('id', teamId)
       .maybeSingle()
-      .then(({ data }) => active && setPhotoUrl(data?.foto_url ?? null));
+      .then(({ data }) => {
+        if (!active) return;
+        setPhotoUrl(data?.foto_url ?? null);
+        setExtraBudget(data?.extra_budget ?? 0);
+      });
     return () => {
       active = false;
     };
-  }, [teamId]);
+  }, [teamId, state]);
 
   const value = useMemo<TeamContextValue>(
     () => ({
       state,
       photoUrl,
       setPhotoUrl,
+      budget: BUDGET + extraBudget,
       status,
       draft,
       dirty: !sameDraft(draft, draftFrom(state)),
@@ -200,7 +211,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
         setError(null);
       },
     }),
-    [state, photoUrl, status, draft, saving, error, reload, createTeam, save],
+    [state, photoUrl, extraBudget, status, draft, saving, error, reload, createTeam, save],
   );
 
   return <TeamContext.Provider value={value}>{children}</TeamContext.Provider>;

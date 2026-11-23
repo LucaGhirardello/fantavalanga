@@ -62,6 +62,11 @@ export async function loadTeamPoints(teamId: number) {
     });
   }
 
+  // Bonus points the admin gave the team (23/11/2026). Before the migration the table
+  // does not exist: no bonuses.
+  const bonusRows = await supabase.from('team_bonuses').select('id, points, reason, created_at').eq('team_id', teamId).order('created_at');
+  const bonuses = bonusRows.error ? [] : bonusRows.data;
+
   const discipline = (d: string) => strings.disciplines[d as keyof typeof strings.disciplines] ?? d;
   const rows = buildRounds({
     rounds,
@@ -84,7 +89,8 @@ export async function loadTeamPoints(teamId: number) {
   });
   return {
     rounds: rows,
-    total: rows.reduce((sum, r) => sum + r.points, 0),
+    total: rows.reduce((sum, r) => sum + r.points, 0) + bonuses.reduce((sum, b) => sum + b.points, 0),
+    bonuses,
     updatedAt: updatedAt as string | null,
     juryLabels: Object.fromEntries(catalog.map((c) => [c.code, c.label])) as Record<string, string>,
     evidence,

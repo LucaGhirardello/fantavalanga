@@ -23,7 +23,8 @@ import {
 } from '@/features/athletes/filter';
 import { useSeasonStats } from '@/features/athletes/stats';
 import { useAthletes } from '@/features/athletes/use-athletes';
-import { addBlock, maxAffordablePrice, PER_GENDER, summarizeLineup } from '@/features/team/rules';
+import { addBlock, BUDGET, maxAffordablePrice, PER_GENDER, summarizeLineup } from '@/features/team/rules';
+import { useTeam } from '@/features/team/team-context';
 import { Avatar, Price } from '@/features/team/team-builder';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -205,15 +206,15 @@ function ChipRow({ children }: { children: React.ReactNode }) {
 }
 
 /** Why an athlete cannot be bought now, in words ("Ti mancano 4 crediti"), or null. */
-export function blockReason(lineup: ListedAthlete[], athlete: ListedAthlete): string | null {
-  const block = addBlock(lineup, athlete);
+export function blockReason(lineup: ListedAthlete[], athlete: ListedAthlete, budget = BUDGET): string | null {
+  const block = addBlock(lineup, athlete, budget);
   if (block === 'already') return null;
   if (block === 'full') return strings.team.reasons.full;
   if (block === 'gender_full') return strings.team.reasons.genderFull(athlete.gender);
-  const remaining = summarizeLineup(lineup).remaining;
+  const remaining = summarizeLineup(lineup, budget).remaining;
   if (block === 'over_budget') return strings.team.reasons.missing(athlete.price - remaining);
   // Enough credits for this one, but not for filling the other empty slots too.
-  const max = maxAffordablePrice(lineup);
+  const max = maxAffordablePrice(lineup, budget);
   if (max !== null && athlete.price > max) return strings.team.reasons.missing(athlete.price - max);
   return null;
 }
@@ -233,7 +234,8 @@ interface RowProps {
 export function AthleteRow({ athlete, stats, lineup, editable, separator, onPress, onAdd, onRemove }: RowProps) {
   const theme = useTheme();
   const picked = lineup?.some((a) => a.id === athlete.id) ?? false;
-  const reason = lineup && !picked ? blockReason(lineup, athlete) : null;
+  const { budget } = useTeam();
+  const reason = lineup && !picked ? blockReason(lineup, athlete, budget) : null;
   const disciplines = athlete.disciplines.map((d) => strings.disciplines[d as keyof typeof strings.disciplines] ?? d).join(', ');
   const info = stats ? t.statsLine(stats.points, stats.form) : disciplines;
   return (

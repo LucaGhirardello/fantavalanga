@@ -741,10 +741,41 @@ export type Database = {
           },
         ]
       }
+      team_bonuses: {
+        Row: {
+          id: number
+          team_id: number
+          round_id: number
+          points: number
+          reason: string
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: never
+          team_id: number
+          round_id: number
+          points: number
+          reason: string
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: never
+          team_id?: number
+          round_id?: number
+          points?: number
+          reason?: string
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
       teams: {
         Row: {
           created_at: string
           crest: string
+          extra_budget: number
           first_round_id: number | null
           foto_url: string | null
           free_transfers: number
@@ -757,6 +788,7 @@ export type Database = {
         Insert: {
           created_at?: string
           crest?: string
+          extra_budget?: number
           first_round_id?: number | null
           foto_url?: string | null
           free_transfers?: number
@@ -769,6 +801,7 @@ export type Database = {
         Update: {
           created_at?: string
           crest?: string
+          extra_budget?: number
           first_round_id?: number | null
           foto_url?: string | null
           free_transfers?: number
@@ -918,6 +951,9 @@ export type Database = {
           team_name: string
         }[]
       }
+      admin_add_team_bonus: { Args: { p_team_id: number; p_points: number; p_reason: string }; Returns: number }
+      admin_delete_team_bonus: { Args: { p_id: number }; Returns: undefined }
+      admin_set_extra_budget: { Args: { p_team_id: number; p_extra: number }; Returns: undefined }
       refresh_season_standings: { Args: never; Returns: number }
       season_standings: {
         Args: never

@@ -110,7 +110,7 @@ function Compare() {
         <View style={styles.heads}>
           {[a, b].map((x) => {
             const inTeam = lineup.some((l) => l.id === x.id);
-            const reason = inTeam ? t.inTeam : blockReason(lineup, x);
+            const reason = inTeam ? t.inTeam : blockReason(lineup, x, team.budget);
             return (
               <View key={x.id} style={styles.head}>
                 <Button label={t.take} onPress={() => take(x)} disabled={reason !== null} />

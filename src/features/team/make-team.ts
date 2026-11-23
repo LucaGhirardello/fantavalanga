@@ -48,6 +48,8 @@ export function makeTeam(
   tries = 1500,
   /** Three athletes of one gender already chosen: only the other gender is drawn, within the budget left. */
   keep: ListedAthlete[] = [],
+  /** 100, or more for a team with extra snowflakes (23/11/2026). */
+  budget = BUDGET,
 ): ListedAthlete[] | null {
   const kept = keep.length === PER_GENDER && keep.every((a) => a.gender === keep[0].gender) ? keep : [];
   const pool = (gender: string) => {
@@ -77,7 +79,7 @@ export function makeTeam(
       while (chosen.size < PER_GENDER) chosen.add(pickRandom(group, rng).id);
       team.push(...group.filter((a) => chosen.has(a.id)));
     }
-    if (team.reduce((s, a) => s + a.price, 0) > BUDGET) continue;
+    if (team.reduce((s, a) => s + a.price, 0) > budget) continue;
     const s = score(team, style, stats);
     if (s > bestScore) {
       best = team;

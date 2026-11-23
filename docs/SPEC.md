@@ -15,7 +15,8 @@ Nessun premio in denaro e nessun pagamento in questa versione.
 
 ### 3.1 Squadra
 - 6 atleti: esattamente 3 uomini e 3 donne.
-- Budget 100 crediti, non superabile (non serve spenderlo tutto).
+- Budget 100 crediti, non superabile (non serve spenderlo tutto). Eccezione decisa da Luca il 23/11/2026: l'admin può dare a una squadra dei fiocchi extra (0–100), che alzano il suo budget per tutta la stagione, dalla modifica successiva della squadra.
+- Punti bonus dell'admin (Luca, 23/11/2026): punti (anche negativi) dati direttamente a una squadra con un motivo; contano nel blocco di gare in cui sono dati (l'ultimo giocato, o il primo se la stagione non è partita), quindi in classifica generale, del mese e nelle leghe (dal loro blocco di partenza), non nella classifica della singola gara. La squadra li vede in «I miei punti».
 - Una squadra per account. Ci si può iscrivere in qualsiasi momento, anche a stagione iniziata (vedi 3.7).
 
 ### 3.2 Prezzi

@@ -18,7 +18,6 @@ import type { ListedAthlete } from '@/features/athletes/filter';
 import { useSeasonStats } from '@/features/athletes/stats';
 import { useAthletes } from '@/features/athletes/use-athletes';
 import {
-  BUDGET,
   countTransfers,
   lineupProblems,
   PER_GENDER,
@@ -192,7 +191,7 @@ function TeamEditor() {
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
   // Keep the order in which athletes were picked, so slots fill left to right.
   const lineup = draft.athleteIds.map((id) => byId.get(id)).filter((a): a is ListedAthlete => a !== undefined);
-  const problems = lineupProblems(lineup, draft.captainId);
+  const problems = lineupProblems(lineup, draft.captainId, team.budget);
   const complete = !problems.includes('incomplete') && !problems.includes('three_and_three') && !problems.includes('over_budget');
   const captainsOk = !problems.includes('captain');
 
@@ -254,7 +253,7 @@ function TeamEditor() {
   const [spinning, setSpinning] = useState<boolean[] | undefined>(undefined);
   const makeWholeTeam = () => {
     const style = TEAM_STYLES[Math.floor(Math.random() * TEAM_STYLES.length)];
-    const made = makeTeam(athletes, style, stats, Math.random, 1500, []);
+    const made = makeTeam(athletes, style, stats, Math.random, 1500, [], team.budget);
     if (!made) return;
     const ids = [...made.filter((a) => a.gender === 'F'), ...made.filter((a) => a.gender === 'M')].map((a) => a.id);
     team.setLineup(ids);
@@ -287,7 +286,7 @@ function TeamEditor() {
   // The saved lineup (not the draft being edited) is the one racing today.
   const savedLineup = (state.lineup ?? []).map((l) => byId.get(l.athlete_id)).filter((a): a is ListedAthlete => a !== undefined);
   const b = strings.team.builder;
-  const summary = summarizeLineup(lineup);
+  const summary = summarizeLineup(lineup, team.budget);
 
   const women = lineup.filter((a) => a.gender === 'F').length;
   const nextEnabled = current === 0 ? women === PER_GENDER : current === 1 ? complete : current === 2 ? captainsOk : false;
@@ -447,7 +446,7 @@ function TeamEditor() {
       {current === SUMMARY && (
         <>
           <SkierSlots lineup={lineup} captainId={draft.captainId} editable={false} onRemove={() => {}} />
-          <SlotGroup title={strings.team.title} count={`${summary.spent}/${BUDGET} ${strings.athletes.credits}`}>
+          <SlotGroup title={strings.team.title} count={`${summary.spent}/${team.budget} ${strings.athletes.credits}`}>
             {[...lineup.filter((a) => a.gender === 'F'), ...lineup.filter((a) => a.gender === 'M')].map((a, i) => (
               <View key={a.id}>
                 {i > 0 && <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />}

@@ -18,7 +18,8 @@ import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import type { ListedAthlete } from '@/features/athletes/filter';
-import { BUDGET, PER_GENDER, summarizeLineup } from '@/features/team/rules';
+import { PER_GENDER, summarizeLineup } from '@/features/team/rules';
+import { useTeam } from '@/features/team/team-context';
 import { assignSlots } from '@/features/team/slots';
 import { Illustration } from '@/grafica/illustration';
 import { budgetBar, BUDGET_BAR, SLOT, slotBackground, slotSkier } from '@/grafica/scenes';
@@ -207,9 +208,10 @@ function useTween(target: number, ms: number, enabled: boolean) {
 export function BudgetSlope({ lineup, compact }: { lineup: ListedAthlete[]; /** Bar only, low (inside the bottom bar). */ compact?: boolean }) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const { spent, remaining } = summarizeLineup(lineup);
+  const { budget } = useTeam();
+  const { spent, remaining } = summarizeLineup(lineup, budget);
   const over = remaining < 0;
-  const v = useTween((spent / BUDGET) * 100, 500, !reduceMotion);
+  const v = useTween((spent / budget) * 100, 500, !reduceMotion);
   const xml = useMemo(() => budgetBar(v), [v]);
 
   const shake = useSharedValue(0);
@@ -225,7 +227,7 @@ export function BudgetSlope({ lineup, compact }: { lineup: ListedAthlete[]; /** 
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={t.budgetLabel(spent, remaining)}
-      accessibilityValue={{ min: 0, max: BUDGET, now: Math.min(spent, BUDGET) }}>
+      accessibilityValue={{ min: 0, max: budget, now: Math.min(spent, budget) }}>
       {!compact && (
         <ThemedText type="caption" style={[styles.groupLabel, { color: over ? theme.danger : theme.textSecondary }]}>
           {over ? t.overBudget : t.budget.toUpperCase()}

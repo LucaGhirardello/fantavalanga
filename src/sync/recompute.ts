@@ -183,7 +183,24 @@ export async function recomputeSeasonScores(db: Db, season: string, opts: { rece
     for (let i = 0; i < changed.length; i += PAGE) {
       must(await db.from('team_rounds').upsert(changed.slice(i, i + PAGE), { onConflict: 'team_id,round_id' }), 'save team points');
     }
-    return { athleteScores: diff.write.length, removedScores: diff.remove.length, teamRounds: changed.length, rounds: target?.size ?? null };
+    const saved = await refreshStandings(db);
+    return { athleteScores: diff.write.length, removedScores: diff.remove.length, teamRounds: changed.length, rounds: target?.size ?? null, standings: saved };
   }
-  return { athleteScores: diff.write.length, removedScores: diff.remove.length, teamRounds: 0, rounds: 0 };
+  const saved = await refreshStandings(db);
+  return { athleteScores: diff.write.length, removedScores: diff.remove.length, teamRounds: 0, rounds: 0, standings: saved };
+}
+
+/**
+ * Saves the general standings once, after the points (load test of 23/11: computing them
+ * at every opening slowed everything down with 1,000 openings a minute). Returns the
+ * number of teams saved, or null before the database has the function (migration not
+ * applied yet: the standings are then computed at every opening, as before).
+ */
+async function refreshStandings(db: Db): Promise<number | null> {
+  const { data, error } = await db.rpc('refresh_season_standings');
+  if (error) {
+    if (error.code === 'PGRST202' || /refresh_season_standings/.test(error.message)) return null;
+    throw new Error(`save general standings: ${error.message}`);
+  }
+  return data as number;
 }

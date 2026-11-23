@@ -273,7 +273,8 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
 async function syncScores(season: string, wholeSeason: boolean) {
   const r = await recomputeSeasonScores(db, season, wholeSeason ? {} : { recentDays: 3 });
   note(
-    `points (${wholeSeason ? 'whole season' : `recent rounds: ${r.rounds}`}): ${r.athleteScores} athlete scores written, ${r.removedScores} removed, ${r.teamRounds} team rounds written`,
+    `points (${wholeSeason ? 'whole season' : `recent rounds: ${r.rounds}`}): ${r.athleteScores} athlete scores written, ${r.removedScores} removed, ${r.teamRounds} team rounds written, ` +
+      (r.standings === null ? 'general standings computed at every opening (migration not applied)' : `general standings saved (${r.standings} teams)`),
   );
 }
 

@@ -918,6 +918,7 @@ export type Database = {
           team_name: string
         }[]
       }
+      refresh_season_standings: { Args: never; Returns: number }
       season_standings: {
         Args: never
         Returns: {

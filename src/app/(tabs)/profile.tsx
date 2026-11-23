@@ -52,6 +52,23 @@ export default function ProfileScreen() {
         )}
       </Card>
 
+      {/* P3 (prova del 23/11): Profilo → Il mio account → Elimina account; at the top since 23/11 (Luca). */}
+      {session && (
+        <Group title={t.accountSection}>
+          {state?.team && <Item icon="create-outline" label={strings.teamName.title} onPress={() => go('/team-name')} />}
+          <Item icon="trash-outline" label={t.deleteAccount} onPress={() => go('/elimina-account')} />
+          <Item
+            icon="log-out-outline"
+            label={t.logout}
+            danger
+            last
+            onPress={() => {
+              void supabase.auth.signOut();
+            }}
+          />
+        </Group>
+      )}
+
       <Group title={t.gameSection}>
         {session && <Item icon="stats-chart-outline" label={t.points} onPress={() => go('/points')} />}
         {state?.team && <Item icon="camera-outline" label={strings.teamPhoto.title} onPress={() => go('/team-photo')} />}
@@ -84,23 +101,6 @@ export default function ProfileScreen() {
       <Group title={t.appSection}>
         <Item icon="shield-checkmark-outline" label={t.privacy} onPress={() => go('/privacy')} last />
       </Group>
-
-      {/* P3 (prova del 23/11): Profilo → Il mio account → Elimina account. */}
-      {session && (
-        <Group title={t.accountSection}>
-          {state?.team && <Item icon="create-outline" label={strings.teamName.title} onPress={() => go('/team-name')} />}
-          <Item icon="trash-outline" label={t.deleteAccount} onPress={() => go('/elimina-account')} />
-          <Item
-            icon="log-out-outline"
-            label={t.logout}
-            danger
-            last
-            onPress={() => {
-              void supabase.auth.signOut();
-            }}
-          />
-        </Group>
-      )}
 
       <View style={styles.wordmark}>
         <Wordmark size={15} />

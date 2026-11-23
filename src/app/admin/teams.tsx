@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Chip } from '@/components/chip';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -90,7 +91,9 @@ async function loadBonuses(teamId: number) {
 
 function TeamTools({ team, onClose, onChanged }: { team: TeamRow; onClose: () => void; onChanged: () => void }) {
   const theme = useTheme();
-  const [extra, setExtra] = useState(String(team.extra_budget));
+  // Extra snowflakes now, and how many to give or take (Luca, 23/11: more than one at a time).
+  const [current, setCurrent] = useState(team.extra_budget);
+  const [amount, setAmount] = useState('5');
   const [points, setPoints] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -112,8 +115,13 @@ function TeamTools({ team, onClose, onChanged }: { team: TeamRow; onClose: () =>
     return true;
   };
 
-  const extraValue = Number(extra);
-  const extraOk = Number.isInteger(extraValue) && extraValue >= 0 && extraValue <= 100;
+  const amountValue = Number(amount);
+  const amountOk = Number.isInteger(amountValue) && amountValue > 0;
+  const giveTo = Math.min(100, current + (amountOk ? amountValue : 0));
+  const takeTo = Math.max(0, current - (amountOk ? amountValue : 0));
+  const setExtra = async (next: number, done: string) => {
+    if (await run(() => supabase.rpc('admin_set_extra_budget', { p_team_id: team.id, p_extra: next }), done)) setCurrent(next);
+  };
   const pointsValue = Number(points);
   const bonusOk = Number.isInteger(pointsValue) && pointsValue !== 0 && Math.abs(pointsValue) <= 1000 && reason.trim().length >= 2;
 
@@ -131,13 +139,27 @@ function TeamTools({ team, onClose, onChanged }: { team: TeamRow; onClose: () =>
         <ThemedText type="small" themeColor="textSecondary">
           {t.extraText}
         </ThemedText>
-        <TextField label={t.extraLabel} value={extra} onChangeText={setExtra} keyboardType="number-pad" maxLength={3} />
+        <ThemedText type="smallBold">{t.extraCurrent(current)}</ThemedText>
+        <TextField label={t.amountLabel} value={amount} onChangeText={setAmount} keyboardType="number-pad" maxLength={3} />
+        <View style={styles.quick}>
+          {[1, 2, 5, 10].map((n) => (
+            <Chip key={n} label={`+${n}`} selected={amountValue === n} onPress={() => setAmount(String(n))} />
+          ))}
+        </View>
         <Button
-          label={t.extraSave(extraOk ? 100 + extraValue : 100)}
+          label={t.give(giveTo - current, 100 + giveTo)}
           loading={busy}
-          disabled={!extraOk}
-          onPress={() => run(() => supabase.rpc('admin_set_extra_budget', { p_team_id: team.id, p_extra: extraValue }), t.extraSaved)}
+          disabled={!amountOk || giveTo === current}
+          onPress={() => setExtra(giveTo, t.given(giveTo - current))}
         />
+        {current > 0 && (
+          <Button
+            label={t.take(current - takeTo, 100 + takeTo)}
+            variant="secondary"
+            disabled={busy || !amountOk}
+            onPress={() => setExtra(takeTo, t.taken(current - takeTo))}
+          />
+        )}
       </Card>
 
       <Card>
@@ -193,6 +215,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+  },
+  quick: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
   },
   bonusRow: {
     flexDirection: 'row',

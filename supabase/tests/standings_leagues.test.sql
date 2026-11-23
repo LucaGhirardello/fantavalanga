@@ -3,6 +3,7 @@
 
 reset role;
 set local app.now = '2026-11-04 12:00+01';
+delete from public.season_standings_snapshot; -- saved real standings would hide the test teams (rolled back)
 
 -- Three throwaway users and teams. Team A is created first (last tie-break).
 insert into auth.users (id, email, aud, role) values

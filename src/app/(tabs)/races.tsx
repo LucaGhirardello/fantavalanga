@@ -95,6 +95,17 @@ export default function CalendarScreen() {
   return (
     <Screen title={strings.tabs.races} refreshControl={refresh} scene={stop ? sceneKeyOfRace(stop.races[0]) : null}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.chips}>
+        {/* "Tutte" first (Luca, 23/11): no filter, every race. */}
+        <Chip
+          label={t.allRaces}
+          selected={!discipline && !gender}
+          onPress={() =>
+            pickFilter(() => {
+              setDiscipline(null);
+              setGender(null);
+            })
+          }
+        />
         {DISCIPLINES.map((d) => (
           <Chip key={d} label={strings.disciplines[d]} selected={discipline === d} onPress={() => pickFilter(() => setDiscipline(discipline === d ? null : d))} />
         ))}

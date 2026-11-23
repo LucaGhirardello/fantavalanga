@@ -327,6 +327,7 @@ export const strings = {
     title: 'Calendario e risultati',
     link: 'Calendario e risultati ›',
     tabTitle: 'Gare',
+    allRaces: 'Tutte',
     round: (n: number, from: string, to: string) => `Giornata ${n} · ${from} – ${to}`,
     worlds: 'Mondiali',
     finals: 'Finali',

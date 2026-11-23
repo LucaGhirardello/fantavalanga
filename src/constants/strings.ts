@@ -343,6 +343,7 @@ export const strings = {
     startList: 'Lista di partenza e dove vederla ›',
     results: 'Risultati e punti ›',
     sameVenue: (location: string) => `Le altre gare di ${location}`,
+    raceCount: (n: number) => (n === 1 ? '1 gara' : `${n} gare`),
   },
   ics: {
     calendarName: `${APP_NAME} – Coppa del Mondo`,
@@ -864,6 +865,11 @@ export const strings = {
     locked: 'Formazione bloccata',
     reopens: (when: string) => `Riapre ${when}`,
     firstRace: (race: string) => `Prima gara: ${race}`,
+    // P14 (23/11): no "giornata" in this card.
+    canEditUntil: 'Puoi modificare la tua squadra fino a',
+    nextRace: (race: string, when: string | null) => `Prossima gara: ${race}${when ? ` · tra ${when}` : ''}`,
+    inTime: (d: number, h: number, m: number) =>
+      d > 0 ? `${d} ${d === 1 ? 'giorno' : 'giorni'} ${h} ${h === 1 ? 'ora' : 'ore'}` : h > 0 ? `${h} ${h === 1 ? 'ora' : 'ore'} ${m} min` : `${m} min`,
     unsaved: 'Hai modifiche non salvate',
     ringLabel: (d: number, h: number, m: number, when: string) =>
       `Mancano ${d} giorni, ${h} ore e ${m} minuti al blocco. Si chiude ${when}.`,
@@ -887,8 +893,9 @@ export const strings = {
   },
   teamPhoto: {
     title: 'Foto della squadra',
-    why: 'Aggiungi una foto: la vedranno tutti nelle classifiche, nelle leghe e nell’immagine da condividere.',
-    where: 'La foto compare nelle classifiche, nelle leghe e nell’immagine da condividere.',
+    // Simpler (P13, 23/11).
+    why: 'Aggiungi una foto: si vedrà nelle classifiche delle leghe e nell’immagine della squadra da condividere.',
+    where: 'La foto si vedrà nelle classifiche delle leghe e nell’immagine della squadra da condividere.',
     library: 'Scegli una foto',
     camera: 'Scatta una foto',
     remove: 'Togli la foto',

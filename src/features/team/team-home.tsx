@@ -90,19 +90,25 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
       <SceneBackdrop raceDay={raceDay} leader={data?.best?.my_rank === 1} />
       <Screen transparent>
         {/* Clear of the status bar (full screen on the iPhone home screen). */}
-        <View style={[styles.top, { paddingTop: insets.top + Spacing.four }]}>
+        {/* P13 (prova del 23/11): the photo in a circle at the top left, next to the team's
+            name and its points; everything starts higher (P4). */}
+        <View style={[styles.top, { paddingTop: insets.top + Spacing.two }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={strings.teamPhoto.title} onPress={() => router.push('/team-photo')}>
-            <TeamPhoto url={photoUrl} name={team.name} size={56} ring="rgba(255,255,255,0.85)" />
+            <TeamPhoto url={photoUrl} name={team.name} size={60} ring="rgba(255,255,255,0.85)" />
           </Pressable>
-          <Text style={styles.name} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
-            {team.name}
-          </Text>
-          <Text style={styles.number} accessibilityLabel={`${number} ${caption}`}>
-            {raceDay && number > 0 ? <Text style={styles.plus}>+</Text> : null}
-            {number}
-          </Text>
-          <Text style={styles.caption}>{caption}</Text>
-          {sub !== '' && <Text style={styles.sub}>{sub}</Text>}
+          <View style={styles.flex}>
+            <Text style={styles.name} accessibilityRole="header" numberOfLines={2}>
+              {team.name}
+            </Text>
+            {sub !== '' && <Text style={styles.sub} numberOfLines={2}>{sub}</Text>}
+          </View>
+          <View style={styles.pointsBox}>
+            <Text style={styles.number} accessibilityLabel={`${number} ${caption}`}>
+              {raceDay && number > 0 ? <Text style={styles.plus}>+</Text> : null}
+              {number}
+            </Text>
+            <Text style={styles.caption} numberOfLines={2}>{caption}</Text>
+          </View>
         </View>
 
         <Glass tint={scene.info.glass}>
@@ -221,42 +227,47 @@ const styles = StyleSheet.create({
     backgroundColor: '#2C5A9A',
   },
   top: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: Spacing.five,
-    gap: 2,
+    gap: Spacing.three,
+    paddingBottom: Spacing.two,
   },
   name: {
-    marginTop: Spacing.two,
     color: '#FFFFFF',
-    fontSize: 25,
-    fontWeight: 500,
+    fontSize: 21,
+    lineHeight: 25,
+    fontWeight: 700,
     ...shadow,
+  },
+  pointsBox: {
+    alignItems: 'flex-end',
+    maxWidth: 112,
   },
   number: {
     color: '#FFFFFF',
-    fontSize: 92,
-    lineHeight: 96,
-    fontWeight: 200,
-    letterSpacing: -4,
+    fontSize: 52,
+    lineHeight: 56,
+    fontWeight: 300,
+    letterSpacing: -2,
     fontVariant: ['tabular-nums'],
     ...shadow,
   },
   plus: {
-    fontSize: 38,
+    fontSize: 26,
     fontWeight: 300,
     letterSpacing: 0,
   },
   caption: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: 600,
+    textAlign: 'right',
     ...shadow,
   },
   sub: {
     color: 'rgba(255, 255, 255, 0.9)',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: 500,
-    textAlign: 'center',
     ...shadow,
   },
   list: {

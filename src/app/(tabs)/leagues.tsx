@@ -112,7 +112,8 @@ function MyLeagues() {
         <Button label={t.create} onPress={() => openForm('create')} />
       </View>
       <View style={styles.flex}>
-        <Button label={t.joinShort} variant="secondary" onPress={() => openForm('join')} />
+        {/* Same colour as "Crea una lega" (P17, 23/11). */}
+        <Button label={t.joinShort} onPress={() => openForm('join')} />
       </View>
     </View>
   );

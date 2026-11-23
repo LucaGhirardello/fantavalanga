@@ -44,18 +44,20 @@ export function LockRing({ round, editable, unlockAt }: { round: NonNullable<Tea
   const color = level === 'last' ? theme.danger : level === 'locked' ? theme.textSecondary : level === 'soon' ? theme.warning : theme.accent;
   const parts = ringParts(left);
 
-  const loadFirst = useCallback(async () => {
+  // The next race that has not started yet (P14, 23/11: "Prossima gara" with a countdown).
+  const loadNext = useCallback(async () => {
     const { data } = await supabase
       .from('races')
       .select('location, discipline, gender, race_date, start_time')
-      .eq('round_id', round.id)
       .neq('status', 'cancelled')
-      .order('race_date')
-      .order('start_time', { nullsFirst: false })
+      .gte('start_time', new Date().toISOString())
+      .order('start_time')
       .limit(1);
     return data?.[0] ?? null;
-  }, [round.id]);
-  const { data: firstRace } = useAsync(loadFirst);
+  }, []);
+  const { data: firstRace } = useAsync(loadNext, { refreshOnFocus: true });
+  const msToRace = firstRace?.start_time ? Date.parse(firstRace.start_time) - now : 0;
+  const toRace = msToRace >= 60_000 ? ringParts(msToRace) : null;
 
   // The padlock snaps shut when the round locks.
   const shut = useSharedValue(level === 'locked' ? 1 : 0);
@@ -112,10 +114,17 @@ export function LockRing({ round, editable, unlockAt }: { round: NonNullable<Tea
         </View>
       </View>
       <View style={styles.text}>
-        <ThemedText type="smallBold">{strings.team.round(round.number, '', '').split(' · ')[0]}</ThemedText>
-        <ThemedText type="small" style={{ color: level === 'normal' ? theme.text : color }}>
-          {level === 'locked' ? t.locked : t.closes(closes)}
-        </ThemedText>
+        {/* No "Giornata N" (P14, 23/11): what you can do, and until when. */}
+        {level === 'locked' ? (
+          <ThemedText type="smallBold">{t.locked}</ThemedText>
+        ) : (
+          <>
+            <ThemedText type="smallBold">{t.canEditUntil}</ThemedText>
+            <ThemedText type="small" style={{ color: level === 'normal' ? theme.text : color }}>
+              {closes}
+            </ThemedText>
+          </>
+        )}
         {level === 'locked' && unlockAt && (
           <ThemedText type="footnote" themeColor="textSecondary">
             {t.reopens(formatDateTime(unlockAt))}
@@ -123,7 +132,7 @@ export function LockRing({ round, editable, unlockAt }: { round: NonNullable<Tea
         )}
         {firstRace && (
           <ThemedText type="footnote" themeColor="textSecondary" numberOfLines={2}>
-            {t.firstRace(raceTitle(firstRace))}
+            {t.nextRace(raceTitle(firstRace), toRace ? t.inTime(toRace.days, toRace.hours, toRace.minutes) : null)}
           </ThemedText>
         )}
       </View>

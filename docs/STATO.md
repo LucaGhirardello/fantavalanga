@@ -80,12 +80,12 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] P10 Colori delle tute: Germania nera (23/11). Le altre nazioni hanno già i colori delle bandiere (Italia azzurra, Svizzera e Austria rosse, USA blu scuro, Norvegia rossa e blu, Francia blu…): se Luca ne vede altre sbagliate, me le dice e le cambio
   - [x] P11 Bandiere: Albania sostituita con quella ufficiale di flag-icons (aquila riconoscibile); le altre controllate a occhio
   - [x] P12 Capitano toccando anche il nome
-  - [ ] P13 Foto della squadra: pallino in alto accanto a nome e punti, pagina tutta visibile, testo più semplice
-  - [ ] P14 **(da confermare)** via «giornata» – vedi domande e proposta
-  - [ ] P15 Gare: una carta per località, gare dentro, filtro per tipo
+  - [x] P13 Foto della squadra: pallino in alto accanto a nome e punti, pagina tutta visibile, testo più semplice
+  - [ ] P14 **(da confermare)** via «giornata» – vedi domande e proposta. Già fatto senza toccare le regole (23/11): nel riquadro del blocco «Puoi modificare la tua squadra fino a …» e «Prossima gara: … · tra 5 giorni 16 ore», lucchetto quando è bloccata
+  - [x] P15 Gare: una carta per località, gare dentro, filtro per tipo
   - [ ] P16 **(da confermare il limite)** notifiche: via «sta per scendere un tuo atleta»; «sta iniziando la gara/la manche»; punti a fine giornata di gare; ogni tipo nel Profilo
-  - [ ] P17 «Crea una lega» e «Ho un codice» dello stesso colore
-  - [ ] P18 Via «Chi vince a pari punti» dalla lega
+  - [x] P17 «Crea una lega» e «Ho un codice» dello stesso colore
+  - [x] P18 Via «Chi vince a pari punti» dalla lega
   - [x] P19 Sottotitolo «Il fantasy game della Coppa del Mondo di sci alpino» (è già così)
   - **Domande per Luca (prova del 23/11):**
     - **P9 sciatori grigi:** sfondo delle caselle grigio anche lui, oppure donne su bianco e uomini su blu scuro? Proposta di Claude: caselle grigio chiaro per tutti, così il colore della nazione «accende» la casella quando scegli.

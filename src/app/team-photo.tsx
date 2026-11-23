@@ -19,7 +19,8 @@ const t = strings.teamPhoto;
 /** Add, change or remove the team photo (SPEC 5b, A8). */
 export default function TeamPhotoScreen() {
   return (
-    <Sheet title={t.title}>
+    // Opens tall (P13, 23/11): the buttons are always in view, never under the tab bar.
+    <Sheet title={t.title} startFull>
       <TeamPhotoEditor />
     </Sheet>
   );
@@ -69,7 +70,7 @@ function TeamPhotoEditor() {
   return (
     <Screen>
       <View style={styles.preview}>
-        <TeamPhoto url={photoUrl} name={team.name} size={120} />
+        <TeamPhoto url={photoUrl} name={team.name} size={96} />
         <ThemedText type="subtitle">{team.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
           {photoUrl ? t.where : t.why}

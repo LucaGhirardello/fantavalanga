@@ -58,7 +58,6 @@ export default function StandingsScreen() {
   const [kind, setKind] = useState<StandingKind>('general');
   const [raceId, setRaceId] = useState<number | null>(null);
   const [month, setMonth] = useState<string | null>(null);
-  const [tieOpen, setTieOpen] = useState(false);
 
   const races = periods.data?.races ?? [];
   const months = periods.data?.months ?? [];
@@ -192,15 +191,7 @@ export default function StandingsScreen() {
       </>
       )}
 
-      {/* The tie-break rule on request, not always on screen (UX 18/11). */}
-      {section !== 'superLeague' && (
-      <PressableScale accessibilityRole="button" onPress={() => setTieOpen((o) => !o)} style={styles.tieRow}>
-        <Ionicons name="information-circle-outline" size={18} color={theme.textSecondary} />
-        <ThemedText type="footnote" themeColor="textSecondary">
-          {tieOpen ? t.tieBreak : t.tieBreakAsk}
-        </ThemedText>
-      </PressableScale>
-      )}
+      {/* No tie-break line here any more (P18, 23/11): it is in the rules. */}
       <Card onPress={() => router.push('/athletes')}>
         <View style={styles.linkRow}>
           <Ionicons name="trending-up" size={22} color={theme.accent} />

@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   },
   // Bigger in the bottom bar (Luca, 22/11): the snowcat reads at a glance.
   budgetCompact: {
-    height: 42,
-    maxWidth: (42 * BUDGET_BAR.width) / BUDGET_BAR.height,
+    height: 48,
+    maxWidth: (48 * BUDGET_BAR.width) / BUDGET_BAR.height,
   },
 });

@@ -15,6 +15,12 @@ export function tapHaptic() {
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }
 
+/** An athlete picked for the team (P6, 23/11): a short buzz that is clearly felt. */
+export function pickHaptic() {
+  if (Platform.OS === 'web') return vibrate(20);
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+}
+
 /** A choice among options changed (segments, the captain). */
 export function selectionHaptic() {
   if (Platform.OS === 'web') return vibrate(5);

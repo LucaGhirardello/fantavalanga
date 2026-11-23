@@ -9,11 +9,11 @@ import { skierGroup, svgDoc, type Fit, type SkierOptions } from './index';
 
 export const SLOT = { width: 74, height: 86, feetX: 37, feetY: 72, scale: 1.08 };
 
-/** Sky, a snowy hill and a small fir tree behind the skier of a slot. */
+/** Sky and a snowy hill behind the skier of a slot (no fir tree since 23/11, P8). */
 export function slotBackground(): string {
   return svgDoc(
     `0 0 ${SLOT.width} ${SLOT.height}`,
-    `<rect width="74" height="86" fill="url(#skyd)"/><path d="M0 56 Q30 44 74 50 V86 H0Z" fill="url(#snowg)"/>${tree(64, 58, 0.4)}`,
+    `<rect width="74" height="86" fill="url(#skyd)"/><path d="M0 56 Q30 44 74 50 V86 H0Z" fill="url(#snowg)"/>`,
   );
 }
 
@@ -24,17 +24,32 @@ export function slotSkier(o: SkierOptions): string {
 
 // ---------- A4: the budget as a slope groomed by the snowcat ----------
 
-export const BUDGET_BAR = { width: 300, height: 52 };
+export const BUDGET_BAR = { width: 300, height: 58 };
+
+/** The snowcat's drawing, from the back of its tiller (−CAT_TAIL) to its front, in its own units. */
+const CAT_LENGTH = 124.4;
 
 /**
- * The bar is a slope: the snowcat moves along it in proportion to the credits spent
- * (v = 0–100+), leaving corduroy behind, as wide as its tiller; fresh snow in front.
- * Over 100 the groomed part turns red. From the prototype's cat().
+ * The bar is a slope from 0 to 100 credits, left to right: the snowcat grooms it in
+ * proportion to the credits spent (v = 0–100+), corduroy behind, fresh snow in front;
+ * over 100 the groomed part turns red. From the prototype's cat().
+ * Prova del 23/11 (P7): longer bar, bigger snowcat, and the snowcat always INSIDE the
+ * bar: it moves from the left end (0) to the right end (100), so with 16 credits left
+ * there is visibly road left (before, it already looked at the end).
  */
 export function budgetBar(v: number): string {
-  const p = Math.min(v, 100) / 100, over = v > 100, W = 212, x0 = 20, red = over ? '#D7263D' : null, by = 22, K = 22 / (CD * SZ_O);
-  const tail = x0 + W * p, xx = tail + CAT_TAIL * K, gy = by + 22;
-  const fresh = [...Array(15)].map((_, i) => `<ellipse cx="${x0 + 8 + i * 14}" cy="${by + 5 + (i % 3) * 6}" rx="${2.4 + (i % 2)}" ry="1.3" fill="#DCE6F3"/>`).join('');
+  const p = Math.max(0, Math.min(v, 100)) / 100;
+  const over = v > 100;
+  const red = over ? '#D7263D' : null;
+  const x0 = 4;
+  const W = 292;
+  const by = 30;
+  const K = 0.46;
+  const catW = CAT_LENGTH * K;
+  const back = x0 + (W - catW) * p; // the back of the tiller: the end of the groomed part
+  const xx = back + CAT_TAIL * K; // the snowcat's own origin
+  const gy = by + 22;
+  const fresh = [...Array(20).keys()].map((i) => `<ellipse cx="${x0 + 8 + i * 14.4}" cy="${by + 5 + (i % 3) * 6}" rx="${2.4 + (i % 2)}" ry="1.3" fill="#DCE6F3"/>`).join('');
   return svgDoc(
     `0 0 ${BUDGET_BAR.width} ${BUDGET_BAR.height}`,
     `<rect x="${x0}" y="${by}" width="${W}" height="22" rx="11" fill="#FFFFFF" stroke="#C9D6EA"/>${fresh}

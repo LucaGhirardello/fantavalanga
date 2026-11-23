@@ -18,10 +18,15 @@ const pieces = [
 // One addition, off by default so the reference skiers stay identical: o.tail draws a
 // bigger, darker ponytail that sticks out beside the helmet (Luca, 18/11/2026).
 const TAIL_CALL = "if (o.f && cfg.head!=='hood') g += ponytail(hx,hy,hr,'#8A5530',c.stripe[0]);";
+// Redrawn on 23/11 (prova di Luca e Chiara: "la coda di cavallo è brutta"): one soft,
+// curved lock that swings down behind the head, a light streak and a round hair tie.
 const BIG_TAIL = `function ponytailBig(hx,hy,hr,col,tie){
-  return prismS(capsule([hx-hr*.62,hy-hr*.15],[hx-hr*1.5,hy+hr*1.45],hr*.62,.35),1.5,3.5,'#5E3418')
-    + prismS(capsule([hx-hr*1.45,hy+hr*1.2],[hx-hr*1.3,hy+hr*2.05],hr*.44,.35),1.5,3.5,'#6E3F1F')
-    + polyS(ngon(hx-hr*.78,hy+hr*.12,hr*.27,hr*.21,6),tie); }`;
+  const X=v=>f2(hx+hr*v), Y=v=>f2(hy+hr*v);
+  return '<path d="M'+X(-.45)+' '+Y(-.5)+' C'+X(-1.55)+' '+Y(-.55)+' '+X(-2.0)+' '+Y(.6)+' '+X(-1.62)+' '+Y(1.7)
+    +' C'+X(-1.5)+' '+Y(2.08)+' '+X(-1.15)+' '+Y(2.2)+' '+X(-.98)+' '+Y(2.0)
+    +' C'+X(-1.05)+' '+Y(1.35)+' '+X(-.8)+' '+Y(.65)+' '+X(-.42)+' '+Y(.3)+' Z" fill="#6E3F1F"/>'
+    + '<path d="M'+X(-1.08)+' '+Y(-.2)+' C'+X(-1.6)+' '+Y(.2)+' '+X(-1.7)+' '+Y(.95)+' '+X(-1.5)+' '+Y(1.6)+'" stroke="#93603A" stroke-width="'+f2(hr*.14)+'" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="'+X(-.86)+'" cy="'+Y(-.06)+'" r="'+f2(hr*.23)+'" fill="'+tie+'"/>'; }`;
 const body = pieces
   .map(([a, b]) => page.slice(a, b).join('\n'))
   .join('\n')

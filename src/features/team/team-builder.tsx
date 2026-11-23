@@ -176,13 +176,20 @@ export function CaptainRow({
     </Pressable>
   );
   return (
-    <View style={styles.slot}>
+    // P12 (prova del 23/11): the whole row chooses the captain, not only the "C".
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: captain }}
+      accessibilityLabel={`${strings.team.captain}: ${athlete.first_name} ${athlete.last_name}`}
+      disabled={!editable}
+      onPress={onCaptain}
+      style={styles.slot}>
       <Avatar athlete={athlete} />
       <ThemedText type="smallBold" numberOfLines={1} style={styles.flex}>
         {athlete.first_name} {athlete.last_name}
       </ThemedText>
       {toggle(strings.team.captain, captain, onCaptain)}
-    </View>
+    </Pressable>
   );
 }
 

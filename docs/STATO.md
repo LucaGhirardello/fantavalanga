@@ -71,15 +71,15 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [x] P1 Prima schermata: niente quotazioni prima dell'accesso; FantaValanga, sottotitolo, Regolamento, un solo «Registrati o accedi», Google poi email, Apple quando c'è l'app iPhone (23/11; Facebook tolto)
   - [x] P2 Testo: «Ti mandiamo un link per entrare: niente password, che tanto dimenticheresti!»
   - [x] P3 Cancellazione solo dall'app (Profilo → Il mio account → Elimina account); privacy senza strade manuali e senza Facebook (23/11; il contatto del titolare resta per gli altri diritti: lo chiede il GDPR; servizi aggiornati: Supabase, Cloudflare, Expo, Brevo, Sentry)
-  - [ ] P4 Contenuto più in alto in tutte le schede
-  - [ ] P5 «Cerca un atleta» e «Scegli una squadra casuale» affiancati sotto le caselle
-  - [ ] P6 Fiocco di neve al posto della spunta, vibrazione alla scelta
-  - [ ] P7 Barra del budget più grande, gatto esattamente alla percentuale spesa e mai fuori, traccia più lunga
-  - [ ] P8 Sciatori più morbidi, coda di cavallo rifatta, niente alberello
+  - [x] P4 Contenuto più in alto in tutte le schede
+  - [x] P5 «Cerca un atleta» e «Scegli una squadra casuale» affiancati sotto le caselle
+  - [x] P6 Fiocco di neve al posto della spunta, vibrazione alla scelta
+  - [x] P7 Barra del budget più grande, gatto esattamente alla percentuale spesa e mai fuori, traccia più lunga
+  - [x] P8 Sciatori più morbidi, coda di cavallo rifatta, niente alberello
   - [ ] P9 **(da confermare)** sciatori grigi prima della scelta – vedi domande
-  - [ ] P10 Colori delle tute come le nazionali di quest'anno (es. Germania scura)
-  - [ ] P11 Bandiere ricontrollate (Albania)
-  - [ ] P12 Capitano toccando anche il nome
+  - [x] P10 Colori delle tute: Germania nera (23/11). Le altre nazioni hanno già i colori delle bandiere (Italia azzurra, Svizzera e Austria rosse, USA blu scuro, Norvegia rossa e blu, Francia blu…): se Luca ne vede altre sbagliate, me le dice e le cambio
+  - [x] P11 Bandiere: Albania sostituita con quella ufficiale di flag-icons (aquila riconoscibile); le altre controllate a occhio
+  - [x] P12 Capitano toccando anche il nome
   - [ ] P13 Foto della squadra: pallino in alto accanto a nome e punti, pagina tutta visibile, testo più semplice
   - [ ] P14 **(da confermare)** via «giornata» – vedi domande e proposta
   - [ ] P15 Gare: una carta per località, gare dentro, filtro per tipo

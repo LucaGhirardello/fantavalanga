@@ -32,13 +32,30 @@ const PINK = 'rosa';
   helmet: '#F7A3CC',
 };
 
+// Germany's suit is black this season (P10, 23/11: "oggi è grigia"): darker base, so
+// that the lit faces of the drawing stay dark too.
+(SUIT as Record<string, { suit: string; suit2: string; stripe: string[]; helmet: string }>).ger = {
+  suit: '#0D0D10',
+  suit2: '#050507',
+  stripe: ['#DD0000', '#FFCE00'],
+  helmet: '#F2F4F8',
+};
+
+/**
+ * Softer drawing (P8, 23/11: "linee un po' più morbide, meno spigolose"): every filled
+ * shape gets a thin outline of its own colour with rounded corners.
+ */
+export function soften(svg: string): string {
+  return svg.replace(/<path d="([^"]+)" fill="(#[0-9A-Fa-f]{3,8})"(\s*\/>)/g, '<path d="$1" fill="$2" stroke="$2" stroke-width=".55" stroke-linejoin="round"$3');
+}
+
 export const hasSuit = (nation: string | null | undefined) => !!nation && KNOWN.has(nation.toLowerCase());
 
 /** The skier as an SVG group: feet at (0, 0), facing right, about 60 units tall. */
 export function skierGroup({ gender, nation, captain, pose = 'stand', poseObject, cross }: SkierOptions): string {
   const n = hasSuit(nation) ? nation!.toLowerCase() : gender === 'F' ? PINK : undefined;
   // Women with the bigger ponytail, so they read as women at a glance (Luca, 18/11).
-  return sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross, tail: gender === 'F' ? 1 : 0 });
+  return soften(sk({ pose, P: poseObject, n, f: gender === 'F' ? 1 : 0, cap: captain ? 1 : 0, cross, tail: gender === 'F' ? 1 : 0 }));
 }
 
 /** Shared definitions (gradients, fir tree symbol) every drawing may use. */

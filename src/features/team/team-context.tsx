@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { selectionHaptic, tapHaptic } from '@/lib/haptics';
+import { pickHaptic, selectionHaptic, tapHaptic } from '@/lib/haptics';
 import { strings } from '@/constants/strings';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -179,7 +179,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       save,
       // A light tap on every pick (Apple's guidelines, 18/11).
       add: (id) => {
-        tapHaptic();
+        pickHaptic();
         setDraft((d) => (d.athleteIds.includes(id) ? d : { ...d, athleteIds: [...d.athleteIds, id] }));
       },
       remove: (id) => {

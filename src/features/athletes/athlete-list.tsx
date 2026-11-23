@@ -38,8 +38,10 @@ interface PickerProps {
   onRemove?: (id: number) => void;
   /** Only this gender, without the women/men switch (the two pages of the team editor). */
   gender?: 'F' | 'M';
-  /** Shown under the filters, above the list ("Fammi una squadra" in the team editor). */
+  /** Shown under the filters, above the list. */
   extra?: React.ReactNode;
+  /** Beside the search field, same size (P5, 23/11: «Scegli una squadra casuale»). */
+  searchSide?: React.ReactNode;
 }
 
 /**
@@ -48,7 +50,7 @@ interface PickerProps {
  * visible but faded, with the reason. A tap on a row opens the athlete card ("Confronta" removed
  * by Luca on 16/11: it took space and confused).
  */
-export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender, extra }: PickerProps) {
+export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gender, extra, searchSide }: PickerProps) {
   const theme = useTheme();
   const { athletes, status, reload } = useAthletes();
   const { stats } = useSeasonStats();
@@ -93,7 +95,8 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
 
   return (
     <View style={styles.block}>
-      <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
+      <View style={styles.searchRow}>
+      <View style={[styles.search, styles.flex, { backgroundColor: theme.backgroundElement }]}>
         <Ionicons name="search" size={18} color={theme.textSecondary} />
         <TextInput
           value={filters.search}
@@ -104,6 +107,8 @@ export function AthletePicker({ lineup, editable = false, onAdd, onRemove, gende
           accessibilityLabel={t.searchPlaceholder}
           style={[styles.searchInput, { color: theme.text }]}
         />
+      </View>
+      {searchSide}
       </View>
 
       {!gender && (
@@ -262,12 +267,10 @@ export function AthleteRow({ athlete, stats, lineup, editable, separator, onPres
           disabled={reason !== null}
           hitSlop={8}
           onPress={() => (picked ? onRemove?.(athlete.id) : onAdd?.(athlete))}
-          style={[
-            styles.plus,
-            { borderColor: theme.accent, backgroundColor: picked ? theme.accent : theme.backgroundElement },
-            reason !== null && styles.faded,
-          ]}>
-          <ThemedText style={[styles.plusText, { color: picked ? theme.onAccent : theme.accent }]}>{picked ? '✓' : '+'}</ThemedText>
+          style={[styles.plus, { borderColor: theme.accent }, reason !== null && styles.faded]}>
+          {/* P6 (prova del 23/11): a chosen athlete shows a snowflake (the game's money), same
+              thin style as the "+", instead of a crooked check mark in another font. */}
+          <Ionicons name={picked ? 'snow' : 'add'} size={picked ? 19 : 22} color={theme.accent} />
         </PressableScale>
       )}
     </View>
@@ -281,6 +284,10 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     padding: Spacing.four,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
   },
   search: {
     flexDirection: 'row',
@@ -357,10 +364,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  plusText: {
-    fontSize: 18,
-    lineHeight: 22,
-    fontWeight: 700,
   },
 });

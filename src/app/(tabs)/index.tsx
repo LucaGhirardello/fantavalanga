@@ -313,7 +313,7 @@ function TeamEditor() {
   const showTopRow = (complete && captainsOk && !team.dirty) || justSaved || team.saving;
   // The large title at the same height as on the other tabs (under a 44-point bar); the
   // back link and the save status take the place of that bar when shown.
-  const headTop = insets.top + Spacing.three + (showTopRow ? 0 : 44);
+  const headTop = insets.top + Spacing.two; // P4: as high as the other tabs
   const head = (
     <View style={styles.head}>
         {/* Back to the team (a full-height touch target, UX 18/11) and the save status. */}
@@ -339,19 +339,6 @@ function TeamEditor() {
           <ThemedText type="title" accessibilityRole="header" style={styles.noShrink} numberOfLines={1}>
             {strings.tabs.team}
           </ThemedText>
-          <View style={styles.flex} />
-          {editable && current === 0 && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={makeWholeTeam}
-              disabled={spinning !== undefined}
-              style={({ pressed }) => [styles.makeButton, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
-              <Ionicons name="shuffle" size={18} color={theme.text} />
-              <ThemedText type="smallBold" numberOfLines={2} style={styles.makeText}>
-                {strings.makeTeam.button}
-              </ThemedText>
-            </Pressable>
-          )}
         </View>
         <ThemedText type="small" themeColor="textSecondary">
           {[b.womenTitle, b.menTitle, b.captainTitle, b.summaryTitle][current]}
@@ -418,6 +405,21 @@ function TeamEditor() {
           editable={editable}
           onAdd={(a) => team.add(a.id)}
           onRemove={team.remove}
+          searchSide={
+            editable && current === 0 ? (
+              // P5 (prova del 23/11): beside the search, the same rounded box.
+              <Pressable
+                accessibilityRole="button"
+                onPress={makeWholeTeam}
+                disabled={spinning !== undefined}
+                style={({ pressed }) => [styles.makeButton, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
+                <Ionicons name="shuffle" size={18} color={theme.textSecondary} />
+                <ThemedText numberOfLines={2} style={styles.makeText}>
+                  {strings.makeTeam.button}
+                </ThemedText>
+              </Pressable>
+            ) : undefined
+          }
         />
       )}
 

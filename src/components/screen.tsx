@@ -103,7 +103,10 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
 
   // Under a transparent navigator header (pages opened from the tabs): start below it.
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
-  const top = title ? insets.top + BAR_HEIGHT : headerHeight;
+  // P4 (prova del 23/11): the large title starts just under the status bar; the small bar
+  // that appears while scrolling keeps its own height.
+  const top = title ? insets.top + Spacing.two : headerHeight;
+  const barTop = title ? insets.top + BAR_HEIGHT : headerHeight;
   const bottom = (chrome ? chrome.bottomSpace : insets.bottom) + Spacing.three;
 
   return (
@@ -129,7 +132,7 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
         {children}
       </Animated.ScrollView>
       {title && (
-        <View pointerEvents="box-none" style={[styles.bar, { height: top, paddingTop: insets.top }]}>
+        <View pointerEvents="box-none" style={[styles.bar, { height: barTop, paddingTop: insets.top }]}>
           <Animated.View
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: theme.bar, borderBottomColor: theme.barBorder }, styles.barFill, webBlur, barStyle]}

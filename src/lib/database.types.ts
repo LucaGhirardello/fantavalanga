@@ -771,6 +771,33 @@ export type Database = {
         }
         Relationships: []
       }
+      team_notices: {
+        Row: {
+          id: number
+          team_id: number
+          kind: string
+          amount: number
+          total: number
+          created_at: string
+        }
+        Insert: {
+          id?: never
+          team_id: number
+          kind: string
+          amount: number
+          total: number
+          created_at?: string
+        }
+        Update: {
+          id?: never
+          team_id?: number
+          kind?: string
+          amount?: number
+          total?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       teams: {
         Row: {
           created_at: string

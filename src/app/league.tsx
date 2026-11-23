@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Share, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -27,6 +27,7 @@ import { StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { pickHaptic } from '@/lib/haptics';
 
 const t = strings.leagues;
 
@@ -113,31 +114,43 @@ export default function LeagueScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           {t.startRound(shortDate(data.starts.get(league.start_round_number)))}
         </ThemedText>
+        {/* No visible "Togli" any more (Luca, 23/11): the league admin holds a team down,
+            then "Rimuovi dalla lega" appears on its row. */}
+        {league.is_owner && standings.length > 1 && (
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {t.removeHint}
+          </ThemedText>
+        )}
         <StandingsList
           rows={standings}
           myTeamId={myTeamId}
-          action={
+          onLongPress={
             league.is_owner
-              ? (row) =>
-                  row.team_id !== myTeamId && (
-                    <Chip
-                      label={t.remove}
-                      selected={confirm === row.team_id}
-                      onPress={() => {
-                        if (busy) return;
-                        if (confirm === row.team_id) void run(() => removeMember(league.id, row.team_id));
-                        else setConfirm(row.team_id);
-                      }}
-                    />
-                  )
+              ? (row) => {
+                  if (row.team_id === myTeamId || busy) return;
+                  pickHaptic();
+                  setConfirm(row.team_id);
+                }
               : undefined
           }
+          below={(row) =>
+            league.is_owner && confirm === row.team_id ? (
+              <View style={styles.confirmRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t.confirmRemove(row.team_name)}
+                  disabled={busy}
+                  onPress={() => void run(() => removeMember(league.id, row.team_id))}
+                  style={({ pressed }) => [styles.removeButton, { backgroundColor: theme.danger }, pressed && styles.pressed]}>
+                  <ThemedText type="smallBold" style={styles.removeText}>
+                    {t.remove}
+                  </ThemedText>
+                </Pressable>
+                <Chip label={t.cancel} selected={false} onPress={() => setConfirm(null)} />
+              </View>
+            ) : null
+          }
         />
-        {typeof confirm === 'number' && (
-          <ThemedText type="small" style={{ color: theme.danger }}>
-            {t.confirmRemove(standings.find((s) => s.team_id === confirm)?.team_name ?? '')}
-          </ThemedText>
-        )}
       </View>
 
       {league.is_owner ? (
@@ -208,6 +221,26 @@ function OwnerSettings({ league, lastRound, starts, busy, run }: OwnerSettingsPr
 }
 
 const styles = StyleSheet.create({
+  removeButton: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+    borderRadius: 20,
+  },
+  removeText: {
+    color: '#FFFFFF',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  confirmRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingBottom: Spacing.two,
+  },
   qr: {
     alignItems: 'center',
     gap: Spacing.two,

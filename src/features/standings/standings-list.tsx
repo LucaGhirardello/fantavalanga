@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { Appear } from '@/components/appear';
@@ -22,10 +22,14 @@ interface StandingsListProps {
   changes?: Map<number, number>;
   /** Extra control at the end of a row (e.g. "Togli" for the league admin). */
   action?: (row: StandingRow) => ReactNode;
+  /** Holding a row down (the league admin's "Rimuovi dalla lega", 23/11/2026). */
+  onLongPress?: (row: StandingRow) => void;
+  /** Something under a row (the admin's "Rimuovi dalla lega" after holding it down). */
+  below?: (row: StandingRow) => ReactNode;
 }
 
 /** The standings: your row highlighted, arrows with the change, rows sliding to their new place. */
-export function StandingsList({ rows, myTeamId, king, changes, action }: StandingsListProps) {
+export function StandingsList({ rows, myTeamId, king, changes, action, onLongPress, below }: StandingsListProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const photos = useTeamPhotos(rows.map((r) => r.team_id));
@@ -41,8 +45,10 @@ export function StandingsList({ rows, myTeamId, king, changes, action }: Standin
               change={changes?.get(row.team_id) ?? 0}
               separator={index > 0}
               action={action?.(row)}
+              onLongPress={onLongPress ? () => onLongPress(row) : undefined}
               photo={photos.get(row.team_id) ?? null}
             />
+            {below?.(row)}
           </Appear>
         </Animated.View>
       ))}
@@ -50,11 +56,32 @@ export function StandingsList({ rows, myTeamId, king, changes, action }: Standin
   );
 }
 
-export function StandingRowView({ row, mine, king, change, separator, action, photo }: { row: StandingRow; mine: boolean; king?: string; change: number; separator?: boolean; action?: ReactNode; photo?: string | null }) {
+export function StandingRowView({
+  row,
+  mine,
+  king,
+  change,
+  separator,
+  action,
+  photo,
+  onLongPress,
+}: {
+  row: StandingRow;
+  mine: boolean;
+  king?: string;
+  change: number;
+  separator?: boolean;
+  action?: ReactNode;
+  photo?: string | null;
+  onLongPress?: () => void;
+}) {
   const theme = useTheme();
   const t = strings.standings;
+  const Row = onLongPress ? Pressable : View;
   return (
-    <View
+    // A plain row, or one that can be held down (only for the league admin).
+    <Row
+      {...(onLongPress ? { onLongPress, delayLongPress: 500 } : {})}
       style={[
         styles.row,
         separator && { borderTopColor: theme.backgroundSelected, borderTopWidth: StyleSheet.hairlineWidth },
@@ -80,7 +107,7 @@ export function StandingRowView({ row, mine, king, change, separator, action, ph
       </View>
       <ThemedText type="smallBold">{t.points(row.points)}</ThemedText>
       {action}
-    </View>
+    </Row>
   );
 }
 

@@ -560,8 +560,11 @@ export const strings = {
     changeStart: 'La classifica parte dal',
     closeLeague: 'Chiudi la lega (nessuno può più entrare)',
     reopen: 'Riapri la lega',
-    remove: 'Togli',
-    confirmRemove: (team: string) => `Tocca di nuovo "Togli" per togliere ${team}.`,
+    // Hold a team down, then "Rimuovi dalla lega" (Luca, 23/11: not so visible any more).
+    remove: 'Rimuovi dalla lega',
+    removeHint: 'Per togliere una squadra dalla lega, tieni premuto sul suo nome.',
+    confirmRemove: (team: string) => `Rimuovi ${team} dalla lega`,
+    cancel: 'Annulla',
     leave: 'Esci dalla lega',
     confirmLeave: 'Tocca di nuovo per confermare.',
     saved: 'Salvato.',

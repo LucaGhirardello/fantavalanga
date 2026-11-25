@@ -116,7 +116,4 @@ export const Radius = {
 /** Smallest touch area (S8). */
 export const MinTouch = 44;
 
-
-/** Room the floating tab bar takes at the bottom of tab screens (bar + gap), without the safe area. */
-export const TabBarSpace = 84;
 export const MaxContentWidth = 800;

@@ -4,6 +4,7 @@
 // Supabase address, which looked like a scam to Luca. The ID token Google gives is
 // handed to Supabase. Needs EXPO_PUBLIC_GOOGLE_CLIENT_ID (public: the web client ID,
 // GitHub secret GOOGLE_WEB_CLIENT_ID); without it the old redirect is used.
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
@@ -48,7 +49,7 @@ async function sha256Hex(text: string): Promise<string> {
  * Draws Google's button inside `element`; a tap signs in through Supabase.
  * `onError` is called when Google or Supabase refuse.
  */
-export async function renderGoogleButton(element: HTMLElement, width: number, onError: () => void) {
+export async function renderGoogleButton(element: HTMLElement, width: number, onError: () => void, client: SupabaseClient = supabase as unknown as SupabaseClient) {
   const google = await loadGoogle();
   const nonce = crypto.randomUUID();
   google.accounts.id.initialize({
@@ -57,7 +58,7 @@ export async function renderGoogleButton(element: HTMLElement, width: number, on
     use_fedcm_for_button: true,
     callback: async (response: { credential?: string }) => {
       if (!response.credential) return onError();
-      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: response.credential, nonce });
+      const { error } = await client.auth.signInWithIdToken({ provider: 'google', token: response.credential, nonce });
       if (error) onError();
     },
   });

@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { Snowball } from "@/components/snowball";
 import { ThemedText } from "@/components/themed-text";
 import { strings } from "@/constants/strings";
+import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { Radius, Spacing } from "@/constants/theme";
 import { loadMyLeagues } from "@/features/leagues/api";
 import { useAsync } from "@/hooks/use-async";
@@ -54,7 +55,7 @@ export function SuperLeagueList() {
       <ThemedText type="small" themeColor="textSecondary">
         {t.intro}
       </ThemedText>
-      {data.rows.length === 0 && <ThemedText>{t.empty}</ThemedText>}
+      {data.rows.length === 0 && <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />}
       {data.rows.length > 0 && (
         <View style={[styles.panel, ...panel]}>
           {data.rows.map((row) => {

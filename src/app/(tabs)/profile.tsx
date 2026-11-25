@@ -14,6 +14,7 @@ import { strings } from '@/constants/strings';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useIsAdmin } from '@/features/admin/use-is-admin';
 import { PushSettings } from '@/features/push/push-settings';
+import { canAddToHome } from '@/features/home-screen/add-to-home';
 import { useTeam } from '@/features/team/team-context';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
@@ -75,6 +76,8 @@ export default function ProfileScreen() {
         {state?.team && <Item icon="camera-outline" label={strings.teamPhoto.title} onPress={() => go('/team-photo')} />}
         <Item icon="pricetags-outline" label={t.prices} onPress={() => go('/prices')} />
         <Item icon="book-outline" label={t.rules} onPress={() => go('/rules')} />
+        {/* Only on the website in a browser tab (Luca, 24/11): never in the apps. */}
+        {canAddToHome() && <Item icon="add-circle-outline" label={strings.addToHome.title} onPress={() => go('/add-to-home')} />}
         <Item icon="compass-outline" label={t.tour} onPress={() => setTimeout(start, 50)} />
         <Item
           icon="help-circle-outline"

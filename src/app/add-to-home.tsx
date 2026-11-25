@@ -11,7 +11,7 @@ import { Sheet } from '@/components/sheet';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
-import { markAddToHomeOffered } from '@/features/home-screen/add-to-home';
+import { isAndroid, markAddToHomeOffered } from '@/features/home-screen/add-to-home';
 import { useTheme } from '@/hooks/use-theme';
 
 const t = strings.addToHome;
@@ -43,7 +43,7 @@ function Steps() {
         <SkierPicture gender="F" nation="ITA" size={100} />
         <ThemedText style={styles.center}>{t.why}</ThemedText>
       </View>
-      {t.steps.map((step, i) => {
+      {(typeof navigator !== 'undefined' && isAndroid(navigator.userAgent) ? t.androidSteps : t.steps).map((step, i) => {
         const on = active === i || active === -1;
         return (
           <Animated.View

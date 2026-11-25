@@ -106,11 +106,12 @@ Chiarimenti confermati da Luca (24/10/2026):
 - 1 cambio gratuito a giornata, che non si accumula: se non si usa, si perde. Niente cambi extra a pagamento e niente jolly (deciso da Luca il 06/11/2026; prima: accumulabile fino a 2, jolly una volta a stagione). Quindi, dalla seconda giornata della propria squadra, al massimo 1 cambio a giornata.
 - Prima della propria prima giornata (anche per chi entra a stagione iniziata): cambi illimitati.
 - Un cambio è valido solo se la squadra resta entro 100 crediti e con 3 uomini + 3 donne.
+- Il cambio è definitivo (deciso da Luca il 24/11/2026): nell'app si conferma con «Conferma il cambio» e un avviso «Sei sicuro?»; una volta salvato non si può annullare né rifare fino alla giornata successiva (il server rifiuta con `transfer_final`). Il capitano si può ancora cambiare fino al blocco. Prima della propria prima giornata restano i cambi illimitati, salvati da soli.
 
 Dettagli confermati da Luca (25/10/2026):
 - Orario di blocco: 1 ora prima della prima gara della giornata; se l'orario di partenza non è ancora noto si stima una partenza alle 10:00 italiane (blocco alle 9:00), poi sostituita dall'orario FIS.
 - Sblocco: a mezzanotte (ora italiana) dopo il giorno dell'ultima gara della giornata.
-- Cambi: si contano gli atleti presenti nella nuova formazione che non c'erano nella giornata precedente; se uno torna indietro sulle proprie scelte prima del blocco, il cambio non conta.
+- Cambi: si contano gli atleti presenti nella nuova formazione che non c'erano nella giornata precedente. Dal 24/11/2026 (Luca) il cambio salvato è definitivo: non si torna più indietro (prima: se uno tornava indietro sulle proprie scelte prima del blocco, il cambio non contava).
 - La prima giornata di una squadra è quella del suo primo salvataggio; una squadra che non ha ancora giocato può modificare la formazione anche mentre è in corso una giornata.
 - Se il capitano non viene cambiato, vale quello della giornata precedente.
 

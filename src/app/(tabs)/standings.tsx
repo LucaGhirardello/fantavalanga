@@ -176,7 +176,7 @@ export default function StandingsScreen() {
         </View>
       ) : rows.length === 0 ? (
         kind === 'worlds' ? (
-          <ThemedText>{t.worldsEmpty}</ThemedText>
+          <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={t.worldsEmpty} />
         ) : (
           <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
         )

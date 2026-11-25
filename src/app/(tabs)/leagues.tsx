@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Appear } from '@/components/appear';
@@ -10,7 +10,7 @@ import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
-import { joinLeague, leagueErrorText, loadMyLeagues, type League } from '@/features/leagues/api';
+import { loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { ChairliftScene, EmptyState, StartGateScene } from '@/features/empty/empty-states';
 import { useTeam } from '@/features/team/team-context';
@@ -76,22 +76,16 @@ function NoTeam() {
 const openLeague = (league: League) => router.push({ pathname: '/league', params: { id: String(league.id) } });
 
 function MyLeagues() {
-  const theme = useTheme();
   const { data, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
   const refresh = usePullRefresh(reload);
-  const [message, setMessage] = useState<string | null>(null);
   // "Crea una lega" and "Ho un codice" open their own page (Luca, 22/11): this one stays still.
   const openForm = (mode: 'create' | 'join') => router.push({ pathname: '/league-form', params: { mode } });
 
-  // An invite link opened before the team existed: join that league now.
+  // An invite link opened before the team existed: back to the invite, which asks to confirm
+  // with the account in use (Luca, 24/11).
   useEffect(() => {
     let active = true;
-    takePendingInvite().then((pending) => {
-      if (!pending || !active) return;
-      joinLeague(pending)
-        .then((league) => active && openLeague(league))
-        .catch((e) => active && setMessage(leagueErrorText(e)));
-    });
+    void takePendingInvite().then((code) => active && code && router.push({ pathname: '/join', params: { code } }));
     return () => {
       active = false;
     };
@@ -147,7 +141,6 @@ function MyLeagues() {
         </Card>
         </Appear>
       ))}
-      {message && <ThemedText style={{ color: theme.danger }}>{message}</ThemedText>}
       {!empty && buttons}
     </Screen>
   );

@@ -1,7 +1,8 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type Theme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Launch } from '@/components/launch';
@@ -26,7 +27,7 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 // Pages opened from the tabs, over this week's scene with the glass palette, the whole
 // page inside it (UX 18/11: one style in the whole app). Tabs, login and /prova bring their
 // own; sheets draw a dark panel; the admin pages stay plain.
-const ON_SCENE = new Set(['league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'points', 'prices', 'join']);
+const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'points', 'prices', 'join']);
 
 function RootLayout() {
   return (
@@ -75,7 +76,10 @@ function Navigation() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenLayout={({ children, route }) => (ON_SCENE.has(route.name) ? <OnScene>{children}</OnScene> : children)}
-        screenOptions={{
+        screenOptions={({ route, navigation }) => ({
+          // A page opened straight from a link (an invite, a reload on the web) has nothing to go
+          // back to: a back arrow to the right tab instead, so nobody is stuck (Luca, 24/11).
+          ...(navigation.canGoBack() ? {} : { headerLeft: () => <HomeButton to={LEAGUE_PAGES.has(route.name) ? '/leagues' : '/'} /> }),
           title: strings.appName,
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
@@ -87,9 +91,10 @@ function Navigation() {
           headerBackground: () => <View style={[StyleSheet.absoluteFill, webBlur, styles.headerGlass]} />,
           headerTintColor: '#FFFFFF',
           headerTitleStyle: { color: '#FFFFFF' },
-        }}>
+        })}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
         <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="accedi-app" options={{ title: strings.login.appBridge.title, headerShown: false }} />
         <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
         <Stack.Screen name="league" options={{ title: strings.leagues.league }} />
         <Stack.Screen name="super-league" options={{ title: strings.superLeague.title }} />
@@ -110,13 +115,28 @@ function Navigation() {
         <Stack.Screen name="team-photo" options={{ title: strings.teamPhoto.title, ...sheet }} />
         <Stack.Screen name="story" options={{ title: strings.story.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="presentation" options={{ title: strings.team.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
-        <Stack.Screen name="join" options={{ title: strings.leagues.league }} />
+        <Stack.Screen name="join" options={{ title: strings.leagues.invite.title }} />
       </Stack>
     </ThemeProvider>
   );
 }
 
+const LEAGUE_PAGES = new Set(['league', 'league-form', 'super-league', 'join']);
+
+function HomeButton({ to }: { to: '/' | '/leagues' }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={strings.common.back} hitSlop={12} onPress={() => router.replace(to)} style={styles.homeButton}>
+      <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  homeButton: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   headerGlass: {
     backgroundColor: 'rgba(8, 20, 48, 0.22)',
   },

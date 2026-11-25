@@ -29,7 +29,6 @@ import { useScene } from '@/grafica/scene-context';
 import { useAsync } from '@/hooks/use-async';
 import { formatWeekday } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
-import { loadTeamPoints } from '@/features/points/load-points';
 
 const t = strings.home;
 
@@ -42,30 +41,28 @@ interface Props {
   hasPlayed: boolean;
   lastPlayed: number | null;
   onEdit: () => void;
+  /** Another label for the button (e.g. "Cambia il capitano" once the change is made). */
+  editLabel?: string;
 }
 
 const romeToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
 
-/** Points of the last round played and the best league position, for the line under the number. */
-async function loadHome(teamId: number) {
-  const [rounds, leagues, next] = await Promise.all([
-    supabase.from('team_rounds').select('points, rounds(number)').eq('team_id', teamId),
+/** The best league position, for the line under the name, and the next races. */
+async function loadHome() {
+  const [leagues, next] = await Promise.all([
     supabase.rpc('my_leagues'),
     supabase.from('races').select('race_date, gender').gte('race_date', romeToday()).neq('status', 'cancelled').order('race_date').limit(12),
   ]);
-  const played = ((rounds.data ?? []) as { points: number; rounds: { number: number } | null }[])
-    .filter((r) => r.rounds)
-    .sort((a, b) => b.rounds!.number - a.rounds!.number);
   const ranked = ((leagues.data ?? []) as unknown as { name: string; my_rank?: number | null }[]).filter((l) => l.my_rank);
   const best = ranked.sort((a, b) => a.my_rank! - b.my_rank!)[0] ?? null;
-  return { played, best, next: (next.data ?? []) as { race_date: string; gender: string }[] };
+  return { best, next: (next.data ?? []) as { race_date: string; gender: string }[] };
 }
 
-export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed, onEdit }: Props) {
+export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed, onEdit, editLabel }: Props) {
   const scene = useScene();
   const insets = useSafeAreaInsets();
   const team = state.team!;
-  const load = useCallback(() => loadHome(team.id), [team.id]);
+  const load = useCallback(() => loadHome(), []);
   const { data } = useAsync(load, { refreshOnFocus: true });
   const captainId = state.captain_id ?? null;
 
@@ -74,19 +71,9 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
   const summary = liveSummary(today.data?.results ?? [], ids, captainId);
   const raceDay = today.races.length > 0;
   const hasToday = (today.data?.results ?? []).some((r) => ids.includes(r.athlete_id));
-  // The number: today's points on race days, otherwise those of the last round played.
-  const last = data?.played.find((r) => lastPlayed !== null && r.rounds!.number <= lastPlayed);
-  // P14 (prova del 23/11): the points of the last race, big, and the total beside them
-  // (a tap opens the points race by race). No "giornata".
-  const loadPts = useCallback(() => (hasPlayed ? loadTeamPoints(team.id) : Promise.resolve(null)), [hasPlayed, team.id]);
-  const { data: pts } = useAsync(loadPts);
-  const lastRace = pts?.rounds.flatMap((r) => r.races).sort((a, b) => b.date.localeCompare(a.date) || b.raceId - a.raceId)[0] ?? null;
-  const number = raceDay ? summary.points : (lastRace?.points ?? last?.points ?? 0);
-  const caption = raceDay ? t.today : last || lastRace ? t.lastRace : t.season;
-  // Before the first points nothing here: no big 0 (UX 18/11), and no "days to the next
-  // race" either (Luca, 23/11: the lock card already says it).
-  const showPoints = raceDay || !!last || !!lastRace;
-  const total = pts?.total ?? (data?.played ?? []).reduce((s, r) => s + r.points, 0);
+  // Luca, 24/11: no more "points in the last race" at the top, only the name and the place in
+  // the league; the big number stays on race days (today's points, live).
+  const number = summary.points;
   const sub = data?.best ? t.leagueRank(data.best.my_rank!, data.best.name) : '';
 
   return (
@@ -106,19 +93,14 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
             </Text>
             {sub !== '' && <Text style={styles.sub} numberOfLines={2}>{sub}</Text>}
           </View>
-          {showPoints && (
-          <View style={styles.pointsBox}>
-            <Text style={styles.number} accessibilityLabel={`${number} ${caption}`}>
-              {raceDay && number > 0 ? <Text style={styles.plus}>+</Text> : null}
-              {number}
-            </Text>
-            <Text style={styles.caption} numberOfLines={2}>{caption}</Text>
-            {hasPlayed && (
-              <Text style={styles.total} accessibilityRole="link" onPress={() => router.push('/points')}>
-                {t.total(total)}
+          {raceDay && (
+            <View style={styles.pointsBox}>
+              <Text style={styles.number} accessibilityLabel={`${number} ${t.today}`}>
+                {number > 0 ? <Text style={styles.plus}>+</Text> : null}
+                {number}
               </Text>
-            )}
-          </View>
+              <Text style={styles.caption} numberOfLines={2}>{t.today}</Text>
+            </View>
           )}
         </View>
 
@@ -126,7 +108,7 @@ export function TeamHome({ state, lineup, photoUrl, today, hasPlayed, lastPlayed
           {raceDay && <TodayCard lineup={lineup} captainId={captainId} today={today} />}
           {/* The main actions first, above the fold (UX 18/11), then the lock and the team. */}
           <View style={styles.actions}>
-            <Button label={t.edit} onPress={onEdit} />
+            <Button label={editLabel ?? t.edit} onPress={onEdit} />
             {hasPlayed && (
               <Card onPress={() => router.push(lastPlayed ? { pathname: '/story', params: { round: String(lastPlayed) } } : '/story')} style={styles.row}>
                 <Ionicons name="play-circle" size={28} color="#FFFFFF" />

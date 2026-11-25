@@ -11,6 +11,19 @@ export function isIphoneSafari(userAgent: string): boolean {
   return /iPhone|iPod/.test(userAgent) && /Safari\//.test(userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram/.test(userAgent);
 }
 
+/** On the website, in a phone's browser tab (not the phone apps, not already opened from the Home Screen). */
+export function canAddToHome(): boolean {
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+  if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) return false;
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+  return !standalone;
+}
+
+/** Android: Chrome's own steps ("⋮" menu), not the iPhone ones. */
+export function isAndroid(userAgent: string): boolean {
+  return /Android/i.test(userAgent);
+}
+
 export async function shouldOfferAddToHome(): Promise<boolean> {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false;
   const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;

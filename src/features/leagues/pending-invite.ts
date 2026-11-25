@@ -22,6 +22,15 @@ export async function takePendingInvite(): Promise<string | null> {
   }
 }
 
+/** The kept code, without forgetting it (after signing in: back to the invite page). */
+export async function peekPendingInvite(): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
 export async function hasPendingInvite(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(KEY)) !== null;

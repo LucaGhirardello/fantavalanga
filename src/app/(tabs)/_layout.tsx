@@ -2,13 +2,10 @@ import { Redirect, router, usePathname } from "expo-router";
 import { Tabs } from "expo-router/tabs";
 import { useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChromeContext } from "@/components/chrome";
 import { TabBar, type TabMeta } from "@/components/tab-bar";
 import { strings } from "@/constants/strings";
-import { Spacing, TabBarSpace } from "@/constants/theme";
 import { useTour } from "@/features/tour/tour-context";
 import { TourOverlay } from "@/features/tour/tour-overlay";
 import { Glass } from "@/grafica/glass";
@@ -38,15 +35,8 @@ const TAB_PATHS = ["/", "/races", "/standings", "/leagues", "/profile"];
 
 export default function TabsLayout() {
   const { introSeen } = useTour();
-  const insets = useSafeAreaInsets();
-  const compact = useSharedValue(0);
-  const chrome = useMemo(
-    () => ({
-      compact,
-      bottomSpace: TabBarSpace + Math.max(insets.bottom, Spacing.three),
-    }),
-    [compact, insets.bottom],
-  );
+  // The tab bar is docked (24/11): the pages end above it and need no extra room.
+  const chrome = useMemo(() => ({ bottomSpace: 0 }), []);
 
   const pathname = usePathname();
   const onTab = TAB_PATHS.includes(pathname);
@@ -87,7 +77,7 @@ export default function TabsLayout() {
       <SceneTabs>
           <Tabs
             tabBar={(props) => (
-              <TabBar {...props} meta={META} compact={compact} />
+              <TabBar {...props} meta={META} />
             )}
             screenOptions={{ headerShown: false }}
           >

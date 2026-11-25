@@ -8,6 +8,8 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
+import { SITE_ORIGIN } from '@/constants/site';
+
 import { supabase } from './supabase';
 
 /** Where Supabase sends people back after the email link or Google. */
@@ -44,8 +46,21 @@ export async function completeSignIn(url: string): Promise<boolean> {
   return false;
 }
 
-/** "Continua con Google" inside the app: the provider's page in a secure sheet. */
+/**
+ * "Continua con Google" inside the app (Luca, 24/11): our own page fantavalanga.com/accedi-app
+ * in a secure sheet, so Google shows fantavalanga.com and never "…supabase.co". The page
+ * signs in with Google and comes back to fantavalanga://auth with the session.
+ */
+async function signInWithGoogleInApp(): Promise<boolean> {
+  const redirectTo = authRedirect();
+  const result = await WebBrowser.openAuthSessionAsync(`${SITE_ORIGIN}/accedi-app?app=1`, redirectTo);
+  if (result.type !== 'success') return false;
+  return completeSignIn(result.url);
+}
+
+/** "Continua con Google/Apple" inside the app: Google through our site, Apple through Supabase's page. */
 export async function signInWithProviderInApp(provider: 'google' | 'apple'): Promise<boolean> {
+  if (provider === 'google') return signInWithGoogleInApp();
   const redirectTo = authRedirect();
   const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) return false;

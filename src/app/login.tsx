@@ -12,6 +12,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { OnScene } from '@/grafica/on-scene';
 import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
@@ -29,8 +30,10 @@ const EMAIL_CODE_ENABLED = false;
 
 const PROVIDER_ICONS = { google: 'logo-google', apple: 'logo-apple' } as const;
 
-// After signing in: the app (with the intro the first time).
-const leave = () => router.replace('/');
+// After signing in: the app (with the intro the first time), or back to the invite that
+// sent here (Luca, 24/11). The code is taken, so nothing else opens the invite again.
+const leave = () =>
+  void takePendingInvite().then((code) => (code ? router.replace({ pathname: '/join', params: { code } }) : router.replace('/')));
 
 /**
  * The first screen for anyone not signed in (as in FantaSanremo's app): Google or

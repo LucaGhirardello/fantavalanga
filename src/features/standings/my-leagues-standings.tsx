@@ -100,7 +100,7 @@ function LeagueTable({ league, myTeamId, showName }: { league: League; myTeamId:
         </ThemedText>
       </View>
       {rows.length === 0 ? (
-        <ThemedText themeColor="textSecondary">{t.empty}</ThemedText>
+        <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
       ) : !started ? (
         <>
           {/* The snowcat of the empty standings (Luca, 23/11): the tracks come with the first points. */}

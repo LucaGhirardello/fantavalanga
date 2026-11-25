@@ -8,7 +8,6 @@ import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -76,20 +75,9 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
   const insets = useSafeAreaInsets();
   const chrome = useChrome();
   const scrollY = useSharedValue(0);
-  const lastY = useSharedValue(0);
 
   const onScroll = useAnimatedScrollHandler((e) => {
-    const y = e.contentOffset.y;
-    scrollY.set(y);
-    if (chrome) {
-      // Shrink the tab bar when scrolling down, bring it back when scrolling up.
-      if (y < 40 || lastY.value - y > 8) {
-        if (chrome.compact.value !== 0) chrome.compact.set(withTiming(0, { duration: 220 }));
-      } else if (y - lastY.value > 8) {
-        if (chrome.compact.value !== 1) chrome.compact.set(withTiming(1, { duration: 220 }));
-      }
-      if (Math.abs(y - lastY.value) > 8) lastY.set(y);
-    }
+    scrollY.set(e.contentOffset.y);
   });
 
   const barStyle = useAnimatedStyle(() => ({
@@ -152,7 +140,7 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
   );
 }
 
-/** Full-page message (or the snowball while loading when no text is given). */
+/** Full-page message (or the snowball while loading when neither text nor children are given). */
 export function Message(props: { text?: string; children?: React.ReactNode }) {
   const own = useOwnScene();
   return own ? (
@@ -170,7 +158,8 @@ function MessageBody({ text, children }: { text?: string; children?: React.React
     <ThemedView style={[styles.container, styles.center]}>
       {chrome && <SceneBackdrop shade={0.3} />}
       <View style={styles.message}>
-        {text ? <ThemedText>{text}</ThemedText> : <View style={styles.center}><Snowball /></View>}
+        {/* The snowball only while loading: no text and nothing else to show. */}
+        {text ? <ThemedText>{text}</ThemedText> : !children && <View style={styles.center}><Snowball /></View>}
         {children}
       </View>
     </ThemedView>

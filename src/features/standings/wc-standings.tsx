@@ -15,6 +15,7 @@ import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { WIDE_FLAGS } from '@/constants/flags.generated';
 import { strings } from '@/constants/strings';
+import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { Radius, Spacing } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -106,7 +107,8 @@ export function WorldCupStandings() {
           <Snowball />
         </View>
       ) : data.length === 0 ? (
-        <ThemedText>{t.empty}</ThemedText>
+        // The same snowcat as the other empty standings (Luca, 24/11).
+        <EmptyState scene={<SnowcatScene />} title={strings.empty.noPointsTitle} text={strings.empty.noPointsText} />
       ) : (
         <View style={[styles.panel, ...panel]}>
           {data.map((row) => (

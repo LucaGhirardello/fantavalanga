@@ -1,13 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { SharedValue } from 'react-native-reanimated';
 
-// Shared between the floating tab bar and the tab screens: the screens leave
-// room for the bar and tell it to shrink while scrolling down (S3).
+// Shared between the tab bar and the tab screens. Since 24/11 the bar is docked at the
+// bottom (Apple's guidelines): the pages end above it, so they only add a little space.
 
 export interface ChromeValue {
-  /** 0 = full tab bar, 1 = shrunk. */
-  compact: SharedValue<number>;
-  /** Bottom padding the screens need so the bar does not cover the content. */
+  /** Bottom padding the screens need below their content. */
   bottomSpace: number;
 }
 

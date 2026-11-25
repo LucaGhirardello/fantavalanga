@@ -6,6 +6,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Chip } from '@/components/chip';
 import { Screen, TITLE_SPACE } from '@/components/screen';
 import { Snowball } from '@/components/snowball';
@@ -24,7 +25,7 @@ import {
   summarizeLineup,
   tooManyTransfers,
 } from '@/features/team/rules';
-import { hasPendingInvite } from '@/features/leagues/pending-invite';
+import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { CompetitionCard } from '@/features/standings/competition-card';
 import { useNameCheck } from '@/features/team/name-check';
 import { useTeam } from '@/features/team/team-context';
@@ -177,9 +178,10 @@ function FirstTeamBox({ onPress, label = strings.team.create.first }: { onPress:
 
 function TeamEditor() {
   const theme = useTheme();
-  // Just created the team after opening an invite link: go and join the league.
+  // Just created the team after opening an invite link: back to the invite, which asks to
+  // confirm (Luca, 24/11: never join a league without asking).
   useEffect(() => {
-    hasPendingInvite().then((pending) => pending && router.push('/leagues'));
+    void takePendingInvite().then((code) => code && router.push({ pathname: '/join', params: { code } }));
   }, []);
   const team = useTeam();
   const { state, draft } = team;
@@ -209,6 +211,15 @@ function TeamEditor() {
   const transfersNow = countTransfers(state?.previous_lineup ?? null, draft.athleteIds);
   const canSave =
     state?.editable === true && team.dirty && problems.length === 0 && !tooManyTransfers(state?.free_transfers ?? null, transfersNow);
+  // The change is final (Luca, 24/11): after the team's first round, a change of athletes is
+  // saved only after "Conferma il cambio" and "Sì, conferma"; then the athletes stay as they
+  // are until the next round (the server refuses too). The captain is still saved by itself.
+  const unlimited = state?.previous_lineup === null || state?.previous_lineup === undefined;
+  const savedIds = (state?.lineup ?? []).map((l) => l.athlete_id);
+  const athletesChanged = draft.athleteIds.length !== savedIds.length || draft.athleteIds.some((id) => !savedIds.includes(id));
+  const transferDone = !unlimited && (state?.transfers_used ?? 0) > 0;
+  const needsConfirm = !unlimited && athletesChanged;
+  const [confirming, setConfirming] = useState(false);
   const firstSave = state?.team?.first_round_number === null;
   const saveNow = team.save;
   // A short "✓ Salvato" by the top of every page after an automatic save (UX 18/11).
@@ -219,7 +230,7 @@ function TeamEditor() {
     return () => clearTimeout(id);
   }, [justSaved]);
   useEffect(() => {
-    if (!canSave || failed.current === draftKey) return;
+    if (!canSave || needsConfirm || failed.current === draftKey) return;
     const id = setTimeout(() => {
       void saveNow().then((ok) => {
         if (!ok) {
@@ -234,7 +245,18 @@ function TeamEditor() {
       });
     }, 700);
     return () => clearTimeout(id);
-  }, [canSave, draftKey, saveNow, firstSave]);
+  }, [canSave, needsConfirm, draftKey, saveNow, firstSave]);
+
+  const confirmTransfer = async () => {
+    const ok = await saveNow();
+    setConfirming(false);
+    if (!ok) {
+      errorHaptic();
+      return;
+    }
+    successHaptic();
+    setJustSaved(true);
+  };
 
   // Opened from the "you still have your change" notification (/?cambia=1): straight
   // into the editor while the round is open, then the address is cleaned up.
@@ -274,6 +296,8 @@ function TeamEditor() {
   if (!state?.team) return null;
   const round = state.round;
   const editable = state.editable === true;
+  // Athletes can be picked only until the change is confirmed (the captain stays free).
+  const athletesEditable = editable && !transferDone;
   const firstRound = state.previous_lineup === null || state.previous_lineup === undefined;
   const used = countTransfers(state.previous_lineup ?? null, draft.athleteIds);
   const overTransfers = tooManyTransfers(state.free_transfers ?? null, used);
@@ -301,7 +325,8 @@ function TeamEditor() {
         today={today}
         hasPlayed={hasPlayed}
         lastPlayed={lastPlayed}
-        onEdit={() => setStep(0)}
+        onEdit={() => setStep(transferDone && editable ? 2 : 0)}
+        editLabel={transferDone && editable ? strings.team.editCaptain : undefined}
       />
     );
   }
@@ -345,6 +370,7 @@ function TeamEditor() {
         {/* No lock ring here (Luca, 16/11): the lock time is in the rules and the Races tab. */}
         {!round && <ThemedText>{strings.team.seasonOver}</ThemedText>}
         {!editable && round && <ThemedText type="small" themeColor="textSecondary">{b.locked}</ThemedText>}
+        {editable && transferDone && picking && <ThemedText type="small" themeColor="textSecondary">{strings.team.transferDone}</ThemedText>}
         {team.error && (
           <View style={[styles.errorBox, { borderColor: theme.danger }]} accessibilityLiveRegion="assertive">
             <ThemedText style={{ color: theme.danger }}>{strings.team.errors[team.error]}</ThemedText>
@@ -356,7 +382,7 @@ function TeamEditor() {
             <SkierSlots
               lineup={lineup}
               captainId={draft.captainId}
-              editable={editable}
+              editable={athletesEditable}
               onRemove={team.remove}
               spinning={spinning}
               only={current === 0 ? 'F' : 'M'}
@@ -401,11 +427,11 @@ function TeamEditor() {
           key={current}
           gender={current === 0 ? 'F' : 'M'}
           lineup={lineup}
-          editable={editable}
+          editable={athletesEditable}
           onAdd={(a) => team.add(a.id)}
           onRemove={team.remove}
           searchSide={
-            editable && current === 0 ? (
+            athletesEditable && current === 0 ? (
               // P5 (prova del 23/11): beside the search, the same rounded box.
               <Pressable
                 accessibilityRole="button"
@@ -463,7 +489,13 @@ function TeamEditor() {
           </SlotGroup>
 
           <ThemedText type="small" themeColor="textSecondary">
-            {firstRound ? strings.team.firstRound : strings.team.transfers(used)}
+            {firstRound
+              ? strings.team.firstRound
+              : transferDone
+                ? strings.team.transferDone
+                : needsConfirm && !overTransfers
+                  ? strings.team.transferPending
+                  : strings.team.transferRule}
           </ThemedText>
           {overTransfers && <ThemedText style={{ color: theme.danger }}>{strings.team.noFreeTransfers}</ThemedText>}
 
@@ -475,15 +507,21 @@ function TeamEditor() {
                     {strings.team.problems[p]}
                   </ThemedText>
                 ))}
+              {/* A change of athletes waits for the confirmation (final, Luca 24/11). */}
+              {needsConfirm && canSave && (
+                <Button label={strings.team.confirmTransfer} onPress={() => setConfirming(true)} loading={team.saving} />
+              )}
               {/* Saved by itself: say whether it is saved, or being saved. */}
+              {!(needsConfirm && canSave) && (
               <View style={[styles.savedBox, { backgroundColor: theme.backgroundElement }]} accessibilityLiveRegion="polite">
                 <ThemedText type="smallBold">{team.dirty ? (canSave ? strings.team.autoSaving : strings.team.notSavedYet) : strings.team.savedState}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {team.dirty ? (canSave ? strings.team.autoSavingHint : strings.team.notSavedHint) : strings.team.savedHint}
                 </ThemedText>
               </View>
+              )}
               {/* Back to the saved team when the changes cannot be saved (incomplete, over budget…). */}
-              {team.dirty && !canSave && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
+              {team.dirty && (!canSave || needsConfirm) && <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />}
               {!team.dirty && lineup.length === 6 && (
                 <Button label={strings.presentation.replay} variant="secondary" onPress={() => router.push('/presentation')} />
               )}
@@ -491,8 +529,27 @@ function TeamEditor() {
           )}
         </>
       )}
+      <ConfirmDialog
+        visible={confirming}
+        title={strings.team.confirmTitle}
+        text={strings.team.confirmText(
+          names(savedIds.filter((id) => !draft.athleteIds.includes(id)).map((id) => byId.get(id))) || strings.team.anAthlete,
+          names(lineup.filter((a) => !savedIds.includes(a.id))),
+        )}
+        confirm={strings.team.confirmYes}
+        cancel={strings.team.confirmNo}
+        busy={team.saving}
+        onConfirm={() => void confirmTransfer()}
+        onCancel={() => setConfirming(false)}
+      />
     </Screen>
   );
+}
+
+/** "Sofia Goggia e Federica Brignone" for the confirmation. */
+function names(athletes: (ListedAthlete | undefined)[]): string {
+  const list = athletes.filter((a): a is ListedAthlete => !!a).map((a) => `${a.first_name} ${a.last_name}`);
+  return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}`;
 }
 
 const styles = StyleSheet.create({

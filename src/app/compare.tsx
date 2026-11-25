@@ -40,7 +40,9 @@ function Compare() {
 
   const byId = new Map(athletes.map((x) => [x.id, x]));
   const lineup = team.draft.athleteIds.flatMap((id) => byId.get(id) ?? []);
-  const canTake = team.state?.editable === true;
+  // Not once the weekly change is confirmed (final, Luca 24/11).
+  const transferDone = !!team.state?.previous_lineup && (team.state?.transfers_used ?? 0) > 0;
+  const canTake = team.state?.editable === true && !transferDone;
 
   const values = (x: ListedAthlete) => {
     const s = stats.get(x.id);

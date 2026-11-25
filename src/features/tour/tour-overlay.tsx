@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
@@ -10,8 +11,11 @@ import { TOUR_STEPS, useTour } from './tour-context';
 
 const t = strings.tour;
 const SHADE = 'rgba(0, 0, 0, 0.6)';
-// The spotlight is a circle with a huge border: the border is the shade around it.
-const BORDER = 3000;
+
+/** The whole screen minus a circle (even-odd fill): the shade with the hole of the spotlight. */
+function shadePath(width: number, height: number, cx: number, cy: number, r: number): string {
+  return `M0 0H${width}V${height}H0Z M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+}
 
 /** Darkens the screen except the section being explained, with its description. */
 export function TourOverlay() {
@@ -27,30 +31,18 @@ export function TourOverlay() {
   // Without a measured target (should not happen) the card is shown centered on the shade.
   const cx = target ? target.x + target.width / 2 : width / 2;
   const cy = target ? target.y + target.height / 2 : -1000;
-  const radius = target ? Math.max(target.width, target.height) / 2 + 14 : 0;
+  const radius = target ? Math.max(target.width, target.height) / 2 + 6 : 0;
   const below = cy < height / 2;
   const cardWidth = Math.min(340, width - 2 * Spacing.three);
   const cardLeft = Math.min(Math.max(cx - cardWidth / 2, Spacing.three), width - cardWidth - Spacing.three);
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      {target ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: cx - radius - BORDER,
-            top: cy - radius - BORDER,
-            width: 2 * (radius + BORDER),
-            height: 2 * (radius + BORDER),
-            borderRadius: radius + BORDER,
-            borderWidth: BORDER,
-            borderColor: SHADE,
-          }}
-        />
-      ) : (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SHADE }]} />
-      )}
+      {/* The shade drawn once over the screen with a hole (24/11: the old circle with a
+          3000-point border was slow to draw on Android). */}
+      <Svg pointerEvents="none" width={width} height={height} style={StyleSheet.absoluteFill}>
+        <Path d={target ? shadePath(width, height, cx, cy, radius) : `M0 0H${width}V${height}H0Z`} fill={SHADE} fillRule="evenodd" />
+      </Svg>
       {/* Taps anywhere go to the next step; the highlighted section is not pressed. */}
       <Pressable accessibilityRole="button" accessibilityLabel={t.next} style={StyleSheet.absoluteFill} onPress={next} />
       <View

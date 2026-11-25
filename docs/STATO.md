@@ -4,8 +4,9 @@ Aggiornato: 25/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
-- [ ] **DB migrate per il cambio definitivo** (25/11): GitHub → Actions → «DB migrate» → Run workflow (prima senza «apply», poi con «apply»). Applica `20261125090000_final_transfer.sql`. Finché non c'è, l'app chiede già la conferma, ma il server permetterebbe ancora di annullare il cambio.
-- [ ] **Nuova build Android (e iPhone quando c'è l'account)** (25/11): le correzioni della prova del 24/11 nell'app installata (barra in basso, Google senza «supabase.co», sfondi più veloci, inviti) arrivano solo con una build nuova: GitHub → Actions → «EAS build». Il sito si aggiorna da solo.
+- [x] **DB migrate per il cambio definitivo** (25/11, fatto: `20261125090000_final_transfer.sql` applicata, controllato da Claude Code).
+- [x] **Nuova build Android** (25/11): production 1.0.0 (4), file .aab pronto su expo.dev (e una preview .apk 1.0.0 (3) da installare a mano). Manca iPhone: serve l'account Apple.
+- [ ] **Store con Claude for Chrome** (25/11): `docs/CHROME-STORE.md` → test chiuso Google Play con la build 4 e i 12 tester, stato dell'account Apple e app in App Store Connect, secret `ANDROID_CERT_SHA256` (e `APPLE_TEAM_ID`).
 - [ ] **Link d'invito che aprono l'app** (25/11): su https://expo.dev → progetto skigame → Credentials → Android → com.fantavalanga.app → copia lo **SHA-256 Fingerprint** del keystore e aggiungilo su GitHub come secret `ANDROID_CERT_SHA256` (dopo il primo caricamento su Play Console aggiungi anche quello di Play Console → Integrità dell'app, separati da una virgola). Per iPhone serve `APPLE_TEAM_ID`. Poi un deploy del sito. Senza, il link apre il sito, che mostra «Apri l'invito nell'app» su Android.
 - [x] **Identificativo dell'app confermato da Luca il 22/11: `com.fantavalanga.app`** per iPhone e Android (il dominio è fantavalanga.com). Una volta caricata la prima app su Play Console non si può più cambiare.
 - [x] **DB migrate per la classifica generale salvata** (23/11, fatto da Luca con Claude for Chrome).

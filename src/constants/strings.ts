@@ -182,6 +182,11 @@ export const strings = {
     noTeam: 'Non hai ancora una squadra.',
     error: 'Non siamo riusciti a salvare il nome. Riprova.',
   },
+  // X1: provisional league standing after the first run (Luca, 27/11/2026).
+  partials: {
+    title: (discipline: string, gender: string, location: string) => `Dopo la 1ª manche · ${discipline} ${gender} ${location}`,
+    note: 'Classifica provvisoria: non conta. I punti veri arrivano a fine gara.',
+  },
   // The official World Cup standings, from FIS (Luca, 23/11).
   worldCup: {
     women: 'Donne',

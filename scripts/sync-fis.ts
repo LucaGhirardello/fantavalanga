@@ -194,6 +194,15 @@ async function resolveAthlete(entry: FisEntry, race: DbRace, seasonCode: number,
   return athlete;
 }
 
+/** X1: is this the start list of the second run (between the runs of a GS or SL)? */
+async function isSecondRunList(race: DbRace, entries: FisEntry[], count: number, now: number): Promise<boolean> {
+  if (race.discipline !== 'GS' && race.discipline !== 'SL') return false;
+  if (!race.start_time || Date.parse(race.start_time) > now || hasResults(entries)) return false;
+  if (count === 0 || count > 30) return false;
+  const before = await db.from('race_start_list').select('athlete_id', { count: 'exact', head: true }).eq('race_id', race.id);
+  return !before.error && (before.count ?? 0) > count;
+}
+
 async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[], live: boolean) {
   const now = Date.now();
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
@@ -213,9 +222,16 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
 
     // Bib numbers for the Races tab and the "Oggi" card (SPEC 5b, B7 and C1). Kept
     // after the race too. Never stops the import (e.g. before the migration is applied).
-    const startList = entries
+    const startList: { race_id: number; athlete_id: number; bib: number; run2_order?: number }[] = entries
       .filter((e) => e.bib !== null && e.bib > 0)
       .map((e) => ({ race_id: race.id, athlete_id: ids.get(e.competitorId)!, bib: e.bib! }));
+    // X1 (27/11): between the runs FIS shows the second-run start order (the best 30 of the
+    // first run, 30th first). Saved for the provisional league standings; never for the
+    // first-run start list (longer than 30, or as long as the list saved before the race).
+    if (await isSecondRunList(race, entries, startList.length, now)) {
+      startList.forEach((row, i) => (row.run2_order = i + 1));
+      note(`  race ${race.id}: second-run start order saved (${startList.length} athletes)`);
+    }
     if (startList.length > 0) {
       const saved = await db.from('race_start_list').upsert(startList, { onConflict: 'race_id,athlete_id' });
       if (saved.error) note(`  ! race ${race.id}: start list not saved (${saved.error.message})`);

@@ -4,6 +4,7 @@ Aggiornato: 25/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
+- [ ] **DB migrate per X1 (parziali MongiLeague), entro sabato 28/11 mattina:** con `docs/CHROME-DB-MIGRATE.md` (migrazione `20261127090000_partials.sql`).
 - [x] **DB migrate per il cambio definitivo** (25/11, fatto: `20261125090000_final_transfer.sql` applicata, controllato da Claude Code).
 - [x] **Nuova build Android** (25/11): production 1.0.0 (4), file .aab pronto su expo.dev (e una preview .apk 1.0.0 (3) da installare a mano). Manca iPhone: serve l'account Apple.
 - [ ] **Store con Claude for Chrome** (25/11): `docs/CHROME-STORE.md` → test chiuso Google Play con la build 4 e i 12 tester, stato dell'account Apple e app in App Store Connect, secret `ANDROID_CERT_SHA256` (e `APPLE_TEAM_ID`).
@@ -39,6 +40,17 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] Incollare a Claude Code il testo della **bozza di privacy e termini**.
 - [ ] Scegliere il **logo** entro l'1/12 e mandare i file.
 - [ ] Controllare i moduli privacy degli store prima dell'invio: leggere `docs/STORE-TESTI.md` (scegliere il sottotitolo, decidere l'email di supporto pubblica).
+
+## X1 – Parziali dopo la prima manche (fuori dal lancio; chiesto da Luca il 27/11 per la MongiLeague, sabato 28/11)
+- **Scoperto il 27/11:** la FIS pubblica i tempi della 1ª manche **solo a fine gara** (Gurgl 22/11: tra le manche la pagina mostrava solo la lista di partenza della 2ª, 30 atlete; i risultati sono arrivati alle 14:20 tutti insieme). Quindi `run1_rank` non c'è durante la gara.
+- **Scelta di Luca:** provare con l'ordine di partenza della 2ª manche (i migliori 30 della 1ª, dal 30° al 1°); se sabato non funziona, giudica a mano. Non si può collaudare con una gara vera prima di sabato.
+- **Fatto (27/11):**
+  - migrazione `20261127090000_partials.sql`: `leagues.mostra_parziali` (solo admin, attiva per la MongiLeague `Q7FWVU`), `race_start_list.run2_order`, funzione `classifica_parziale_lega(lega, gara)` (membro della lega, interruttore attivo, GS/SL senza punti finali, ordine della 2ª manche noto; punti base della posizione, capitano ×2, niente bonus/malus; fuori nella 1ª = 0; calcolata al momento, mai salvata);
+  - l'import salva l'ordine della 2ª manche quando la gara è iniziata, la lista ha al massimo 30 atleti ed è più corta di quella della 1ª manche;
+  - pagina della lega: riquadro «Dopo la 1ª manche · Gigante F Killington» con «Classifica provvisoria: non conta. I punti veri arrivano a fine gara.», si rilegge ogni 2 minuti e sparisce quando arrivano i punti finali; per tutte le altre leghe non cambia niente;
+  - aggiornamento: sabato l'import gira già ogni 10 minuti dalle 15:20 (nessun cambio, nessun costo);
+  - test sul database: classifica fatta a mano su 2 squadre (Bufera 280, Valanga 170), lega senza interruttore e non membro = niente, dopo i punti finali = niente e punti finali invariati.
+- **Da fare:** Luca applica la migrazione (DB migrate) entro sabato mattina. **Rischio:** se tra le manche la FIS mette la lista in un ordine diverso da quello di partenza, la classifica provvisoria è sbagliata: in quel caso si giudica a mano (lo controllo sabato con la prima lista che arriva).
 
 ## Lancio di dicembre (deciso da Luca il 21/11/2026)
 Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e dominio; il resto sui piani gratuiti. Niente premi.

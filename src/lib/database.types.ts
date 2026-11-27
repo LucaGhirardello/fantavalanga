@@ -297,6 +297,7 @@ export type Database = {
           created_at: string
           id: number
           invite_code: string
+          mostra_parziali: boolean
           name: string
           owner_team_id: number
           start_round_id: number
@@ -315,6 +316,7 @@ export type Database = {
           created_at?: string
           id?: never
           invite_code?: string
+          mostra_parziali?: boolean
           name?: string
           owner_team_id?: number
           start_round_id?: number
@@ -394,16 +396,19 @@ export type Database = {
         Row: {
           athlete_id: number
           bib: number
+          run2_order: number | null
           race_id: number
         }
         Insert: {
           athlete_id: number
           bib: number
+          run2_order?: number | null
           race_id: number
         }
         Update: {
           athlete_id?: number
           bib?: number
+          run2_order?: number | null
           race_id?: number
         }
         Relationships: [
@@ -981,6 +986,10 @@ export type Database = {
       admin_add_team_bonus: { Args: { p_team_id: number; p_points: number; p_reason: string }; Returns: number }
       admin_delete_team_bonus: { Args: { p_id: number }; Returns: undefined }
       admin_set_extra_budget: { Args: { p_team_id: number; p_extra: number }; Returns: undefined }
+      classifica_parziale_lega: {
+        Args: { p_league_id: number; p_race_id: number }
+        Returns: { team_id: number; team_name: string; foto_url: string | null; points: number; rank: number }[]
+      }
       refresh_season_standings: { Args: never; Returns: number }
       season_standings: {
         Args: never

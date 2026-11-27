@@ -24,6 +24,7 @@ import {
   type League,
 } from '@/features/leagues/api';
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
+import { LeaguePartials } from '@/features/leagues/partials';
 import { StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
@@ -111,6 +112,9 @@ export default function LeagueScreen() {
       </Card>
 
       {message && <ThemedText style={message.error ? { color: theme.danger } : undefined}>{message.text}</ThemedText>}
+
+      {/* X1 (27/11): only for the leagues with the switch on, between the runs. */}
+      <LeaguePartials leagueId={league.id} myTeamId={myTeamId} />
 
       <View style={styles.section}>
         <ThemedText type="smallBold">{t.standings}</ThemedText>

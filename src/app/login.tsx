@@ -28,8 +28,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // a custom email template, which needs a custom SMTP service. Turn on after that.
 const EMAIL_CODE_ENABLED = false;
 // Temporarily off (Luca, 28/11): the built-in email service sends about 2 links an hour
-// for the whole site. Back on once Brevo is set up (docs/EMAIL.md). Without Google the
-// email link shows anyway, so nobody is ever left without a way in.
+// for the whole site, so only Google, no email at all (also no password form). Back on
+// once Brevo is set up (docs/EMAIL.md).
 const EMAIL_LINK_ENABLED = false;
 
 const PROVIDER_ICONS = { google: 'logo-google', apple: 'logo-apple' } as const;
@@ -74,10 +74,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [providers, setProviders] = useState<OAuthProvider[]>([]);
-  const [providersReady, setProvidersReady] = useState(false);
-  // The email link only when switched on, for the password form (demo account), or when
-  // there is no other way in (Google not available).
-  const showEmail = EMAIL_LINK_ENABLED || withPassword || (providersReady && providers.length === 0);
+  const showEmail = EMAIL_LINK_ENABLED;
 
   useEffect(() => {
     // The providers switched on in Supabase; on iPhone, Apple only where its sheet exists.
@@ -85,7 +82,6 @@ function LoginForm() {
       const list = await enabledProviders();
       const apple = Platform.OS !== 'ios' || (await appleAvailable());
       setProviders(list.filter((p) => p !== 'apple' || apple));
-      setProvidersReady(true);
     })();
   }, []);
 
@@ -245,6 +241,7 @@ function LoginForm() {
             )}
             </Card>
             )}
+            {showEmail && (
             <ThemedText
               type="small"
               themeColor="textSecondary"
@@ -256,6 +253,7 @@ function LoginForm() {
               }}>
               {withPassword ? strings.login.backToLink : strings.login.withPassword}
             </ThemedText>
+            )}
           </>
         ) : (
           <>

@@ -41,6 +41,9 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] Scegliere il **logo** entro l'1/12 e mandare i file.
 - [ ] Controllare i moduli privacy degli store prima dell'invio: leggere `docs/STORE-TESTI.md` (scegliere il sottotitolo, decidere l'email di supporto pubblica).
 
+## Invito con QR più diretto (Luca, 28/11, solo sito)
+- Chi apre l'invito, accede e non ha ancora una squadra va **subito** alla creazione della squadra (prima vedeva la pagina dell'invito e doveva tornare indietro). L'invito resta in memoria e torna da solo appena la squadra è salvata con i 6 atleti, con «Entra nella lega» (resta la conferma: mai dentro una lega senza chiedere). Chi ha già la squadra vede l'invito come prima.
+
 ## X1 – Parziali dopo la prima manche (fuori dal lancio; chiesto da Luca il 27/11 per la MongiLeague, sabato 28/11)
 - **Scoperto il 27/11:** la FIS pubblica i tempi della 1ª manche **solo a fine gara** (Gurgl 22/11: tra le manche la pagina mostrava solo la lista di partenza della 2ª, 30 atlete; i risultati sono arrivati alle 14:20 tutti insieme). Quindi `run1_rank` non c'è durante la gara.
 - **Scelta di Luca:** provare con l'ordine di partenza della 2ª manche (i migliori 30 della 1ª, dal 30° al 1°); se sabato non funziona, giudica a mano. Non si può collaudare con una gara vera prima di sabato.

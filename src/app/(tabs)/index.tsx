@@ -178,12 +178,15 @@ function FirstTeamBox({ onPress, label = strings.team.create.first }: { onPress:
 
 function TeamEditor() {
   const theme = useTheme();
-  // Just created the team after opening an invite link: back to the invite, which asks to
-  // confirm (Luca, 24/11: never join a league without asking).
-  useEffect(() => {
-    void takePendingInvite().then((code) => code && router.push({ pathname: '/join', params: { code } }));
-  }, []);
   const team = useTeam();
+  // Team made after opening an invite link: back to the invite, which asks to confirm
+  // (Luca, 24/11: never join a league without asking), once the six athletes are saved
+  // (Luca, 28/11: first the team, then the league).
+  const savedAthletes = team.state?.lineup?.length ?? 0;
+  useEffect(() => {
+    if (savedAthletes < 6) return;
+    void takePendingInvite().then((code) => code && router.push({ pathname: '/join', params: { code } }));
+  }, [savedAthletes]);
   const { state, draft } = team;
   const { athletes } = useAthletes();
   const { stats } = useSeasonStats();

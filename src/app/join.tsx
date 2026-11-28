@@ -64,6 +64,14 @@ export default function JoinScreen() {
     else if (!session || (state && !team)) void savePendingInvite(code);
   }, [code, loading, preview, session, state, team]);
 
+  // Signed in without a team (Luca, 28/11): straight to making the team; the code is kept
+  // and the invite comes back as soon as the team is saved.
+  const needsTeam = !!code && !!session && !!state && !team && !preview?.closed && preview !== undefined;
+  useEffect(() => {
+    if (!needsTeam || !code) return;
+    void savePendingInvite(code).then(() => router.replace('/'));
+  }, [needsTeam, code]);
+
   const leave = () => router.replace('/leagues');
   // "Non ora": the kept code is forgotten, so the Leagues tab does not join by itself later.
   const notNow = (to: '/' | '/leagues') => {
@@ -93,7 +101,7 @@ export default function JoinScreen() {
       </Message>
     );
   }
-  if (loading || preview === undefined || (session && !state)) return <Message />;
+  if (loading || preview === undefined || (session && !state) || needsTeam) return <Message />;
 
   const appLink = androidAppLink(code);
   const head = (

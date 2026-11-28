@@ -35,7 +35,9 @@ function androidAppLink(code: string): string | null {
  * without a team yet: the code is kept and used right after.
  */
 export default function JoinScreen() {
-  const code = cleanInviteCode(useLocalSearchParams<{ code?: string }>().code ?? null);
+  // "lega" when coming back from the sign-in link with the invite in it (28/11).
+  const params = useLocalSearchParams<{ code?: string; lega?: string }>();
+  const code = cleanInviteCode(params.code ?? params.lega ?? null);
   const { session, loading } = useAuth();
   const { state, status, reload } = useTeam();
   const [preview, setPreview] = useState<LeaguePreview | null | undefined>(undefined);

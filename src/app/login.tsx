@@ -12,7 +12,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
-import { takePendingInvite } from '@/features/leagues/pending-invite';
+import { peekPendingInvite, takePendingInvite } from '@/features/leagues/pending-invite';
 import { OnScene } from '@/grafica/on-scene';
 import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
@@ -32,6 +32,14 @@ const PROVIDER_ICONS = { google: 'logo-google', apple: 'logo-apple' } as const;
 
 // After signing in: the app (with the intro the first time), or back to the invite that
 // sent here (Luca, 24/11). The code is taken, so nothing else opens the invite again.
+// On the site, an invite opened before signing in travels inside the sign-in link (Luca,
+// 28/11): the email link often opens in another browser (e.g. from the Gmail app), which
+// does not have the code kept on the device, and the friend ended up outside the league.
+async function webRedirect(): Promise<string> {
+  const code = await peekPendingInvite();
+  return code ? `${authRedirect()}/join?lega=${encodeURIComponent(code)}` : authRedirect();
+}
+
 const leave = () =>
   void takePendingInvite().then((code) => (code ? router.replace({ pathname: '/join', params: { code } }) : router.replace('/')));
 
@@ -75,7 +83,7 @@ function LoginForm() {
   async function withProvider(provider: OAuthProvider) {
     setError(null);
     if (Platform.OS === 'web') {
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: authRedirect() } });
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: await webRedirect() } });
       if (oauthError) setError(strings.login.oauthError);
       return;
     }
@@ -103,7 +111,7 @@ function LoginForm() {
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: address,
       // The link opens the app on the phone (fantavalanga://auth) or the site in the browser.
-      options: { emailRedirectTo: authRedirect() },
+      options: { emailRedirectTo: Platform.OS === 'web' ? await webRedirect() : authRedirect() },
     });
     setBusy(false);
     if (sendError) {

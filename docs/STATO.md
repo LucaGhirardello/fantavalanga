@@ -4,6 +4,7 @@ Aggiornato: 25/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
+- [ ] **Brevo stasera (28/11), poi riaccendere l'accesso via email:** il servizio email di Supabase manda circa 2 link all'ora per tutto il sito (alle 6:57 del 28/11 «email rate limit exceeded»). Dal 28/11 sul sito c'è **solo «Continua con Google»** (`EMAIL_LINK_ENABLED = false` in `src/app/login.tsx`; l'email torna da sola se Google non risponde; resta «Entra con email e password» per l'account demo). Dopo Brevo (SMTP su Supabase, limite email alzato) rimettere `true`.
 - [ ] **DB migrate per X1 (parziali MongiLeague), entro sabato 28/11 mattina:** con `docs/CHROME-DB-MIGRATE.md` (migrazione `20261127090000_partials.sql`).
 - [x] **DB migrate per il cambio definitivo** (25/11, fatto: `20261125090000_final_transfer.sql` applicata, controllato da Claude Code).
 - [x] **Nuova build Android** (25/11): production 1.0.0 (4), file .aab pronto su expo.dev (e una preview .apk 1.0.0 (3) da installare a mano). Manca iPhone: serve l'account Apple.

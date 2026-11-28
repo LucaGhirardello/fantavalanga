@@ -31,6 +31,8 @@ const EMAIL_CODE_ENABLED = false;
 // for the whole site, so only Google, no email at all (also no password form). Back on
 // once Brevo is set up (docs/EMAIL.md).
 const EMAIL_LINK_ENABLED = false;
+// Sign in with Apple is not set up yet (Luca, 28/11): never shown until it is.
+const APPLE_ENABLED = false;
 
 const PROVIDER_ICONS = { google: 'logo-google', apple: 'logo-apple' } as const;
 
@@ -81,7 +83,7 @@ function LoginForm() {
     void (async () => {
       const list = await enabledProviders();
       const apple = Platform.OS !== 'ios' || (await appleAvailable());
-      setProviders(list.filter((p) => p !== 'apple' || apple));
+      setProviders(list.filter((p) => p !== 'apple' || (APPLE_ENABLED && apple)));
     })();
   }, []);
 

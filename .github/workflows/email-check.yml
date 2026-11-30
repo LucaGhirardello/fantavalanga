@@ -1,0 +1,41 @@
+# Checks that the sign-in emails leave through the custom email service (Brevo, docs/EMAIL.md):
+# scripts/email-check.ts. Sends a few real sign-in emails to the demo account's address
+# (secret DEMO_EMAIL, an address of Luca's) and checks the length of the one-time code.
+# Prints OK or the exact error; never the address, the code or the link.
+# Started by hand: Actions → "Email check" → Run workflow.
+name: Email check
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'How many emails to send (0-5), 65 seconds apart'
+        default: '3'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - run: npx tsx scripts/email-check.ts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          EMAIL_CHECK_COUNT: ${{ inputs.count }}

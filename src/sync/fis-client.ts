@@ -3,24 +3,41 @@
 const BASE = 'https://www.fis-ski.com/DB';
 const USER_AGENT = 'skigame-sync/0.1 (fantasy ski game; contact via GitHub LucaGhirardello)';
 const DELAY_MS = 1000;
+/** A request FIS does not answer within this time is given up and retried. */
+const TIMEOUT_MS = 30_000;
+const ATTEMPTS = 3;
+
+/**
+ * FIS is down or not answering (5xx, 429, network error, timeout) even after the
+ * retries: a problem on their side, which usually passes on its own within minutes.
+ */
+export class FisUnavailableError extends Error {
+  override name = 'FisUnavailableError';
+}
 
 let lastRequest = 0;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Errors fetch gives when the request times out or the network fails ("fetch failed").
+const TRANSIENT = new Set(['TimeoutError', 'AbortError', 'TypeError']);
 
 async function get(url: string): Promise<string> {
   for (let attempt = 1; ; attempt++) {
     const wait = lastRequest + DELAY_MS - Date.now();
     if (wait > 0) await sleep(wait);
     lastRequest = Date.now();
+    let failure: string;
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+      const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (res.ok) return await res.text();
-      if (attempt >= 3 || (res.status < 500 && res.status !== 429)) {
-        throw new Error(`FIS ${res.status} for ${url}`);
-      }
+      // A 4xx (other than 429) means a wrong address: retrying does not help.
+      if (res.status < 500 && res.status !== 429) throw new Error(`FIS ${res.status} for ${url}`);
+      failure = `FIS ${res.status} for ${url}`;
     } catch (error) {
-      if (attempt >= 3) throw error;
+      if (!(error instanceof Error) || !TRANSIENT.has(error.name)) throw error;
+      failure = error.name === 'TypeError' ? `FIS unreachable for ${url}` : `FIS no answer in ${TIMEOUT_MS / 1000}s for ${url}`;
     }
+    if (attempt >= ATTEMPTS) throw new FisUnavailableError(failure);
     await sleep(5000 * attempt);
   }
 }

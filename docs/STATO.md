@@ -50,6 +50,11 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 ## Niente «Provvisorio» sui punti (Luca, 30/11)
 - Tolta la scritta «Provvisorio» da «I miei punti» e dalle storie: prima i punti restavano provvisori 48 ore per i bonus della giuria. Ora i bonus giuria sono facoltativi e senza scadenza: compaiono nel dettaglio quando l'admin li assegna (SPEC aggiornata). Resta solo, nella pagina della gara, «risultati provvisori» finché la FIS non conferma la classifica (di solito poche ore). Nelle app installate cambia con la prossima build.
 
+## Import FIS più robusto (Luca, 30/11)
+- **Perché:** il 29/11 l'import «live» #676 è fallito (email di GitHub) perché il sito FIS ha risposto «502» tre volte di fila sulla gara 131698; ogni richiesta restava appesa circa un minuto. Gli import successivi sono andati bene: era un problema della FIS.
+- **Cosa cambia:** ogni richiesta alla FIS si arrende dopo 30 secondi (e riprova, fino a 3 volte); un errore «pagina inesistente» (4xx) non viene più riprovato inutilmente. Una gara che non si riesce a leggere non ferma più le altre né il ricalcolo dei punti: compare nel registro come «! race …» e si rilegge all'import successivo.
+- **Email di errore:** durante le gare (import «live», ogni 5–10 minuti) la FIS che non risponde è solo un avviso giallo su GitHub, niente email. Resta un errore (email) se il problema è nostro (es. il database) o se la FIS non risponde durante l'import orario.
+
 ## X1 – Parziali dopo la prima manche (fuori dal lancio; chiesto da Luca il 27/11 per la MongiLeague, sabato 28/11)
 - **Scoperto il 27/11:** la FIS pubblica i tempi della 1ª manche **solo a fine gara** (Gurgl 22/11: tra le manche la pagina mostrava solo la lista di partenza della 2ª, 30 atlete; i risultati sono arrivati alle 14:20 tutti insieme). Quindi `run1_rank` non c'è durante la gara.
 - **Scelta di Luca:** provare con l'ordine di partenza della 2ª manche (i migliori 30 della 1ª, dal 30° al 1°); se sabato non funziona, giudica a mano. Non si può collaudare con una gara vera prima di sabato.

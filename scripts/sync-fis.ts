@@ -16,7 +16,7 @@ import { buildIcs } from '@/calendar/ics';
 import { hasResults, parseCalendar, parseCupPoints, parseCupStandings, parseEvent, parseRaceTable, type FisEntry, type FisRace } from '@/fis/parse';
 import type { Database } from '@/lib/database.types';
 import { returningPrice } from '@/scoring/price';
-import { fetchCalendar, fetchCupPoints, fetchCupStandings, fetchEvent, fetchRace } from '@/sync/fis-client';
+import { fetchCalendar, fetchCupPoints, fetchCupStandings, fetchEvent, fetchRace, FisUnavailableError } from '@/sync/fis-client';
 import { matchAthlete, titleCase } from '@/sync/match';
 import { toResultRows } from '@/sync/results';
 import { roundLockAt } from '@/sync/lock';
@@ -214,71 +214,85 @@ async function syncRaces(seasonCode: number, races: DbRace[], athletes: Athlete[
   );
   note(`races: ${due.length} start lists/results to read`);
 
+  // One race FIS cannot give (or that fails to save) never stops the others nor the
+  // points: it is logged and returned, and read again at the next import.
+  const failed: { raceId: number; error: unknown }[] = [];
   for (const race of due) {
-    const entries = parseRaceTable(await fetchRace(race.fis_race_id!));
-    if (entries.length === 0) continue;
-    const ids = new Map<string, number>();
-    for (const entry of entries) ids.set(entry.competitorId, (await resolveAthlete(entry, race, seasonCode, athletes)).id);
-
-    // Bib numbers for the Races tab and the "Oggi" card (SPEC 5b, B7 and C1). Kept
-    // after the race too. Never stops the import (e.g. before the migration is applied).
-    const startList: { race_id: number; athlete_id: number; bib: number; run2_order?: number }[] = entries
-      .filter((e) => e.bib !== null && e.bib > 0)
-      .map((e) => ({ race_id: race.id, athlete_id: ids.get(e.competitorId)!, bib: e.bib! }));
-    // X1 (27/11): between the runs FIS shows the second-run start order (the best 30 of the
-    // first run, 30th first). Saved for the provisional league standings; never for the
-    // first-run start list (longer than 30, or as long as the list saved before the race).
-    if (await isSecondRunList(race, entries, startList.length, now)) {
-      startList.forEach((row, i) => (row.run2_order = i + 1));
-      note(`  race ${race.id}: second-run start order saved (${startList.length} athletes)`);
+    try {
+      await syncRace(race, seasonCode, athletes, now);
+    } catch (error) {
+      note(`  ! race ${race.id}: ${error instanceof Error ? error.message : String(error)}`);
+      failed.push({ raceId: race.id, error });
     }
-    if (startList.length > 0) {
-      const saved = await db.from('race_start_list').upsert(startList, { onConflict: 'race_id,athlete_id' });
-      if (saved.error) note(`  ! race ${race.id}: start list not saved (${saved.error.message})`);
-      // Between the runs FIS shows only the 30 of the second run: once the race has
-      // started, athletes are never taken off the list (14/11, Levi).
-      else if (!race.start_time || Date.parse(race.start_time) > now) {
-        const gone = await db
-          .from('race_start_list')
-          .delete()
-          .eq('race_id', race.id)
-          .not('athlete_id', 'in', `(${startList.map((r) => r.athlete_id).join(',')})`);
-        if (gone.error) note(`  ! race ${race.id}: old start list rows not removed (${gone.error.message})`);
-      }
-    }
-
-    if (!hasResults(entries)) {
-      note(`  race ${race.id}: start list with ${entries.length} athletes`);
-      continue;
-    }
-    const twoRuns = race.discipline === 'SL' || race.discipline === 'GS';
-    const rows = toResultRows(entries, twoRuns).map((r) => ({
-      race_id: race.id,
-      athlete_id: ids.get(r.competitorId)!,
-      bib: r.bib,
-      rank: r.rank,
-      status: r.status,
-      run1_rank: r.run1_rank,
-      run2_rank: r.run2_rank,
-      gap_to_winner_ms: r.gap_to_winner_ms,
-    }));
-    // injury_dnf and career_first_points are not in the FIS data: existing values are kept.
-    must(await db.from('race_results').upsert(rows, { onConflict: 'race_id,athlete_id' }), 'save results');
-    const stale = (must(await db.from('race_results').select('athlete_id').eq('race_id', race.id), 'read results') as {
-      athlete_id: number;
-    }[])
-      .map((r) => r.athlete_id)
-      .filter((id) => !rows.some((r) => r.athlete_id === id));
-    if (stale.length > 0) {
-      must(await db.from('race_results').delete().eq('race_id', race.id).in('athlete_id', stale), 'remove stale results');
-    }
-    must(
-      await db.from('races').update({ status: 'completed', synced_at: new Date().toISOString() }).eq('id', race.id),
-      'complete race',
-    );
-    race.status = 'completed';
-    note(`  race ${race.id}: ${rows.length} results${race.results_official ? ' (official)' : ' (provisional)'}`);
   }
+  return failed;
+}
+
+/** Start list and results of one race. */
+async function syncRace(race: DbRace, seasonCode: number, athletes: Athlete[], now: number) {
+  const entries = parseRaceTable(await fetchRace(race.fis_race_id!));
+  if (entries.length === 0) return;
+  const ids = new Map<string, number>();
+  for (const entry of entries) ids.set(entry.competitorId, (await resolveAthlete(entry, race, seasonCode, athletes)).id);
+
+  // Bib numbers for the Races tab and the "Oggi" card (SPEC 5b, B7 and C1). Kept
+  // after the race too. Never stops the import (e.g. before the migration is applied).
+  const startList: { race_id: number; athlete_id: number; bib: number; run2_order?: number }[] = entries
+    .filter((e) => e.bib !== null && e.bib > 0)
+    .map((e) => ({ race_id: race.id, athlete_id: ids.get(e.competitorId)!, bib: e.bib! }));
+  // X1 (27/11): between the runs FIS shows the second-run start order (the best 30 of the
+  // first run, 30th first). Saved for the provisional league standings; never for the
+  // first-run start list (longer than 30, or as long as the list saved before the race).
+  if (await isSecondRunList(race, entries, startList.length, now)) {
+    startList.forEach((row, i) => (row.run2_order = i + 1));
+    note(`  race ${race.id}: second-run start order saved (${startList.length} athletes)`);
+  }
+  if (startList.length > 0) {
+    const saved = await db.from('race_start_list').upsert(startList, { onConflict: 'race_id,athlete_id' });
+    if (saved.error) note(`  ! race ${race.id}: start list not saved (${saved.error.message})`);
+    // Between the runs FIS shows only the 30 of the second run: once the race has
+    // started, athletes are never taken off the list (14/11, Levi).
+    else if (!race.start_time || Date.parse(race.start_time) > now) {
+      const gone = await db
+        .from('race_start_list')
+        .delete()
+        .eq('race_id', race.id)
+        .not('athlete_id', 'in', `(${startList.map((r) => r.athlete_id).join(',')})`);
+      if (gone.error) note(`  ! race ${race.id}: old start list rows not removed (${gone.error.message})`);
+    }
+  }
+
+  if (!hasResults(entries)) {
+    note(`  race ${race.id}: start list with ${entries.length} athletes`);
+    return;
+  }
+  const twoRuns = race.discipline === 'SL' || race.discipline === 'GS';
+  const rows = toResultRows(entries, twoRuns).map((r) => ({
+    race_id: race.id,
+    athlete_id: ids.get(r.competitorId)!,
+    bib: r.bib,
+    rank: r.rank,
+    status: r.status,
+    run1_rank: r.run1_rank,
+    run2_rank: r.run2_rank,
+    gap_to_winner_ms: r.gap_to_winner_ms,
+  }));
+  // injury_dnf and career_first_points are not in the FIS data: existing values are kept.
+  must(await db.from('race_results').upsert(rows, { onConflict: 'race_id,athlete_id' }), 'save results');
+  const stale = (must(await db.from('race_results').select('athlete_id').eq('race_id', race.id), 'read results') as {
+    athlete_id: number;
+  }[])
+    .map((r) => r.athlete_id)
+    .filter((id) => !rows.some((r) => r.athlete_id === id));
+  if (stale.length > 0) {
+    must(await db.from('race_results').delete().eq('race_id', race.id).in('athlete_id', stale), 'remove stale results');
+  }
+  must(
+    await db.from('races').update({ status: 'completed', synced_at: new Date().toISOString() }).eq('id', race.id),
+    'complete race',
+  );
+  race.status = 'completed';
+  note(`  race ${race.id}: ${rows.length} results${race.results_official ? ' (official)' : ' (provisional)'}`);
 }
 
 // --- 3. Points -----------------------------------------------------------------
@@ -385,17 +399,30 @@ async function main() {
       await syncCalendar(seasonCode, full, races, seasonRounds);
       await syncLockTimes(races, seasonRounds);
     }
-    await syncRaces(seasonCode, races, athletes, live);
+    const failedRaces = await syncRaces(seasonCode, races, athletes, live);
     await syncScores(season, full);
     await syncCupStandings(season, seasonCode, races).catch((e) => note(`  ! world cup standings: ${e instanceof Error ? e.message : String(e)}`));
     if (!live) await syncCalendarFile(seasonRounds.map((r) => r.id));
     // Notifications never stop the import.
     await sendPushes(db, season, note).catch((e) => note(`  ! push: ${e instanceof Error ? e.message : String(e)}`));
 
+    // The live import runs every 5 minutes: FIS not answering for a while is only a
+    // warning (the next run reads the race again), so no failure email. Any other
+    // problem, or FIS down during an hourly import, still makes the run fail.
+    const fisDown = live ? failedRaces.filter((f) => f.error instanceof FisUnavailableError) : [];
+    const broken = failedRaces.filter((f) => !fisDown.includes(f));
+    if (fisDown.length > 0) {
+      console.log(`::warning::FIS not answering for ${fisDown.length} race(s): read again at the next live import`);
+    }
+    if (broken.length > 0) note(`ERROR: ${broken.length} race(s) not read: ${broken.map((f) => f.raceId).join(', ')}`);
     must(
-      await db.from('sync_runs').update({ finished_at: new Date().toISOString(), ok: true, summary: { log } }).eq('id', run.id),
+      await db
+        .from('sync_runs')
+        .update({ finished_at: new Date().toISOString(), ok: broken.length === 0, summary: { log } })
+        .eq('id', run.id),
       'finish run',
     );
+    if (broken.length > 0) process.exitCode = 1;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     note(`ERROR: ${message}`);

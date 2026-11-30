@@ -47,6 +47,9 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - Chi apre l'invito, accede e non ha ancora una squadra va **subito** alla creazione della squadra (prima vedeva la pagina dell'invito e doveva tornare indietro). L'invito resta in memoria e torna da solo appena la squadra è salvata con i 6 atleti, con «Entra nella lega» (resta la conferma: mai dentro una lega senza chiedere). Chi ha già la squadra vede l'invito come prima.
 - Correzione dello stesso giorno (prova di Luca con un account nuovo: finiva fuori dalla lega): il link dell'email spesso si apre in un altro browser (es. dall'app Gmail), che non ha il codice ricordato. Ora sul sito il codice viaggia dentro il link di accesso (email e Google): si torna su `fantavalanga.com/join?lega=CODICE`, che lo ricorda di nuovo e porta alla creazione della squadra.
 
+## Niente «Provvisorio» sui punti (Luca, 30/11)
+- Tolta la scritta «Provvisorio» da «I miei punti» e dalle storie: prima i punti restavano provvisori 48 ore per i bonus della giuria. Ora i bonus giuria sono facoltativi e senza scadenza: compaiono nel dettaglio quando l'admin li assegna (SPEC aggiornata). Resta solo, nella pagina della gara, «risultati provvisori» finché la FIS non conferma la classifica (di solito poche ore). Nelle app installate cambia con la prossima build.
+
 ## X1 – Parziali dopo la prima manche (fuori dal lancio; chiesto da Luca il 27/11 per la MongiLeague, sabato 28/11)
 - **Scoperto il 27/11:** la FIS pubblica i tempi della 1ª manche **solo a fine gara** (Gurgl 22/11: tra le manche la pagina mostrava solo la lista di partenza della 2ª, 30 atlete; i risultati sono arrivati alle 14:20 tutti insieme). Quindi `run1_rank` non c'è durante la gara.
 - **Scelta di Luca:** provare con l'ordine di partenza della 2ª manche (i migliori 30 della 1ª, dal 30° al 1°); se sabato non funziona, giudica a mano. Non si può collaudare con una gara vera prima di sabato.

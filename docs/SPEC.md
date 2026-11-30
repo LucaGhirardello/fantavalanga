@@ -72,7 +72,7 @@ Automatici (dai risultati ufficiali):
 | DNF | Non arriva (inforca, salta porta, cade) | −10 |
 | DNQ_RUN2 | Non si qualifica per la seconda manche | −5 |
 
-Della giuria (assegnati entro 48 ore dall'admin, che guarda le gare in TV o i post Instagram; link al video/immagine o nota facoltativi, deciso da Luca il 04/11/2026). L'elenco qui sotto è quello di partenza: l'admin può cambiare punti e nomi, aggiungere o disattivare bonus durante la stagione (per tenerli divertenti). Il cambio vale per i bonus assegnati da quel momento; quelli già assegnati mantengono i loro punti. Obiettivo (fase 6): proposta automatica dalle foto dell'account Instagram FIS, con l'admin che può sempre aggiungere o togliere bonus a mano.
+Della giuria (assegnati dall'admin quando vuole, facoltativi (30/11/2026; prima: entro 48 ore), che guarda le gare in TV o i post Instagram; link al video/immagine o nota facoltativi, deciso da Luca il 04/11/2026). L'elenco qui sotto è quello di partenza: l'admin può cambiare punti e nomi, aggiungere o disattivare bonus durante la stagione (per tenerli divertenti). Il cambio vale per i bonus assegnati da quel momento; quelli già assegnati mantengono i loro punti. Obiettivo (fase 6): proposta automatica dalle foto dell'account Instagram FIS, con l'admin che può sempre aggiungere o togliere bonus a mano.
 | Codice | Evento | Punti |
 |---|---|---|
 | SHOEY | Beve lo spumante dallo scarpone sul podio | +15 |
@@ -91,7 +91,7 @@ Regole:
 - DNS: 0 punti, nessun malus.
 - Bonus giuria: massimo 15 punti per atleta per gara, solo se l'atleta arriva al traguardo.
 - Dediche, lutti e momenti di commozione non danno mai punti.
-- Punti provvisori la sera della gara, definitivi dopo 48 ore.
+- Niente punti «provvisori» (Luca, 30/11/2026): i punti si vedono appena arrivano i risultati; i bonus della giuria li assegna l'admin quando vuole, anche giorni dopo o per niente, e compaiono nel dettaglio quando assegnati.
 
 Chiarimenti confermati da Luca (24/10/2026):
 - DOUBLE: +15 una sola volta a giornata, anche con 3 o più vittorie (dal 16/11/2026 la giornata è un blocco di gare in giorni di fila, non più la settimana).

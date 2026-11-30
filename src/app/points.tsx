@@ -14,7 +14,6 @@ import { PointsLabel } from '@/features/points/points-label';
 import { loadTeamPoints } from '@/features/points/load-points';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime } from '@/lib/format';
 import { eventDates } from '@/features/races/events';
@@ -109,11 +108,8 @@ function RoundCard({ round, open, onToggle, label, evidence }: RoundCardProps) {
       </View>
       {open && (
         <>
-          {round.provisional && (
-            <ThemedText type="small" themeColor="textSecondary">
-              {t.provisional}
-            </ThemedText>
-          )}
+          {/* No "provvisorio" any more (Luca, 30/11): the jury bonuses come whenever the
+              admin gives them, if at all, and show up here when given. */}
           <ThemedText
             type="linkPrimary"
             accessibilityRole="link"
@@ -130,7 +126,6 @@ function RoundCard({ round, open, onToggle, label, evidence }: RoundCardProps) {
 }
 
 function AthleteLines({ athlete, label, evidence }: { athlete: AthleteRoundView; label: (code: string) => string; evidence: Record<string, string> }) {
-  const theme = useTheme();
   const role = athlete.role === 'captain' ? ` (${t.captain})` : '';
   return (
     <View style={styles.athlete}>
@@ -160,13 +155,6 @@ function AthleteLines({ athlete, label, evidence }: { athlete: AthleteRoundView;
             <ThemedText type="small" style={styles.flex}>
               {race.label} · {race.rank !== null ? `${race.rank}°` : strings.resultStatus[race.status] || race.status}
             </ThemedText>
-            {race.provisional && (
-              <View style={[styles.provisional, { borderColor: theme.warning }]}>
-                <ThemedText type="caption" style={{ color: theme.warning, fontWeight: 600 }}>
-                  {t.provisionalTag}
-                </ThemedText>
-              </View>
-            )}
             <ThemedText type="small">{race.total}</ThemedText>
           </View>
           <View style={styles.labels}>
@@ -218,10 +206,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.one,
-  },
-  provisional: {
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 5,
   },
 });

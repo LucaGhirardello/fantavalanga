@@ -153,7 +153,6 @@ function SlideView({ slide, juryLabels, team }: { slide: Slide; juryLabels: Reco
           </Animated.Text>
           <Text style={styles.title}>{t.pointsWord(slide.points)}</Text>
           {slide.rank !== null && slide.teams !== null && <Text style={styles.body}>{t.rank(slide.rank, slide.teams)}</Text>}
-          {slide.provisional && <Text style={styles.small}>{t.provisional}</Text>}
         </View>
       );
     case 'hero':

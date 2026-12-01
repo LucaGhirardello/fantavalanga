@@ -4,7 +4,11 @@
 #   - action "build": starts the build and ends at once (the build goes on at Expo;
 #     its page on expo.dev shows progress and the file to download);
 #   - action "status": lists the last builds with their state and download link;
-#   - action "submit-ios": sends the latest iPhone build to TestFlight.
+#   - action "submit-ios": sends the latest iPhone build to TestFlight;
+#   - action "ios-setup": once, before the first iPhone build: registers the app's
+#     identifier and creates the distribution certificate and provisioning profile
+#     with the App Store Connect key (EAS creates them only interactively, so it runs
+#     in a pseudo-terminal: scripts/eas-tty.py), then prints the app's Apple ID.
 # Needs these repository secrets:
 #   EXPO_TOKEN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY  (already there)
 #   for iPhone only (docs/STORE.md): ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID
@@ -14,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'build, status or submit-ios'
+        description: 'build, status, submit-ios or ios-setup'
         type: choice
-        options: [build, status, submit-ios]
+        options: [build, status, submit-ios, ios-setup]
         default: build
       platform:
         description: 'Platform (for build)'
@@ -60,7 +64,7 @@ jobs:
       - run: npx eas-cli@27 init --non-interactive --force
 
       - name: Apple key for the App Store (iPhone only)
-        if: inputs.action == 'submit-ios' || (inputs.action == 'build' && inputs.platform != 'android')
+        if: inputs.action == 'submit-ios' || inputs.action == 'ios-setup' || (inputs.action == 'build' && inputs.platform != 'android')
         env:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
@@ -96,6 +100,22 @@ jobs:
           EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
         run: npx eas-cli@27 build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait
+
+      - name: iPhone signing (identifier, certificate, profile)
+        if: inputs.action == 'ios-setup'
+        env:
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+        run: timeout 900 python3 scripts/eas-tty.py npx eas-cli@27 credentials:configure-build --platform ios --profile production
+
+      - name: Apple ID of the app on App Store Connect
+        if: always() && inputs.action == 'ios-setup'
+        env:
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: node scripts/asc-app.mjs
 
       - name: Send the latest iPhone build to TestFlight
         if: inputs.action == 'submit-ios'

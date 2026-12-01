@@ -1,0 +1,50 @@
+# Uploads the latest finished iPhone build (.ipa from EAS) straight to App Store
+# Connect / TestFlight from a GitHub macOS runner, with Apple's own tool (altool) and
+# the App Store Connect key. Use it when EAS Submit stays in its queue.
+# Private repository: macOS minutes count 10x against the free 2000 a month (one run
+# takes about 5 minutes, so about 50).
+# Started by hand: Actions → "iOS upload" → Run workflow.
+# Secrets: EXPO_TOKEN, ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID.
+name: iOS upload
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Latest finished iPhone build
+        run: |
+          npx eas-cli@27 build:list --platform ios --status finished --limit 1 --non-interactive --json > build.json
+          node -e '
+            const [b] = JSON.parse(require("fs").readFileSync("build.json", "utf8"));
+            if (!b?.artifacts?.applicationArchiveUrl) { console.log("No finished iPhone build"); process.exit(1); }
+            console.log(`Build ${b.appVersion} (${b.appBuildVersion}) of ${b.createdAt}`);
+            require("fs").appendFileSync(process.env.GITHUB_ENV, `IPA_URL=${b.artifacts.applicationArchiveUrl}\n`);
+          '
+          curl -sSfL "$IPA_URL" -o app.ipa
+          ls -l app.ipa
+
+      - name: Upload to App Store Connect
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          xcrun altool --upload-app --type ios --file app.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf ~/.appstoreconnect

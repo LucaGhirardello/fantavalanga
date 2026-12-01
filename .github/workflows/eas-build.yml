@@ -8,7 +8,9 @@
 #   - action "ios-setup": once, before the first iPhone build: registers the app's
 #     identifier and creates the distribution certificate and provisioning profile
 #     with the App Store Connect key (EAS creates them only interactively, so it runs
-#     in a pseudo-terminal: scripts/eas-tty.py), then prints the app's Apple ID.
+#     in a pseudo-terminal: scripts/eas-tty.py), then prints the app's Apple ID;
+#   - action "logs": prints where the latest build of the chosen platform stopped and
+#     the last lines of that phase (scripts/eas-logs.mjs).
 # Needs these repository secrets:
 #   EXPO_TOKEN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY  (already there)
 #   for iPhone only (docs/STORE.md): ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID
@@ -18,9 +20,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'build, status, submit-ios or ios-setup'
+        description: 'build, status, submit-ios, ios-setup or logs'
         type: choice
-        options: [build, status, submit-ios, ios-setup]
+        options: [build, status, submit-ios, ios-setup, logs]
         default: build
       platform:
         description: 'Platform (for build)'
@@ -116,6 +118,12 @@ jobs:
           EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: node scripts/asc-app.mjs
+
+      - name: Log of the latest build
+        if: inputs.action == 'logs'
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: npx eas-cli@27 build:list --limit 1 --platform "$PLATFORM" --non-interactive --json | node scripts/eas-logs.mjs
 
       - name: Send the latest iPhone build to TestFlight
         if: inputs.action == 'submit-ios'

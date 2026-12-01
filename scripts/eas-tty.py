@@ -3,8 +3,9 @@
 `eas credentials:configure-build` is interactive only: EAS refuses to create the iPhone
 distribution certificate and provisioning profile with --non-interactive, and its
 prompts need a terminal. With the App Store Connect key in EXPO_ASC_* it logs in to
-Apple by itself; on a first set-up it asks nothing. The only prompts answered here are
-"reuse the existing certificate/profile?" (Enter = yes, the default). Any other prompt
+Apple by itself. The only prompts answered here (Enter = yes, the default) are
+"generate a new Apple Distribution Certificate / Provisioning Profile?" and "reuse the
+existing certificate/profile?". Any other prompt
 stops the run after IDLE_SECONDS of silence, printing it, instead of guessing.
 
 Usage: python3 scripts/eas-tty.py npx eas-cli@27 credentials:configure-build ...
@@ -19,7 +20,10 @@ import sys
 import time
 
 IDLE_SECONDS = 90
-SAFE_PROMPTS = re.compile(r"Reuse this (distribution certificate|Push Key)\?|Would you like to reuse the original profile\?")
+SAFE_PROMPTS = re.compile(
+    r"Generate a new Apple (Distribution Certificate|Provisioning Profile)\?"
+    r"|Reuse this (distribution certificate|Push Key)\?|Would you like to reuse the original profile\?"
+)
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 

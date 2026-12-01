@@ -24,13 +24,12 @@ import { supabase } from '@/lib/supabase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Supabase's built-in email service sends only the link: the 6-digit code needs
-// a custom email template, which needs a custom SMTP service. Turn on after that.
-const EMAIL_CODE_ENABLED = false;
-// Temporarily off (Luca, 28/11): the built-in email service sends about 2 links an hour
-// for the whole site, so only Google, no email at all (also no password form). Back on
-// once Brevo is set up (docs/EMAIL.md).
-const EMAIL_LINK_ENABLED = false;
+// The 6-digit code is in our own email template (supabase/templates), sent through
+// Brevo since 30/11 (docs/EMAIL.md). Supabase's built-in service sends only the link.
+const EMAIL_CODE_ENABLED = true;
+// Email link and password form. Off from 28/11 to 30/11, when Supabase's built-in email
+// service (about 2 emails an hour for the whole site) was the only one; false hides both.
+const EMAIL_LINK_ENABLED = true;
 // Sign in with Apple is not set up yet (Luca, 28/11): never shown until it is.
 const APPLE_ENABLED = false;
 

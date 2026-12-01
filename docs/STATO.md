@@ -1,10 +1,11 @@
 # Stato del progetto
 
-Aggiornato: 25/11/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 01/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
 
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
-- [ ] **Brevo stasera (28/11), poi riaccendere l'accesso via email:** il servizio email di Supabase manda circa 2 link all'ora per tutto il sito (alle 6:57 del 28/11 «email rate limit exceeded»). Dal 28/11 sul sito c'è **solo «Continua con Google»**, niente email né password (`EMAIL_LINK_ENABLED = false` in `src/app/login.tsx`; anche l'accesso con password dell'account demo è nascosto: va riacceso prima dell'invio agli store; «Continua con Apple» nascosto con `APPLE_ENABLED = false` finché Apple non è configurato). Dopo Brevo (SMTP su Supabase, limite email alzato) rimettere `true`.
+- [x] **Brevo collegato e accesso via email riacceso (01/12):** Luca ha collegato Brevo il 30/11. Prova del 01/12 (Actions → «Email check»): 3 email di accesso su 3 accettate in pochi minuti (prima il limite era 2 l'ora). Sul sito sono tornati il link via email, il campo per il codice e «Hai una password?» (account demo dei revisori); `EMAIL_LINK_ENABLED` e `EMAIL_CODE_ENABLED = true` in `src/app/login.tsx`. Nelle app installate torna con la build 1.0.0 (6). «Continua con Apple» resta nascosto (`APPLE_ENABLED = false`).
+- [ ] **Da controllare da Luca (2 minuti):** (1) all'indirizzo dell'account demo sono arrivate 3 email di prova il 01/12: devono essere in italiano, da `noreply@fantavalanga.com`, con codice e pulsante «Entra in FantaValanga», e non nello spam; se sono in inglese o non arrivate, dillo a Claude Code (modello non salvato o dominio non autenticato su Brevo). (2) Facoltativo: il codice oggi ha **8 cifre**; per averlo a 6: Supabase → Authentication → Sign In / Providers → Email → «Email OTP Length» = 6. L'app accetta entrambi.
 - [ ] **DB migrate per X1 (parziali MongiLeague), entro sabato 28/11 mattina:** con `docs/CHROME-DB-MIGRATE.md` (migrazione `20261127090000_partials.sql`).
 - [x] **DB migrate per il cambio definitivo** (25/11, fatto: `20261125090000_final_transfer.sql` applicata, controllato da Claude Code).
 - [x] **App Android riallineate (29/11)**: build 1.0.0 (5) con tutto fino al 28/11 (solo Google, invito dal QR, parziali X1, pannelli). Play Store: https://expo.dev/artifacts/eas/d9qNzgw6FPneue4XcQE-2vWBnEtDm6yVwWvUrEGFCUA.aab · da installare a mano: https://expo.dev/artifacts/eas/Lghaa25MYczL3pxgxq7EN5lEBjtGv_UujWTqmrmiSk8.apk. iPhone: build tentata, ferma per i secret Apple mancanti (`ASC_API_KEY_P8` ecc., `docs/CHROME-STORE.md` compito 2).

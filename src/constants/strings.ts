@@ -1216,8 +1216,8 @@ export const strings = {
     emailPlaceholder: 'nome@esempio.it',
     sendCode: 'Mandami il link',
     codeSent: (email: string) =>
-      `Ti abbiamo scritto a ${email}. Apri l’email e tocca il link: l’app si aprirà già collegata al tuo account. Puoi chiudere questa pagina.`,
-    codeLabel: 'Hai ricevuto un codice a 6 cifre? Inseriscilo qui',
+      `Ti abbiamo scritto a ${email}. Apri l’email e tocca il link: l’app si aprirà già collegata al tuo account.`,
+    codeLabel: 'Nell’email c’è anche un codice? Scrivilo qui',
     verify: 'Entra',
     changeEmail: 'Usa un’altra email',
     invalidEmail: 'Controlla l’indirizzo email.',

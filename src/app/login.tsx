@@ -24,9 +24,13 @@ import { supabase } from '@/lib/supabase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// The 6-digit code is in our own email template (supabase/templates), sent through
+// The one-time code is in our own email template (supabase/templates), sent through
 // Brevo since 30/11 (docs/EMAIL.md). Supabase's built-in service sends only the link.
 const EMAIL_CODE_ENABLED = true;
+// Supabase's "Email OTP Length": 8 on the project today (checked 01/12), 6 once Luca
+// shortens it. The field takes both, so the setting can change without a new app version.
+const CODE_MIN_LENGTH = 6;
+const CODE_MAX_LENGTH = 8;
 // Email link and password form. Off from 28/11 to 30/11, when Supabase's built-in email
 // service (about 2 emails an hour for the whole site) was the only one; false hides both.
 const EMAIL_LINK_ENABLED = true;
@@ -270,14 +274,14 @@ function LoginForm() {
                   placeholderTextColor={theme.textSecondary}
                   autoComplete="one-time-code"
                   keyboardType="number-pad"
-                  maxLength={6}
+                  maxLength={CODE_MAX_LENGTH}
                   style={[inputStyle, styles.code]}
                 />
                 <Button
                   label={strings.login.verify}
                   onPress={verifyCode}
                   loading={busy}
-                  disabled={code.trim().length < 6}
+                  disabled={code.trim().length < CODE_MIN_LENGTH}
                 />
               </>
             )}

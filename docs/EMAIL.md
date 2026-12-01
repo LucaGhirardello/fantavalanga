@@ -1,6 +1,6 @@
 # Email di accesso con Brevo (L2, lancio di dicembre)
 
-Aggiornato il 21/11/2026. Decisi con Luca: dominio **fantavalanga.com** (comprato su Cloudflare) e **Brevo gratuito**, che manda 300 email al giorno: va bene a Luca. Il mittente è `noreply@fantavalanga.com`.
+Aggiornato il 01/12/2026. **Fatto:** Brevo collegato da Luca il 30/11, accesso via email riacceso il 01/12. Per ricontrollare che le email partano: GitHub → Actions → «Email check» → Run workflow (manda 3 email di prova all'indirizzo dell'account demo). Decisi con Luca: dominio **fantavalanga.com** (comprato su Cloudflare) e **Brevo gratuito**, che manda 300 email al giorno: va bene a Luca. Il mittente è `noreply@fantavalanga.com`.
 
 Perché serve: il servizio email incluso in Supabase manda circa 2 email l'ora e non permette di cambiare il testo. Con Brevo arrivano le email in italiano con il **codice a 6 cifre**, che serve per entrare dall'app sul telefono.
 

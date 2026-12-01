@@ -1,5 +1,5 @@
 // Checks that the sign-in emails really leave (custom SMTP on Supabase, docs/EMAIL.md):
-//   1. length of the one-time code Supabase generates (the app's field takes 6 digits);
+//   1. length of the one-time code Supabase generates (the app's field takes 6 to 8 digits);
 //      asked through the admin API, sends no email;
 //   2. sends EMAIL_CHECK_COUNT real sign-in emails to the demo account (DEMO_EMAIL, an
 //      address of Luca's), 65 seconds apart: more than 2 in a row prove that the old
@@ -29,11 +29,11 @@ async function main() {
   if (linkError) {
     failures++;
     console.log(`ERROR code length: ${linkError.status ?? ''} ${linkError.code ?? ''} ${linkError.message}`);
-  } else if (otpLength === 6) {
-    console.log('OK    code length: 6 digits');
+  } else if (otpLength >= 6 && otpLength <= 8) {
+    console.log(`OK    code length: ${otpLength} digits`);
   } else {
     failures++;
-    console.log(`ERROR code length: ${otpLength} digits, the app expects 6 (Supabase → Authentication → Sign In / Providers → Email → Email OTP Length)`);
+    console.log(`ERROR code length: ${otpLength} digits, the app takes 6 to 8 (Supabase → Authentication → Sign In / Providers → Email → Email OTP Length)`);
   }
 
   let sent = 0;

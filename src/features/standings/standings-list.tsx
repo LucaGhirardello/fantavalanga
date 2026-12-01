@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
@@ -8,6 +9,7 @@ import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
+import { teamCardParams } from '@/features/team-card/team-card';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { useTeamPhotos } from '@/features/team-photo/use-team-photos';
 import { useTheme } from '@/hooks/use-theme';
@@ -83,10 +85,11 @@ export function StandingRowView({
 }) {
   const theme = useTheme();
   const t = strings.standings;
-  const Row = onLongPress ? Pressable : View;
   return (
-    // A plain row, or one that can be held down (only for the league admin).
-    <Row
+    // Tap: the team card (line-up of the round in play). Holding it down is only for the league admin.
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push(teamCardParams(row.team_id, plain ? undefined : row.rank, plain ? undefined : row.points))}
       {...(onLongPress ? { onLongPress, delayLongPress: 500 } : {})}
       style={[
         styles.row,
@@ -94,6 +97,7 @@ export function StandingRowView({
         mine && { backgroundColor: theme.backgroundSelected },
       ]}
       accessible
+      accessibilityHint={strings.teamCard.open(row.team_name)}
       accessibilityLabel={plain ? row.team_name : t.rowLabel(row.rank, row.team_name, row.points, change, mine)}>
       {!plain && (
         <>
@@ -117,7 +121,7 @@ export function StandingRowView({
       </View>
       {!plain && <ThemedText type="smallBold">{t.points(row.points)}</ThemedText>}
       {action}
-    </Row>
+    </Pressable>
   );
 }
 
@@ -164,7 +168,11 @@ function Step({ row, place, delay, mine, photo }: { row: StandingRow; place: num
   }, [h, delay, place, reduceMotion]);
   const style = useAnimatedStyle(() => ({ height: h.value }));
   return (
-    <View style={styles.step}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={strings.teamCard.open(row.team_name)}
+      onPress={() => router.push(teamCardParams(row.team_id, row.rank, row.points))}
+      style={styles.step}>
       <View>
         <TeamPhoto url={photo} name={row.team_name} size={place === 0 ? 52 : 44} />
         <ThemedText style={styles.medal}>{MEDALS[place]}</ThemedText>
@@ -180,7 +188,7 @@ function Step({ row, place, delay, mine, photo }: { row: StandingRow; place: num
           {place + 1}
         </ThemedText>
       </Animated.View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -113,6 +113,7 @@ function Navigation() {
         <Stack.Screen name="add-to-home" options={{ title: strings.addToHome.title, ...sheet }} />
         <Stack.Screen name="notifications" options={{ title: strings.notifications.askTitle, ...sheet }} />
         <Stack.Screen name="team-photo" options={{ title: strings.teamPhoto.title, ...sheet }} />
+        <Stack.Screen name="team-card" options={{ title: strings.teamCard.title, ...sheet }} />
         <Stack.Screen name="story" options={{ title: strings.story.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="presentation" options={{ title: strings.team.title, headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="join" options={{ title: strings.leagues.invite.title }} />

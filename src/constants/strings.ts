@@ -1239,6 +1239,20 @@ export const strings = {
       onlyApp: 'Questa pagina serve all’app FantaValanga. Dal sito accedi dalla pagina principale.',
       home: 'Vai al sito',
       fallback: 'Il pulsante non si apre? Tocca qui per continuare con Google in un altro modo.',
+      opening: 'Apro Google…',
     },
+  },
+  // Team card: tap a team in any ranking or list (01/12/2026).
+  teamCard: {
+    title: 'Squadra',
+    loadError: 'Impossibile caricare la squadra. Riprova.',
+    notFound: 'Squadra non trovata.',
+    notLocked: 'La squadra si vedrà dopo il blocco della prima giornata.',
+    lineupTitle: (round: number) => `Formazione della giornata ${round}`,
+    captain: 'Capitano',
+    openPhoto: 'Ingrandisci la foto',
+    closePhoto: 'Chiudi',
+    open: (name: string) => `Apri la squadra ${name}`,
+    position: (rank: number, points: number) => `${rank}º posto · ${points} punti`,
   },
 } as const;

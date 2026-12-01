@@ -8,8 +8,16 @@
 // The page has its own Supabase client, kept in the tab's session storage: it never
 // touches the session of someone who also uses the website in the same browser, and
 // every visit starts from zero (so another Google account can be chosen).
-// Without the Google button configured on the site (GitHub secret GOOGLE_WEB_CLIENT_ID)
-// the page falls back to Supabase's own Google page, as before.
+// Since 01/12 (Luca: "a second screen with another «Continua con Google»") the page
+// shows nothing to tap: it goes straight to Google's account chooser and back.
+//   * With the web client ID (GitHub secret GOOGLE_WEB_CLIENT_ID): straight to Google's
+//     own page (OpenID, response_type=id_token) with fantavalanga.com/accedi-app as the
+//     return address, so Google never shows "…supabase.co"; the ID token comes back in
+//     the address and is handed to Supabase with the nonce kept in this tab.
+//     Google Cloud must list https://fantavalanga.com/accedi-app among the client's
+//     "Authorized redirect URIs".
+//   * Without it: straight to Supabase's own Google page, as the old button did.
+// If anything fails, the page shows the buttons again, with the reason.
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -24,10 +32,39 @@ import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { googleButtonAvailable } from '@/lib/google-web';
+import { GOOGLE_CLIENT_ID, googleButtonAvailable } from '@/lib/google-web';
 
 const t = strings.login.appBridge;
 const STORAGE_KEY = 'skigame-app-signin';
+const NONCE_KEY = 'skigame-app-signin-nonce';
+// Marks Google's return to this page as coming from the app (Google keeps it in "state").
+const FROM_APP_STATE = 'app';
+
+async function sha256Hex(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** What Google put after "#" when it came back here: id_token, state, error. */
+function googleReturn(): URLSearchParams {
+  return new URLSearchParams(window.location.hash.replace(/^#/, ''));
+}
+
+/** Google's own sign-in page, coming back to this page with an ID token. */
+async function googlePageUrl(): Promise<string> {
+  const nonce = crypto.randomUUID();
+  window.sessionStorage.setItem(NONCE_KEY, nonce);
+  const p = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: `${window.location.origin}/accedi-app`,
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    nonce: await sha256Hex(nonce),
+    prompt: 'select_account',
+    state: FROM_APP_STATE,
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${p.toString()}`;
+}
 
 /** Where the app waits for the session (see src/lib/native-auth.ts). */
 function appReturn(session: Session): string {
@@ -56,9 +93,14 @@ export default function AppSignInScreen() {
 function AppSignIn() {
   const theme = useTheme();
   const params = useLocalSearchParams<{ app?: string; code?: string }>();
-  const fromApp = params.app === '1';
+  // Google's page comes back without "?app=1" but with state=app after "#".
+  const [returned] = useState(googleReturn);
+  const fromApp = params.app === '1' || returned.get('state') === FROM_APP_STATE;
   const [back, setBack] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+  // Google said no (or the person closed its page): show the buttons with the reason.
+  const [error, setError] = useState(() => fromApp && Boolean(returned.get('error')));
+  // While going to Google or handing its answer to Supabase: no buttons, just a line.
+  const [working, setWorking] = useState(fromApp && !returned.get('error'));
 
   // A fresh client for this visit: the old session of an earlier visit is dropped first,
   // unless Supabase's own page just came back here with a code to exchange.
@@ -90,6 +132,31 @@ function AppSignIn() {
     if (e) setError(true);
   };
 
+  // Straight on, without a second «Continua con Google» (01/12): Google's answer is handed
+  // to Supabase; otherwise off to Google's page (or Supabase's, without the client ID).
+  useEffect(() => {
+    if (!fromApp || params.code || returned.get('error')) return;
+    const failed = ({ error: e }: { error: unknown }) => {
+      if (!e) return;
+      setError(true);
+      setWorking(false);
+    };
+    const idToken = returned.get('id_token');
+    if (idToken) {
+      const nonce = window.sessionStorage.getItem(NONCE_KEY) ?? undefined;
+      window.sessionStorage.removeItem(NONCE_KEY);
+      window.history.replaceState(null, '', `${window.location.pathname}?app=1`);
+      void client.auth.signInWithIdToken({ provider: 'google', token: idToken, nonce }).then(failed);
+    } else if (GOOGLE_CLIENT_ID) {
+      void googlePageUrl().then((url) => window.location.replace(url));
+    } else {
+      void client.auth
+        .signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/accedi-app?app=1`, queryParams: { prompt: 'select_account' } } })
+        .then(failed);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit
+  }, []);
+
   if (!fromApp) {
     return (
       <Message text={t.onlyApp}>
@@ -107,6 +174,8 @@ function AppSignIn() {
       </Message>
     );
   }
+
+  if (working && !error) return <Message text={t.opening} />;
 
   return (
     <Message>

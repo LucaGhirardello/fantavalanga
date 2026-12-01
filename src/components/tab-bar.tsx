@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,18 +28,22 @@ export const TAB_BAR_HEIGHT = 58;
  * of this week's scene, with a hairline on top; the pages end above it. Under it the
  * phone's safe area: on iPhone the bar's colour continues under the home indicator, on
  * Android the band of the system buttons is dark, so the tabs never touch them.
- * The active tab has a light pill centered on its icon and label.
+ * The active tab has a light pill centered on its icon and label: one pill for the whole
+ * bar, sliding to the tab just chosen (Luca, 01/12: with a pill per tab, the old one fading
+ * out and the new one fading in showed two bubbles at once).
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, meta }: BottomTabBarProps & { meta: Record<string, TabMeta> }) {
   const scene = useScene();
   const insets = useSafeAreaInsets();
   const color = scene.info.bar;
   const systemBand = Platform.OS === 'android' ? SCENE_BASE : color;
+  const [rowWidth, setRowWidth] = useState(0);
 
   return (
     <View style={{ backgroundColor: systemBand, paddingBottom: insets.bottom }}>
       <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: color }]}>
-        <View style={styles.row}>
+        <View style={styles.row} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
+          {rowWidth > 0 && <Pill index={state.index} count={state.routes.length} rowWidth={rowWidth} />}
           {state.routes.map((route, index) => {
             const focused = state.index === index;
             const options = descriptors[route.key].options;
@@ -67,6 +71,18 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, meta }: Bot
   );
 }
 
+/** The single light pill behind the active tab; it slides when the tab changes. */
+function Pill({ index, count, rowWidth }: { index: number; count: number; rowWidth: number }) {
+  const reduceMotion = useReducedMotion();
+  const tabWidth = (rowWidth - ROW_PADDING * 2) / count;
+  const x = useSharedValue(ROW_PADDING + index * tabWidth);
+  useEffect(() => {
+    x.set(withTiming(ROW_PADDING + index * tabWidth, { duration: reduceMotion ? 0 : 220 }));
+  }, [index, tabWidth, x, reduceMotion]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return <Animated.View pointerEvents="none" style={[styles.pill, { width: tabWidth - PILL_INSET * 2 }, style]} />;
+}
+
 interface TabProps {
   label: string;
   icon: IconName;
@@ -79,12 +95,6 @@ interface TabProps {
 function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
   // The guided tour lights up the whole tab (icon and label), so its circle is centered.
   const { ref, onLayout } = useTourTarget(tour);
-  const reduceMotion = useReducedMotion();
-  const on = useSharedValue(focused ? 1 : 0);
-  useEffect(() => {
-    on.set(withTiming(focused ? 1 : 0, { duration: reduceMotion ? 0 : 180 }));
-  }, [focused, on, reduceMotion]);
-  const pillStyle = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ scale: 0.85 + 0.15 * on.value }] }));
   const color = focused ? '#FFFFFF' : 'rgba(255, 255, 255, 0.78)';
   return (
     <Pressable
@@ -96,7 +106,6 @@ function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
       onPress={onPress}
       onLongPress={onLongPress}
       style={styles.tab}>
-      <Animated.View pointerEvents="none" style={[styles.pill, pillStyle]} />
       <Ionicons name={icon} size={24} color={color} />
       <ThemedText type="caption" numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color, fontWeight: focused ? 700 : 500 }]}>
         {label}
@@ -104,6 +113,9 @@ function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
     </Pressable>
   );
 }
+
+const ROW_PADDING = 4;
+const PILL_INSET = 3;
 
 const styles = StyleSheet.create({
   bar: {
@@ -117,7 +129,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: Math.min(MaxContentWidth, 560),
     alignSelf: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: ROW_PADDING,
   },
   tab: {
     flex: 1,
@@ -126,13 +138,12 @@ const styles = StyleSheet.create({
     gap: 2,
     minHeight: 44,
   },
-  // Centered in the tab: the same space on every side of the icon and label.
+  // Centered in the active tab: the same space on every side of the icon and label.
   pill: {
     position: 'absolute',
     top: 5,
     bottom: 5,
-    left: 3,
-    right: 3,
+    left: PILL_INSET,
     borderRadius: 999,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },

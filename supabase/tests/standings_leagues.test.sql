@@ -33,9 +33,12 @@ update t_league set
 -- Only the test teams count: other teams' points are cleared inside the transaction.
 delete from public.team_rounds;
 -- Rounds 1 and 2 played; round 3 only has saved lineups (0 points, not played).
+-- Later rounds are not played either, whatever the real season has reached (01/12: the
+-- real round 4 was completed, so it became the "last played" round of the test).
 update public.races set status = 'completed'
 where round_id in (select r1 from t_league union select r2 from t_league);
-update public.races set status = 'scheduled', is_world_champs = false where round_id = (select r3 from t_league);
+update public.races set status = 'scheduled', is_world_champs = false
+where round_id in (select id from public.rounds where season = public.current_season() and number >= 3);
 insert into public.team_rounds (team_id, round_id, points)
 select a, r1, 100 from t_league union all select b, r1, 120 from t_league union all select c, r1, 50 from t_league
 union all select a, r2, 120 from t_league union all select b, r2, 100 from t_league union all select c, r2, 50 from t_league

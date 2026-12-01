@@ -22,3 +22,12 @@ for (const u of uploads.data) {
   console.log(`  ${u.attributes.cfBundleShortVersionString} (${u.attributes.cfBundleVersion})  ${s.state}  created ${u.attributes.createdDate}`);
   for (const k of ['errors', 'warnings']) for (const d of s[k] ?? []) console.log(`    ${k}: ${d.code} ${d.description}`);
 }
+
+// TestFlight groups: counts only (no tester names or emails in the log).
+const groups = await asc('GET', `/v1/apps/${app.id}/betaGroups?fields[betaGroups]=name,isInternalGroup,hasAccessToAllBuilds&limit=10`);
+console.log(`\nTestFlight groups (${groups.data.length}):`);
+for (const g of groups.data) {
+  const testers = await asc('GET', `/v1/betaGroups/${g.id}/betaTesters?fields[betaTesters]=state&limit=50`);
+  const states = testers.data.map((t) => t.attributes.state ?? '?').join(', ');
+  console.log(`  ${g.attributes.name}  ${g.attributes.isInternalGroup ? 'internal' : 'external'}  all builds: ${g.attributes.hasAccessToAllBuilds}  testers: ${testers.data.length}${states ? ` (${states})` : ''}`);
+}

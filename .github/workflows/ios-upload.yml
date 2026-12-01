@@ -1,8 +1,7 @@
 # Uploads the latest finished iPhone build (.ipa from EAS) straight to App Store
-# Connect / TestFlight from a GitHub macOS runner, with Apple's own tool (altool) and
-# the App Store Connect key. Use it when EAS Submit stays in its queue.
-# Private repository: macOS minutes count 10x against the free 2000 a month (one run
-# takes about 5 minutes, so about 50).
+# Connect / TestFlight with Apple's Build Upload API and the App Store Connect key
+# (scripts/asc-upload.mjs), from Linux: no Mac, no EAS Submit queue. Use it when
+# EAS Submit stays in its queue.
 # Started by hand: Actions → "iOS upload" → Run workflow.
 # Secrets: EXPO_TOKEN, ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID.
 name: iOS upload
@@ -12,8 +11,8 @@ on:
 
 jobs:
   upload:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
@@ -27,24 +26,20 @@ jobs:
         run: |
           npx eas-cli@27 build:list --platform ios --status finished --limit 1 --non-interactive --json > build.json
           node -e '
-            const [b] = JSON.parse(require("fs").readFileSync("build.json", "utf8"));
+            const fs = require("fs");
+            const [b] = JSON.parse(fs.readFileSync("build.json", "utf8"));
             if (!b?.artifacts?.applicationArchiveUrl) { console.log("No finished iPhone build"); process.exit(1); }
             console.log(`Build ${b.appVersion} (${b.appBuildVersion}) of ${b.createdAt}`);
-            require("fs").appendFileSync(process.env.GITHUB_ENV, `IPA_URL=${b.artifacts.applicationArchiveUrl}\n`);
+            fs.appendFileSync(process.env.GITHUB_ENV, `IPA_URL=${b.artifacts.applicationArchiveUrl}\nAPP_VERSION=${b.appVersion}\nBUILD_NUMBER=${b.appBuildVersion}\n`);
           '
-          curl -sSfL "$IPA_URL" -o app.ipa
-          ls -l app.ipa
+          curl -sSfL "$IPA_URL" -o FantaValanga.ipa
+          ls -l FantaValanga.ipa
 
       - name: Upload to App Store Connect
         env:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
-          xcrun altool --upload-app --type ios --file app.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
-
-      - name: Remove the key
-        if: always()
-        run: rm -rf ~/.appstoreconnect
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-upload.mjs FantaValanga.ipa "$APP_VERSION" "$BUILD_NUMBER"

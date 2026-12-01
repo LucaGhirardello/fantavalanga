@@ -132,7 +132,20 @@ jobs:
           EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
-        run: npx eas-cli@27 submit --platform ios --profile production --latest --non-interactive
+        # eas submit reads the App Store Connect key only from eas.json (not from the
+        # EXPO_ASC_* variables): add it to this run's copy of eas.json, never committed.
+        run: |
+          node -e '
+            const fs = require("fs");
+            const config = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+            Object.assign(config.submit.production.ios, {
+              ascApiKeyPath: process.env.EXPO_ASC_API_KEY_PATH,
+              ascApiKeyId: process.env.EXPO_ASC_KEY_ID,
+              ascApiKeyIssuerId: process.env.EXPO_ASC_ISSUER_ID,
+            });
+            fs.writeFileSync("eas.json", JSON.stringify(config, null, 2));
+          '
+          npx eas-cli@27 submit --platform ios --profile production --latest --non-interactive
 
       - name: Last builds
         run: |

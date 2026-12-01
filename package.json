@@ -47,12 +47,14 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "flag-icons": "^7.6.0",
-    "sharp": "^0.34.5",
     "supabase": "^2.122.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.0.5",
     "web-push": "^3.6.7"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.34.5"
   },
   "scripts": {
     "start": "expo start",

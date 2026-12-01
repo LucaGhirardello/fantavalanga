@@ -42,6 +42,10 @@ jobs:
             console.log(`Build ${b.appVersion} (${b.appBuildVersion}) of ${b.createdAt}`);
             fs.appendFileSync(process.env.GITHUB_ENV, `IPA_URL=${b.artifacts.applicationArchiveUrl}\nAPP_VERSION=${b.appVersion}\nBUILD_NUMBER=${b.appBuildVersion}\n`);
           '
+
+      # GITHUB_ENV values are visible only from the next step on.
+      - name: Download the .ipa
+        run: |
           curl -sSfL "$IPA_URL" -o FantaValanga.ipa
           ls -l FantaValanga.ipa
 

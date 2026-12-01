@@ -8,6 +8,12 @@ name: iOS upload
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'upload (latest EAS build) or builds (list what Apple has, changes nothing)'
+        type: choice
+        options: [upload, builds]
+        default: upload
 
 jobs:
   upload:
@@ -33,6 +39,7 @@ jobs:
         run: npm ci
 
       - name: Latest finished iPhone build
+        if: inputs.mode == 'upload'
         run: |
           npx eas-cli@27 build:list --platform ios --status finished --limit 1 --non-interactive --json > build.json
           node -e '
@@ -45,11 +52,13 @@ jobs:
 
       # GITHUB_ENV values are visible only from the next step on.
       - name: Download the .ipa
+        if: inputs.mode == 'upload'
         run: |
           curl -sSfL "$IPA_URL" -o FantaValanga.ipa
           ls -l FantaValanga.ipa
 
       - name: Upload to App Store Connect
+        if: inputs.mode == 'upload'
         env:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
           EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -57,3 +66,13 @@ jobs:
         run: |
           printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-upload.mjs FantaValanga.ipa "$APP_VERSION" "$BUILD_NUMBER"
+
+      - name: Builds on App Store Connect
+        if: always()
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-builds.mjs

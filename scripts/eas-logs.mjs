@@ -31,7 +31,9 @@ for (const url of build.logFiles ?? []) {
 }
 const phases = [...new Set(lines.map((l) => l.phase).filter(Boolean))];
 console.log(`phases: ${phases.join(' > ')}`);
-const failed = phases.at(-1);
+// The phase that stopped the build: the last one before the closing phases.
+const CLOSING = new Set(['ON_BUILD_ERROR_HOOK', 'ON_BUILD_SUCCESS_HOOK', 'ON_BUILD_COMPLETE_HOOK', 'UPLOAD_BUILD_ARTIFACTS', 'FAIL_BUILD', 'COMPLETE_BUILD']);
+const failed = phases.filter((p) => !CLOSING.has(p)).at(-1);
 const shown = lines.filter((l) => l.phase === failed).slice(-150);
 console.log(`\n--- last ${shown.length} lines of ${failed} ---`);
 for (const l of shown) console.log(l.msg);

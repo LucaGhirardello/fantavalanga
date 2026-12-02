@@ -128,7 +128,7 @@ for (const [file, title, description] of [
 
 // --- Sitemap and robots.txt for search engines (02/12, Google Search Console) --
 // Only the pages anyone can open without signing in.
-const PUBLIC_PAGES = ['', 'rules', 'privacy'];
+const PUBLIC_PAGES = ['', 'scopri', 'rules', 'privacy'];
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(
   join(distDir, 'sitemap.xml'),

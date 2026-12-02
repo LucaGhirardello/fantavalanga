@@ -94,6 +94,7 @@ function Navigation() {
         })}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
         <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="scopri" options={{ title: strings.appName, headerShown: false }} />
         <Stack.Screen name="accedi-app" options={{ title: strings.login.appBridge.title, headerShown: false }} />
         <Stack.Screen name="admin" options={{ headerShown: false, title: strings.admin.title }} />
         <Stack.Screen name="league" options={{ title: strings.leagues.league }} />

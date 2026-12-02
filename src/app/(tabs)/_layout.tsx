@@ -1,7 +1,7 @@
 import { Redirect, router, usePathname } from "expo-router";
 import { Tabs } from "expo-router/tabs";
 import { useEffect, useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { ChromeContext } from "@/components/chrome";
 import { TabBar, type TabMeta } from "@/components/tab-bar";
@@ -69,8 +69,9 @@ export default function TabsLayout() {
 
   // Sign in first, as in FantaSanremo's app (decided by Luca, 06/11/2026).
   // Standings stay readable without an account.
+  // On the site, a visitor of the home page sees first what the game is (02/12).
   if (!loading && !session && pathname !== "/standings")
-    return <Redirect href="/login" />;
+    return <Redirect href={Platform.OS === "web" && pathname === "/" ? "/scopri" : "/login"} />;
 
   return (
     <ChromeContext.Provider value={chrome}>

@@ -41,7 +41,7 @@ if (isUser) {
 }
 
 // 2. Internal TestFlight group.
-const groups = await asc('GET', `/v1/apps/${app.id}/betaGroups?filter[name]=${encodeURIComponent(GROUP)}&fields[betaGroups]=name,isInternalGroup&limit=5`);
+const groups = await asc('GET', `/v1/apps/${app.id}/betaGroups?fields[betaGroups]=name,isInternalGroup&limit=20`);
 const group = groups.data.find((g) => g.attributes.name === GROUP && g.attributes.isInternalGroup);
 if (!group) throw new Error(`No internal TestFlight group "${GROUP}"`);
 

@@ -315,6 +315,14 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
 
 - **Prezzo degli atleti aggiunti dalle liste di partenza (16/11, deciso da Luca):** migliore delle ultime tre stagioni invece della media delle ultime due (`returningPrice` in `src/scoring/price.ts`, usato dall'import FIS); l'admin può sempre correggere a mano. Applicata il 16/11 anche ai 7 atleti già nel listino, su richiesta di Luca (valgono per i nuovi acquisti; chi li aveva tiene il prezzo pagato): Vlhová 5→20, Bassino 8→18, Slokar 7→10, Caviezel 6→10, Pogneaux 5→7, Rossetti 5→6, Del Campo 5→6.
 
+- **02/12 sera, correzioni dalla prova su iPhone (build 6) di Luca e Chiara:**
+  - **App che si chiudeva da sola** ("FantaValanga si è bloccato"): non era la connessione. Il report di TestFlight (Actions › iOS upload › modalità `crashes`) mostra un errore nelle animazioni: chiudendo un pannello trascinandolo in giù, il codice passava al telefono una funzione nel modo sbagliato e iOS chiudeva l'app. Corretto in `src/components/sheet.tsx`.
+  - **Pannelli a tutto schermo** (scheda atleta, squadra, gara, confronto, ecc.): niente più mezza altezza; si chiudono con la X, toccando fuori o trascinando in giù.
+  - **Bandiere a metà su iPhone** (Albania, e altre 15 con disegni "specchiati": Portogallo, Cina, Corea, Argentina…): l'iPhone ignora una parte del file SVG (`<use>`). Le bandiere ora sono disegnate per intero (aspetto identico); `scripts/build-flags.mjs` lo fa da solo anche in futuro.
+  - **«I miei punti» rifatta:** totale grande in alto; per ogni blocco di gare una riga per atleta con bandiera, nome, badge «Capitano ×2» e totale; sotto, gara per gara: località, posizione e punti in colonna (verdi/rossi); solo i bonus e malus extra restano come etichette; tocca una gara per vedere il risultato. Le regole dei punti non cambiano.
+  - Il video della prova non è arrivato a Claude: le correzioni partono dai 4 screenshot.
+  - Le modifiche arrivano sul telefono con la prossima build iOS (7).
+
 ## Ondate (SPEC 5b, file di Luca del 16/11: stile illustrato al posto del pixel art)
 Le regole di gioco non cambiano. Un commit per voce (`feat(A1): …`). Il pixel art (sprite, Press Start 2P, `assets/pixel/`) e gli stemmi sono annullati.
 

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { useCallback, useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -50,14 +50,14 @@ export function Sheet({ title, children }: SheetProps) {
   // Runs on the JavaScript thread. The gesture (a worklet on the UI thread) must receive it
   // from here: a function created inside a worklet and handed to scheduleOnRN throws on the
   // UI thread, and iOS then closes the app (TestFlight crash of build 6, 02/12/2026).
-  // Only once, even if the close button and a drag both end at the same time.
-  const gone = useRef(false);
+  // Only once, even if the close button and a drag both end at the same time: once the
+  // panel has gone back, its screen is no longer the focused one.
+  const navigation = useNavigation();
   const dismiss = useCallback(() => {
-    if (gone.current) return;
-    gone.current = true;
+    if (!navigation.isFocused()) return;
     if (router.canGoBack()) router.back();
     else router.replace('/');
-  }, []);
+  }, [navigation]);
 
   const move = useCallback(
     (to: number, after?: () => void) => {

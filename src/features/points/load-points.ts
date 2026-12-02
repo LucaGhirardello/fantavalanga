@@ -18,7 +18,7 @@ export async function loadTeamPoints(teamId: number) {
       .eq('status', 'completed'),
     supabase
       .from('team_members')
-      .select('athlete_id, from_round, to_round, athletes(first_name, last_name)')
+      .select('athlete_id, from_round, to_round, athletes(first_name, last_name, nation)')
       .eq('team_id', teamId),
     supabase.from('team_rounds').select('round_id, captain_id, points').eq('team_id', teamId),
     supabase.from('jury_bonus_types').select('code, label'),
@@ -80,6 +80,7 @@ export async function loadTeamPoints(teamId: number) {
     members: members.map((m) => ({
       athlete_id: m.athlete_id,
       name: m.athletes ? `${m.athletes.first_name} ${m.athletes.last_name}` : '?',
+      nation: m.athletes?.nation,
       from_round: m.from_round,
       to_round: m.to_round,
     })),

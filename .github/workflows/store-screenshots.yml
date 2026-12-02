@@ -1,0 +1,44 @@
+# Store screenshots (App Store + Google Play) taken from the live site, logged in with the
+# demo account (scripts/store-screenshots.mjs). Started by hand: Actions → "Store
+# screenshots" → Run workflow; the PNGs are in the run's artifact "store-screenshots".
+# Secrets: DEMO_EMAIL, DEMO_PASSWORD.
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      # Playwright is only needed here, so it is not a project dependency.
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: node scripts/store-screenshots.mjs
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: store-screenshots
+          path: store-screenshots/
+          retention-days: 7

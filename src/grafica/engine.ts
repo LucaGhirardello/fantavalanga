@@ -590,10 +590,12 @@ function box(x0,x1,z0,z1,h0,h1,col,top,side){
        + `<path d="${PP([pr(x1,h0,z0),pr(x1,h0,z1),pr(x1,h1,z1),pr(x1,h1,z0)])}" fill="${side}"/>`
        + `<path d="${PP([pr(x0,h0,z0),pr(x1,h0,z0),pr(x1,h1,z0),pr(x0,h1,z0)])}" fill="${col}"/>`;
 }
-function groomBand(xFrom, red){
+// strong: the budget bars (Luca, 02/12: the groomed part must show clearly how far you are)
+function groomBand(xFrom, red, strong=false){
   if (xFrom >= -CAT_TAIL) return '';
-  let g = `<path d="${PP([pr(xFrom,0,0),pr(-CAT_TAIL,0,0),pr(-CAT_TAIL,0,CD),pr(xFrom,0,CD)])}" fill="${red||'#E6EEF9'}"/>`;
-  for (let z=3; z<CD; z+=4.4) g += `<path d="M${pr(xFrom,0,z).join(' ')} L${pr(-CAT_TAIL,0,z).join(' ')}" stroke="${red?'#F28A97':'#C6D6EC'}" stroke-width="1.6"/>`;
+  const fill = red || (strong ? '#AFCBF0' : '#E6EEF9'), line = red ? '#F28A97' : (strong ? '#86AADB' : '#C6D6EC');
+  let g = `<path d="${PP([pr(xFrom,0,0),pr(-CAT_TAIL,0,0),pr(-CAT_TAIL,0,CD),pr(xFrom,0,CD)])}" fill="${fill}"/>`;
+  for (let z=3; z<CD; z+=4.4) g += `<path d="M${pr(xFrom,0,z).join(' ')} L${pr(-CAT_TAIL,0,z).join(' ')}" stroke="${line}" stroke-width="1.6"/>`;
   return g;
 }
 function catSvg(blinkOn=true){

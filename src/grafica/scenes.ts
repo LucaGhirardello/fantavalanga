@@ -54,7 +54,7 @@ export function budgetBar(v: number): string {
     `0 0 ${BUDGET_BAR.width} ${BUDGET_BAR.height}`,
     `<rect x="${x0}" y="${by}" width="${W}" height="22" rx="11" fill="#FFFFFF" stroke="#C9D6EA"/>${fresh}
     <clipPath id="budget-clip"><rect x="${x0}" y="${by}" width="${W}" height="22" rx="11"/></clipPath>
-    <g clip-path="url(#budget-clip)"><g transform="translate(${xx} ${gy}) scale(${K})">${groomBand((x0 - 20 - xx) / K, red)}</g></g>
+    <g clip-path="url(#budget-clip)"><g transform="translate(${xx} ${gy}) scale(${K})">${groomBand((x0 - 20 - xx) / K, red, true)}</g></g>
     <g transform="translate(${xx} ${gy}) scale(${K})">${catSvg(false)}</g>`,
   );
 }
@@ -175,15 +175,19 @@ export function introSixSkier(i: number): string {
 
 /** Page 2: the snowcat grooms the bar from 0 to 100 credits (v), the number above. */
 export function introCredits(v: number, unit: string): string {
-  const p = Math.min(v, 100) / 100, W = 212, x0 = 20, by = 64, K = 22 / (CD * SZ_O);
-  const xx = x0 + W * p + CAT_TAIL * K, gy = by + 22;
-  const fresh = [...Array(15)].map((_, i) => `<ellipse cx="${x0 + 8 + i * 14}" cy="${by + 5 + (i % 3) * 6}" rx="${2.4 + (i % 2)}" ry="1.3" fill="#DCE6F3"/>`).join('');
+  // Luca, 02/12 (iPhone): the bar was off to the left and at 100 the snowcat drove off its
+  // end. Now as the bar of the team page: centred, the snowcat always on the slope (from
+  // the left end at 0 to the right end at 100), the groomed part in a clear blue.
+  const p = Math.max(0, Math.min(v, 100)) / 100, x0 = 24, W = 252, by = 64, K = 22 / (CD * SZ_O);
+  const back = x0 + (W - CAT_LENGTH * K) * p; // the back of the tiller: the end of the groomed part
+  const xx = back + CAT_TAIL * K, gy = by + 22;
+  const fresh = [...Array(18).keys()].map((i) => `<ellipse cx="${x0 + 8 + i * 14}" cy="${by + 5 + (i % 3) * 6}" rx="${2.4 + (i % 2)}" ry="1.3" fill="#DCE6F3"/>`).join('');
   return svgDoc(
     '0 0 260 160',
     `${BG_GLASS}<svg x="0" y="34" width="260" height="96" viewBox="0 0 300 110">
       <rect x="${x0}" y="${by}" width="${W}" height="22" rx="11" fill="#FFFFFF" stroke="#C9D6EA"/>${fresh}
       <clipPath id="intro-clip"><rect x="${x0}" y="${by}" width="${W}" height="22" rx="11"/></clipPath>
-      <g clip-path="url(#intro-clip)"><g transform="translate(${xx} ${gy}) scale(${K})">${groomBand((x0 - 20 - xx) / K, null)}</g></g>
+      <g clip-path="url(#intro-clip)"><g transform="translate(${xx} ${gy}) scale(${K})">${groomBand((x0 - 20 - xx) / K, null, true)}</g></g>
       <g transform="translate(${xx} ${gy}) scale(${K})">${catSvg(true)}</g>
       <text x="150" y="26" text-anchor="middle" font-size="22" font-weight="800" fill="#FFFFFF" ${SYS_FONT}>${Math.round(v)} <tspan font-size="13">${unit}</tspan></text>
     </svg>`,

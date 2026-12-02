@@ -125,3 +125,20 @@ for (const [file, title, description] of [
   if (!page.includes('og:title')) writeFileSync(path, page.replace('</head>', `${og(title, description)}\n</head>`));
   console.log(`/${file}: link preview added`);
 }
+
+// --- Sitemap and robots.txt for search engines (02/12, Google Search Console) --
+// Only the pages anyone can open without signing in.
+const PUBLIC_PAGES = ['', 'rules', 'privacy'];
+const today = new Date().toISOString().slice(0, 10);
+writeFileSync(
+  join(distDir, 'sitemap.xml'),
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...PUBLIC_PAGES.map((p) => `  <url><loc>${SITE_ORIGIN}/${p}</loc><lastmod>${today}</lastmod></url>`),
+    '</urlset>',
+    '',
+  ].join('\n'),
+);
+writeFileSync(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
+console.log('sitemap.xml and robots.txt written');

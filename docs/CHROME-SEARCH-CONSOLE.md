@@ -44,3 +44,22 @@ Alla fine riassumimi: account proprietario, proprietà creata e verificata (e co
 Dopo:
 - Google aggiorna il risultato di solito entro qualche giorno. Per controllare: cerca «fantavalanga» su Google.
 - Il record TXT va lasciato su Cloudflare: se lo togli, Search Console perde la verifica.
+
+## Seconda parte: la sitemap (02/12, fatta la prima parte)
+
+Il sito ha `https://fantavalanga.com/sitemap.xml` (home, regolamento, privacy) e `robots.txt`, scritti a ogni pubblicazione da `scripts/web-routes.mjs`. Testo da incollare:
+
+---
+
+Ciao. Devi aiutarmi a inviare la sitemap del mio sito fantavalanga.com a Google Search Console, dal mio browser (sono già entrato su Google con l'account proprietario del sito). Dimmi in una riga cosa hai fatto a ogni passo. Non scrivere password; se servono password o autenticazione a due fattori fermati e lascia fare a me. Non cancellare niente. Se qualcosa non corrisponde, fermati e chiedimi.
+
+PASSO 1 – Controllo della sitemap
+Apri https://fantavalanga.com/sitemap.xml: deve mostrare un elenco con tre indirizzi (https://fantavalanga.com/, /rules e /privacy). Dimmi cosa vedi. Se invece si apre l'app o una pagina di errore, fermati e dimmelo.
+
+PASSO 2 – Invio a Search Console
+Apri https://search.google.com/search-console → proprietà «fantavalanga.com» → menu a sinistra «Sitemap». In «Aggiungi una nuova sitemap» scrivi https://fantavalanga.com/sitemap.xml → Invia. Dimmi lo stato che mostra (es. «Riuscita», «Impossibile recuperare»: se dice «In attesa» va bene, Google la legge entro qualche ora).
+
+PASSO 3 – Il regolamento
+Nella barra in alto («Controlla qualsiasi URL…») scrivi https://fantavalanga.com/rules → Invio → «Richiedi indicizzazione». Se dice che hai superato il limite giornaliero, fermati e dimmelo.
+
+Alla fine riassumimi: cosa mostrava la sitemap, stato dell'invio, esito della richiesta per /rules.

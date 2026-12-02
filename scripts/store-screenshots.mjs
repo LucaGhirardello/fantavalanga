@@ -24,7 +24,7 @@ const DEVICES = [
   },
   {
     dir: 'android',
-    viewport: { width: 360, height: 640 },
+    viewport: { width: 400, height: 800 }, // 2:1, the tallest Google Play accepts: more of each screen fits
     deviceScaleFactor: 3,
     userAgent:
       'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',

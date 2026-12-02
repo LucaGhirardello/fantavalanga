@@ -8,7 +8,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFile
 import { join, relative, sep } from 'node:path';
 
 import { strings } from '../src/constants/strings.ts';
-import { SITE_ORIGIN } from '../src/constants/site.ts';
+import { SITE_ORIGIN, STORE_LINKS } from '../src/constants/site.ts';
 
 const distDir = process.argv[2] ?? 'dist';
 function escapeHtml(text) {
@@ -39,9 +39,13 @@ const versioned = (html) =>
 // What search engines show under the site's name (Luca, 02/12: Google showed Expo's
 // "You need to enable JavaScript to run this app"): a description in Italian, and the
 // same sentence in Italian for browsers without JavaScript.
+// Safari on the iPhone shows "Open in the App Store" at the top once the app is public
+// (STORE_LINKS.ios set in src/constants/site.ts; the id is the one in eas.json).
+const APPLE_APP_ID = '6840581669';
+const smartBanner = STORE_LINKS.ios ? `<meta name="apple-itunes-app" content="app-id=${APPLE_APP_ID}">\n` : '';
 const described = (html) =>
   html
-    .replace('</head>', `<meta name="description" content="${escapeHtml(strings.site.description)}">\n</head>`)
+    .replace('</head>', `<meta name="description" content="${escapeHtml(strings.site.description)}">\n${smartBanner}</head>`)
     .replace(/<noscript>[^<]*<\/noscript>/, `<noscript>${escapeHtml(strings.site.noscript)}</noscript>`);
 const index = readFileSync(indexFile, 'utf8');
 if (!index.includes('rel="manifest"')) writeFileSync(indexFile, described(versioned(index.replace('</head>', `${pwaHead}\n</head>`))));

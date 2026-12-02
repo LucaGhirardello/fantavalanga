@@ -11,6 +11,9 @@ import { strings } from '../src/constants/strings.ts';
 import { SITE_ORIGIN } from '../src/constants/site.ts';
 
 const distDir = process.argv[2] ?? 'dist';
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 const appDir = 'src/app';
 
 // Home Screen app (manifest, icons, iPhone launch screens; scripts/build-pwa.mjs):
@@ -33,9 +36,15 @@ const fullScreen = (html) =>
   italian(html).replace('content="width=device-width, initial-scale=1, shrink-to-fit=no"', 'content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"');
 const versioned = (html) =>
   fullScreen(html).replace(/href="(\/favicon\.ico|\/pwa\/icon-192\.png|\/pwa\/apple-touch-icon\.png)"/g, `href="$1?v=${ICON_VERSION}"`);
+// What search engines show under the site's name (Luca, 02/12: Google showed Expo's
+// "You need to enable JavaScript to run this app"): a description in Italian, and the
+// same sentence in Italian for browsers without JavaScript.
+const described = (html) =>
+  html
+    .replace('</head>', `<meta name="description" content="${escapeHtml(strings.site.description)}">\n</head>`)
+    .replace(/<noscript>[^<]*<\/noscript>/, `<noscript>${escapeHtml(strings.site.noscript)}</noscript>`);
 const index = readFileSync(indexFile, 'utf8');
-if (!index.includes('rel="manifest"')) writeFileSync(indexFile, versioned(index.replace('</head>', `${pwaHead}
-</head>`)));
+if (!index.includes('rel="manifest"')) writeFileSync(indexFile, described(versioned(index.replace('</head>', `${pwaHead}\n</head>`))));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {

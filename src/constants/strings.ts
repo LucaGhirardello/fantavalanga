@@ -24,6 +24,13 @@ export const strings = {
   sheet: { close: 'Chiudi', handleHint: 'Trascina per allargare o chiudere il pannello' },
   common: { back: 'Indietro' },
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
+  // What Google shows under the site's name, and the line for browsers without JavaScript
+  // (Luca, 02/12: Google showed Expo's "You need to enable JavaScript to run this app").
+  site: {
+    description:
+      'Il fantasy game gratuito della Coppa del Mondo di sci alpino: crea la tua squadra di sciatori e sciatrici, scegli il capitano a ogni giornata e sfida gli amici nelle leghe.',
+    noscript: 'Per usare FantaValanga attiva JavaScript nel browser.',
+  },
   tabs: {
     team: 'Squadra',
     races: 'Gare',

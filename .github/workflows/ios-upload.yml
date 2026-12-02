@@ -2,7 +2,8 @@
 # Connect / TestFlight with Apple's Build Upload API and the App Store Connect key
 # (scripts/asc-upload.mjs), from Linux: no Mac, no EAS Submit queue. Use it when
 # EAS Submit stays in its queue.
-# Started by hand: Actions → "iOS upload" → Run workflow.
+# Started by hand: Actions → "iOS upload" → Run workflow. Mode "tester" adds a TestFlight
+# tester instead (scripts/asc-tester.mjs).
 # Secrets: EXPO_TOKEN, ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID.
 name: iOS upload
 
@@ -10,10 +11,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'upload (latest EAS build) or builds (list what Apple has, changes nothing)'
+        description: 'upload (latest EAS build), builds (list what Apple has, changes nothing) or tester (add an internal TestFlight tester)'
         type: choice
-        options: [upload, builds]
+        options: [upload, builds, tester]
         default: upload
+      tester_email:
+        description: 'For tester: the email of their Apple ID'
+        type: string
+        default: ''
+      tester_name:
+        description: 'For tester: first and last name'
+        type: string
+        default: ''
 
 jobs:
   upload:
@@ -66,6 +75,21 @@ jobs:
         run: |
           printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-upload.mjs FantaValanga.ipa "$APP_VERSION" "$BUILD_NUMBER"
+
+      # Invites the person to App Store Connect (Marketing, this app only) and, once they
+      # have accepted, adds them to the internal TestFlight group (scripts/asc-tester.mjs).
+      - name: TestFlight tester
+        if: inputs.mode == 'tester'
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TESTER_EMAIL: ${{ inputs.tester_email }}
+          TESTER_NAME: ${{ inputs.tester_name }}
+        run: |
+          echo "::add-mask::$TESTER_EMAIL"
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-tester.mjs
 
       - name: Builds on App Store Connect
         if: always()

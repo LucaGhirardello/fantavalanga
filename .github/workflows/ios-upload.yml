@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'upload (latest EAS build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) or crashes (crash reports sent by testers)'
+        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) or crashes (crash reports sent by testers)'
         type: choice
-        options: [upload, builds, tester, crashes]
+        options: [upload, check, builds, tester, crashes]
         default: upload
       tester_email:
         description: 'For tester: the email of their Apple ID'
@@ -48,7 +48,7 @@ jobs:
         run: npm ci
 
       - name: Latest finished iPhone build
-        if: inputs.mode == 'upload'
+        if: inputs.mode == 'upload' || inputs.mode == 'check'
         run: |
           npx eas-cli@27 build:list --platform ios --status finished --limit 1 --non-interactive --json > build.json
           node -e '
@@ -61,10 +61,19 @@ jobs:
 
       # GITHUB_ENV values are visible only from the next step on.
       - name: Download the .ipa
-        if: inputs.mode == 'upload'
+        if: inputs.mode == 'upload' || inputs.mode == 'check'
         run: |
           curl -sSfL "$IPA_URL" -o FantaValanga.ipa
           ls -l FantaValanga.ipa
+
+      # Every library of the app must find in the others what it asks them for, or the
+      # iPhone closes the app at launch ("DYLD Symbol missing", builds 4 and 5 on 02/12).
+      - name: Check the app's libraries fit together
+        if: inputs.mode == 'upload' || inputs.mode == 'check'
+        run: |
+          command -v llvm-objdump >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq llvm; }
+          unzip -q FantaValanga.ipa -d ipa
+          node scripts/ipa-check.mjs ipa/Payload/*.app
 
       - name: Upload to App Store Connect
         if: inputs.mode == 'upload'

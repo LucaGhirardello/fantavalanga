@@ -21,7 +21,7 @@ export const LEGAL = {
 export const strings = {
   appName: APP_NAME,
   loading: 'Caricamento in corso',
-  sheet: { close: 'Chiudi', handleHint: 'Trascina per allargare o chiudere il pannello' },
+  sheet: { close: 'Chiudi', handleHint: 'Trascina in giù per chiudere il pannello' },
   common: { back: 'Indietro' },
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
   // What Google shows under the site's name, and the line for browsers without JavaScript

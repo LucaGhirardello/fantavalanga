@@ -141,6 +141,9 @@ async function captureDevice(browser, d) {
     await page.getByText('Classifica della lega', { exact: true }).first().evaluate((el) => {
       el.parentElement.style.display = 'none';
     }).catch(() => {});
+    await page.getByText('Gestisci la lega', { exact: false }).first().evaluate((el) => {
+      el.parentElement.style.display = 'none';
+    }).catch(() => {});
     await sleep(800);
     await shot(page, d.dir, '05-invita-amici');
   } else {
@@ -154,7 +157,7 @@ async function captureDevice(browser, d) {
   await page.goto(`${BASE}/presentation`, { waitUntil: 'domcontentloaded' });
   await settle(page);
   await sleep(6000);
-  if (new URL(page.url()).pathname === '/presentation' && (await page.getByText('Condividi', { exact: true }).first().isVisible().catch(() => false))) {
+  if (new URL(page.url()).pathname === '/presentation') {
     await shot(page, d.dir, '07-presentazione');
   } else {
     console.log(`${d.dir}: presentation not reached (${new URL(page.url()).pathname})`);

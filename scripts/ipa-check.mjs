@@ -44,8 +44,9 @@ for (const [name, path] of binaries) {
   const out = run(OBJDUMP, ['--macho', '--dyld-info', path]);
   for (const line of out.split('\n')) {
     // "... bind   0x0    ExpoModulesCore    _$s15ExpoModulesCore..." (weak imports may be absent)
-    const m = line.match(/\sbind\s+\S+\s+(\S+)\s+(\S+)(.*)$/);
-    if (!m || /weak/.test(m[3])) continue;
+    if (/\(weak/.test(line)) continue;
+    const m = line.match(/\sbind\s+\S+\s+(\S+)\s+(\S+)\s*$/);
+    if (!m) continue;
     const [, lib, symbol] = m;
     if (lib === name || !binaries.has(lib)) continue; // system libraries, or itself
     checked += 1;

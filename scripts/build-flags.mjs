@@ -4,7 +4,9 @@
 // src/constants/flags.generated.ts with the static requires the app needs. Run again
 // after changing the list:
 //   node scripts/build-flags.mjs
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+import { inlineUses } from './inline-svg-use.mjs';
 
 // FIS (IOC-style) nation code → ISO 3166-1 alpha-2, as used by flag-icons.
 const FIS_TO_ISO = {
@@ -42,6 +44,14 @@ for (const [fis, iso] of Object.entries(FIS_TO_ISO)) {
   copyFileSync(rect, `assets/flags/wide/${name}.svg`);
   lines.push(`  ${fis}: require('../../assets/flags/${name}.svg'),`);
   wide.push(`  ${fis}: require('../../assets/flags/wide/${name}.svg'),`);
+}
+// iPhones ignore <use> in SVG images: copy what it points to instead (02/12/2026).
+const inline = (file) => writeFileSync(file, inlineUses(readFileSync(file, 'utf8')));
+for (const fis of Object.keys(FIS_TO_ISO)) {
+  const name = fis.toLowerCase();
+  for (const file of [`assets/flags/${name}.svg`, `assets/flags/wide/${name}.svg`, `assets/grafica/bandiere/${fis}.svg`]) {
+    if (existsSync(file) && readFileSync(file, 'utf8').includes('<use')) inline(file);
+  }
 }
 copyFileSync('node_modules/flag-icons/LICENSE', 'assets/flags/LICENSE');
 writeFileSync(

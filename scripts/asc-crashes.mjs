@@ -21,6 +21,9 @@ for (const s of subs.data) {
     // exception backtrace (where React Native writes the JavaScript error).
     const keep = lines.filter((l) => /^(Exception|Termination|Triggered by|Application Specific|Crashed Thread|Version|OS Version|Code Type)/.test(l));
     console.log(keep.join('\n'));
+    // dyld failures name the missing symbol and library on the lines after the reason.
+    const term = lines.findIndex((l) => l.startsWith('Termination Reason'));
+    if (term >= 0) console.log(lines.slice(term, term + 8).join('\n'));
     const appInfo = lines.findIndex((l) => l.startsWith('Application Specific Information'));
     if (appInfo >= 0) console.log(lines.slice(appInfo, appInfo + 8).join('\n'));
     for (const marker of ['Last Exception Backtrace', /^Thread \d+ Crashed/]) {

@@ -33,6 +33,8 @@ const DEVICES = [
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const written = [];
+// raw shots are logged too: add them as they are taken
+
 
 function pngSize(file) {
   const b = readFileSync(file);
@@ -82,6 +84,18 @@ async function login(page) {
   await dismissOverlays(page);
 }
 
+// Same order as the captions: the raw shots are NN-name.png, the framed ones
+// NN-name.png in <dir>-captioned.
+const CAPTIONS = {
+  '01-benvenuto-sei-sciatori': '6 sciatori: 3 donne e 3 uomini',
+  '02-squadra-editor': 'Componi la squadra con 100 fiocchi',
+  '03-benvenuto-capitano': 'Il capitano vale doppio',
+  '04-squadra': 'Segui le gare e i tuoi punti',
+  '05-invita-amici': 'Sfida gli amici nella tua lega',
+  '06-gare': 'Calendario con gli orari italiani',
+  '07-presentazione': 'Presenta la tua squadra',
+};
+
 async function captureDevice(browser, d) {
   mkdirSync(`${OUT}/${d.dir}`, { recursive: true });
   const ctx = await browser.newContext({
@@ -96,38 +110,79 @@ async function captureDevice(browser, d) {
   const page = await ctx.newPage();
   await login(page);
 
+  // Welcome pages: page 1 and page 3 (no overlay dismissal here, "Salta" would leave).
+  await page.goto(`${BASE}/intro`, { waitUntil: 'domcontentloaded' });
+  await settle(page);
+  if (await page.getByText('Avanti', { exact: true }).first().isVisible().catch(() => false)) {
+    await shot(page, d.dir, '01-benvenuto-sei-sciatori');
+    await page.getByText('Avanti', { exact: true }).first().click();
+    await sleep(900);
+    await page.getByText('Avanti', { exact: true }).first().click();
+    await sleep(2200);
+    await shot(page, d.dir, '03-benvenuto-capitano');
+  } else {
+    console.log(`${d.dir}: intro not reached (${new URL(page.url()).pathname})`);
+  }
+
   await go(page, '/');
-  await shot(page, d.dir, '02-squadra');
+  await shot(page, d.dir, '04-squadra');
   // The team editor (illustrated skiers, snowcat budget bar); nothing is saved.
   await page.getByText('Modifica la squadra', { exact: true }).first().click().catch(() => {});
   await settle(page);
-  await shot(page, d.dir, '01-squadra-editor');
+  await shot(page, d.dir, '02-squadra-editor');
 
-  // League page: the first league of the demo account.
+  // League page: code, WhatsApp button and QR; the empty standings below are hidden.
   await go(page, '/leagues');
   const card = page.getByText('Codice invito', { exact: false }).first();
-  let leagueOk = false;
   if (await card.isVisible().catch(() => false)) {
     await card.click();
     await page.waitForURL((u) => u.pathname.startsWith('/league'), { timeout: 15000 }).catch(() => {});
     await settle(page);
-    leagueOk = page.url().includes('/league');
-  }
-  if (leagueOk) {
-    await page.evaluate(() => {
-      for (const el of document.querySelectorAll('*')) if (el.scrollTop > 0) el.scrollTop = 0;
-    });
-    await sleep(600);
-    await shot(page, d.dir, '03-invita-amici');
+    await page.getByText('Classifica della lega', { exact: true }).first().evaluate((el) => {
+      el.parentElement.style.display = 'none';
+    }).catch(() => {});
+    await sleep(800);
+    await shot(page, d.dir, '05-invita-amici');
   } else {
     console.log(`${d.dir}: league page not reached`);
   }
 
   await go(page, '/races');
-  await shot(page, d.dir, '04-gare');
+  await shot(page, d.dir, '06-gare');
 
-  await go(page, '/standings');
-  await shot(page, d.dir, '05-classifiche');
+  // Team presentation at sunset: wait for the animation to finish.
+  await page.goto(`${BASE}/presentation`, { waitUntil: 'domcontentloaded' });
+  await settle(page);
+  await sleep(6000);
+  if (new URL(page.url()).pathname === '/presentation' && (await page.getByText('Condividi', { exact: true }).first().isVisible().catch(() => false))) {
+    await shot(page, d.dir, '07-presentazione');
+  } else {
+    console.log(`${d.dir}: presentation not reached (${new URL(page.url()).pathname})`);
+  }
+  await ctx.close();
+}
+
+// Store frames: navy background, headline, the raw shot below with rounded corners.
+async function captioned(browser, d) {
+  const W = d.viewport.width * d.deviceScaleFactor;
+  const H = d.viewport.height * d.deviceScaleFactor;
+  const dir = `${OUT}/${d.dir}-captioned`;
+  mkdirSync(dir, { recursive: true });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const imgH = Math.round(H * 0.8);
+  const imgW = Math.round((imgH * W) / H);
+  for (const [name, text] of Object.entries(CAPTIONS)) {
+    const src = `${OUT}/${d.dir}/${name}.png`;
+    let data;
+    try { data = readFileSync(src).toString('base64'); } catch { continue; }
+    await page.setContent(`<html><body style="margin:0;width:${W}px;height:${H}px;background:#0E2240;position:relative;overflow:hidden;font-family:'Helvetica Neue',Arial,'Liberation Sans',sans-serif">
+      <div style="position:absolute;left:${W * 0.06}px;right:${W * 0.06}px;top:${H * 0.03}px;height:${H * 0.11}px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:800;font-size:${Math.round(W * 0.07)}px;line-height:1.12">${text}</div>
+      <img src="data:image/png;base64,${data}" style="position:absolute;left:${(W - imgW) / 2}px;top:${H * 0.16}px;width:${imgW}px;height:${imgH}px;border-radius:${Math.round(imgW * 0.04)}px;box-shadow:0 ${Math.round(H * 0.01)}px ${Math.round(H * 0.03)}px rgba(0,0,0,0.5)"></body></html>`);
+    await sleep(400);
+    await page.screenshot({ path: `${dir}/${name}.png` });
+    written.push(`${dir}/${name}.png`);
+  }
   await ctx.close();
 }
 
@@ -159,6 +214,7 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 try {
   for (const d of DEVICES) await captureDevice(browser, d);
+  for (const d of DEVICES) await captioned(browser, d);
   await graphics(browser);
 } finally {
   await browser.close();

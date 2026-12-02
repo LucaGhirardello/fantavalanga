@@ -97,7 +97,11 @@ async function captureDevice(browser, d) {
   await login(page);
 
   await go(page, '/');
-  await shot(page, d.dir, '01-squadra');
+  await shot(page, d.dir, '02-squadra');
+  // The team editor (illustrated skiers, snowcat budget bar); nothing is saved.
+  await page.getByText('Modifica la squadra', { exact: true }).first().click().catch(() => {});
+  await settle(page);
+  await shot(page, d.dir, '01-squadra-editor');
 
   // League page: the first league of the demo account.
   await go(page, '/leagues');
@@ -110,10 +114,6 @@ async function captureDevice(browser, d) {
     leagueOk = page.url().includes('/league');
   }
   if (leagueOk) {
-    await page.getByText('Classifica della lega', { exact: true }).first().scrollIntoViewIfNeeded().catch(() => {});
-    await page.getByText('Classifica della lega', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'start' })).catch(() => {});
-    await sleep(800);
-    await shot(page, d.dir, '02-classifica-lega');
     await page.evaluate(() => {
       for (const el of document.querySelectorAll('*')) if (el.scrollTop > 0) el.scrollTop = 0;
     });

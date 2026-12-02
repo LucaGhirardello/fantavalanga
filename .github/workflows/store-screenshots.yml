@@ -7,6 +7,9 @@ name: Store screenshots
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: ubuntu-24.04
@@ -42,3 +45,14 @@ jobs:
           name: store-screenshots
           path: store-screenshots/
           retention-days: 7
+
+      # Fallback when artifacts cannot be downloaded: the PNGs on their own branch
+      # (a single commit with only the images, replaced at every run).
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan store-screenshots-out
+          git rm -rfq --cached .
+          git add -f store-screenshots
+          git commit -qm "Store screenshots"
+          git push -f origin store-screenshots-out

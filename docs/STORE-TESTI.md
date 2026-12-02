@@ -74,11 +74,10 @@ Quello che l'app raccoglie davvero:
 
 L'account demo (L3) lo preparo prima dell'invio. Le credenziali le scrive Luca solo nel modulo dello store: mai nel repository.
 
-## 7. Screenshot (da fare dopo il logo, entro il 6/12)
-Dalle schermate vere, con dati di esempio:
-1. scelta della squadra (gli sciatori illustrati);
-2. classifica della lega;
-3. invito agli amici (link e QR);
-4. presentazione della squadra al tramonto.
-
-Formati: iPhone 6,9" (1320×2868), iPhone 6,5" (1284×2778), telefono Android (1080×1920 o più). Li preparo io con il browser automatico, già alle misure giuste.
+## 7. Screenshot (fatti il 02/12)
+Fatti da Claude Code con il browser automatico sul sito vero, account demo «Squadra Demo» (GitHub → Actions → «Store screenshots» → Run workflow per rifarli; script `scripts/store-screenshots.mjs`). I PNG finiscono nel branch `store-screenshots-out` (cartella `store-screenshots/`) e, per 7 giorni, tra gli artifact della run.
+- `ios/` e `ios-captioned/`: iPhone 6,9", 1320×2868 (va bene anche per 6,5": App Store Connect li ridimensiona).
+- `android/` e `android-captioned/`: telefono Android, 1200×2400 (2:1, il massimo che Google Play accetta).
+- `play-feature-graphic.png` (1024×500) e `play-icon-512.png` (512×512) per Google Play.
+Le versioni `-captioned` hanno il titolo sopra (da caricare negli store); le altre sono le schermate nude.
+Ordine e titoli: 1 «6 sciatori: 3 donne e 3 uomini» · 2 «Componi la squadra con 100 fiocchi» · 3 «Il capitano vale doppio» · 4 «Segui le gare e i tuoi punti» · 5 «Sfida gli amici nella tua lega» · 6 «Calendario con gli orari italiani» · 7 «Presenta la tua squadra».

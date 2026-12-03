@@ -504,6 +504,13 @@ export const strings = {
     pending: 'punti in calcolo',
     injury: 'infortunio, nessun malus',
     inTeam: 'nella tua squadra',
+    // Results laid out as a table (Chiara and Luca, 03/12: "questi elenconi non si capiscono").
+    pointsNote: 'Punti FantaValanga: quelli del piazzamento più bonus (in verde) e malus (in rosso). Tocca un’etichetta per sapere cos’è.',
+    colRank: 'Pos.',
+    colAthlete: 'Atleta',
+    colPoints: 'Punti',
+    unranked: 'Senza piazzamento',
+    mineBadge: 'In squadra',
     loadError: 'Impossibile caricare la gara. Riprova.',
   },
   standings: {

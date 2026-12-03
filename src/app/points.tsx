@@ -1,15 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Flag } from '@/components/flag';
 import { Message, Screen } from '@/components/screen';
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { ThemedText } from '@/components/themed-text';
-import { FLAGS } from '@/constants/flags.generated';
 import { strings } from '@/constants/strings';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { labelKind, type AthleteRoundView, type RoundView } from '@/features/points/breakdown';
@@ -245,11 +244,6 @@ function Points({ value, big }: { value: number; big?: boolean }) {
   );
 }
 
-function Flag({ nation }: { nation?: string }) {
-  const flag = nation ? FLAGS[nation] : undefined;
-  if (!flag) return <View style={styles.flag} />;
-  return <Image source={flag} style={styles.flag} contentFit="cover" accessibilityLabel={nation} />;
-}
 
 const styles = StyleSheet.create({
   hero: {
@@ -317,12 +311,6 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
-  },
-  flag: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    overflow: 'hidden',
   },
   captain: {
     backgroundColor: GOLD,

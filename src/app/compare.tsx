@@ -21,7 +21,7 @@ const t = strings.compare;
 /** Two athletes side by side, row by row, the better value highlighted (A6). */
 export default function CompareScreen() {
   return (
-    <Sheet title={t.title} startFull>
+    <Sheet title={t.title}>
       <Compare />
     </Sheet>
   );

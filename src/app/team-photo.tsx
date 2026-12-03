@@ -20,7 +20,7 @@ const t = strings.teamPhoto;
 export default function TeamPhotoScreen() {
   return (
     // Opens tall (P13, 23/11): the buttons are always in view, never under the tab bar.
-    <Sheet title={t.title} startFull>
+    <Sheet title={t.title}>
       <TeamPhotoEditor />
     </Sheet>
   );

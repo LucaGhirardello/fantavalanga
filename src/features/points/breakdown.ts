@@ -39,6 +39,8 @@ export interface PointsRace {
 export interface PointsMember {
   athlete_id: number;
   name: string;
+  /** FIS nation code, for the flag next to the name. */
+  nation?: string;
   from_round: number;
   to_round: number | null;
 }
@@ -61,6 +63,7 @@ export interface PointsScore {
 export interface AthleteRoundView {
   athleteId: number;
   name: string;
+  nation?: string;
   role: 'captain' | null;
   doubled: boolean;
   /** Points before the captain multiplier (DOUBLE included). */
@@ -134,6 +137,7 @@ export function buildRounds(input: PointsInput): RoundView[] {
         return {
           athleteId: m.athlete_id,
           name: m.name,
+          nation: m.nation,
           role: m.athlete_id === tr.captain_id ? 'captain' : null,
           doubled: scored.multiplier > 1,
           points: scored.points,

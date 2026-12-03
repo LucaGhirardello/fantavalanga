@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -25,29 +25,39 @@ const SPRING = { damping: 26, stiffness: 260, mass: 0.8 } as const;
 
 interface SheetProps {
   title?: string;
-  /** Opens at half height (the default) or already full. */
-  startFull?: boolean;
   children: React.ReactNode;
 }
 
 /**
- * Details in a panel that slides up from the bottom (S4): a handle to drag it
- * between half and full screen, down to close; a tap on the shade closes it.
+ * Details in a panel that slides up from the bottom (S4), always full screen (Luca, 02/12:
+ * no more half-height panels); dragging the handle down closes it.
  * Used by routes presented as transparent modals.
  */
 /** Background of the bottom sheets (a deep blue, under the glass palette). */
 const SHEET_BG = '#1B3460';
 
-export function Sheet({ title, startFull = false, children }: SheetProps) {
+export function Sheet({ title, children }: SheetProps) {
   const theme = useTheme();
   const scene = useScene();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
 
-  const full = height - insets.top - Spacing.three;
-  const stops = { full: 0, half: full / 2, closed: full };
+  const full = height - insets.top - Spacing.two;
+  const stops = { full: 0, closed: full };
   const y = useSharedValue(stops.closed);
+
+  // Runs on the JavaScript thread. The gesture (a worklet on the UI thread) must receive it
+  // from here: a function created inside a worklet and handed to scheduleOnRN throws on the
+  // UI thread, and iOS then closes the app (TestFlight crash of build 6, 02/12/2026).
+  // Only once, even if the close button and a drag both end at the same time: once the
+  // panel has gone back, its screen is no longer the focused one.
+  const navigation = useNavigation();
+  const dismiss = useCallback(() => {
+    if (!navigation.isFocused()) return;
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }, [navigation]);
 
   const move = useCallback(
     (to: number, after?: () => void) => {
@@ -62,10 +72,10 @@ export function Sheet({ title, startFull = false, children }: SheetProps) {
     [y, reduceMotion],
   );
 
-  const close = useCallback(() => move(stops.closed, () => (router.canGoBack() ? router.back() : router.replace('/'))), [move, stops.closed]);
+  const close = useCallback(() => move(stops.closed, dismiss), [move, stops.closed, dismiss]);
 
   useEffect(() => {
-    move(startFull ? stops.full : stops.half);
+    move(stops.full);
     // Opening only once, on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -79,22 +89,18 @@ export function Sheet({ title, startFull = false, children }: SheetProps) {
       y.set(Math.max(0, start.value + e.translationY));
     })
     .onEnd((e) => {
+      // Down past a quarter of the screen (or a quick flick) closes; otherwise back up.
       const projected = y.value + e.velocityY * 0.15;
-      if (projected > stops.half + (stops.closed - stops.half) / 2) {
-        move(stops.closed, () => (router.canGoBack() ? router.back() : router.replace('/')));
-      } else if (projected > stops.half / 2) move(stops.half);
+      if (projected > stops.closed / 4) move(stops.closed, dismiss);
       else move(stops.full);
     });
-  const tap = Gesture.Tap().onEnd(() => {
-    move(y.value > stops.half / 2 ? stops.full : stops.half);
-  });
 
   const panelStyle = useAnimatedStyle(() =>
     reduceMotion
-      ? { opacity: interpolate(y.value, [stops.half, stops.closed], [1, 0]), transform: [{ translateY: y.value > stops.half ? stops.half : y.value }] }
+      ? { opacity: interpolate(y.value, [0, stops.closed], [1, 0], 'clamp') }
       : { transform: [{ translateY: y.value }] },
   );
-  const shadeStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [stops.half, stops.closed], [1, 0], 'clamp') }));
+  const shadeStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, stops.closed], [1, 0], 'clamp') }));
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -106,7 +112,7 @@ export function Sheet({ title, startFull = false, children }: SheetProps) {
         // Dark blue with the glass palette, like the rest of the app (UX 18/11).
         style={[styles.panel, { height: full, backgroundColor: SHEET_BG }, panelStyle]}>
         <Glass tint={scene.info.glass}>
-        <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+        <GestureDetector gesture={pan}>
           <View style={styles.head} accessibilityHint={strings.sheet.handleHint}>
             <View style={[styles.handle, { backgroundColor: '#FFFFFF' }]} />
             <View style={styles.titleRow}>

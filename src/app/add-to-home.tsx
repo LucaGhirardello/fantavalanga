@@ -21,7 +21,7 @@ const ICONS = ['share-outline', 'add-circle-outline', 'checkmark-circle-outline'
 export default function AddToHomeScreen() {
   useEffect(markAddToHomeOffered, []);
   return (
-    <Sheet title={t.title} startFull>
+    <Sheet title={t.title}>
       <Steps />
     </Sheet>
   );

@@ -21,7 +21,7 @@ export const LEGAL = {
 export const strings = {
   appName: APP_NAME,
   loading: 'Caricamento in corso',
-  sheet: { close: 'Chiudi', handleHint: 'Trascina per allargare o chiudere il pannello' },
+  sheet: { close: 'Chiudi', handleHint: 'Trascina in giù per chiudere il pannello' },
   common: { back: 'Indietro' },
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
   // What Google shows under the site's name, and the line for browsers without JavaScript
@@ -866,6 +866,12 @@ export const strings = {
     noTeam: 'Crea prima la tua squadra.',
     loadError: 'Impossibile caricare i punti. Riprova.',
     season: (n: number) => `${n} punti in stagione`,
+    seasonLabel: (n: number) => (n === 1 || n === -1 ? 'punto in stagione' : 'punti in stagione'),
+    captainBadge: 'Capitano ×2',
+    captainMath: (points: number, total: number) => `Punti raddoppiati: ${points} × 2 = ${total}`,
+    showDetail: 'Mostra il dettaglio',
+    hideDetail: 'Nascondi il dettaglio',
+    openRace: (race: string) => `Apri il risultato: ${race}`,
     none: 'Ancora nessun punto: i punti arrivano dopo le prime gare della tua squadra.',
     round: (n: number) => `Giornata ${n}`,
     roundDates: (dates: string) => `Gare del ${dates.toLowerCase()}`,

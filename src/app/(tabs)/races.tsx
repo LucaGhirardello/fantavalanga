@@ -174,10 +174,22 @@ function StopCard({ stop, selected, next, onPress }: { stop: Stop; selected: boo
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       accessibilityLabel={`${stop.location}, ${eventDates(stop.from, stop.to)}`}
+      // A finger that starts a swipe on a card must not shrink it first (it looked like a jolt
+      // at the start of every swipe on Android): the press shows only if the finger stays still.
+      unstable_pressDelay={120}
       onPress={onPress}
       style={[styles.raceCard, ...panel, { borderWidth: 2, borderColor: selected ? '#FFFFFF' : 'transparent' }]}>
       <View style={styles.thumb}>
-        <Image source={SCENES[sceneKeyOfRace(stop.races[0])].image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '36%', left: '50%' }} accessibilityIgnoresInvertColors />
+        {/* The small picture made for the cards (scripts/build-scenes.mjs), not the full scene. */}
+        <Image
+          source={SCENES[sceneKeyOfRace(stop.races[0])].thumb}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          contentPosition={{ top: '36%', left: '50%' }}
+          cachePolicy="memory-disk"
+          transition={0}
+          accessibilityIgnoresInvertColors
+        />
         <View style={styles.thumbFlags}>
           <Flag country={stop.country} />
         </View>

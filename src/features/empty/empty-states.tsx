@@ -1,6 +1,7 @@
 // Illustrated empty screens (SPEC 5b, E4 of 16/11): the chairlift with a lonely
 // skier (no league yet) and the red snowcat grooming the slope (no points yet).
 
+import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -41,9 +42,12 @@ const CHAIR_STILL = chairliftFrame(0, true);
 export function ChairliftScene({ fit = false }: { fit?: boolean }) {
   const size = useSceneSize(fit);
   const reduceMotion = useReducedMotion();
+  // Tabs stay open in the background: draw new frames only while this page is the one shown
+  // (04/12: every frame is a new SVG to read, which slowed down the whole app on phones).
+  const focused = useIsFocused();
   const [time, setTime] = useState(0);
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !focused) return;
     const start = Date.now();
     let raf = 0;
     let last = 0;
@@ -57,7 +61,7 @@ export function ChairliftScene({ fit = false }: { fit?: boolean }) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [reduceMotion]);
+  }, [reduceMotion, focused]);
   const xml = useMemo(() => (reduceMotion ? CHAIR_STILL : chairliftFrame(time)), [time, reduceMotion]);
   return (
     <View style={[styles.frame, size]} accessibilityRole="image" accessibilityLabel={t.chairliftLabel}>
@@ -72,9 +76,12 @@ const GATE_STILL = startGateScene(0, true);
 export function StartGateScene({ fit = false }: { fit?: boolean }) {
   const size = useSceneSize(fit);
   const reduceMotion = useReducedMotion();
+  // Tabs stay open in the background: draw new frames only while this page is the one shown
+  // (04/12: every frame is a new SVG to read, which slowed down the whole app on phones).
+  const focused = useIsFocused();
   const [time, setTime] = useState(0);
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !focused) return;
     const start = Date.now();
     let raf = 0;
     let last = 0;
@@ -88,7 +95,7 @@ export function StartGateScene({ fit = false }: { fit?: boolean }) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [reduceMotion]);
+  }, [reduceMotion, focused]);
   const xml = useMemo(() => (reduceMotion ? GATE_STILL : startGateScene(time)), [time, reduceMotion]);
   return (
     <View style={[styles.frame, size]} accessibilityRole="image" accessibilityLabel={strings.leagues.gateLabel}>
@@ -99,21 +106,23 @@ export function StartGateScene({ fit = false }: { fit?: boolean }) {
 
 /** One pass of the snowcat (about 7.6 s), then the groomed slope rests and it starts again. */
 const PASS_MS = 7600;
+const SNOWCAT_FRAME_MS = Platform.OS === 'web' ? 33 : 66;
 
 /** No points yet: the red snowcat crosses the slope, fresh snow ahead, corduroy behind. */
 export function SnowcatScene() {
   const size = useSceneSize();
   const reduceMotion = useReducedMotion();
+  const focused = useIsFocused();
   const [phase, setPhase] = useState(reduceMotion ? 0.99 : 0);
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !focused) return;
     const start = Date.now();
     let raf = 0;
     let last = 0;
     const step = () => {
       const now = Date.now();
-      // About 30 frames a second is plenty for a snowcat.
-      if (now - last > 33) {
+      // About 30 frames a second on the web, 15 in the apps, is plenty for a snowcat.
+      if (now - last > SNOWCAT_FRAME_MS) {
         last = now;
         setPhase(((now - start) % PASS_MS) / PASS_MS);
       }
@@ -121,7 +130,7 @@ export function SnowcatScene() {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [reduceMotion]);
+  }, [reduceMotion, focused]);
   const x = snowcatX(phase);
   const opacity = phase > 0.94 ? (1 - phase) / 0.06 : 1;
   const xml = useMemo(() => snowcatSvg(x, reduceMotion ? 1 : opacity, !reduceMotion), [x, opacity, reduceMotion]);

@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
+import { LeaguePhoto } from '@/features/league-photo/league-photo';
 import { loadLeague, type League } from '@/features/leagues/api';
 import { useAsync } from '@/hooks/use-async';
 
@@ -80,6 +81,7 @@ function LeagueTable({ league, myTeamId, showName }: { league: League; myTeamId:
   return (
     <View style={styles.block}>
       <View style={styles.head}>
+        <LeaguePhoto url={league.foto_url} name={league.name} size={40} />
         <View style={styles.flex}>
           {/* With more leagues the chip above already says which one. */}
           {showName && (

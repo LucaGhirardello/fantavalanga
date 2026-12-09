@@ -295,6 +295,7 @@ export type Database = {
         Row: {
           closed: boolean
           created_at: string
+          foto_url: string | null
           id: number
           invite_code: string
           mostra_parziali: boolean
@@ -305,6 +306,7 @@ export type Database = {
         Insert: {
           closed?: boolean
           created_at?: string
+          foto_url?: string | null
           id?: never
           invite_code: string
           name: string
@@ -314,6 +316,7 @@ export type Database = {
         Update: {
           closed?: boolean
           created_at?: string
+          foto_url?: string | null
           id?: never
           invite_code?: string
           mostra_parziali?: boolean
@@ -1002,6 +1005,10 @@ export type Database = {
           team_name: string
         }[]
       }
+      set_league_photo: {
+        Args: { p_league_id: number; p_url: string | null }
+        Returns: Json
+      }
       update_league: {
         Args: { p_closed?: boolean; p_league_id: number; p_name?: string; p_start_round?: number }
         Returns: Json
@@ -1061,6 +1068,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      owns_league_photo: { Args: { p_name: string }; Returns: boolean }
       owns_team: { Args: { p_team_id: number }; Returns: boolean }
       round_in_progress: {
         Args: { p_season: string }

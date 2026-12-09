@@ -16,6 +16,8 @@ export interface League {
   start_round_number: number;
   members: number;
   my_rank?: number | null;
+  /** League photo (09/12/2026); null or missing: the blue square with the initials. */
+  foto_url?: string | null;
 }
 
 /** Server errors are short codes (e.g. 'league_closed'); this gives the Italian text. */

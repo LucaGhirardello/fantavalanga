@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -24,6 +25,7 @@ import {
   type League,
 } from '@/features/leagues/api';
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
+import { LeaguePhoto } from '@/features/league-photo/league-photo';
 import { LeaguePartials } from '@/features/leagues/partials';
 import { StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
@@ -80,6 +82,34 @@ export default function LeagueScreen() {
   return (
     <Screen keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: league.name }} />
+      {/* The league's photo (09/12/2026): its admin taps it to change it. */}
+      <View style={styles.hero}>
+        <Pressable
+          accessibilityRole={league.is_owner ? 'button' : 'image'}
+          accessibilityLabel={league.is_owner ? (league.foto_url ? strings.leaguePhoto.change : strings.leaguePhoto.add) : league.name}
+          disabled={!league.is_owner}
+          onPress={() => router.push({ pathname: '/league-photo', params: { id: String(league.id) } })}
+          style={({ pressed }) => pressed && styles.pressed}>
+          <LeaguePhoto url={league.foto_url} name={league.name} size={88} />
+          {league.is_owner && (
+            <View style={styles.editBadge}>
+              <Ionicons name="camera" size={15} color="#0A63E0" />
+            </View>
+          )}
+        </Pressable>
+        <ThemedText type="subtitle" style={styles.heroName} numberOfLines={2}>
+          {league.name}
+        </ThemedText>
+        {league.is_owner && (
+          <ThemedText
+            type="small"
+            themeColor="accent"
+            accessibilityRole="link"
+            onPress={() => router.push({ pathname: '/league-photo', params: { id: String(league.id) } })}>
+            {league.foto_url ? strings.leaguePhoto.change : strings.leaguePhoto.add}
+          </ThemedText>
+        )}
+      </View>
       <Card style={styles.block}>
         <ThemedText type="small" themeColor="textSecondary">
           {t.code}
@@ -231,6 +261,30 @@ function OwnerSettings({ league, lastRound, starts, busy, run }: OwnerSettingsPr
 }
 
 const styles = StyleSheet.create({
+  hero: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingTop: Spacing.two,
+  },
+  heroName: {
+    textAlign: 'center',
+  },
+  editBadge: {
+    position: 'absolute',
+    right: -6,
+    bottom: -6,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
   removeButton: {
     minHeight: 40,
     justifyContent: 'center',

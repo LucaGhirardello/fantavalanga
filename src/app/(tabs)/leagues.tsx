@@ -10,6 +10,7 @@ import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { LeaguePhoto } from '@/features/league-photo/league-photo';
 import { loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
 import { ChairliftScene, EmptyState, StartGateScene } from '@/features/empty/empty-states';
@@ -127,17 +128,20 @@ function MyLeagues() {
       )}
       {data.map((league, index) => (
         <Appear key={league.id} index={index}>
-        <Card onPress={() => openLeague(league)}>
-          <View style={styles.line}>
-            <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
-              {league.name}
+        <Card onPress={() => openLeague(league)} style={styles.leagueRow}>
+          <LeaguePhoto url={league.foto_url} name={league.name} size={48} />
+          <View style={styles.flex}>
+            <View style={styles.line}>
+              <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
+                {league.name}
+              </ThemedText>
+              <ThemedText type="smallBold">{t.position(league.my_rank ?? null, league.members)}</ThemedText>
+            </View>
+            <ThemedText type="small" themeColor="textSecondary">
+              {t.code}: {league.invite_code}
+              {league.closed ? ` · ${t.closed}` : ''}
             </ThemedText>
-            <ThemedText type="smallBold">{t.position(league.my_rank ?? null, league.members)}</ThemedText>
           </View>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t.code}: {league.invite_code}
-            {league.closed ? ` · ${t.closed}` : ''}
-          </ThemedText>
         </Card>
         </Appear>
       ))}
@@ -148,6 +152,11 @@ function MyLeagues() {
 
 const styles = StyleSheet.create({
   linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  leagueRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,

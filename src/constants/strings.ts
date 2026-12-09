@@ -987,6 +987,15 @@ export const strings = {
     tooBig: 'La foto è troppo grande, anche dopo averla ridotta: provane un’altra.',
     cameraDenied: 'Per scattare una foto serve il permesso della fotocamera.',
   },
+  // League photo (Luca, 09/12/2026): set by the league's admin, seen by every team in it.
+  leaguePhoto: {
+    title: 'Foto della lega',
+    why: 'Aggiungi una foto: la vedranno tutte le squadre della lega, nell’elenco delle leghe e nella sua pagina.',
+    where: 'La vedono tutte le squadre della lega, nell’elenco delle leghe e nella sua pagina.',
+    add: 'Aggiungi una foto',
+    change: 'Cambia la foto',
+    onlyAdmin: 'Solo chi ha creato la lega può cambiarne la foto.',
+  },
   presentation: {
     kicker: 'LA TUA SQUADRA',
     sceneLabel: 'Tramonto in montagna con sei cancelletti di partenza',

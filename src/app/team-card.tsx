@@ -14,6 +14,7 @@ import { Avatar, Price } from '@/features/team/team-builder';
 import { loadTeamCard } from '@/features/team-card/api';
 import type { CardAthlete } from '@/features/team-card/team-card';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
+import { Glass } from '@/grafica/glass';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -25,6 +26,27 @@ export default function TeamCardScreen() {
     <Sheet title={t.title}>
       <TeamCardDetails />
     </Sheet>
+  );
+}
+
+/**
+ * If the card breaks while opening (Android app, build 8, 11/12/2026), a message with the
+ * reason and a way back instead of an empty screen: the reason tells us what to fix.
+ */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <Glass tint="rgba(255, 255, 255, 0.12)">
+    <View style={styles.crash}>
+      <ThemedText type="subtitle" style={styles.center}>
+        {t.crashed}
+      </ThemedText>
+      <ThemedText type="footnote" themeColor="textSecondary" style={styles.center} selectable>
+        {error.message}
+      </ThemedText>
+      <Button label={strings.athletes.retry} onPress={() => void retry()} />
+      <Button label={t.close} variant="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+    </View>
+    </Glass>
   );
 }
 
@@ -132,6 +154,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { borderRadius: 18, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTouch, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  crash: { flex: 1, justifyContent: 'center', gap: Spacing.three, padding: Spacing.four, backgroundColor: '#1B3460' },
   viewer: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.92)' },
   close: { position: 'absolute', top: 48, right: Spacing.three, width: MinTouch, height: MinTouch, alignItems: 'center', justifyContent: 'center' },
 });

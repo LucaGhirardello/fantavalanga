@@ -1303,6 +1303,9 @@ export const strings = {
   teamCard: {
     title: 'Squadra',
     loadError: 'Impossibile caricare la squadra. Riprova.',
+    openError: 'Impossibile aprire la squadra',
+    crashed: 'Qualcosa è andato storto aprendo la squadra.',
+    close: 'Chiudi',
     notFound: 'Squadra non trovata.',
     notLocked: 'La squadra si vedrà dopo il blocco della prima giornata.',
     lineupTitle: (round: number) => `Formazione della giornata ${round}`,

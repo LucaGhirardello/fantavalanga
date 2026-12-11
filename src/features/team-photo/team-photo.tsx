@@ -21,7 +21,8 @@ export function TeamPhoto({ url, name, size = 40, ring }: { url: string | null |
   }
   return (
     <View style={[styles.frame, frame]} accessible accessibilityLabel={name}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+      {/* No touches on the drawing: on Android an Svg can keep the tap from the row around it. */}
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <LinearGradient id="team-photo-empty" x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor="#C6729A" />

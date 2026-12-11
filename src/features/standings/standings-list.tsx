@@ -1,7 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { usePanelStyle } from '@/components/panel';
@@ -9,7 +8,7 @@ import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
-import { teamCardParams } from '@/features/team-card/team-card';
+import { openTeamCard } from '@/features/team-card/open';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { useTeamPhotos } from '@/features/team-photo/use-team-photos';
 import { useTheme } from '@/hooks/use-theme';
@@ -41,7 +40,9 @@ export function StandingsList({ rows, myTeamId, king, changes, action, onLongPre
   return (
     <View style={[styles.list, ...panel]}>
       {rows.map((row, index) => (
-        <Animated.View key={row.team_id} layout={reduceMotion ? undefined : LinearTransition.springify().damping(20)}>
+        // Rows sliding to their new place: not on Android, where a tap on a row did not open
+        // the team card in the app (build 8, 11/12/2026) and the moving layer is the suspect.
+        <Animated.View key={row.team_id} layout={reduceMotion || Platform.OS === 'android' ? undefined : LinearTransition.springify().damping(20)}>
           <Appear index={index}>
             <StandingRowView
               row={row}
@@ -89,7 +90,7 @@ export function StandingRowView({
     // Tap: the team card (line-up of the round in play). Holding it down is only for the league admin.
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(teamCardParams(row.team_id, plain ? undefined : row.rank, plain ? undefined : row.points))}
+      onPress={() => openTeamCard(row.team_id, plain ? undefined : row.rank, plain ? undefined : row.points)}
       {...(onLongPress ? { onLongPress, delayLongPress: 500 } : {})}
       style={[
         styles.row,
@@ -171,7 +172,7 @@ function Step({ row, place, delay, mine, photo }: { row: StandingRow; place: num
     <Pressable
       accessibilityRole="button"
       accessibilityHint={strings.teamCard.open(row.team_name)}
-      onPress={() => router.push(teamCardParams(row.team_id, row.rank, row.points))}
+      onPress={() => openTeamCard(row.team_id, row.rank, row.points)}
       style={styles.step}>
       <View>
         <TeamPhoto url={photo} name={row.team_name} size={place === 0 ? 52 : 44} />

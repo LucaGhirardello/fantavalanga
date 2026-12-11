@@ -928,6 +928,7 @@ export type Database = {
       super_league_standings: {
         Args: never
         Returns: {
+          foto_url: string | null
           league_id: number
           league_name: string
           members: number

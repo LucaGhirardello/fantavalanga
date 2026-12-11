@@ -216,6 +216,8 @@ begin
   select * into top from public.super_league_standings() where league_id = t.league;
   -- A 220, B 220, C 100 from round 1: average 180.
   perform pg_temp.check(top.members = 3 and top.points = 180.0, 'Super Lega average: ' || coalesce(top.points::text, 'missing'));
+  -- The league photo comes with the row (11/12/2026); the test league has none.
+  perform pg_temp.check(top.foto_url is null, 'Super Lega: no photo for a league without one');
   perform pg_temp.check(not exists (select 1 from public.super_league_standings() where members < 3), 'leagues with fewer than 3 teams excluded');
   -- The test leagues created by A with only A in them (Lega 2..10) are not listed.
   perform pg_temp.check(not exists (select 1 from public.super_league_standings() where league_name like 'Lega %'), 'one-team leagues not listed');

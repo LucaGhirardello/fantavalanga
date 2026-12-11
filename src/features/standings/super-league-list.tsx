@@ -8,6 +8,7 @@ import { ThemedText } from "@/components/themed-text";
 import { strings } from "@/constants/strings";
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { Radius, Spacing } from "@/constants/theme";
+import { LeaguePhoto } from "@/features/league-photo/league-photo";
 import { loadMyLeagues } from "@/features/leagues/api";
 import { useAsync } from "@/hooks/use-async";
 import { useTheme } from "@/hooks/use-theme";
@@ -72,6 +73,8 @@ export function SuperLeagueList() {
                 <ThemedText type="smallBold" style={styles.rank}>
                   {row.rank <= 3 ? ["🥇", "🥈", "🥉"][row.rank - 1] : row.rank}
                 </ThemedText>
+                {/* The league's rounded square (Luca, 11/12): its photo or the initials on blue. */}
+                <LeaguePhoto url={row.foto_url ?? null} name={row.league_name} size={36} />
                 <View style={styles.flex}>
                   <ThemedText
                     type={mine ? "smallBold" : "small"}

@@ -1,4 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type Theme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
@@ -30,6 +32,9 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'points', 'prices', 'join']);
 
 function RootLayout() {
+  // The wordmark's font (Fredoka SemiBold, bundled): the name shows in the system font
+  // for the instant it takes to load.
+  useFonts({ Fredoka_600SemiBold });
   return (
     <GestureHandlerRootView style={styles.fill}>
       <AppearanceProvider>

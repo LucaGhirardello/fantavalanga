@@ -1,13 +1,13 @@
 import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { Image } from 'expo-image';
-import { strings } from '@/constants/strings';
+
+import { WordmarkText } from '@/components/wordmark';
 
 const NIGHT = '#0E2240';
-const ICE = '#8FD3F4';
 /** Whole animation, under a second (SPEC 5b, F6). */
 const TOTAL_MS = 900;
 
@@ -50,10 +50,7 @@ export function Launch() {
         <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
       </Animated.View>
       <Animated.View style={nameStyle}>
-        <Text style={styles.name}>
-          <Text style={styles.light}>{strings.appName.slice(0, 5)}</Text>
-          <Text style={styles.bold}>{strings.appName.slice(5).toUpperCase()}</Text>
-        </Text>
+        <WordmarkText size={32} tone="dark" />
       </Animated.View>
       <View style={styles.snow} />
     </Animated.View>
@@ -73,19 +70,6 @@ const styles = StyleSheet.create({
     width: 112,
     height: 112,
     borderRadius: 26,
-  },
-  name: {
-    color: '#FFFFFF',
-    fontSize: 30,
-  },
-  light: {
-    fontWeight: 300,
-    letterSpacing: 0.5,
-  },
-  bold: {
-    fontWeight: 800,
-    letterSpacing: 1.5,
-    color: ICE,
   },
   snow: {
     position: 'absolute',

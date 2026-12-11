@@ -1,24 +1,50 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 
 const LOGO = require('../../assets/images/icon.png');
 
-/** Our wordmark: the logo (proposal 1, 16/11), "Fanta" light and "VALANGA" bold. */
-export function Wordmark({ size = 18 }: { size?: number }) {
-  const theme = useTheme();
+/** The wordmark's font, bundled with the app (loaded in the root layout, no Google link). */
+export const BRAND_FONT = 'Fredoka_600SemiBold';
+
+/**
+ * Colours of the two parts of the name (Luca, 11/12/2026). "dark": on night blue and dark
+ * backgrounds, ice blue and white (version n. 1). "light": on light backgrounds, deeper
+ * blue and night blue (proposal 8, provisional until Luca chooses).
+ */
+export const WORDMARK_COLORS = {
+  dark: { first: '#8FD3F4', rest: '#FFFFFF' },
+  light: { first: '#5AAFDD', rest: '#0E2240' },
+} as const;
+
+type Tone = keyof typeof WORDMARK_COLORS;
+
+/**
+ * The name alone, "Fanta" + "Valanga" in two colours, in Fredoka SemiBold. Every screen
+ * with the name sits on the scene (dark sky, white text), so "dark" unless told otherwise.
+ */
+export function WordmarkText({ size = 18, tone = 'dark' }: { size?: number; tone?: Tone }) {
+  const c = WORDMARK_COLORS[tone];
   const [first, rest] = [strings.appName.slice(0, 5), strings.appName.slice(5)];
   return (
-    <View style={styles.wordmark} accessibilityRole="header" accessibilityLabel={strings.appName}>
+    <Text
+      accessibilityRole="header"
+      accessibilityLabel={strings.appName}
+      style={[styles.text, { fontSize: size, lineHeight: size * 1.25, letterSpacing: -0.01 * size }]}>
+      <Text style={{ color: c.first }}>{first}</Text>
+      <Text style={{ color: c.rest }}>{rest}</Text>
+    </Text>
+  );
+}
+
+/** Our wordmark: the logo (version D, 11/12) and the name. */
+export function Wordmark({ size = 18, tone }: { size?: number; tone?: Tone }) {
+  return (
+    <View style={styles.wordmark}>
       <Image source={LOGO} style={{ width: size * 1.5, height: size * 1.5, borderRadius: size * 0.34 }} accessibilityIgnoresInvertColors />
-      <ThemedText style={[styles.light, { fontSize: size, lineHeight: size * 1.3 }]}>{first}</ThemedText>
-      <ThemedText style={[styles.bold, { fontSize: size, lineHeight: size * 1.3, color: theme.highlight }]}>
-        {rest.toUpperCase()}
-      </ThemedText>
+      <WordmarkText size={size} tone={tone} />
     </View>
   );
 }
@@ -29,12 +55,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one + 2,
   },
-  light: {
-    fontWeight: 300,
-    letterSpacing: 0.5,
-  },
-  bold: {
-    fontWeight: 800,
-    letterSpacing: 1.5,
+  text: {
+    fontFamily: BRAND_FONT,
   },
 });

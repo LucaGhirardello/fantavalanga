@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 import { logoParts, logoSvg } from './logo/logo.mjs';
+import { wordmarkPaths } from './logo/wordmark.mjs';
 
 const IMG = 'assets/images';
 // The SVG is drawn directly at the wanted size (sharp/librsvg).
@@ -38,9 +39,11 @@ await sharp(await png(1024).toBuffer())
 
 // Link preview (WhatsApp, Facebook, search results): 1200x630, logo and name on night blue.
 const icon = await sharp(await png(360).toBuffer()).composite([{ input: rounded(360, 80), blend: 'dest-in' }]).png().toBuffer();
+// The name as drawn paths in Fredoka (scripts/logo/wordmark.mjs), on the logo's baseline.
+const name = wordmarkPaths(84, 500, 300);
 const text = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="#0E2240"/>
-  <text x="500" y="300" font-family="DejaVu Sans, Arial, sans-serif" font-size="76" font-weight="300" fill="#FFFFFF">Fanta<tspan font-weight="700" fill="#8FD3F4">VALANGA</tspan></text>
+  <path fill="#8FD3F4" d="${name.first}"/><path fill="#FFFFFF" d="${name.rest}"/>
   <text x="504" y="372" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" fill="#C9D6EA">Il fantasy game della Coppa del Mondo</text>
   <text x="504" y="418" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" fill="#C9D6EA">di sci alpino</text>
 </svg>`);

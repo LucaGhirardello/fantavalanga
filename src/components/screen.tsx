@@ -18,7 +18,7 @@ import { SceneBackdrop } from '@/grafica/scene-backdrop';
 import { Snowball } from '@/components/snowball';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { BrandFonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
 
@@ -216,6 +216,8 @@ const styles = StyleSheet.create({
   },
   smallTitleText: {
     fontSize: 17,
+    fontFamily: BrandFonts.semibold,
+    fontWeight: 'normal',
   },
   fixedTop: {
     width: '100%',

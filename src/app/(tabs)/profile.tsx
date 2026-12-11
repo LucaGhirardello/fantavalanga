@@ -11,7 +11,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
-import { MinTouch, Radius, Spacing } from '@/constants/theme';
+import { BrandFonts, MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useIsAdmin } from '@/features/admin/use-is-admin';
 import { PushSettings } from '@/features/push/push-settings';
 import { canAddToHome } from '@/features/home-screen/add-to-home';
@@ -134,9 +134,9 @@ function Item({ icon, label, onPress, danger, last }: { icon: Icon; label: strin
   const color = danger ? theme.danger : theme.text;
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} pressedScale={0.99} style={styles.item}>
-      <Ionicons name={icon} size={22} color={danger ? theme.danger : theme.accent} />
+      <Ionicons name={icon} size={22} color={danger ? theme.danger : theme.ice} />
       <View style={[styles.itemBody, !last && { borderBottomColor: theme.backgroundSelected, borderBottomWidth: StyleSheet.hairlineWidth }]}>
-        <ThemedText style={[styles.flex, { color }]}>{label}</ThemedText>
+        <ThemedText style={[styles.flex, styles.itemLabel, { color }]}>{label}</ThemedText>
         {!danger && <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
       </View>
     </PressableScale>
@@ -177,6 +177,10 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  // Menu labels in the brand's font (11/12).
+  itemLabel: {
+    fontFamily: BrandFonts.medium,
   },
   segments: {
     flexDirection: 'row',

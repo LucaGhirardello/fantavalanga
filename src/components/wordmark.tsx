@@ -2,12 +2,12 @@ import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { BrandFonts, Spacing } from '@/constants/theme';
 
 const LOGO = require('../../assets/images/icon.png');
 
 /** The wordmark's font, bundled with the app (loaded in the root layout, no Google link). */
-export const BRAND_FONT = 'Fredoka_600SemiBold';
+export const BRAND_FONT = BrandFonts.semibold;
 
 /**
  * Colours of the two parts of the name (Luca, 11/12/2026). "dark": on night blue and dark

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Fredoka_500Medium } from '@expo-google-fonts/fredoka/500Medium';
 import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type Theme } from 'expo-router';
@@ -9,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Launch } from '@/components/launch';
 import { strings } from '@/constants/strings';
-import { Colors } from '@/constants/theme';
+import { BrandFonts, Colors } from '@/constants/theme';
 import { NotificationTaps } from '@/features/push/notification-taps';
 import { SCENE_BASE } from '@/grafica/scene-backdrop';
 import { TeamProvider } from '@/features/team/team-context';
@@ -34,7 +35,7 @@ const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league',
 function RootLayout() {
   // The wordmark's font (Fredoka SemiBold, bundled): the name shows in the system font
   // for the instant it takes to load.
-  useFonts({ Fredoka_600SemiBold });
+  useFonts({ Fredoka_500Medium, Fredoka_600SemiBold });
   return (
     <GestureHandlerRootView style={styles.fill}>
       <AppearanceProvider>
@@ -95,7 +96,7 @@ function Navigation() {
           // A light frosted glass, as iOS navigation bars, so the list does not run under the title.
           headerBackground: () => <View style={[StyleSheet.absoluteFill, webBlur, styles.headerGlass]} />,
           headerTintColor: '#FFFFFF',
-          headerTitleStyle: { color: '#FFFFFF' },
+          headerTitleStyle: { color: '#FFFFFF', fontFamily: BrandFonts.semibold },
         })}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
         <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />
@@ -145,8 +146,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
+  // Night blue glass, as the tab bar: the bars read as the brand over any scene (11/12).
   headerGlass: {
-    backgroundColor: 'rgba(8, 20, 48, 0.22)',
+    backgroundColor: 'rgba(14, 34, 64, 0.55)',
   },
   fill: {
     flex: 1,

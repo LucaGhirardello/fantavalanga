@@ -6,10 +6,9 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTimin
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth } from '@/constants/theme';
+import { BrandFonts, MaxContentWidth } from '@/constants/theme';
 import { useTourTarget, type TourStep } from '@/features/tour/tour-context';
 import { SCENE_BASE } from '@/grafica/scene-backdrop';
-import { useScene } from '@/grafica/scene-context';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -24,18 +23,17 @@ export const TAB_BAR_HEIGHT = 58;
 
 /**
  * The tab bar docked at the bottom, as in Apple's guidelines (Luca, 24/11: the floating
- * capsule let the lists run under it and touched Android's buttons). Opaque, in the colour
- * of this week's scene, with a hairline on top; the pages end above it. Under it the
+ * capsule let the lists run under it and touched Android's buttons). Opaque, night blue as
+ * the brand (11/12; it was the colour of this week's scene), with a hairline on top; the pages end above it. Under it the
  * phone's safe area: on iPhone the bar's colour continues under the home indicator, on
  * Android the band of the system buttons is dark, so the tabs never touch them.
- * The active tab has a light pill centered on its icon and label: one pill for the whole
+ * The active tab has an ice blue pill centered on its icon and label (night blue on it): one pill for the whole
  * bar, sliding to the tab just chosen (Luca, 01/12: with a pill per tab, the old one fading
  * out and the new one fading in showed two bubbles at once).
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, meta }: BottomTabBarProps & { meta: Record<string, TabMeta> }) {
-  const scene = useScene();
   const insets = useSafeAreaInsets();
-  const color = scene.info.bar;
+  const color = NIGHT;
   const systemBand = Platform.OS === 'android' ? SCENE_BASE : color;
   const [rowWidth, setRowWidth] = useState(0);
 
@@ -95,7 +93,7 @@ interface TabProps {
 function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
   // The guided tour lights up the whole tab (icon and label), so its circle is centered.
   const { ref, onLayout } = useTourTarget(tour);
-  const color = focused ? '#FFFFFF' : 'rgba(255, 255, 255, 0.78)';
+  const color = focused ? NIGHT : 'rgba(255, 255, 255, 0.78)';
   return (
     <Pressable
       ref={ref}
@@ -107,13 +105,15 @@ function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
       onLongPress={onLongPress}
       style={styles.tab}>
       <Ionicons name={icon} size={24} color={color} />
-      <ThemedText type="caption" numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color, fontWeight: focused ? 700 : 500 }]}>
+      <ThemedText type="caption" numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color, fontFamily: focused ? BrandFonts.semibold : BrandFonts.medium }]}>
         {label}
       </ThemedText>
     </Pressable>
   );
 }
 
+const NIGHT = '#0E2240';
+const ICE = '#8FD3F4';
 const ROW_PADDING = 4;
 const PILL_INSET = 3;
 
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     bottom: 5,
     left: PILL_INSET,
     borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: ICE,
   },
   label: {
     fontSize: 11,

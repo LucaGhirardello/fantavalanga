@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor, TypeScale } from '@/constants/theme';
+import { BrandFonts, Fonts, ThemeColor, TypeScale } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
@@ -16,16 +16,17 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 }
 
 const styles = StyleSheet.create({
+  // Titles in the brand's font (11/12).
   title: {
     fontSize: TypeScale.largeTitle,
     lineHeight: 41,
-    fontWeight: 700,
-    letterSpacing: 0.4,
+    fontFamily: BrandFonts.semibold,
+    letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: TypeScale.title,
     lineHeight: 28,
-    fontWeight: 700,
+    fontFamily: BrandFonts.semibold,
   },
   default: {
     fontSize: TypeScale.body,

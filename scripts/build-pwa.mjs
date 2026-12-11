@@ -14,8 +14,13 @@ const OUT = 'public';
 mkdirSync(`${OUT}/pwa`, { recursive: true });
 
 for (const size of [192, 512]) await sharp(ICON).resize(size, size).png().toFile(`${OUT}/pwa/icon-${size}.png`);
-// Maskable icon: the logo is a full scene (sky to the edges), so it can be cropped as it is.
-await sharp(ICON).resize(512, 512).png().toFile(`${OUT}/pwa/icon-maskable-512.png`);
+// Maskable icon: phones crop it into a circle, so the Android layers (skier shrunk into the
+// middle on night blue) and not the full logo, whose skis reach the corners.
+const layers = await sharp('assets/images/android-icon-background.png')
+  .composite([{ input: 'assets/images/android-icon-foreground.png' }])
+  .png()
+  .toBuffer();
+await sharp(layers).resize(512, 512).png().toFile(`${OUT}/pwa/icon-maskable-512.png`);
 await sharp(ICON).resize(180, 180).flatten({ background: '#FFFFFF' }).png().toFile(`${OUT}/pwa/apple-touch-icon.png`);
 
 // Launch screens for common iPhones (portrait): the icon on night blue.

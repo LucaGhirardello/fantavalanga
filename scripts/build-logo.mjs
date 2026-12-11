@@ -5,7 +5,7 @@ import { Buffer } from 'node:buffer';
 import { writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
-import { logoSvg } from './logo/logo.mjs';
+import { logoParts, logoSvg } from './logo/logo.mjs';
 
 const IMG = 'assets/images';
 // The SVG is drawn directly at the wanted size (sharp/librsvg).
@@ -15,9 +15,16 @@ const png = (size, background = true) => sharp(Buffer.from(logoSvg({ size, backg
 writeFileSync(`${IMG}/logo.svg`, logoSvg({ size: 1024 }));
 
 await png(1024).toFile(`${IMG}/icon.png`);
-// Android: the whole scene as background, nothing in front (the scene is the icon).
-await png(1024).toFile(`${IMG}/android-icon-background.png`);
-await sharp({ create: { width: 1024, height: 1024, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toFile(`${IMG}/android-icon-foreground.png`);
+// Android: night blue and stars behind; the skier in front, shrunk into the middle 2/3
+// that Android never crops (the launchers cut the icon into a circle or a squircle).
+const parts = logoParts();
+const bgOnly = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><defs>${parts.defs}</defs>${parts.bg}</svg>`;
+await sharp(Buffer.from(bgOnly)).png().toFile(`${IMG}/android-icon-background.png`);
+const front = await sharp(Buffer.from(logoSvg({ size: 620, background: false }))).png().toBuffer();
+await sharp({ create: { width: 1024, height: 1024, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+  .composite([{ input: front, left: 202, top: 202 }])
+  .png()
+  .toFile(`${IMG}/android-icon-foreground.png`);
 // Favicon: small, with rounded corners as on the home screen.
 const rounded = (size, radius) =>
   Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" ry="${radius}"/></svg>`);

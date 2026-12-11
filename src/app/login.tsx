@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -14,6 +15,7 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { peekPendingInvite, takePendingInvite } from '@/features/leagues/pending-invite';
 import { OnScene } from '@/grafica/on-scene';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { webBlur } from '@/lib/web-style';
 import { useAuth } from '@/lib/auth';
@@ -70,6 +72,7 @@ export default function LoginScreen() {
 
 function LoginForm() {
   const theme = useTheme();
+  const scheme = useColorScheme();
   const { session } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -166,6 +169,20 @@ function LoginForm() {
     // On the website, Google's own button: Google then shows fantavalanga.com (22/11).
     provider === 'google' && googleButtonAvailable() ? (
       <GoogleWebButton key={provider} onError={googleError} />
+    ) : provider === 'apple' && Platform.OS === 'ios' ? (
+      // Apple's own button on iPhone, as the App Store review expects (Luca, 11/12).
+      <AppleAuthentication.AppleAuthenticationButton
+        key={provider}
+        buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+        buttonStyle={
+          scheme === 'dark'
+            ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+            : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+        }
+        cornerRadius={12}
+        style={styles.appleButton}
+        onPress={() => void withProvider(provider)}
+      />
     ) : (
 
     <Pressable
@@ -347,6 +364,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     borderRadius: 14,
     borderWidth: 1,
+  },
+  appleButton: {
+    width: '100%',
+    height: 48,
   },
   provider: {
     flexDirection: 'row',

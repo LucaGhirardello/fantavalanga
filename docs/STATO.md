@@ -110,7 +110,7 @@ Viene prima delle ondate del 16/11. Budget: solo Apple Developer, Google Play e 
   - [ ] Email di accesso con Brevo (record DNS, SMTP in Supabase, limite alzato), modelli in italiano, sessione più lunga. Pronti il 21/11: email in italiano con il codice a 6 cifre (`supabase/templates/`) e guida passo passo `docs/EMAIL.md`; la sessione sul piano gratuito non scade già (si resta collegati finché non si esce)
 - [ ] **L3 – Accessi e account (entro 29/11)**
   - [ ] Accesso con Google attivo
-  - [ ] Accedi con Apple (iPhone e web)
+  - [ ] Accedi con Apple: nel codice dall'11/12 **solo su iPhone**, con il pulsante ufficiale di Apple (nero, bianco col tema scuro); compare solo quando il provider Apple è acceso su Supabase. Entra nella build 9, che parte solo dopo logo e font confermati da Luca. Web e Android: no (servirebbe altra configurazione Apple)
   - [x] «Elimina account» nel Profilo + pagina pubblica `/elimina-account` (21/11; serve applicare la migrazione)
   - [x] **Account demo per i revisori pronto** (22/11: account solo per i revisori, ruolo utente, «Squadra Demo» con squadra completa e capitano, «Lega Demo»; credenziali solo nei secret `DEMO_EMAIL`/`DEMO_PASSWORD` e nelle note per la revisione). Pronto il 21/11: nella pagina di accesso, in piccolo, «Hai una password? Entra con email e password»; workflow «Demo account» che crea l'account con squadra, capitano e «Lega Demo» rispettando le regole del gioco. Servono i secret `DEMO_EMAIL` e `DEMO_PASSWORD` (Luca)
 - [ ] **L4 – Privacy, backup, errori, notifiche (entro 29/11)**

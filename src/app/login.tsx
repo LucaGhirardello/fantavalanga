@@ -34,8 +34,9 @@ const CODE_MAX_LENGTH = 8;
 // Email link and password form. Off from 28/11 to 30/11, when Supabase's built-in email
 // service (about 2 emails an hour for the whole site) was the only one; false hides both.
 const EMAIL_LINK_ENABLED = true;
-// Sign in with Apple is not set up yet (Luca, 28/11): never shown until it is.
-const APPLE_ENABLED = false;
+// Sign in with Apple only on iPhone (App Store rule 4.8 with Google sign-in); shown only once
+// the Apple provider is also on in Supabase. Web and Android would need more Apple setup.
+const APPLE_ENABLED = Platform.OS === 'ios';
 
 const PROVIDER_ICONS = { google: 'logo-google', apple: 'logo-apple' } as const;
 

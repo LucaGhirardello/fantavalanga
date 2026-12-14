@@ -15,7 +15,7 @@ export const CURRENCY = { one: 'fiocco', many: 'fiocchi' } as const;
 export const LEGAL = {
   controller: 'Luca Ghirardello',
   contact: 'info@fantavalanga.com',
-  updated: '23 novembre 2026',
+  updated: '14 dicembre 2026',
 } as const;
 
 export const strings = {
@@ -96,12 +96,14 @@ export const strings = {
           'I dati tecnici indispensabili per funzionare: la sessione di accesso salvata sul tuo dispositivo e i registri tecnici dei nostri fornitori.',
           'Se attivi gli avvisi: l’indirizzo tecnico che il browser o il telefono crea per riceverli e le tue preferenze sugli avvisi. Li cancelliamo quando disattivi gli avvisi o il dispositivo li revoca.',
           'Se l’app ha un errore: un rapporto tecnico sull’errore, con il solo codice anonimo del tuo account (niente email, niente indirizzo IP).',
+          'Sul sito: statistiche anonime e aggregate sulle visite (quante visite, quali pagine, da quale sito o Paese arrivano), con Cloudflare Web Analytics. Senza cookie e senza dati che ti identificano.',
         ],
       },
       {
         title: 'Perché',
         text: [
           `Solo per farti giocare a ${APP_NAME}: accesso, squadra, punteggi, classifiche e leghe. Base giuridica: l’esecuzione del servizio che ci chiedi (art. 6.1.b GDPR).`,
+          'Le statistiche anonime del sito servono solo a capire quante persone lo visitano e a migliorarlo (nostro legittimo interesse, art. 6.1.f GDPR).',
           'Niente pubblicità, niente profilazione, nessuna vendita o cessione dei dati.',
         ],
       },
@@ -114,7 +116,7 @@ export const strings = {
       {
         title: 'Dove sono i dati',
         text: [
-          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso: Brevo. Rapporti sugli errori: Sentry. Accesso con Google o Apple: secondo le regole di quei servizi.',
+          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito e statistiche del sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso: Brevo. Rapporti sugli errori: Sentry. Accesso con Google o Apple: secondo le regole di quei servizi.',
         ],
       },
       {

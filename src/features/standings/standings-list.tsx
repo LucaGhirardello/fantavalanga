@@ -8,7 +8,7 @@ import { Appear } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Radius, Spacing } from '@/constants/theme';
-import { openTeamCard } from '@/features/team-card/open';
+import { openTeamCard, openTeamPoints } from '@/features/team-card/open';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { useTeamPhotos } from '@/features/team-photo/use-team-photos';
 import { useTheme } from '@/hooks/use-theme';
@@ -120,7 +120,19 @@ export function StandingRowView({
           </ThemedText>
         )}
       </View>
-      {!plain && <ThemedText type="smallBold">{t.points(row.points)}</ThemedText>}
+      {/* Tap on the points: the team's points race by race (Luca, 14/12/2026). */}
+      {!plain && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={strings.points.open(row.team_name)}
+          onPress={() => openTeamPoints(row.team_id, row.team_name)}
+          hitSlop={8}
+          style={styles.pointsTap}>
+          <ThemedText type="smallBold" style={styles.pointsText}>
+            {t.points(row.points)}
+          </ThemedText>
+        </Pressable>
+      )}
       {action}
     </Pressable>
   );
@@ -181,9 +193,16 @@ function Step({ row, place, delay, mine, photo }: { row: StandingRow; place: num
       <ThemedText type={mine ? 'smallBold' : 'footnote'} numberOfLines={2} style={styles.stepName}>
         {row.team_name}
       </ThemedText>
-      <ThemedText type="caption" themeColor="textSecondary">
-        {strings.standings.points(row.points)}
-      </ThemedText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={strings.points.open(row.team_name)}
+        onPress={() => openTeamPoints(row.team_id, row.team_name)}
+        hitSlop={8}
+        style={styles.pointsTap}>
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.pointsText}>
+          {strings.standings.points(row.points)}
+        </ThemedText>
+      </Pressable>
       <Animated.View style={[styles.block, { backgroundColor: theme.backgroundSelected, borderColor: place === 0 ? '#F2B21B' : 'transparent', borderWidth: place === 0 ? 2 : 0 }, style]}>
         <ThemedText type="smallBold" style={{ color: place === 0 ? '#F2B21B' : theme.text }}>
           {place + 1}
@@ -217,6 +236,15 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  // The points open the race-by-race detail: underlined dotted, like a link (14/12/2026).
+  pointsTap: {
+    minHeight: 32,
+    justifyContent: 'center',
+  },
+  pointsText: {
+    textDecorationLine: 'underline',
+    textDecorationStyle: 'dotted',
   },
   podium: {
     flexDirection: 'row',

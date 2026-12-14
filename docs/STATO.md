@@ -58,6 +58,12 @@ Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] Scegliere il **logo** entro l'1/12 e mandare i file.
 - [ ] Controllare i moduli privacy degli store prima dell'invio: leggere `docs/STORE-TESTI.md` (scegliere il sottotitolo, decidere l'email di supporto pubblica).
 
+## Punti gara per gara di ogni squadra (Luca, 14/12)
+- **Perché:** Luca non capiva perché «Il Gare81» fosse in fondo alla lega con la Goggia vincente il 13/12. I punti erano giusti: il capitano della settimana era la Colturi, che a Beaver Creek non ha corso (0 × 2), quindi i 210 punti della Goggia contano una volta sola.
+- **Cosa cambia:** in ogni classifica i punti di una squadra si possono toccare (sottolineati) e aprono «Punti della squadra»: la stessa vista di «I miei punti» (giornata per giornata, atleta per atleta, gara per gara, capitano ×2), per qualunque squadra. C'è anche il pulsante «Punti gara per gara» nella scheda della squadra.
+- **Privacy delle formazioni:** i dati arrivano dalla nuova funzione `team_points_history` (migrazione 20261214090000), che mostra solo le giornate già bloccate, come la scheda della squadra.
+- **Per pubblicare:** GitHub › Actions › «DB migrate» con «apply» spuntato, poi unire il branch in main (il sito si aggiorna da solo). Nelle app installate arriva con la prossima build.
+
 ## Invito con QR più diretto (Luca, 28/11, solo sito)
 - Chi apre l'invito, accede e non ha ancora una squadra va **subito** alla creazione della squadra (prima vedeva la pagina dell'invito e doveva tornare indietro). L'invito resta in memoria e torna da solo appena la squadra è salvata con i 6 atleti, con «Entra nella lega» (resta la conferma: mai dentro una lega senza chiedere). Chi ha già la squadra vede l'invito come prima.
 - Correzione dello stesso giorno (prova di Luca con un account nuovo: finiva fuori dalla lega): il link dell'email spesso si apre in un altro browser (es. dall'app Gmail), che non ha il codice ricordato. Ora sul sito il codice viaggia dentro il link di accesso (email e Google): si torna su `fantavalanga.com/join?lega=CODICE`, che lo ricorda di nuovo e porta alla creazione della squadra.

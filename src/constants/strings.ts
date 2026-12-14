@@ -893,6 +893,11 @@ export const strings = {
     seePost: 'Vedi il post ›',
     seeResult: 'Vedi il risultato della gara ›',
     updated: (when: string) => `Aggiornati ${when}`,
+    // Points of any team, from a ranking (14/12/2026).
+    otherTitle: 'Punti della squadra',
+    loginNeededOther: 'Accedi per vedere i punti delle squadre.',
+    open: (name: string) => `Vedi i punti di ${name} gara per gara`,
+    openButton: 'Punti gara per gara',
   },
   story: {
     open: (_n: number) => '▶ Le tue ultime gare',

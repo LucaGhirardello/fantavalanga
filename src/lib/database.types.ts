@@ -1031,6 +1031,7 @@ export type Database = {
       delete_my_account: { Args: never; Returns: undefined }
       team_name_check: { Args: { p_name: string }; Returns: Json }
       team_card: { Args: { p_team_id: number }; Returns: Json }
+      team_points_history: { Args: { p_team_id: number }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
       is_league_member: { Args: { p_league_id: number }; Returns: boolean }
       lineup_at: {

@@ -12,6 +12,7 @@ import { strings } from '@/constants/strings';
 import { MinTouch, Spacing } from '@/constants/theme';
 import { Avatar, Price } from '@/features/team/team-builder';
 import { loadTeamCard } from '@/features/team-card/api';
+import { openTeamPoints } from '@/features/team-card/open';
 import type { CardAthlete } from '@/features/team-card/team-card';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { Glass } from '@/grafica/glass';
@@ -99,6 +100,11 @@ function TeamCardDetails() {
             ))}
           </View>
         </>
+      )}
+
+      {/* Points round by round and race by race (Luca, 14/12/2026). */}
+      {data.roundNumber !== null && (
+        <Button label={strings.points.openButton} variant="secondary" onPress={() => openTeamPoints(data.teamId, data.name)} />
       )}
 
       <PhotoViewer visible={big} onClose={() => setBig(false)} url={data.fotoUrl} name={data.name} />

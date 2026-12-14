@@ -6,29 +6,73 @@ import { must } from '@/sync/recompute';
 
 import { buildRounds, type PointsScore } from './breakdown';
 
-/** Loads everything the "my points" tab needs for one team (readable by its owner). */
-export async function loadTeamPoints(teamId: number) {
+type Member = { athlete_id: number; from_round: number; to_round: number | null; athletes: { first_name: string; last_name: string; nation: string } | null };
+type TeamRound = { round_id: number; captain_id: number | null; points: number };
+type Bonus = { id: number; points: number; reason: string; created_at: string };
+
+/** Line-up, captains and bonuses of the owner's own team (RLS: owner only). */
+async function readOwnTeam(teamId: number): Promise<{ members: Member[]; teamRounds: TeamRound[]; bonuses: Bonus[] }> {
+  const [members, teamRounds] = await Promise.all([
+    supabase
+      .from('team_members')
+      .select('athlete_id, from_round, to_round, athletes(first_name, last_name, nation)')
+      .eq('team_id', teamId),
+    supabase.from('team_rounds').select('round_id, captain_id, points').eq('team_id', teamId),
+  ]).then(([c, d]) => [must(c, 'read team'), must(d, 'read team points')] as const);
+  // Bonus points the admin gave the team (23/11/2026). Before the migration the table
+  // does not exist: no bonuses.
+  const bonusRows = await supabase.from('team_bonuses').select('id, points, reason, created_at').eq('team_id', teamId).order('created_at');
+  return { members: members as Member[], teamRounds, bonuses: bonusRows.error ? [] : bonusRows.data };
+}
+
+/**
+ * The same for any team, through the database function team_points_history (14/12/2026):
+ * only the rounds already locked, so a change saved for the open round stays hidden.
+ */
+export async function readPublicTeam(teamId: number): Promise<{ name: string; members: Member[]; teamRounds: TeamRound[]; bonuses: Bonus[] } | null> {
+  const { data, error } = await supabase.rpc('team_points_history', { p_team_id: teamId });
+  if (error) throw new Error(error.message);
+  return parsePublicTeam(data);
+}
+
+/** Turns the JSON of team_points_history into the rows the points view uses (null: no team). */
+export function parsePublicTeam(json: unknown): { name: string; members: Member[]; teamRounds: TeamRound[]; bonuses: Bonus[] } | null {
+  if (!json || typeof json !== 'object') return null;
+  const j = json as Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
+  const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return {
+    name: String(j.name ?? ''),
+    members: list(j.members).map((m) => ({
+      athlete_id: Number(m.athlete_id),
+      from_round: Number(m.from_round),
+      to_round: num(m.to_round),
+      athletes: { first_name: String(m.first_name ?? ''), last_name: String(m.last_name ?? ''), nation: String(m.nation ?? '') },
+    })),
+    teamRounds: list(j.team_rounds).map((r) => ({ round_id: Number(r.round_id), captain_id: num(r.captain_id), points: Number(r.points ?? 0) })),
+    bonuses: list(j.bonuses).map((b) => ({ id: Number(b.id), points: Number(b.points ?? 0), reason: String(b.reason ?? ''), created_at: String(b.created_at ?? '') })),
+  };
+}
+
+/**
+ * Loads everything the points view needs for one team: the owner's own team (my points tab),
+ * or, with `other`, any team through team_points_history (tap on the points in a ranking).
+ */
+export async function loadTeamPoints(teamId: number, other = false) {
   const season = await fetchCurrentSeason();
-  const [rounds, races, members, teamRounds, catalog] = await Promise.all([
+  const [rounds, races, catalog] = await Promise.all([
     supabase.from('rounds').select('id, number').eq('season', season),
     supabase
       .from('races')
       .select('id, round_id, race_date, location, discipline, gender, results_official, rounds!inner(season)')
       .eq('rounds.season', season)
       .eq('status', 'completed'),
-    supabase
-      .from('team_members')
-      .select('athlete_id, from_round, to_round, athletes(first_name, last_name, nation)')
-      .eq('team_id', teamId),
-    supabase.from('team_rounds').select('round_id, captain_id, points').eq('team_id', teamId),
     supabase.from('jury_bonus_types').select('code, label'),
-  ]).then(([a, b, c, d, e]) => [
-    must(a, 'read rounds'),
-    must(b, 'read races'),
-    must(c, 'read team'),
-    must(d, 'read team points'),
-    must(e, 'read bonus names'),
-  ] as const);
+  ]).then(([a, b, e]) => [must(a, 'read rounds'), must(b, 'read races'), must(e, 'read bonus names')] as const);
+  const team = other ? await readPublicTeam(teamId) : await readOwnTeam(teamId);
+  const members = team?.members ?? [];
+  const teamRounds = team?.teamRounds ?? [];
+  const bonuses = team?.bonuses ?? [];
 
   const athleteIds = [...new Set(members.map((m) => m.athlete_id))];
   const raceIds = races.map((r) => r.id);
@@ -62,11 +106,6 @@ export async function loadTeamPoints(teamId: number) {
     });
   }
 
-  // Bonus points the admin gave the team (23/11/2026). Before the migration the table
-  // does not exist: no bonuses.
-  const bonusRows = await supabase.from('team_bonuses').select('id, points, reason, created_at').eq('team_id', teamId).order('created_at');
-  const bonuses = bonusRows.error ? [] : bonusRows.data;
-
   const discipline = (d: string) => strings.disciplines[d as keyof typeof strings.disciplines] ?? d;
   const rows = buildRounds({
     rounds,
@@ -89,6 +128,7 @@ export async function loadTeamPoints(teamId: number) {
     today: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' }),
   });
   return {
+    name: (team && 'name' in team ? String(team.name) : null) as string | null,
     rounds: rows,
     total: rows.reduce((sum, r) => sum + r.points, 0) + bonuses.reduce((sum, b) => sum + b.points, 0),
     bonuses,

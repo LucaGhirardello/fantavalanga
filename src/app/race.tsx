@@ -259,8 +259,10 @@ function StartList({ entries, mine, started }: { entries: StartEntry[]; mine: Se
       onPress={() => router.push({ pathname: '/athlete', params: { id: String(e.athlete_id) } })}
       style={[styles.row, { borderBottomColor: theme.backgroundSelected }]}>
       <Bib value={e.bib} highlight={highlight} />
+      {/* The flag, as in the results (Luca, 14/12/2026). */}
+      <Flag nation={e.nation} />
       <ThemedText type={highlight ? 'smallBold' : 'small'} style={styles.flex} numberOfLines={1}>
-        {e.name} ({e.nation})
+        {e.name}
       </ThemedText>
     </Pressable>
   );

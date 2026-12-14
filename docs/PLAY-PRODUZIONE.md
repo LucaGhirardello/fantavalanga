@@ -36,6 +36,8 @@ Novità della 1.0.0 (9), dalle prove dei tester:
 
 ## 2. Chiedere ai tester di usare l'app e mandare un feedback (14–16/12)
 
+**Mandalo solo quando Google ha approvato la release 1.0.0 (9)** (Play Console → Test chiuso: stato «Disponibile» / «Available»). Prima, chi aggiorna trova ancora la build 4.
+
 Messaggio da mandare su WhatsApp ai 12 tester:
 
 ```

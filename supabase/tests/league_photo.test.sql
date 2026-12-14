@@ -1,14 +1,14 @@
 -- League photo (09/12/2026): only the league's admin sets it, inside the league's folder.
 reset role;
 insert into auth.users (id, email, aud, role) values
-  ('00000000-0000-4000-8000-0000000000f1', 'lp1@example.test', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-0000000000f2', 'lp2@example.test', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-8000-0000000001f1', 'lp1@example.test', 'authenticated', 'authenticated'),
+  ('00000000-0000-4000-8000-0000000001f2', 'lp2@example.test', 'authenticated', 'authenticated');
 create temp table t_lp (one bigint, two bigint, code text) on commit drop;
 grant select, insert, update on t_lp to authenticated;
 
 -- First user: a team and two leagues (the second one to test the folder check).
 set local role authenticated;
-set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000f1", "role": "authenticated"}';
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000001f1", "role": "authenticated"}';
 select public.create_team('Foto Lega Uno');
 insert into t_lp (one, code)
 select (v->>'id')::bigint, v->>'invite_code' from (select public.create_league('Lega Foto Uno') as v) x;
@@ -41,7 +41,7 @@ begin
 end $$;
 
 -- Second user: joins the first league as a member, but is not its admin.
-set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000f2", "role": "authenticated"}';
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000001f2", "role": "authenticated"}';
 select public.create_team('Foto Lega Due');
 select public.join_league((select code from t_lp));
 do $$

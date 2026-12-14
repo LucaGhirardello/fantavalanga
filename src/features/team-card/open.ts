@@ -16,3 +16,12 @@ export function openTeamCard(teamId: number, rank?: number, points?: number) {
     Alert.alert(strings.teamCard.openError, e instanceof Error ? e.message : String(e));
   }
 }
+
+/** Opens the points of a team round by round and race by race (tap on the points, 14/12/2026). */
+export function openTeamPoints(teamId: number, name?: string) {
+  try {
+    router.push({ pathname: '/team-points', params: name ? { id: String(teamId), name } : { id: String(teamId) } });
+  } catch (e) {
+    Alert.alert(strings.teamCard.openError, e instanceof Error ? e.message : String(e));
+  }
+}

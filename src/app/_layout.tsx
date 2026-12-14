@@ -30,7 +30,7 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 // Pages opened from the tabs, over this week's scene with the glass palette, the whole
 // page inside it (UX 18/11: one style in the whole app). Tabs, login and /prova bring their
 // own; sheets draw a dark panel; the admin pages stay plain.
-const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'points', 'prices', 'join']);
+const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'points', 'team-points', 'prices', 'join']);
 
 function RootLayout() {
   // The wordmark's font (Fredoka SemiBold, bundled): the name shows in the system font
@@ -113,6 +113,7 @@ function Navigation() {
         <Stack.Screen name="team-name" options={{ title: strings.teamName.title }} />
         <Stack.Screen name="intro" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="points" options={{ title: strings.points.title }} />
+        <Stack.Screen name="team-points" options={{ title: strings.points.otherTitle }} />
         <Stack.Screen name="prices" options={{ title: strings.prices.title }} />
         <Stack.Screen name="race" options={{ title: strings.race.title, ...sheet }} />
         <Stack.Screen name="athlete" options={{ title: strings.athleteCard.title, ...sheet }} />

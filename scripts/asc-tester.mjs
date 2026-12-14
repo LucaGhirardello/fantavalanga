@@ -26,6 +26,12 @@ if (isUser) {
   console.log(`${firstName} is an App Store Connect user (roles: ${users.data[0].attributes.roles.join(', ')})`);
 } else {
   const invites = await asc('GET', `/v1/userInvitations?filter[email]=${q}&fields[userInvitations]=roles,expirationDate&limit=1`);
+  // Apple keeps an expired invitation listed: delete it, so a new one is sent below.
+  if (invites.data.length && new Date(invites.data[0].attributes.expirationDate) < new Date()) {
+    await asc('DELETE', `/v1/userInvitations/${invites.data[0].id}`);
+    console.log(`${firstName}'s invitation had expired on ${invites.data[0].attributes.expirationDate}: deleted, sending a new one`);
+    invites.data = [];
+  }
   if (invites.data.length) {
     console.log(`${firstName} is invited (roles: ${invites.data[0].attributes.roles.join(', ')}, invitation expires ${invites.data[0].attributes.expirationDate}): waiting for acceptance`);
   } else {

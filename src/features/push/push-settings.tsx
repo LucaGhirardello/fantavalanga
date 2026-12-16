@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { AppState, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
@@ -8,7 +8,10 @@ import { MinTouch, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { PushPrefs } from '@/push/plan';
 
-import { DEFAULT_PREFS, disablePush, enablePush, loadPrefs, pushState, savePrefs, type PushState } from './push';
+import { Sentry, sentryOn } from '@/lib/sentry';
+
+import { DEFAULT_PREFS, disablePush, enablePush, loadPrefs, openNativePushSettings, pushState, savePrefs, type PushState } from './push';
+import { nativePushSupported } from './push-native';
 
 const t = strings.notifications;
 const TYPES = ['lock', 'results', 'start'] as const;
@@ -24,6 +27,11 @@ export function PushSettings() {
   useEffect(() => {
     void pushState().then(setState);
     void loadPrefs().then(setPrefs).catch(() => {});
+    // Back from the phone's settings: show whether the notifications were allowed there.
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void pushState().then(setState).catch(() => {});
+    });
+    return () => sub.remove();
   }, []);
 
   const toggle = (key: keyof PushPrefs) => {
@@ -38,7 +46,8 @@ export function PushSettings() {
     setError(false);
     try {
       setState(await action());
-    } catch {
+    } catch (e) {
+      if (sentryOn) Sentry.captureException(e);
       setError(true);
     } finally {
       setBusy(false);
@@ -46,10 +55,20 @@ export function PushSettings() {
   };
 
   if (state === null) return null;
+  const native = nativePushSupported();
   return (
     <View style={styles.box}>
       {state === 'unsupported' && <ThemedText type="small" themeColor="textSecondary">{t.unsupported}</ThemedText>}
-      {state === 'denied' && <ThemedText type="small" themeColor="textSecondary">{t.denied}</ThemedText>}
+      {state === 'denied' && !native && <ThemedText type="small" themeColor="textSecondary">{t.denied}</ThemedText>}
+      {/* Phone apps: refused in the system dialog, which won't show again; only the settings can undo it. */}
+      {state === 'denied' && native && (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t.deniedApp}
+          </ThemedText>
+          <Button label={t.openSettings} variant="secondary" onPress={() => void openNativePushSettings().catch(() => setError(true))} />
+        </>
+      )}
       {/* On by default (21/11): when off, it was turned off here; a quiet way to turn it back on. */}
       {state === 'off' && (
         <>

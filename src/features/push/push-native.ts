@@ -4,7 +4,7 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 
@@ -57,6 +57,11 @@ export async function enableNativePush(): Promise<NativePushState> {
   const saved = await supabase.from('push_subscriptions').insert({ expo_token: t });
   if (saved.error) throw new Error(saved.error.message);
   return 'on';
+}
+
+/** The app's page in the phone's settings, where blocked notifications are turned back on. */
+export async function openNativePushSettings(): Promise<void> {
+  await Linking.openSettings();
 }
 
 export async function disableNativePush(): Promise<NativePushState> {

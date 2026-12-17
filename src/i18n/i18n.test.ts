@@ -61,8 +61,10 @@ describe('translations', () => {
   it('follows the phone or browser language', () => {
     expect(detectLanguage(['de-AT', 'it-IT'])).toBe('de');
     expect(detectLanguage(['it-IT', 'de-DE'])).toBe('it');
-    expect(detectLanguage(['en-US', 'de-DE'])).toBe('de');
-    expect(detectLanguage(['en-GB'])).toBe('it');
+    expect(detectLanguage(['en-US', 'de-DE'])).toBe('en');
+    expect(detectLanguage(['fr-CH'])).toBe('fr');
+    expect(detectLanguage(['sl-SI'])).toBe('sl');
+    expect(detectLanguage(['es-ES', 'pt-BR'])).toBe('it');
     expect(detectLanguage([])).toBe('it');
   });
 });

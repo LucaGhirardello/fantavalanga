@@ -97,6 +97,7 @@ export const lld: Translation<Strings> = {
   },
   language: {
     title: 'Rujeneda',
+    change: 'Muda rujeneda',
     hint: 'La app va do la rujeneda dl telefonin; tlo pos tu cerne n’autra.',
     ladinNote: 'Traduzion ladina a la prova: dije nes i fai cun n feedback.',
   },

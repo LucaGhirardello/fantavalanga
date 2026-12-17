@@ -18,6 +18,7 @@ import { useTeam } from '@/features/team/team-context';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
 import { LANG_NAMES, LANGS } from '@/i18n';
+import { LangFlag } from '@/i18n/lang-flag';
 import { useLanguage } from '@/i18n/language';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -119,13 +120,13 @@ export default function ProfileScreen() {
   );
 }
 
-/** Italiano · Deutsch · Ladin (17/12/2026): each name in its own language. */
+/** The languages with their flags (17/12/2026): each name in its own language. */
 function LanguagePicker() {
   const theme = useTheme();
   const { lang, setLang } = useLanguage();
   return (
     <View>
-      <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
+      <View accessibilityRole="radiogroup" style={styles.langGrid}>
         {LANGS.map((l) => {
           const on = l === lang;
           return (
@@ -137,8 +138,9 @@ function LanguagePicker() {
               onPress={() => {
                 if (!on) setLang(l);
               }}
-              style={[styles.segment, on && { backgroundColor: theme.accent }]}>
-              <ThemedText type="smallBold" style={[styles.itemLabel, { color: on ? theme.background : theme.text }]}>
+              style={[styles.langChip, { backgroundColor: on ? theme.accent : theme.backgroundSelected }]}>
+              <LangFlag lang={l} size={22} />
+              <ThemedText type="smallBold" numberOfLines={1} style={[styles.flex, { color: on ? theme.background : theme.text }]}>
                 {LANG_NAMES[l]}
               </ThemedText>
             </PressableScale>
@@ -218,18 +220,22 @@ const styles = StyleSheet.create({
   itemLabel: {
     fontFamily: BrandFonts.medium,
   },
-  segments: {
+  // Two columns of languages, each with its flag (17/12/2026).
+  langGrid: {
     flexDirection: 'row',
-    margin: Spacing.two,
-    padding: Spacing.half,
-    borderRadius: Radius.small,
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+    padding: Spacing.two,
   },
-  segment: {
-    flex: 1,
-    minHeight: 36,
+  langChip: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Radius.small - 2,
+    gap: Spacing.two,
+    minHeight: 40,
+    paddingHorizontal: Spacing.two,
+    borderRadius: Radius.small,
   },
   hint: {
     paddingHorizontal: Spacing.three,

@@ -1,40 +1,38 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { LANG_NAMES, LANGS } from './index';
+import { LangFlag } from './lang-flag';
 import { useLanguage } from './language';
 
 /**
- * Italiano · Deutsch · Ladin, small, for the pages seen before signing in (the landing page
- * and the login): the full picker is in Profilo (17/12/2026).
+ * The flags of the languages in a row, for the pages seen before signing in (the landing page
+ * and the login); the current one has a ring. Also the flag button at the top and Profilo.
  */
-export function LanguageSwitch() {
+export function LanguageSwitch({ size = 28 }: { size?: number }) {
+  const theme = useTheme();
   const { lang, setLang } = useLanguage();
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
-      {LANGS.map((l, i) => (
-        <View key={l} style={styles.item}>
-          {i > 0 && (
-            <ThemedText type="small" themeColor="textSecondary">
-              ·
-            </ThemedText>
-          )}
+      {LANGS.map((l) => {
+        const on = l === lang;
+        return (
           <Pressable
+            key={l}
             accessibilityRole="radio"
-            accessibilityState={{ selected: l === lang }}
-            hitSlop={8}
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={LANG_NAMES[l]}
+            hitSlop={6}
             onPress={() => {
-              if (l !== lang) setLang(l);
+              if (!on) setLang(l);
             }}
-            style={({ pressed }) => pressed && styles.pressed}>
-            <ThemedText type={l === lang ? 'smallBold' : 'small'} themeColor={l === lang ? undefined : 'textSecondary'}>
-              {LANG_NAMES[l]}
-            </ThemedText>
+            style={({ pressed }) => [styles.ring, { borderColor: on ? theme.ice : 'transparent' }, !on && styles.dim, pressed && styles.pressed]}>
+            <LangFlag lang={l} size={size} />
           </Pressable>
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -46,12 +44,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.two,
   },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  pressed: {
-    opacity: 0.6,
-  },
+  ring: { borderWidth: 2, borderRadius: 999, padding: 1 },
+  dim: { opacity: 0.75 },
+  pressed: { opacity: 0.5 },
 });

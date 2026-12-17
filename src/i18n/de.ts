@@ -150,6 +150,7 @@ export const de: Translation<Strings> = {
   },
   language: {
     title: 'Sprache',
+    change: 'Sprache ändern',
     hint: 'Die App folgt der Sprache des Handys; hier kannst du eine andere wählen.',
     ladinNote: 'Ladinische Übersetzung im Test: Melde uns Fehler mit einem Feedback.',
   },

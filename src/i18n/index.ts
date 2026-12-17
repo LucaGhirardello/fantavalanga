@@ -1,24 +1,35 @@
 import { CURRENCY, strings } from '@/constants/strings';
 
 import { de } from './de';
+import { en } from './en';
+import { fr } from './fr';
 import { lld } from './lld';
+import { sl } from './sl';
 import { setCurrentLang, type Lang } from './locale';
 
 export { currentLang, dateLocale, DATE_LOCALES, type Lang } from './locale';
 
 /**
  * Languages of the app (Luca, 17/12/2026): Italian (the original, in constants/strings.ts),
- * German and Ladin (Gherdëina). The other languages only list the texts they translate:
+ * German, French, Slovenian, English (the main languages of the Alps, plus English) and
+ * Ladin (Gherdëina). The other languages only list the texts they translate:
  * whatever is missing stays in Italian (e.g. the admin pages and the privacy notice).
  *
  * How it works: `strings` keeps being the one object every screen reads. Switching language
  * rewrites its texts in place (nested objects stay the same objects, so `const t = strings.x`
  * at the top of a file keeps working) and the app is drawn again from the top.
  */
-export const LANGS: readonly Lang[] = ['it', 'de', 'lld'];
+export const LANGS: readonly Lang[] = ['it', 'de', 'fr', 'sl', 'en', 'lld'];
 
 /** Each language's name, written in that language (shown in the picker as is). */
-export const LANG_NAMES: Record<Lang, string> = { it: 'Italiano', de: 'Deutsch', lld: 'Ladin' };
+export const LANG_NAMES: Record<Lang, string> = {
+  it: 'Italiano',
+  de: 'Deutsch',
+  fr: 'Français',
+  sl: 'Slovenščina',
+  en: 'English',
+  lld: 'Ladin',
+};
 
 type Fn = (...args: never[]) => unknown;
 
@@ -66,10 +77,13 @@ const ITALIAN_CURRENCY = { ...CURRENCY };
 const CURRENCIES: Record<Lang, { one: string; many: string }> = {
   it: ITALIAN_CURRENCY,
   de: { one: 'Flocke', many: 'Flocken' },
+  fr: { one: 'flocon', many: 'flocons' },
+  sl: { one: 'snežinka', many: 'snežink' },
+  en: { one: 'snowflake', many: 'snowflakes' },
   lld: { one: 'floc', many: 'flocs' },
 };
 
-export const TRANSLATIONS: Record<Exclude<Lang, 'it'>, Translation<Strings>> = { de, lld };
+export const TRANSLATIONS: Record<Exclude<Lang, 'it'>, Translation<Strings>> = { de, fr, sl, en, lld };
 
 /** Puts the texts of `lang` into `strings` (and the currency name). */
 export function applyLanguage(lang: Lang): void {
@@ -80,19 +94,17 @@ export function applyLanguage(lang: Lang): void {
 }
 
 export function isLang(v: unknown): v is Lang {
-  return v === 'it' || v === 'de' || v === 'lld';
+  return typeof v === 'string' && (LANGS as readonly string[]).includes(v);
 }
 
 /**
- * The language of the phone or browser: German if it asks for German first, otherwise Italian.
- * Ladin is never detected (no phone has it): it is chosen in Profilo.
+ * The language of the phone or browser: the first one it asks for that the app has,
+ * otherwise Italian. Ladin is never detected (no phone has it): it is chosen by hand.
  */
 export function detectLanguage(preferred: readonly string[]): Lang {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split(/[-_]/)[0];
-    if (base === 'it') return 'it';
-    if (base === 'de') return 'de';
-    if (base === 'lld') return 'lld';
+    if (isLang(base)) return base;
   }
   return 'it';
 }

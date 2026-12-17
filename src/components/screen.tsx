@@ -20,6 +20,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BrandFonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { LanguageButton } from '@/i18n/language-button';
 import { webBlur } from '@/lib/web-style';
 
 const BAR_HEIGHT = 44;
@@ -118,6 +119,8 @@ function ScreenBody({ children, contentContainerStyle, title, headerRight, foote
               </ThemedText>
             </Animated.View>
             {headerRight}
+            {/* The flag of the language, at the top of every tab (Luca, 17/12/2026). */}
+            <LanguageButton />
           </View>
         )}
         {children}

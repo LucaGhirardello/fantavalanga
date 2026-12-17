@@ -1,9 +1,9 @@
 // The current language, kept apart from the texts so any file can read it (no import cycles).
 
-export type Lang = 'it' | 'de' | 'lld';
+export type Lang = 'it' | 'de' | 'fr' | 'sl' | 'en' | 'lld';
 
 /** Locale used for dates and numbers: Ladin has none of its own, it uses Italian. */
-export const DATE_LOCALES: Record<Lang, string> = { it: 'it-IT', de: 'de-DE', lld: 'it-IT' };
+export const DATE_LOCALES: Record<Lang, string> = { it: 'it-IT', de: 'de-DE', fr: 'fr-FR', sl: 'sl-SI', en: 'en-GB', lld: 'it-IT' };
 
 let current: Lang = 'it';
 

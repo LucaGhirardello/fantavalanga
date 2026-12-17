@@ -196,6 +196,7 @@ export const strings = {
   // Profilo → Lingua (Luca, 17/12/2026). The language names stay in their own language (src/i18n).
   language: {
     title: 'Lingua',
+    change: 'Cambia lingua',
     hint: 'L’app segue la lingua del telefono; qui puoi sceglierne un’altra.',
     ladinNote: 'Traduzione ladina in prova: segnalaci gli errori con un feedback.',
   },

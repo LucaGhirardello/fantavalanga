@@ -334,7 +334,7 @@ as $$
     from public.team_rounds tr
     join public.teams t on t.id = tr.team_id
     where tr.round_id = (select round_id from race)
-      and not (t.first_round_id = (select round_id from race) and t.late_lock_at >= (select start_at from race))
+      and not coalesce(t.first_round_id = (select round_id from race) and t.late_lock_at >= (select start_at from race), false)
   ),
   pts as (
     select ti.team_id,
@@ -383,7 +383,7 @@ begin
     where r.season = v_team.season
       and public.round_lock_at(r) <= public.app_now()
       and r.number >= v_first
-      and not (r.id = v_team.first_round_id and v_team.late_lock_at > public.app_now())
+      and not coalesce(r.id = v_team.first_round_id and v_team.late_lock_at > public.app_now(), false)
     order by r.number desc
     limit 1;
   end if;
@@ -448,7 +448,7 @@ begin
   from public.rounds r
   where r.season = v_team.season
     and public.round_lock_at(r) <= public.app_now()
-    and not (r.id = v_team.first_round_id and v_team.late_lock_at > public.app_now());
+    and not coalesce(r.id = v_team.first_round_id and v_team.late_lock_at > public.app_now(), false);
 
   return jsonb_build_object(
     'team_id', v_team.id,

@@ -274,8 +274,12 @@ const styles = StyleSheet.create({
     height: 34,
     maxWidth: (34 * BUDGET_BAR.width) / BUDGET_BAR.height,
   },
+  // Column in the bottom bar: the slope takes the whole width of the middle of the bar. With
+  // flex: 1 in a column it had no width nor height on Android and iPhone, so the snowcat
+  // vanished and only "Restano N fiocchi" showed (Luca, 16/12).
   budgetColumn: {
     flexDirection: 'column',
+    alignItems: 'stretch',
     gap: 0,
   },
   left: {
@@ -284,6 +288,9 @@ const styles = StyleSheet.create({
   },
   // Bigger in the bottom bar (Luca, 22/11): the snowcat reads at a glance.
   budgetCompact: {
+    flex: 0,
+    width: '100%',
+    alignSelf: 'center',
     height: 48,
     maxWidth: (48 * BUDGET_BAR.width) / BUDGET_BAR.height,
   },

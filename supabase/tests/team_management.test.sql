@@ -2,6 +2,11 @@
 -- Run with: npm run db:test  (wraps this file in a transaction that is rolled back,
 -- so nothing is left in the database). A failed check raises an exception.
 
+-- Another test file (live_sync) moves the first race to 14/11: round 1 back to its dates,
+-- so that on 25/10 no race of round 1 is still ahead (late entry, 17/12/2026).
+update public.races set start_time = null
+where round_id = (select id from public.rounds where season = '2026/27' and number = 1);
+
 -- A throwaway user, only visible inside the test transaction.
 insert into auth.users (id, email, aud, role)
 values ('00000000-0000-4000-8000-000000000001', 'rules-test@example.test', 'authenticated', 'authenticated');

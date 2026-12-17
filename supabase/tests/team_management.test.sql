@@ -2,6 +2,11 @@
 -- Run with: npm run db:test  (wraps this file in a transaction that is rolled back,
 -- so nothing is left in the database). A failed check raises an exception.
 
+-- Another test file (live_sync) moves the first race to 14/11: round 1 back to its dates,
+-- so that on 25/10 no race of round 1 is still ahead (late entry, 17/12/2026).
+update public.races set start_time = null
+where round_id = (select id from public.rounds where season = '2026/27' and number = 1);
+
 -- A throwaway user, only visible inside the test transaction.
 insert into auth.users (id, email, aud, role)
 values ('00000000-0000-4000-8000-000000000001', 'rules-test@example.test', 'authenticated', 'authenticated');
@@ -46,13 +51,14 @@ grant select on t_ids to authenticated;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 
--- 1. Saturday 24 Oct, round 1 (Sölden) running: a new team starts from round 2.
-set local app.now = '2026-10-24 12:00+02';
+-- 1. Sunday 25 Oct, round 1 (Sölden) running and its last race already started: a new
+-- team starts from round 2 (with a race still ahead it would join round 1: late_entry test).
+set local app.now = '2026-10-25 12:00+01';
 do $$
 declare s jsonb := public.create_team('  Squadra Test  ');
 begin
   perform pg_temp.check(s->'team'->>'name' = 'Squadra Test', 'name is trimmed');
-  perform pg_temp.check((s->'round'->>'number')::int = 2, 'open round is 2');
+  perform pg_temp.check((s->'round'->>'number')::int = 2, format('open round is 2 (state: %s)', s->'round'));
   perform pg_temp.check((s->>'editable')::boolean, 'a new team can edit during a running round');
   perform pg_temp.expect_error($q$select public.create_team('Altra')$q$, 'team_exists');
 end $$;

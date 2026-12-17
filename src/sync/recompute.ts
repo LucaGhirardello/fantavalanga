@@ -71,7 +71,7 @@ export async function recomputeSeasonScores(db: Db, season: string, opts: { rece
   const rounds = must(await db.from('rounds').select('id, number').eq('season', season), 'read rounds');
   const roundIds = rounds.map((r) => r.id);
   const races = must(
-    await db.from('races').select('id, round_id, race_date, discipline, country, is_finals, status').in('round_id', roundIds),
+    await db.from('races').select('id, round_id, race_date, discipline, country, is_finals, status, start_time').in('round_id', roundIds),
     'read races',
   );
   const raceIds = races.map((r) => r.id);
@@ -91,7 +91,7 @@ export async function recomputeSeasonScores(db: Db, season: string, opts: { rece
   const openAfter = rounds.filter((r) => r.number > fromNumber).map((r) => r.id);
 
   const teams = await readAll(
-    (from, to) => db.from('teams').select('id, first_round_id').eq('season', season).order('id').range(from, to),
+    (from, to) => db.from('teams').select('id, first_round_id, late_lock_at').eq('season', season).order('id').range(from, to),
     'read teams',
   );
   const results = await readAll(

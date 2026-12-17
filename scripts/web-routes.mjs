@@ -21,8 +21,9 @@ const appDir = 'src/app';
 const indexFile = join(distDir, 'index.html');
 const pwaHead = readFileSync('public/pwa/head.html', 'utf8');
 // Browsers keep a site's icon for a long time: the "?v=" makes them fetch the logo
-// again instead of the old Expo icon (raise it whenever the logo changes).
-const ICON_VERSION = 'logo1';
+// again instead of the old one (raise it whenever the logo changes: 'logo2' is the
+// capriola logo of 11/12; Luca saw the old icon in Chrome on Android on 17/12).
+const ICON_VERSION = 'logo2';
 // Full screen on the iPhone home screen (Apple's guidelines, 18/11): the scene goes under the
 // status bar and the home indicator; the safe areas keep the content clear of them.
 // The app is in Italian: said to the browser, so that phones do not offer to "translate"
@@ -35,7 +36,7 @@ const italian = (html) =>
 const fullScreen = (html) =>
   italian(html).replace('content="width=device-width, initial-scale=1, shrink-to-fit=no"', 'content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"');
 const versioned = (html) =>
-  fullScreen(html).replace(/href="(\/favicon\.ico|\/pwa\/icon-192\.png|\/pwa\/apple-touch-icon\.png)"/g, `href="$1?v=${ICON_VERSION}"`);
+  fullScreen(html).replace(/href="(\/favicon\.ico|\/manifest\.json|\/pwa\/icon-192\.png|\/pwa\/apple-touch-icon\.png)"/g, `href="$1?v=${ICON_VERSION}"`);
 // What search engines show under the site's name (Luca, 02/12: Google showed Expo's
 // "You need to enable JavaScript to run this app"): a description in Italian, and the
 // same sentence in Italian for browsers without JavaScript.
@@ -115,7 +116,7 @@ const og = (title, description) =>
     `<meta property="og:title" content="${escape(title)}">`,
     `<meta property="og:description" content="${escape(description)}">`,
     '<meta property="og:type" content="website">',
-    `<meta property="og:image" content="${SITE_ORIGIN}/pwa/og.png">`,
+    `<meta property="og:image" content="${SITE_ORIGIN}/pwa/og.png?v=${ICON_VERSION}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
     '<meta name="twitter:card" content="summary_large_image">',

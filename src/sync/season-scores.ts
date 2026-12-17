@@ -22,6 +22,8 @@ export interface DbRace {
   country: string;
   is_finals: boolean;
   status: string;
+  /** Start time (FIS); null while unknown. Needed only for late teams (17/12/2026). */
+  start_time?: string | null;
 }
 
 export interface DbResult {
@@ -58,6 +60,8 @@ export interface DbRound {
 export interface DbTeam {
   id: number;
   first_round_id: number | null;
+  /** Late entry (17/12/2026): joined its first round while running; races starting by then are worth 0. */
+  late_lock_at?: string | null;
 }
 
 export interface DbTeamMember {
@@ -174,9 +178,23 @@ export function toAthleteScoreRows(scores: AthleteRaceScore[]): AthleteScoreRow[
  * Members, captains and scores are grouped first, so the work grows with the number of
  * teams, not with teams × all lineups (thousands of teams at the launch, L5).
  */
+/** 10:00 Italian time of a date, as a timestamp (CET in winter, CEST otherwise). */
+export function romeTenOClock(date: string): number {
+  for (const offset of ['+01:00', '+02:00']) {
+    const t = Date.parse(`${date}T10:00:00${offset}`);
+    const hour = new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hour12: false });
+    if (hour === '10') return t;
+  }
+  return Date.parse(`${date}T09:00:00Z`);
+}
+
 export function computeTeamRounds(data: SeasonData, scores: AthleteRaceScore[], onlyRounds?: Set<number>): TeamRoundRow[] {
   const roundNumber = new Map(data.rounds.map((r) => [r.id, r.number]));
   const raceRound = new Map(data.races.map((r) => [String(r.id), r.round_id]));
+  // Same estimate as the database (race_start_at): 10:00 Italian time while the FIS time is unknown.
+  const raceStart = new Map(
+    data.races.map((r) => [String(r.id), r.start_time ? Date.parse(r.start_time) : romeTenOClock(r.race_date)]),
+  );
   const playedRounds = [...new Set(scoredRaces(data).map((r) => r.round_id))]
     .filter((id) => !onlyRounds || onlyRounds.has(id))
     .sort((a, b) => roundNumber.get(a)! - roundNumber.get(b)!);
@@ -213,7 +231,10 @@ export function computeTeamRounds(data: SeasonData, scores: AthleteRaceScore[], 
       // The captain carries over from the latest round that set it (choices: newest first).
       const choice = choices.find((tr) => roundNumber.get(tr.round_id)! <= n);
 
-      const roundScores = scoresByRound.get(roundId) ?? [];
+      // A team that joined its first round while running scores only the races after its lock.
+      const lateLock = roundId === team.first_round_id && team.late_lock_at ? Date.parse(team.late_lock_at) : null;
+      const allScores = scoresByRound.get(roundId) ?? [];
+      const roundScores = lateLock === null ? allScores : allScores.filter((s) => raceStart.get(s.raceId)! > lateLock);
       const result = scoreTeamRound({
         athleteIds: lineup,
         captainId: choice?.captain_id != null ? String(choice.captain_id) : null,

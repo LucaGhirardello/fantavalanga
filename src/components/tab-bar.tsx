@@ -105,7 +105,16 @@ function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
       onLongPress={onLongPress}
       style={styles.tab}>
       <Ionicons name={icon} size={24} color={color} />
-      <ThemedText type="caption" numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color, fontFamily: focused ? BrandFonts.semibold : BrandFonts.medium }]}>
+      {/* The label spans the whole tab and shrinks only if it really does not fit: on Android
+          its own measured width came out too narrow for the brand font, cutting even short
+          names ("Leg...", "Ga...", Luca 16/12). */}
+      <ThemedText
+        type="caption"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        maxFontSizeMultiplier={1.2}
+        style={[styles.label, { color, fontFamily: focused ? BrandFonts.semibold : BrandFonts.medium }]}>
         {label}
       </ThemedText>
     </Pressable>
@@ -148,6 +157,9 @@ const styles = StyleSheet.create({
     backgroundColor: ICE,
   },
   label: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    paddingHorizontal: 2,
     fontSize: 11,
     lineHeight: 14,
   },

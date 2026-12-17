@@ -3,6 +3,7 @@ import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
 import type { ScoreItem } from '@/scoring';
 import { must } from '@/sync/recompute';
+import { romeTenOClock } from '@/sync/season-scores';
 
 import { buildRounds, type PointsScore } from './breakdown';
 
@@ -64,12 +65,24 @@ export async function loadTeamPoints(teamId: number, other = false) {
     supabase.from('rounds').select('id, number').eq('season', season),
     supabase
       .from('races')
-      .select('id, round_id, race_date, location, discipline, gender, results_official, rounds!inner(season)')
+      .select('id, round_id, race_date, start_time, location, discipline, gender, results_official, rounds!inner(season)')
       .eq('rounds.season', season)
       .eq('status', 'completed'),
     supabase.from('jury_bonus_types').select('code, label'),
   ]).then(([a, b, e]) => [must(a, 'read rounds'), must(b, 'read races'), must(e, 'read bonus names')] as const);
   const team = other ? await readPublicTeam(teamId) : await readOwnTeam(teamId);
+  // Late entry (17/12/2026): a team that joined a running round scores only the races
+  // starting after its own lock; the earlier ones of that round are left out.
+  const entry = (await supabase.from('teams').select('first_round_id, late_lock_at').eq('id', teamId).maybeSingle()).data;
+  const lateLock = entry?.late_lock_at ? Date.parse(entry.late_lock_at) : null;
+  const skipped = new Set(
+    lateLock === null
+      ? []
+      : races
+          .filter((r) => r.round_id === entry?.first_round_id)
+          .filter((r) => (r.start_time ? Date.parse(r.start_time) : romeTenOClock(r.race_date)) <= lateLock)
+          .map((r) => r.id),
+  );
   const members = team?.members ?? [];
   const teamRounds = team?.teamRounds ?? [];
   const bonuses = team?.bonuses ?? [];
@@ -92,7 +105,7 @@ export async function loadTeamPoints(teamId: number, other = false) {
     const jury = await supabase.from('jury_bonuses').select('race_id, athlete_id, code, evidence_url').in('athlete_id', athleteIds).in('race_id', raceIds);
     for (const j of jury.data ?? []) if (j.evidence_url) evidence[`${j.race_id}:${j.athlete_id}:${j.code}`] = j.evidence_url;
     const results = new Map(resultRows.map((r) => [`${r.race_id}:${r.athlete_id}`, r]));
-    scores = scoreRows.map((s) => {
+    scores = scoreRows.filter((s) => !skipped.has(s.race_id)).map((s) => {
       const result = results.get(`${s.race_id}:${s.athlete_id}`);
       if (!updatedAt || s.computed_at > updatedAt) updatedAt = s.computed_at;
       return {

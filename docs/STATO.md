@@ -8,6 +8,8 @@ Aggiornato: 17/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 - **Nuovo controllo «DB check»:** a ogni push di un ramo che tocca `supabase/` prova le migrazioni nuove e tutte le prove delle regole sul database vero, poi annulla tutto. Le email «All jobs have failed» del 17/12 mattina erano tentativi intermedi, poi corretti.
 - **Calendario:** rilettura completa FIS del 17/12; corrette anche le gare femminili di Kvitfjell (12/3 DH, 13/3 SG, erano invertite).
 - **Logo vecchio nel browser:** chiave della cache delle icone portata a `logo2` (PR 11).
+- **Leghe per valle: annullate (Luca, 17/12)** – con iscrizioni in giorni diversi creerebbero solo confusione. Le mail ai club non propongono nessuna lega: testi in italiano, tedesco+italiano e ladino+italiano+tedesco in `docs/outreach/MAIL-CLUB.md` (ladino da far rileggere). Le bozze in Gmail si creano dalla sessione che ha Gmail e la lista dei contatti; mai inviate da Claude.
+- **PR 12 (tedesco, ladino, feedback):** DB check verde, 237 test ok, tipi e lint ok (17/12). Manca «DB migrate» con apply (migrazione `20261217160000_feedback.sql`, solo aggiunte), poi il merge: in quest'ordine, così il sito non cerca la tabella dei feedback prima che esista.
 - **Domanda aperta:** Brignone ritirata il 25/11 ma ancora nel listino (4 squadre ce l'hanno): Luca decide se toglierla.
 
 ## Da fare per Luca

@@ -53,7 +53,7 @@ do $$
 declare s jsonb := public.create_team('  Squadra Test  ');
 begin
   perform pg_temp.check(s->'team'->>'name' = 'Squadra Test', 'name is trimmed');
-  perform pg_temp.check((s->'round'->>'number')::int = 2, 'open round is 2');
+  perform pg_temp.check((s->'round'->>'number')::int = 2, format('open round is 2 (state: %s)', s->'round'));
   perform pg_temp.check((s->>'editable')::boolean, 'a new team can edit during a running round');
   perform pg_temp.expect_error($q$select public.create_team('Altra')$q$, 'team_exists');
 end $$;

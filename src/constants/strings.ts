@@ -224,7 +224,7 @@ export const strings = {
       { q: 'Cosa succede se un atleta non arriva?', a: 'Non arrivato: −10. Squalificato: −15. Fuori dalla 2ª manche: −5. Se non parte: 0 punti, nessun malus. Per infortunio il −10 diventa 0.' },
       { q: 'Come funzionano i bonus della giuria?', a: 'La giuria li assegna entro 48 ore guardando le gare e i social: al massimo 15 punti per atleta in ogni gara, solo se arriva al traguardo.' },
       { q: 'Quando diventano definitivi i punti?', a: 'Sono provvisori la sera della gara e definitivi dopo 48 ore.' },
-      { q: 'Posso iscrivermi a stagione iniziata?', a: 'Sì: la squadra parte dalle prime gare non ancora bloccate. Nelle classifiche di gara e del mese siete tutti alla pari.' },
+      { q: 'Posso iscrivermi a stagione iniziata?', a: 'Sì, quando vuoi: anche a gare in corso entri subito e per te contano le gare dalla prossima in poi (la tua squadra si blocca 1 ora prima). Nelle classifiche di gara e del mese siete tutti alla pari.' },
       { q: 'Come si vince a pari punti?', a: 'Conta chi ha vinto più blocchi di gare, poi chi ha fatto più punti nell’ultimo blocco, poi la squadra iscritta prima.' },
       { q: 'Quante leghe posso fare?', a: 'Puoi creare leghe private o entrare in quelle degli amici con un codice invito, fino a 10 per squadra.' },
       { q: 'I prezzi cambiano durante la stagione?', a: 'No, sono fissi. Se vendi un atleta riavrai il prezzo di acquisto.' },
@@ -306,7 +306,7 @@ export const strings = {
     other: [
       'Non partito: 0 punti, nessun malus. Gara annullata: nessun punto.',
       'Punti provvisori la sera della gara, definitivi dopo 48 ore.',
-      'Puoi iscriverti quando vuoi: la squadra parte dalle prime gare non ancora bloccate. In classifica generale contano i punti fatti; nelle classifiche di gara e del mese siete tutti alla pari.',
+      'Puoi iscriverti quando vuoi, anche a gare in corso: per te contano le gare dalla prossima in poi. In classifica generale contano i punti fatti; nelle classifiche di gara e del mese siete tutti alla pari.',
       'Classifiche: generale, gara per gara, del mese (Re del mese) e speciale Mondiali. Leghe private con codice invito, fino a 10 per squadra.',
     ],
   },
@@ -358,6 +358,7 @@ export const strings = {
     roundsLabel: 'Giornate della stagione',
     now: 'la giornata di adesso',
     lockAt: (when: string) => `Squadre bloccate da ${when}`,
+    lateEntry: 'Nuova squadra? Entri subito: per te contano le gare dalla prossima in poi.',
     twoRuns: (first: string, second: string) => `${first} e ${second}`,
     noRaces: 'Nessuna gara in calendario.',
     // Race by race (21/11).

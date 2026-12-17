@@ -158,6 +158,14 @@ export default function CalendarScreen() {
                 {t.lockAt(formatDateTime(stop.round.lock_at))}
               </ThemedText>
             )}
+            {/* Late entry (Luca, 17/12/2026): a new team still joins while a race is ahead. */}
+            {stop.round.lock_at &&
+              Date.parse(stop.round.lock_at) <= Date.now() &&
+              stop.races.some((r) => r.status === 'scheduled' && r.start_time && Date.parse(r.start_time) - 3_600_000 > Date.now()) && (
+                <ThemedText type="footnote" themeColor="textSecondary">
+                  {t.lateEntry}
+                </ThemedText>
+              )}
           </View>
         </Appear>
       )}

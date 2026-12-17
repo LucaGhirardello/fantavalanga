@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeAthleteScores,
   computeTeamRounds,
+  romeTenOClock,
   type DbRace,
   type DbResult,
   type SeasonData,
@@ -136,5 +137,30 @@ describe('season scoring from database rows', () => {
     expect(rows.find((r) => r.team_id === 1 && r.round_id === 20)).toMatchObject({ points: 80, captain_id: ODERMATT });
     // Team 2: captain Zenere wins with best second run, doubled: (100 + 10) × 2 = 220.
     expect(rows.find((r) => r.team_id === 2)?.points).toBe(220);
+  });
+
+  it('counts for a late team only the races after its own lock (late entry, 17/12/2026)', () => {
+    const data = specWeek();
+    // Late team: same lineup, joined round 1 after the 28/12 races had started.
+    data.races = data.races.map((r) => ({ ...r, start_time: r.race_date === '2026-12-28' ? '2026-12-28T10:00:00Z' : '2026-12-29T10:00:00Z' }));
+    data.teams.push({ id: 2, first_round_id: 10, late_lock_at: '2026-12-29T09:00:00Z' });
+    data.members.push(...[ODERMATT, FRANZONI, OUTSIDER, GOGGIA, DELLA_MEA, ZENERE].map((athlete_id) => ({ team_id: 2, athlete_id, from_round: 10, to_round: null })));
+    data.teamRounds.push({ team_id: 2, round_id: 10, captain_id: ODERMATT, vice_id: null });
+
+    const scores = computeAthleteScores(data);
+    const rows = computeTeamRounds(data, scores);
+    expect(rows.find((r) => r.team_id === 1)?.points).toBe(598);
+    // Team 2 only gets the 29/12 races (102 SG, 104 SL), captain Odermatt doubled.
+    const onlyLater = computeTeamRounds(
+      { ...data, races: data.races.filter((r) => r.race_date === '2026-12-29'), teams: [{ id: 2, first_round_id: 10 }] },
+      scores.filter((s) => s.raceId === '102' || s.raceId === '104'),
+    );
+    expect(rows.find((r) => r.team_id === 2)?.points).toBe(onlyLater.find((r) => r.team_id === 2)?.points);
+    expect(rows.find((r) => r.team_id === 2)!.points).toBeLessThan(598);
+  });
+
+  it('estimates 10:00 Italian time for a race without a start time', () => {
+    expect(new Date(romeTenOClock('2026-12-18')).toISOString()).toBe('2026-12-18T09:00:00.000Z');
+    expect(new Date(romeTenOClock('2026-10-24')).toISOString()).toBe('2026-10-24T08:00:00.000Z');
   });
 });

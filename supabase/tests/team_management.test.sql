@@ -46,8 +46,9 @@ grant select on t_ids to authenticated;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 
--- 1. Saturday 24 Oct, round 1 (Sölden) running: a new team starts from round 2.
-set local app.now = '2026-10-24 12:00+02';
+-- 1. Sunday 25 Oct, round 1 (Sölden) running and its last race already started: a new
+-- team starts from round 2 (with a race still ahead it would join round 1: late_entry test).
+set local app.now = '2026-10-25 12:00+01';
 do $$
 declare s jsonb := public.create_team('  Squadra Test  ');
 begin

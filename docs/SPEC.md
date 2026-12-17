@@ -117,7 +117,7 @@ Dettagli confermati da Luca (25/10/2026):
 
 ### 3.7 Entrare a stagione iniziata
 Principio: meno limitazioni possibili. Ci si iscrive in qualsiasi momento, senza penalità.
-- La squadra parte dalla prima giornata non ancora bloccata.
+- La squadra parte dalla prima giornata non ancora bloccata. Dal 17/12/2026 (Luca, lancio del weekend di Val Gardena): se una giornata è già bloccata ma ha ancora gare davanti, una squadra che non ha mai giocato entra subito in quella giornata; la sua formazione si blocca 1 ora prima della gara successiva e per lei contano solo le gare che partono dopo quel blocco (le gare già disputate valgono 0). Fino a quel blocco ha cambi illimitati; dalla giornata dopo, regole normali. La sua formazione resta nascosta agli altri fino al suo blocco.
 - Listino, prezzi e budget uguali per tutti, fissati a inizio stagione.
 - Fino al blocco della sua prima giornata la squadra ha cambi illimitati; poi regole normali (1 cambio a giornata).
 - Classifica generale: contano i punti fatti (chi entra tardi parte indietro).

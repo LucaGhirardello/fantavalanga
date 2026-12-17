@@ -816,6 +816,7 @@ export type Database = {
           free_transfers: number
           id: number
           joker_used: boolean
+          late_lock_at: string | null
           name: string
           season: string
           user_id: string
@@ -829,6 +830,7 @@ export type Database = {
           free_transfers?: number
           id?: never
           joker_used?: boolean
+          late_lock_at?: string | null
           name: string
           season: string
           user_id?: string
@@ -842,6 +844,7 @@ export type Database = {
           free_transfers?: number
           id?: never
           joker_used?: boolean
+          late_lock_at?: string | null
           name?: string
           season?: string
           user_id?: string

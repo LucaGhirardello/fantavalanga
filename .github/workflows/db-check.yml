@@ -1,0 +1,38 @@
+# Tries the new database migrations without keeping them: on every push of a branch that
+# changes supabase/, it runs the migrations not applied yet and all the rule tests on the
+# real database inside one transaction that is rolled back (nothing is saved).
+# The real apply stays with "DB migrate" (apply ticked), after the merge.
+name: DB check
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['supabase/**', '.github/workflows/db-check.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: db-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Pending migrations and rule tests, rolled back
+        run: |
+          applied=$(psql "$SUPABASE_DB_URL" -At -c 'select version from supabase_migrations.schema_migrations')
+          {
+            echo 'begin;'
+            for f in supabase/migrations/*.sql; do
+              v=$(basename "$f" | cut -d_ -f1)
+              if ! grep -qx "$v" <<< "$applied"; then echo "-- pending: $f" >&2; cat "$f"; echo; fi
+            done
+            cat supabase/tests/*.test.sql
+            echo 'rollback;'
+          } > /tmp/db-check.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f /tmp/db-check.sql
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

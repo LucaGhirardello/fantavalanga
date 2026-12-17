@@ -58,7 +58,7 @@ export const strings = {
       races: { title: 'Sezione "Gare"', text: 'Il calendario della Coppa del Mondo e i risultati di ogni gara, con i punti di ogni atleta.' },
       standings: { title: 'Sezione "Classifiche"', text: 'Le classifiche delle tue leghe, la Super Lega (la classifica delle leghe), la classifica generale (totale, gara per gara, del mese e dei Mondiali) e la classifica ufficiale della Coppa del Mondo.' },
       leagues: { title: 'Sezione "Leghe"', text: 'Le tue leghe: creane una o entra con il codice di un amico.' },
-      profile: { title: 'Sezione "Profilo"', text: 'Il regolamento, le quotazioni, gli avvisi, il calendario e questo tutorial, da rivedere quando vuoi.' },
+      profile: { title: 'Sezione "Profilo"', text: 'Il regolamento, le quotazioni, gli avvisi e questo tutorial, da rivedere quando vuoi.' },
     },
     next: 'Avanti',
     done: 'Fine',
@@ -420,14 +420,6 @@ export const strings = {
     resultsHint: '«Hai totalizzato … punti» dopo ogni gara dei tuoi atleti',
     start: 'Inizio gara',
     startHint: '«Sta iniziando la gara», e per slalom e gigante la prima e la seconda manche',
-  },
-  calendarSync: {
-    title: 'Le gare nel tuo calendario',
-    text: 'Aggiungi gare e chiusure delle squadre al calendario del telefono: orari aggiornati da soli e un promemoria un’ora prima che si chiuda la squadra.',
-    subscribe: 'Aggiungi al calendario',
-    copy: 'Copia il link',
-    copied: 'Link copiato',
-    googleHint: 'Con Google Calendar: dal computer, «Altri calendari» › «+» › «Da URL», e incolla il link.',
   },
   today: {
     // «Oggi si gara» non suonava italiano (Luca, 22/11).

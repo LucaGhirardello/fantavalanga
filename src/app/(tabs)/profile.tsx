@@ -120,6 +120,9 @@ export default function ProfileScreen() {
   );
 }
 
+/** Night blue, the brand color: text on the ice blue of the chosen language. */
+const NIGHT = '#0E2240';
+
 /** The languages with their flags (17/12/2026): each name in its own language. */
 function LanguagePicker() {
   const theme = useTheme();
@@ -138,9 +141,10 @@ function LanguagePicker() {
               onPress={() => {
                 if (!on) setLang(l);
               }}
-              style={[styles.langChip, { backgroundColor: on ? theme.accent : theme.backgroundSelected }]}>
+              // Chosen: ice blue with night blue text, like the active tab (readable on every scene).
+              style={[styles.langChip, { backgroundColor: on ? theme.ice : theme.backgroundSelected }]}>
               <LangFlag lang={l} size={22} />
-              <ThemedText type="smallBold" numberOfLines={1} style={[styles.flex, { color: on ? theme.background : theme.text }]}>
+              <ThemedText type="smallBold" numberOfLines={1} style={[styles.flex, { color: on ? NIGHT : theme.text }]}>
                 {LANG_NAMES[l]}
               </ThemedText>
             </PressableScale>

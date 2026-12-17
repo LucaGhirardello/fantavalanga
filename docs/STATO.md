@@ -1,6 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 14/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 17/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+
+## Lancio del sito nel weekend di Val Gardena e Alta Badia (17/12)
+- **Discesa di recupero Val Gardena (17/12, ore 12, al posto di Beaver Creek):** non era nel calendario. Luca ha scelto di farla contare: aggiunta alla giornata 7 (ora 17–23/12) e giornata bloccata alle 11:05 del 17/12.
+- **Nuovi iscritti a giornata bloccata (Luca, 17/12):** una squadra che non ha mai giocato entra subito nella giornata in corso; la sua formazione si blocca 1 ora prima della gara successiva e contano solo le gare dopo (`teams.late_lock_at`, migrazione `20261217090000_late_entry.sql`, applicata il 17/12 da Claude Code con il sì di Luca; SPEC 3.7). Sito e calcolo dei punti con la PR 11.
+- **Nuovo controllo «DB check»:** a ogni push di un ramo che tocca `supabase/` prova le migrazioni nuove e tutte le prove delle regole sul database vero, poi annulla tutto. Le email «All jobs have failed» del 17/12 mattina erano tentativi intermedi, poi corretti.
+- **Calendario:** rilettura completa FIS del 17/12; corrette anche le gare femminili di Kvitfjell (12/3 DH, 13/3 SG, erano invertite).
+- **Logo vecchio nel browser:** chiave della cache delle icone portata a `logo2` (PR 11).
+- **Domanda aperta:** Brignone ritirata il 25/11 ma ancora nel listino (4 squadre ce l'hanno): Luca decide se toglierla.
 
 ## Da fare per Luca
 Le voci con ➜ hanno i passaggi precisi nel file indicato.

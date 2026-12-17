@@ -37,6 +37,14 @@ describe('makeTeam', () => {
     expect(prices[0] - prices[5]).toBeGreaterThanOrEqual(15);
   });
 
+  it('never picks an athlete out of the price list (retired)', () => {
+    const retired = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
+    const list = athletes.map((a) => ({ ...a, active: !retired.has(a.id) }));
+    for (let seed = 1; seed <= 5; seed++) {
+      const team = makeTeam(list, 'balanced', new Map(), seeded(seed), 400)!;
+      expect(team.some((a) => retired.has(a.id))).toBe(false);
+    }
+  });
   it('gives up when there are not enough athletes', () => {
     expect(makeTeam(athletes.slice(0, 4), 'balanced')).toBeNull();
   });

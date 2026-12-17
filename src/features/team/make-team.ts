@@ -1,7 +1,7 @@
 // "Fammi una squadra" (SPEC 5b, A5): a random team in one of three styles that
 // always respects the rules (3 + 3, at most 100 credits).
 
-import type { AthleteStats, ListedAthlete } from '@/features/athletes/filter';
+import { inPriceList, type AthleteStats, type ListedAthlete } from '@/features/athletes/filter';
 import { BUDGET, PER_GENDER } from '@/features/team/rules';
 
 export type TeamStyle = 'balanced' | 'italy' | 'gamble';
@@ -53,7 +53,7 @@ export function makeTeam(
 ): ListedAthlete[] | null {
   const kept = keep.length === PER_GENDER && keep.every((a) => a.gender === keep[0].gender) ? keep : [];
   const pool = (gender: string) => {
-    const all = athletes.filter((a) => a.gender === gender).sort((a, b) => b.popularity - a.popularity);
+    const all = athletes.filter((a) => a.gender === gender && inPriceList(a)).sort((a, b) => b.popularity - a.popularity);
     if (style === 'italy') {
       const ita = all.filter((a) => a.nation === 'ITA');
       // Not enough Italians: the others make up the numbers.

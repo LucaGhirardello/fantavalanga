@@ -18,6 +18,13 @@ export interface ListedAthlete {
   popularity: number;
   /** Square photo from Wikimedia Commons in Supabase Storage (null: flag). */
   photo_path?: string | null;
+  /** False: out of the price list (e.g. retired). Shown in the teams that have them, never offered. */
+  active?: boolean;
+}
+
+/** In the price list: athletes switched off by the admin are never offered (17/12/2026). */
+export function inPriceList(a: ListedAthlete): boolean {
+  return a.active !== false;
 }
 
 /** This season's numbers of an athlete (see stats.ts). */
@@ -111,6 +118,7 @@ export function filterAthletes<T extends ListedAthlete>(athletes: T[], filters: 
   const disciplines = filters.quick.filter(isDiscipline);
   const others = filters.quick.filter((f) => !isDiscipline(f));
   return athletes
+    .filter(inPriceList)
     .filter(
       (a) =>
         a.gender === filters.gender &&

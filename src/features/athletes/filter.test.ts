@@ -55,6 +55,11 @@ describe('filterAthletes', () => {
     expect(ids(filterAthletes(twins, men))).toEqual([9, 8, 7]);
   });
 
+  it('never offers an athlete out of the price list (retired)', () => {
+    const list = [athlete({ id: 1, price: 20, active: false }), athlete({ id: 2, price: 10 }), athlete({ id: 3, price: 8, active: true })];
+    expect(ids(filterAthletes(list, men))).toEqual([2, 3]);
+  });
+
 
   it('finds names with accents, case and small typos ignored', () => {
     expect(ids(filterAthletes(list, { ...men, search: 'loic' }))).toEqual([3]);

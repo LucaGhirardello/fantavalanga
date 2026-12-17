@@ -23,7 +23,7 @@ select
   (select id from public.athletes where last_name = 'Della Mea') as dellamea,
   (select id from public.athletes where last_name = 'Zenere') as zenere,
   (select id from public.athletes where last_name = 'Shiffrin') as shiffrin,
-  (select id from public.athletes where last_name = 'Brignone') as brignone,
+  (select id from public.athletes where last_name = 'Robinson' and first_name = 'Alice') as robinson,
   (select id from public.athletes where last_name = 'Vonn') as vonn;
 
 create or replace function pg_temp.expect_error(p_sql text, p_code text) returns void language plpgsql as $$
@@ -122,14 +122,14 @@ begin
   perform pg_temp.check((s->>'free_transfers')::int = 1, 'one free transfer');
   -- Two changes with one free transfer: refused (no paid extra transfers).
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.brignone, i.franzoni, i.goggia), 'no_free_transfers');
+    i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.robinson, i.franzoni, i.goggia), 'no_free_transfers');
   s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
   perform pg_temp.check((s->>'transfers_used')::int = 1, 'one change allowed');
   -- The change is final (Luca, 24/11/2026): no undo and no other change this round.
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
     i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.paris), 'transfer_final');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
-    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.brignone, i.paris), 'transfer_final');
+    i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.robinson, i.paris), 'transfer_final');
   -- The captain can still change, for free.
   s := public.save_lineup(array[i.franzoni, i.paris, i.feller, i.goggia, i.dellamea, i.zenere], i.paris, i.goggia);
   perform pg_temp.check((s->>'transfers_used')::int = 1, 'still one change');
@@ -147,14 +147,29 @@ begin
   perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'captain carried over');
   perform pg_temp.check(s->>'vice_id' is null, 'no vice-captain');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
-    i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere, i.franzoni), 'no_free_transfers');
+    i.franzoni, i.paris, i.feller, i.vonn, i.robinson, i.zenere, i.franzoni), 'no_free_transfers');
   -- The old joker flag is ignored: still at most 1 change.
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null, true)',
-    i.franzoni, i.paris, i.feller, i.vonn, i.brignone, i.zenere, i.franzoni), 'no_free_transfers');
+    i.franzoni, i.paris, i.feller, i.vonn, i.robinson, i.zenere, i.franzoni), 'no_free_transfers');
   -- A vice sent by an old app is not stored. (Feller back out, Hirscher in: one change.)
   s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.franzoni, i.goggia);
   perform pg_temp.check((s->>'transfers_used')::int = 1, 'one change allowed');
   perform pg_temp.check(s->>'vice_id' is null and not (s->>'joker_this_round')::boolean, 'vice and joker not stored');
+end $$;
+
+-- 7. Athletes out of the price list (17/12/2026): Zenere stays in the team, Shiffrin cannot come in.
+reset role;
+update public.athletes set active = false where last_name in ('Zenere', 'Shiffrin');
+set local role authenticated;
+do $$
+declare
+  i t_ids := (select t from t_ids t);
+  s jsonb;
+begin
+  s := public.save_lineup(array[i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere], i.paris, null);
+  perform pg_temp.check((s->>'captain_id')::bigint = i.paris, 'an inactive athlete already in the team stays');
+  perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
+    i.franzoni, i.paris, i.hirscher, i.shiffrin, i.dellamea, i.zenere, i.paris), 'invalid_athlete');
 end $$;
 
 select 'ALL TEAM RULE TESTS PASSED' as result;

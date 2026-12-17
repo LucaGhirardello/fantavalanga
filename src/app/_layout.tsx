@@ -19,6 +19,7 @@ import { OnScene } from '@/grafica/on-scene';
 import { SceneProvider } from '@/grafica/scene-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AppearanceProvider } from '@/lib/appearance';
+import { LanguageProvider, Relabel } from '@/i18n/language';
 import { AuthProvider } from '@/lib/auth';
 import { Sentry, sentryOn } from '@/lib/sentry';
 import { webBlur } from '@/lib/web-style';
@@ -30,7 +31,7 @@ const sheet = { presentation: 'transparentModal', headerShown: false, animation:
 // Pages opened from the tabs, over this week's scene with the glass palette, the whole
 // page inside it (UX 18/11: one style in the whole app). Tabs, login and /prova bring their
 // own; sheets draw a dark panel; the admin pages stay plain.
-const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'points', 'team-points', 'prices', 'join']);
+const ON_SCENE = new Set(['accedi-app', 'league', 'league-form', 'super-league', 'rules', 'privacy', 'eliminazione-dati', 'elimina-account', 'team-name', 'feedback', 'points', 'team-points', 'prices', 'join']);
 
 function RootLayout() {
   // The wordmark's font (Fredoka SemiBold, bundled): the name shows in the system font
@@ -38,19 +39,24 @@ function RootLayout() {
   useFonts({ Fredoka_500Medium, Fredoka_600SemiBold });
   return (
     <GestureHandlerRootView style={styles.fill}>
-      <AppearanceProvider>
-        <AuthProvider>
-          <TeamProvider>
-            <TourProvider>
-              {/* This week's scene: behind the tabs, the login and /prova (H2). */}
-              <SceneProvider>
-                <Navigation />
-              </SceneProvider>
-              <Launch />
-            </TourProvider>
-          </TeamProvider>
-        </AuthProvider>
-      </AppearanceProvider>
+      <LanguageProvider>
+        <AppearanceProvider>
+          <AuthProvider>
+            <TeamProvider>
+              <TourProvider>
+                {/* A new language draws every screen again (17/12). */}
+                <Relabel>
+                  {/* This week's scene: behind the tabs, the login and /prova (H2). */}
+                  <SceneProvider>
+                    <Navigation />
+                  </SceneProvider>
+                </Relabel>
+                <Launch />
+              </TourProvider>
+            </TeamProvider>
+          </AuthProvider>
+        </AppearanceProvider>
+      </LanguageProvider>
     </GestureHandlerRootView>
   );
 }
@@ -111,6 +117,7 @@ function Navigation() {
         <Stack.Screen name="eliminazione-dati" options={{ title: strings.legal.deletionTitle }} />
         <Stack.Screen name="elimina-account" options={{ title: strings.deleteAccount.title }} />
         <Stack.Screen name="team-name" options={{ title: strings.teamName.title }} />
+        <Stack.Screen name="feedback" options={{ title: strings.feedback.title }} />
         <Stack.Screen name="intro" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="points" options={{ title: strings.points.title }} />
         <Stack.Screen name="team-points" options={{ title: strings.points.otherTitle }} />

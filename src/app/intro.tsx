@@ -133,15 +133,17 @@ function useLoop(ms: number, still: number) {
   return phase;
 }
 
-const SIX_BG = introSixBackground();
 const SIX = INTRO_SIX.map((_, i) => introSixSkier(i));
+
+/** The labels follow the app's language (17/12). */
+const sixBackground = () => introSixBackground(strings.athletes.women.toUpperCase(), strings.athletes.men.toUpperCase());
 
 /** Page 1: three pink women and three blue men, all alike, breathing a little. */
 function SixSkiers() {
   const size = useSceneSize();
   return (
     <GlassCard size={size}>
-      <Illustration xml={SIX_BG} style={StyleSheet.absoluteFill} />
+      <Illustration xml={sixBackground()} style={StyleSheet.absoluteFill} />
       {SIX.map((xml, i) => (
         <Breathing key={i} index={i} origin={`${(INTRO_SIX[i].x / INTRO_SCENE.width) * 100}% ${(INTRO_SIX[i].y / INTRO_SCENE.height) * 100}%`}>
           <Illustration xml={xml} style={StyleSheet.absoluteFill} />

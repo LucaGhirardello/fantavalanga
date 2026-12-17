@@ -1,3 +1,4 @@
+import { dateLocale } from '@/i18n/locale';
 import { strings } from '@/constants/strings';
 import { fetchCurrentSeason } from '@/lib/season';
 import { supabase } from '@/lib/supabase';
@@ -81,7 +82,7 @@ export async function loadRoundStarts(): Promise<Map<number, string>> {
 
 /** "14 nov" for a date like 2026-11-14. */
 export const shortDate = (date: string | undefined) =>
-  date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '') : '–';
+  date ? new Date(`${date}T12:00:00Z`).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '') : '–';
 
 export async function lastRoundNumber(): Promise<number> {
   const season = await fetchCurrentSeason();

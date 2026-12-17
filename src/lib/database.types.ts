@@ -991,6 +991,7 @@ export type Database = {
         }[]
       }
       admin_add_team_bonus: { Args: { p_team_id: number; p_points: number; p_reason: string }; Returns: number }
+      admin_feedback: { Args: never; Returns: Json }
       admin_delete_team_bonus: { Args: { p_id: number }; Returns: undefined }
       admin_set_extra_budget: { Args: { p_team_id: number; p_extra: number }; Returns: undefined }
       classifica_parziale_lega: {
@@ -1008,6 +1009,10 @@ export type Database = {
           team_id: number
           team_name: string
         }[]
+      }
+      send_feedback: {
+        Args: { p_language?: string; p_message: string; p_platform?: string }
+        Returns: undefined
       }
       set_league_photo: {
         Args: { p_league_id: number; p_url: string | null }

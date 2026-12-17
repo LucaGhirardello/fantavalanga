@@ -7,6 +7,7 @@ import { Redirect, router, type Href } from 'expo-router';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useMemo } from 'react';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -19,13 +20,20 @@ import { Illustration } from '@/grafica/illustration';
 import { OnScene } from '@/grafica/on-scene';
 import { INTRO_SCENE, INTRO_SIX, introCaptain, introCredits, introFall, introSixBackground, introSixSkier } from '@/grafica/scenes';
 import { useTheme } from '@/hooks/use-theme';
+import { LanguageSwitch } from '@/i18n/language-switch';
 import { useAuth } from '@/lib/auth';
 
 const t = strings.landing;
 
 // The four pictures of the welcome pages, still.
-const SIX = [introSixBackground(), ...INTRO_SIX.map((_, i) => introSixSkier(i))];
-const PICTURES: string[][] = [SIX, [introCredits(57, CURRENCY.many)], [introCaptain()], [introFall(0.55)]];
+const SIX = INTRO_SIX.map((_, i) => introSixSkier(i));
+// Drawn when the page opens, in the app's language (17/12): labels and the currency name.
+const pictures = (): string[][] => [
+  [introSixBackground(strings.athletes.women.toUpperCase(), strings.athletes.men.toUpperCase()), ...SIX],
+  [introCredits(57, CURRENCY.many)],
+  [introCaptain()],
+  [introFall(0.55)],
+];
 
 export default function DiscoverScreen() {
   const { session, loading } = useAuth();
@@ -42,6 +50,7 @@ export default function DiscoverScreen() {
 function Discover() {
   const { width } = useWindowDimensions();
   const pictureWidth = Math.min(300, width - Spacing.four * 4);
+  const PICTURES = useMemo(() => pictures(), []);
   const play = () => router.push('/login');
   const go = (href: Href) => () => router.push(href);
 
@@ -112,6 +121,7 @@ function Discover() {
             <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
               {t.disclaimer}
             </ThemedText>
+            <LanguageSwitch />
           </Card>
         </View>
       </ScrollView>

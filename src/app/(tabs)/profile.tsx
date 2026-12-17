@@ -17,6 +17,8 @@ import { canAddToHome } from '@/features/home-screen/add-to-home';
 import { useTeam } from '@/features/team/team-context';
 import { useTour } from '@/features/tour/tour-context';
 import { useTheme } from '@/hooks/use-theme';
+import { LANG_NAMES, LANGS } from '@/i18n';
+import { useLanguage } from '@/i18n/language';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
@@ -98,7 +100,12 @@ export default function ProfileScreen() {
       )}
       {/* No light/dark picker any more (Luca, 21/11): every page sits on the venue's scene. */}
 
+      <Group title={strings.language.title}>
+        <LanguagePicker />
+      </Group>
+
       <Group title={t.appSection}>
+        <Item icon="chatbubble-ellipses-outline" label={t.feedback} onPress={() => go('/feedback')} />
         <Item icon="shield-checkmark-outline" label={t.privacy} onPress={() => go('/privacy')} last />
       </Group>
 
@@ -109,6 +116,39 @@ export default function ProfileScreen() {
         </ThemedText>
       </View>
     </Screen>
+  );
+}
+
+/** Italiano · Deutsch · Ladin (17/12/2026): each name in its own language. */
+function LanguagePicker() {
+  const theme = useTheme();
+  const { lang, setLang } = useLanguage();
+  return (
+    <View>
+      <View accessibilityRole="radiogroup" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
+        {LANGS.map((l) => {
+          const on = l === lang;
+          return (
+            <PressableScale
+              key={l}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={LANG_NAMES[l]}
+              onPress={() => {
+                if (!on) setLang(l);
+              }}
+              style={[styles.segment, on && { backgroundColor: theme.accent }]}>
+              <ThemedText type="smallBold" style={[styles.itemLabel, { color: on ? theme.background : theme.text }]}>
+                {LANG_NAMES[l]}
+              </ThemedText>
+            </PressableScale>
+          );
+        })}
+      </View>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+        {lang === 'lld' ? strings.language.ladinNote : strings.language.hint}
+      </ThemedText>
+    </View>
   );
 }
 
@@ -193,7 +233,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     paddingHorizontal: Spacing.three,
-    marginTop: -Spacing.two,
+    paddingBottom: Spacing.three,
   },
   wordmark: {
     alignItems: 'center',

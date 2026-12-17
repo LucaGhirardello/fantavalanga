@@ -1,3 +1,4 @@
+import { dateLocale } from '@/i18n/locale';
 // The official World Cup standings (Luca, 23/11): women and men, overall and the four
 // disciplines, as FIS publishes them (copied by the FIS import, which also checks them
 // against our own results). Replaces the old "Classifica atleti".
@@ -52,7 +53,7 @@ export async function loadWcStandings(gender: 'M' | 'F', discipline: WcDisciplin
 }
 
 const updatedLabel = (iso: string) =>
-  new Date(iso).toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString(dateLocale(), { timeZone: 'Europe/Rome', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function WorldCupStandings() {
   const theme = useTheme();

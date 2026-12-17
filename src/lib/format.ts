@@ -1,9 +1,12 @@
+import { strings } from '@/constants/strings';
+import { dateLocale } from '@/i18n/locale';
+
 // Dates are always shown in Italian time, wherever the user is.
 const TIME_ZONE = 'Europe/Rome';
 
 /** "sab 14 nov, 09:30" */
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('it-IT', {
+  return new Date(iso).toLocaleString(dateLocale(), {
     timeZone: TIME_ZONE,
     weekday: 'short',
     day: 'numeric',
@@ -15,7 +18,7 @@ export function formatDateTime(iso: string): string {
 
 /** "14 nov" from a calendar date like "2026-11-14". */
 export function formatDay(date: string): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(dateLocale(), {
     timeZone: TIME_ZONE,
     day: 'numeric',
     month: 'short',
@@ -24,12 +27,12 @@ export function formatDay(date: string): string {
 
 /** "7 aprile 1994" from a calendar date. */
 export function formatLongDate(date: string): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(dateLocale(), { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /** "sab 14 nov" from a calendar date. */
 export function formatWeekday(date: string): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(dateLocale(), {
     timeZone: TIME_ZONE,
     weekday: 'short',
     day: 'numeric',
@@ -44,8 +47,10 @@ export function timeLeft(untilIso: string, now: number = Date.now()): string | n
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
   const mins = minutes % 60;
-  const unit = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  if (days > 0) return hours > 0 ? `${unit(days, 'giorno', 'giorni')} e ${unit(hours, 'ora', 'ore')}` : unit(days, 'giorno', 'giorni');
-  if (hours > 0) return mins > 0 ? `${unit(hours, 'ora', 'ore')} e ${unit(mins, 'minuto', 'minuti')}` : unit(hours, 'ora', 'ore');
-  return unit(mins, 'minuto', 'minuti');
+  const u = strings.timeUnits;
+  const unit = (n: number, [one, many]: readonly [string, string]) => `${n} ${n === 1 ? one : many}`;
+  const both = (a: string, b: string) => `${a} ${u.and} ${b}`;
+  if (days > 0) return hours > 0 ? both(unit(days, u.day), unit(hours, u.hour)) : unit(days, u.day);
+  if (hours > 0) return mins > 0 ? both(unit(hours, u.hour), unit(mins, u.minute)) : unit(hours, u.hour);
+  return unit(mins, u.minute);
 }

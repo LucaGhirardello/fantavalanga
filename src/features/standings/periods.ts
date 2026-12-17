@@ -1,3 +1,4 @@
+import { dateLocale } from '@/i18n/locale';
 // Which rounds and months have standings: the rounds with at least one completed race.
 
 export interface PeriodRound {
@@ -23,5 +24,5 @@ export function playedMonths(rounds: PeriodRound[]): string[] {
 
 /** "2026-12" → "dicembre 2026" */
 export function monthLabel(month: string): string {
-  return new Date(`${month}-15T12:00:00Z`).toLocaleDateString('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return new Date(`${month}-15T12:00:00Z`).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }

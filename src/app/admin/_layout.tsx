@@ -23,6 +23,7 @@ export default function AdminLayout() {
       <Stack.Screen name="presets" options={{ title: strings.admin.presetsLink }} />
       <Stack.Screen name="photos" options={{ title: strings.admin.photosLink }} />
       <Stack.Screen name="teams" options={{ title: strings.admin.teamsLink }} />
+      <Stack.Screen name="feedback" options={{ title: strings.admin.feedbackLink }} />
     </Stack>
   );
 }

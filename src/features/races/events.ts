@@ -1,3 +1,4 @@
+import { dateLocale } from '@/i18n/locale';
 // Calendar rows as in the FIS calendar: one per venue in a round, with its races.
 
 export interface EventRace {
@@ -51,7 +52,7 @@ export function groupEvents<R extends EventRace>(races: R[]): RaceEvent<R>[] {
 export function eventDates(from: string, to: string): string {
   const day = (d: string) => Number(d.slice(8, 10));
   const month = (d: string) =>
-    new Date(`${d}T12:00:00Z`).toLocaleDateString('it-IT', { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase();
+    new Date(`${d}T12:00:00Z`).toLocaleDateString(dateLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase();
   if (from === to) return `${day(from)} ${month(from)}`;
   if (from.slice(0, 7) === to.slice(0, 7)) return `${day(from)}–${day(to)} ${month(to)}`;
   return `${day(from)} ${month(from)} – ${day(to)} ${month(to)}`;

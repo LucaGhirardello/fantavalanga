@@ -14,6 +14,8 @@
 # Needs these repository secrets:
 #   EXPO_TOKEN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY  (already there)
 #   for iPhone only (docs/STORE.md): ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID
+#   for Android only: GOOGLE_SERVICES_JSON (the whole google-services.json from Firebase;
+#   without it the app gets no push token and notifications cannot be turned on)
 name: EAS build
 
 on:
@@ -91,6 +93,18 @@ jobs:
           if [ -n "$SENTRY_DSN" ]; then npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SENTRY_DSN --value "$SENTRY_DSN" --visibility plaintext --force --non-interactive; fi
           npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --visibility plaintext --force --non-interactive
           npx eas-cli@27 env:create "$ENVIRONMENT" --name EXPO_PUBLIC_SUPABASE_KEY --value "$KEY" --visibility plaintext --force --non-interactive
+
+      # Firebase file of the Android app (app.config.ts reads it as GOOGLE_SERVICES_JSON).
+      - name: Firebase file for Android
+        if: inputs.action == 'build' && inputs.platform != 'ios'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ENVIRONMENT: ${{ inputs.profile }}
+        run: |
+          [ -n "$GOOGLE_SERVICES_JSON" ] || { echo "Missing secret GOOGLE_SERVICES_JSON: see docs/STATO.md (Firebase). Without it Android notifications do not work."; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > "$RUNNER_TEMP/google-services.json"
+          node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!j.client?.some(c=>c.client_info?.android_client_info?.package_name==="com.fantavalanga.app")){console.error("google-services.json is not for com.fantavalanga.app");process.exit(1)}' "$RUNNER_TEMP/google-services.json"
+          npx eas-cli@27 env:create "$ENVIRONMENT" --name GOOGLE_SERVICES_JSON --type file --value "$RUNNER_TEMP/google-services.json" --visibility sensitive --force --non-interactive
 
       - name: Start the build
         if: inputs.action == 'build'

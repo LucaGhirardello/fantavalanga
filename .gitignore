@@ -48,3 +48,6 @@ example
 !.env.example
 wrangler.toml
 .wrangler/
+
+# Firebase file of the Android app (from the GOOGLE_SERVICES_JSON secret)
+google-services.json

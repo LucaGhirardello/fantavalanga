@@ -7,7 +7,9 @@ import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import type { PushPrefs } from '@/push/plan';
 
-import { disableNativePush, enableNativePush, nativePushState, nativePushSupported } from './push-native';
+import { disableNativePush, enableNativePush, nativePushState, nativePushSupported, openNativePushSettings } from './push-native';
+
+export { openNativePushSettings };
 
 const ASKED_KEY = 'skigame.pushAsked';
 /** Set when the user turns the notifications off here: then they are never turned on by themselves. */

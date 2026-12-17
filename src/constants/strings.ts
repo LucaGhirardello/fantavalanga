@@ -413,6 +413,8 @@ export const strings = {
     enabled: 'Avvisi attivi su questo dispositivo',
     disable: 'Disattiva su questo dispositivo',
     denied: 'Il browser blocca gli avvisi per questo sito: puoi riattivarli dalle impostazioni del browser.',
+    deniedApp: 'Gli avvisi per FantaValanga sono bloccati nelle impostazioni del telefono.',
+    openSettings: 'Apri le impostazioni',
     unsupported: 'Questo browser non riceve avvisi. Su iPhone aggiungi prima l’app alla schermata Home.',
     error: 'Non è stato possibile attivare gli avvisi. Riprova.',
     lock: 'Cambio e blocco',

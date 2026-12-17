@@ -161,7 +161,6 @@ export default function CalendarScreen() {
           </View>
         </Appear>
       )}
-      {/* "Aggiungi al calendario" is in Profile, next to the notifications (UX 18/11). */}
     </Screen>
   );
 }

@@ -30,7 +30,7 @@ export function SceneProvider({ children }: { children: React.ReactNode }) {
     const monday = mondayOf(romeToday());
     const { data, error } = await supabase
       .from('races')
-      .select('race_date, start_time, status, sfondo, gender')
+      .select('race_date, start_time, status, sfondo, gender, country')
       .gte('race_date', monday)
       .lte('race_date', addDays(monday, 6));
     // Before the H2 migration there is no "sfondo": always the normal scene.

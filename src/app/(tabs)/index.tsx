@@ -304,6 +304,8 @@ function TeamEditor() {
   const firstRound = state.previous_lineup === null || state.previous_lineup === undefined;
   const used = countTransfers(state.previous_lineup ?? null, draft.athleteIds);
   const overTransfers = tooManyTransfers(state.free_transfers ?? null, used);
+  // A valid change of athletes waiting for "Conferma il cambio": shown at the top of the summary.
+  const confirmOnTop = editable && needsConfirm && canSave;
   // The team's first round has started (the open round is a later one, or the
   // season is over): only then there are points to look at.
   const first = state.team.first_round_number;
@@ -474,6 +476,17 @@ function TeamEditor() {
 
       {current === SUMMARY && (
         <>
+          {/* A change of athletes to confirm: the note and the buttons at the top, before the
+              skiers and the list, so they are not missed (Luca, 16/12). */}
+          {confirmOnTop && (
+            <View style={styles.block}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {strings.team.transferPending}
+              </ThemedText>
+              <Button label={strings.team.confirmTransfer} onPress={() => setConfirming(true)} loading={team.saving} />
+              <Button label={strings.team.undo} variant="secondary" onPress={team.reset} />
+            </View>
+          )}
           <SkierSlots lineup={lineup} captainId={draft.captainId} editable={false} onRemove={() => {}} />
           <SlotGroup title={strings.team.title} count={`${summary.spent}/${team.budget} ${strings.athletes.credits}`}>
             {[...lineup.filter((a) => a.gender === 'F'), ...lineup.filter((a) => a.gender === 'M')].map((a, i) => (
@@ -491,6 +504,7 @@ function TeamEditor() {
             ))}
           </SlotGroup>
 
+          {!confirmOnTop && (
           <ThemedText type="small" themeColor="textSecondary">
             {firstRound
               ? strings.team.firstRound
@@ -500,9 +514,10 @@ function TeamEditor() {
                   ? strings.team.transferPending
                   : strings.team.transferRule}
           </ThemedText>
+          )}
           {overTransfers && <ThemedText style={{ color: theme.danger }}>{strings.team.noFreeTransfers}</ThemedText>}
 
-          {editable && (
+          {editable && !confirmOnTop && (
             <View style={styles.block}>
               {team.dirty &&
                 problems.map((p) => (

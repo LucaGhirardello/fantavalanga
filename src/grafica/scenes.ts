@@ -156,11 +156,11 @@ const BG4_GLASS = bare(BG4);
 export const INTRO_SCENE = { width: 260, height: 160 };
 const SYS_FONT = 'font-family="-apple-system,system-ui,Segoe UI,Roboto,sans-serif"';
 
-/** Page 1 background with the two labels; the six skiers are separate layers (they breathe). */
-export function introSixBackground(): string {
+/** Page 1 background with the two labels (in the app's language); the six skiers are separate layers (they breathe). */
+export function introSixBackground(women = 'DONNE', men = 'UOMINI'): string {
   return svgDoc(
     '0 0 260 160',
-    `${BG_GLASS}<text x="62" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#C4467F" ${SYS_FONT}>DONNE</text><text x="174" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#2457B0" ${SYS_FONT}>UOMINI</text>`,
+    `${BG_GLASS}<text x="62" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#C4467F" ${SYS_FONT}>${women}</text><text x="174" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="#2457B0" ${SYS_FONT}>${men}</text>`,
   );
 }
 

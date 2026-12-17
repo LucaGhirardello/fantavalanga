@@ -17,6 +17,7 @@ import { peekPendingInvite, takePendingInvite } from '@/features/leagues/pending
 import { OnScene } from '@/grafica/on-scene';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
+import { LanguageSwitch } from '@/i18n/language-switch';
 import { webBlur } from '@/lib/web-style';
 import { useAuth } from '@/lib/auth';
 import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
@@ -324,6 +325,7 @@ function LoginForm() {
             {strings.legal.deletionLink}
           </ThemedText>
         </ThemedText>
+        <LanguageSwitch />
       </View>
       </ScrollView>
       </SafeAreaView>

@@ -3,6 +3,8 @@
  * The commercial name appears only in APP_NAME, so it is easy to change.
  */
 
+import { dateLocale } from '@/i18n/locale';
+
 export const APP_NAME = 'FantaValanga';
 
 /**
@@ -15,7 +17,7 @@ export const CURRENCY = { one: 'fiocco', many: 'fiocchi' } as const;
 export const LEGAL = {
   controller: 'Luca Ghirardello',
   contact: 'info@fantavalanga.com',
-  updated: '14 dicembre 2026',
+  updated: '17 dicembre 2026',
 } as const;
 
 export const strings = {
@@ -23,6 +25,13 @@ export const strings = {
   loading: 'Caricamento in corso',
   sheet: { close: 'Chiudi', handleHint: 'Trascina in giù per chiudere il pannello' },
   common: { back: 'Indietro' },
+  // Time left, e.g. "2 giorni e 5 ore" (src/lib/format.ts).
+  timeUnits: {
+    day: ['giorno', 'giorni'] as readonly [string, string],
+    hour: ['ora', 'ore'] as readonly [string, string],
+    minute: ['minuto', 'minuti'] as readonly [string, string],
+    and: 'e',
+  },
   tagline: 'Il fantasy game della Coppa del Mondo di sci alpino',
   // What Google shows under the site's name, and the line for browsers without JavaScript
   // (Luca, 02/12: Google showed Expo's "You need to enable JavaScript to run this app").
@@ -96,6 +105,7 @@ export const strings = {
           'I dati tecnici indispensabili per funzionare: la sessione di accesso salvata sul tuo dispositivo e i registri tecnici dei nostri fornitori.',
           'Se attivi gli avvisi: l’indirizzo tecnico che il browser o il telefono crea per riceverli e le tue preferenze sugli avvisi. Li cancelliamo quando disattivi gli avvisi o il dispositivo li revoca.',
           'Se l’app ha un errore: un rapporto tecnico sull’errore, con il solo codice anonimo del tuo account (niente email, niente indirizzo IP).',
+          'Se ci lasci un feedback (Profilo → Lasciaci un feedback): il testo del messaggio, la lingua dell’app e il tipo di dispositivo (telefono o sito). Lo leggiamo solo noi, per migliorare il gioco; viene cancellato con il tuo account.',
           'Sul sito: statistiche anonime e aggregate sulle visite (quante visite, quali pagine, da quale sito o Paese arrivano), con Cloudflare Web Analytics. Senza cookie e senza dati che ti identificano.',
         ],
       },
@@ -162,6 +172,7 @@ export const strings = {
     superLeagueText: 'La classifica delle leghe, per media punti',
     gameSection: 'Il gioco',
     appSection: 'App',
+    feedback: 'Lasciaci un feedback',
     appearance: 'Aspetto',
     appearanceChoices: { system: 'Automatico', light: 'Chiaro', dark: 'Scuro' },
     appearanceHint: 'Automatico segue l’impostazione del telefono.',
@@ -178,9 +189,29 @@ export const strings = {
     intro: 'La classifica delle leghe: ogni lega vale la media dei punti delle sue squadre, da quando parte la sua classifica. Partecipano le leghe con almeno 3 squadre.',
     empty: 'Ancora nessuna lega con almeno 3 squadre: crea la tua e invita gli amici!',
     members: (n: number) => `${n} squadre`,
-    average: (n: number) => `${n.toLocaleString('it-IT', { maximumFractionDigits: 1 })} pt di media`,
+    average: (n: number) => `${n.toLocaleString(dateLocale(), { maximumFractionDigits: 1 })} pt di media`,
     mine: 'la tua lega',
     loadError: 'Impossibile caricare la Super Lega. Riprova.',
+  },
+  // Profilo → Lingua (Luca, 17/12/2026). The language names stay in their own language (src/i18n).
+  language: {
+    title: 'Lingua',
+    hint: 'L’app segue la lingua del telefono; qui puoi sceglierne un’altra.',
+    ladinNote: 'Traduzione ladina in prova: segnalaci gli errori con un feedback.',
+  },
+  // Profilo → Lasciaci un feedback (Luca, 17/12/2026).
+  feedback: {
+    title: 'Lasciaci un feedback',
+    intro: 'Un’idea, un errore, una cosa che non ti piace? Scrivici: leggiamo tutto.',
+    label: 'Il tuo messaggio',
+    placeholder: 'Scrivi qui…',
+    send: 'Invia',
+    sent: 'Grazie! Abbiamo ricevuto il tuo messaggio.',
+    another: 'Scrivi un altro messaggio',
+    error: 'Non siamo riusciti a inviare il messaggio. Riprova.',
+    tooMany: 'Hai già inviato tanti messaggi oggi: riprova domani.',
+    loginNeeded: 'Per lasciarci un feedback dall’app accedi al tuo account. Oppure scrivici a:',
+    email: (address: string) => `Puoi anche scriverci a ${address}`,
   },
   // Profilo → Nome della squadra (Luca, 23/11).
   teamName: {
@@ -527,7 +558,7 @@ export const strings = {
     roundLabel: (n: number) => `G${n}`,
     raceLabel: (n: number, location: string, discipline: string, gender: string) => `${n} · ${location} ${discipline} ${gender === 'F' ? 'D' : 'U'}`,
     raceTitle: (discipline: string, gender: string, location: string, date: string) =>
-      `Gara: ${discipline} ${gender === 'F' ? 'femminile' : 'maschile'} di ${location}, ${new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`,
+      `Gara: ${discipline} ${gender === 'F' ? 'femminile' : 'maschile'} di ${location}, ${new Date(`${date}T12:00:00Z`).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' })}`,
     empty: 'Ancora nessun punto: la classifica parte dopo le prime gare.',
     worldsEmpty: 'La classifica speciale dei Mondiali parte con le gare di Crans-Montana (febbraio).',
     loadError: 'Impossibile caricare la classifica. Riprova.',
@@ -1018,6 +1049,14 @@ export const strings = {
     presetsLink: 'Squadre pronte (Fammi una squadra)',
     photosLink: 'Foto delle squadre',
     teamsLink: 'Squadre: bonus e fiocchi extra',
+    feedbackLink: 'Feedback dei giocatori',
+    // Feedback sent from Profilo (17/12/2026).
+    feedback: {
+      empty: 'Nessun feedback per ora.',
+      loadError: 'Impossibile caricare i feedback.',
+      noTeam: 'senza squadra',
+      count: (n: number) => (n === 1 ? '1 messaggio' : `${n} messaggi`),
+    },
     // Admin tools for teams (Luca, 23/11/2026).
     teams: {
       intro: 'Cerca una squadra per nome, poi dalle fiocchi extra (un budget più alto per tutta la stagione) o dei punti bonus.',

@@ -1,8 +1,11 @@
 # Stato del progetto
 
-Aggiornato: 17/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 18/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
 
 ## Lancio del sito nel weekend di Val Gardena e Alta Badia (17/12)
+- **Controllo completo del sito prima delle mail (18/12, Claude Code):** da nuovo visitatore, telefono e computer, con un account di prova poi cancellato. Funzionano: /scopri, accesso con codice via email (arriva in pochi secondi, non nello spam), benvenuto e giro delle sezioni, creazione squadra con «squadra casuale», capitano, iscrizione tardiva (blocco 1 ora prima della prossima gara), Gare e risultati, Classifiche, invito in lega dal link (anche senza account), feedback, tedesco e ladino, «Elimina account». Corretti in una PR: (1) chi si iscrive dopo una gara di oggi vedeva i «punti di oggi» di quella gara (+135 finti; il punteggio vero sul database era giusto); (2) «Super-G damen» → «Damen» in tedesco; (3) «CADUTA/VALANGA» nel disegno di /scopri e del benvenuto ora tradotti; (4) il pulsante di Google era sempre in italiano.
+- **Shiffrin di nuovo nel listino (18/12, Luca):** ha corso il SuperG di St. Moritz del 18/12 (e Beaver Creek il 13/12); l'import FIS riaccende da solo un'atleta spenta quando compare in una lista di partenza (`scripts/sync-fis.ts`, «back from retirement»). Luca ha deciso di lasciarla nel listino.
+- **PR 13 (schede di «Come si gioca» su /scopri):** ancora aperta il 18/12, quindi non è sul sito.
 - **Discesa di recupero Val Gardena (17/12, ore 12, al posto di Beaver Creek):** non era nel calendario. Luca ha scelto di farla contare: aggiunta alla giornata 7 (ora 17–23/12) e giornata bloccata alle 11:05 del 17/12.
 - **Nuovi iscritti a giornata bloccata (Luca, 17/12):** una squadra che non ha mai giocato entra subito nella giornata in corso; la sua formazione si blocca 1 ora prima della gara successiva e contano solo le gare dopo (`teams.late_lock_at`, migrazione `20261217090000_late_entry.sql`, applicata il 17/12 da Claude Code con il sì di Luca; SPEC 3.7). Sito e calcolo dei punti con la PR 11.
 - **Nuovo controllo «DB check»:** a ogni push di un ramo che tocca `supabase/` prova le migrazioni nuove e tutte le prove delle regole sul database vero, poi annulla tutto. Le email «All jobs have failed» del 17/12 mattina erano tentativi intermedi, poi corretti.

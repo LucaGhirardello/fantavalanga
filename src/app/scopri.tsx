@@ -33,7 +33,7 @@ const pictures = (): string[][] => [
   [introSixBackground(strings.athletes.women.toUpperCase(), strings.athletes.men.toUpperCase()), ...SIX],
   [introCredits(57, CURRENCY.many)],
   [introCaptain()],
-  [introFall(0.55)],
+  [introFall(0.55, strings.fallTags)],
 ];
 
 export default function DiscoverScreen() {

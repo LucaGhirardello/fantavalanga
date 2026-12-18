@@ -770,6 +770,7 @@ export const de: Translation<Strings> = {
     DNQ_RUN2: 'Hat sich nicht für den zweiten Durchgang qualifiziert.',
   },
   resultStatus: { OK: '', DNF: 'Nicht im Ziel', DNS: 'Nicht gestartet', DSQ: 'Disqualifiziert', DNQ_RUN2: 'Nicht im 2. Durchgang' },
+  fallTags: { fall: 'STURZ', avalanche: 'LAWINE' },
   genders: { M: 'Herren', F: 'Damen' },
   points: {
     title: 'Meine Punkte',

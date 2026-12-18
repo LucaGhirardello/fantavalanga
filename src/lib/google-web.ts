@@ -7,6 +7,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
+import { currentLang } from '@/i18n/locale';
+
 import { supabase } from './supabase';
 
 export const GOOGLE_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
@@ -69,7 +71,8 @@ export async function renderGoogleButton(element: HTMLElement, width: number, on
     shape: 'pill',
     text: 'continue_with',
     logo_alignment: 'center',
-    locale: 'it',
+    // Google's text in the app's language (Ladin has none at Google: Italian).
+    locale: currentLang() === 'lld' ? 'it' : currentLang(),
     width: Math.min(400, Math.round(width)),
   });
 }

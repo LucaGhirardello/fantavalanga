@@ -1,0 +1,35 @@
+# German screenshots for the outreach emails (scripts/email-screenshots.mjs). Runs on push to
+# this branch; the images are force-pushed to branch email-screenshots-out.
+name: Email screenshots
+
+on:
+  push:
+    branches: [claude/email-screenshots]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/email-screenshots.mjs
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan email-screenshots-out
+          git rm -rfq --cached .
+          git add -f email-screenshots
+          git commit -qm "Email screenshots"
+          git push -f origin email-screenshots-out

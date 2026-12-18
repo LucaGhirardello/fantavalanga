@@ -70,7 +70,7 @@ try {
   await clickText(page, ['Hast du ein Passwort? Mit E-Mail und Passwort einloggen']);
   await page.getByPlaceholder('name@beispiel.de').fill(EMAIL);
   await page.locator('input[type="password"]').fill(PASSWORD);
-  await page.getByText('Anmelden', { exact: true }).last().click();
+  await page.getByText('Einloggen', { exact: true }).last().click();
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
   await settle(page);
   await dismissOverlays(page);

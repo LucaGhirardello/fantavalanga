@@ -87,6 +87,12 @@ try {
   await sleep(1200);
   await shot(page, '01b-team-abfahrt-scroll');
 
+  // 1c. Public price list: men, downhill (Odermatt, von Allmen, Paris...).
+  await go(page, '/prices');
+  await clickText(page, ['Männer']);
+  await clickText(page, ['Abfahrt']);
+  await shot(page, '01c-preise-abfahrt');
+
   // 2. Races with the Val Gardena weekend open.
   await go(page, '/races');
   await shot(page, '02a-rennen');
@@ -103,7 +109,7 @@ try {
   const pc = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const p = await pc.newPage();
   const cols = [
-    ['01-team-abfahrt', 'Stell dein Team zusammen'],
+    ['01c-preise-abfahrt', 'Stell dein Team zusammen'],
     ['02-rennen-groeden', 'Alle Weltcup-Rennen'],
     ['03-ranglisten', 'Fordere deine Freunde heraus'],
   ];

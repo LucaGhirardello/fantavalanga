@@ -55,6 +55,52 @@ async function clickText(page, texts) {
   return null;
 }
 
+
+// Screenshot-only data, never saved: a nicer team (top Val Gardena downhillers) and a league
+// with a full podium. Writes are blocked.
+const MEN = [1, 7, 9]; // Odermatt, von Allmen, Paris
+const WOMEN = [190, 196, 203]; // Delago, Zenere, Brunner
+const PRICE = { 1: 35, 7: 19, 9: 18, 190: 10, 196: 8, 203: 8 };
+const TEAM_NAME = 'Saslong Adler';
+const LEAGUE_NAME = 'Liga Gröden';
+let myTeamId = 0;
+async function mockData(ctx) {
+  for (const w of ['save_lineup', 'create_team', 'update_league', 'leave_league', 'join_league', 'create_league', 'send_feedback']) {
+    await ctx.route(`**/rest/v1/rpc/${w}*`, (r) => r.abort());
+  }
+  await ctx.route('**/rest/v1/rpc/my_team_state*', async (route) => {
+    const res = await route.fetch();
+    const j = await res.json();
+    if (j && j.team) {
+      myTeamId = j.team.id;
+      j.team.name = TEAM_NAME;
+      j.lineup = [...WOMEN, ...MEN].map((id) => ({ athlete_id: id, purchase_price: PRICE[id] }));
+      j.captain_id = 1;
+      j.vice_id = 9;
+      j.editable = true;
+      j.unlock_at = null;
+      j.previous_lineup = null;
+    }
+    await route.fulfill({ response: res, json: j });
+  });
+  await ctx.route('**/rest/v1/rpc/my_leagues*', async (route) => {
+    const res = await route.fetch();
+    const j = await res.json();
+    const out = Array.isArray(j) ? j.slice(0, 1).map((l) => ({ ...l, name: LEAGUE_NAME, members: 7, my_rank: 2, foto_url: null })) : j;
+    await route.fulfill({ response: res, json: out });
+  });
+  await ctx.route('**/rest/v1/rpc/league_standings*', async (route) => {
+    const res = await route.fetch();
+    const rows = [
+      ['Ciampinoi Flitzer', 412, 3], [TEAM_NAME, 398, 2], ['Sella Ronda Express', 371, 1],
+      ['Seceda Sprinter', 344, 1], ['Die Dolomiten-Füchse', 320, 0], ['Gherdëina Gang', 297, 0], ['Raschötz Racer', 268, 0],
+    ].map(([n, p, w], i) => ({
+      rank: i + 1, team_id: n === TEAM_NAME ? myTeamId : 990001 + i, team_name: n, points: p, rounds_won: w, last_round_points: 40 - i * 4,
+    }));
+    await route.fulfill({ response: res, json: rows });
+  });
+}
+
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 try {
@@ -63,6 +109,7 @@ try {
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
     locale: 'de-DE', timezoneId: 'Europe/Rome',
   });
+  await mockData(ctx);
   const page = await ctx.newPage();
   await go(page, '/login');
   await page.evaluate(() => localStorage.setItem('skigame.language', 'de'));
@@ -109,7 +156,7 @@ try {
   const pc = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const p = await pc.newPage();
   const cols = [
-    ['01c-preise-abfahrt', 'Stell dein Team zusammen'],
+    ['01-team-abfahrt', 'Stell dein Team zusammen'],
     ['02-rennen-groeden', 'Alle Weltcup-Rennen'],
     ['03-ranglisten', 'Fordere deine Freunde heraus'],
   ];

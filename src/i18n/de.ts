@@ -921,6 +921,7 @@ export const de: Translation<Strings> = {
     storesSoon: 'Gespielt wird im Browser, auf Handy und Computer. Bald auch im App Store und bei Google Play.',
     appStore: 'Im App Store laden',
     googlePlay: 'Jetzt bei Google Play',
+    gameTab: 'Das Spiel',
     howTitle: 'So wird gespielt',
     steps: [
       { title: '6 Skirennläufer: 3 Frauen und 3 Männer', text: 'Sie holen Punkte mit den echten Ergebnissen: Platzierungen, Aufholjagden, erste Weltcuppunkte.' },

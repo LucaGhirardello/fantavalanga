@@ -921,6 +921,7 @@ export const fr: Translation<Strings> = {
     storesSoon: 'On joue dans le navigateur, sur téléphone et ordinateur. Bientôt aussi sur l’App Store et Google Play.',
     appStore: 'Télécharger sur l’App Store',
     googlePlay: 'Disponible sur Google Play',
+    gameTab: 'Le jeu',
     howTitle: 'Comment on joue',
     steps: [
       { title: '6 skieurs : 3 femmes et 3 hommes', text: 'Ils marquent des points avec les vrais résultats : places, remontées, premiers points en Coupe du monde.' },

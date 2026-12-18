@@ -935,6 +935,7 @@ export const sl: Translation<Strings> = {
     storesSoon: 'Igra se v brskalniku, na telefonu in računalniku. Kmalu tudi v App Storu in Google Playu.',
     appStore: 'Prenesi iz App Stora',
     googlePlay: 'Na voljo v Google Playu',
+    gameTab: 'Igra',
     howTitle: 'Kako se igra',
     steps: [
       { title: '6 smučarjev: 3 ženske in 3 moški', text: 'Točke zbirajo s pravimi rezultati: uvrstitve, vrnitve, prve točke svetovnega pokala.' },

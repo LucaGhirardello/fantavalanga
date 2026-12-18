@@ -23,6 +23,7 @@ select
   (select id from public.athletes where last_name = 'Della Mea') as dellamea,
   (select id from public.athletes where last_name = 'Zenere') as zenere,
   (select id from public.athletes where last_name = 'Shiffrin') as shiffrin,
+  (select id from public.athletes where last_name = 'Aicher') as aicher,
   (select id from public.athletes where last_name = 'Robinson' and first_name = 'Alice') as robinson,
   (select id from public.athletes where last_name = 'Vonn') as vonn;
 
@@ -72,7 +73,7 @@ begin
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
     i.franzoni, i.paris, i.hirscher, i.feller, i.goggia, i.dellamea, i.franzoni, i.goggia), 'three_and_three');
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, %s)',
-    i.odermatt, i.braathen, i.franzoni, i.shiffrin, i.goggia, i.dellamea, i.odermatt, i.goggia), 'over_budget');
+    i.odermatt, i.braathen, i.franzoni, i.aicher, i.goggia, i.dellamea, i.odermatt, i.goggia), 'over_budget');
   -- Captain only (no vice-captain since 06/11/2026): it must be in the lineup.
   perform pg_temp.expect_error(format('select public.save_lineup(array[%s,%s,%s,%s,%s,%s], %s, null)',
     i.franzoni, i.paris, i.hirscher, i.goggia, i.dellamea, i.zenere, i.odermatt), 'no_captain');

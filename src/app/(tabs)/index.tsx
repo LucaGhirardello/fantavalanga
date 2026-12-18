@@ -191,7 +191,7 @@ function TeamEditor() {
   const { athletes } = useAthletes();
   const { stats } = useSeasonStats();
   const reduceMotion = useReducedMotion();
-  const today = useToday(state?.team?.first_round_number ?? null);
+  const today = useToday(state?.team?.first_round_number ?? null, state?.team?.id ?? null);
 
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
   // Keep the order in which athletes were picked, so slots fill left to right.

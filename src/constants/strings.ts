@@ -893,6 +893,8 @@ export const strings = {
     DSQ: 'Squalificato',
     DNQ_RUN2: 'Fuori dalla 2ª manche',
   } as Record<string, string>,
+  /** The two tags of the falling skier drawing (intro and /scopri). */
+  fallTags: { fall: 'CADUTA', avalanche: 'VALANGA' },
   genders: { M: 'Maschile', F: 'Femminile' } as Record<string, string>,
   points: {
     title: 'I miei punti',

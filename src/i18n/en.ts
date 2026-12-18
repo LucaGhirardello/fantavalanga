@@ -770,6 +770,7 @@ export const en: Translation<Strings> = {
     DNQ_RUN2: 'Did not qualify for the second run.',
   },
   resultStatus: { OK: '', DNF: 'Did not finish', DNS: 'Did not start', DSQ: 'Disqualified', DNQ_RUN2: 'Not in 2nd run' },
+  fallTags: { fall: 'CRASH', avalanche: 'AVALANCHE' },
   genders: { M: 'Men', F: 'Women' },
   points: {
     title: 'My points',

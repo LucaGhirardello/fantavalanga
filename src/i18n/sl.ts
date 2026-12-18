@@ -781,6 +781,7 @@ export const sl: Translation<Strings> = {
     DNQ_RUN2: 'Ni se kvalificiral za drugi tek.',
   },
   resultStatus: { OK: '', DNF: 'Brez cilja', DNS: 'Ni štartal', DSQ: 'Diskvalificiran', DNQ_RUN2: 'Ni v 2. teku' },
+  fallTags: { fall: 'PADEC', avalanche: 'PLAZ' },
   genders: { M: 'Moški', F: 'Ženske' },
   points: {
     title: 'Moje točke',

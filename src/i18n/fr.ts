@@ -770,6 +770,7 @@ export const fr: Translation<Strings> = {
     DNQ_RUN2: 'Ne s’est pas qualifié pour la deuxième manche.',
   },
   resultStatus: { OK: '', DNF: 'Abandon', DNS: 'Non-partant', DSQ: 'Disqualifié', DNQ_RUN2: 'Hors 2e manche' },
+  fallTags: { fall: 'CHUTE', avalanche: 'AVALANCHE' },
   genders: { M: 'Messieurs', F: 'Dames' },
   points: {
     title: 'Mes points',

@@ -717,6 +717,7 @@ export const lld: Translation<Strings> = {
     DNQ_RUN2: 'Ne se à nia qualificà per la secunda manche.',
   },
   resultStatus: { OK: '', DNF: 'Nia rivà', DNS: 'Nia partì', DSQ: 'Squalificà', DNQ_RUN2: 'Ora dla 2a manche' },
+  fallTags: { fall: 'TOMEDA', avalanche: 'LAVINA' },
   genders: { M: 'Uemes', F: 'Fëmenes' },
   points: {
     title: 'Mi ponc',

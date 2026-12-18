@@ -9,6 +9,7 @@ import { Card } from '@/components/card';
 import { PressableScale } from '@/components/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
+import { genderLabel } from '@/i18n';
 import { Spacing } from '@/constants/theme';
 import type { ListedAthlete } from '@/features/athletes/filter';
 import { useNow } from '@/features/team/lock-ring';
@@ -17,6 +18,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { isoToRomeTime } from '@/lib/rome-time';
 import { supabase } from '@/lib/supabase';
 import { must } from '@/sync/recompute';
+import { romeTenOClock } from '@/sync/season-scores';
 
 import { estimateStart, raceMoment, type StartEstimate } from './estimate';
 import { liveSummary, type LiveResult } from './live';
@@ -57,10 +59,35 @@ export type TodayData = Awaited<ReturnType<typeof loadToday>>;
  * Today's races, start lists and results; read again every 2 minutes while a race
  * is on (the import runs every 5). Shared by the "Oggi" strip and the giant number (H1).
  */
-export function useToday(firstRound: number | null) {
+export function useToday(firstRound: number | null, teamId: number | null = null) {
   const now = useNow(20_000);
-  const { data, reload } = useAsync(loadToday, { refreshOnFocus: true });
-  const races = (data?.races ?? []).filter((r) => firstRound !== null && (r.rounds?.number ?? 0) >= firstRound);
+  const { data: raw, reload } = useAsync(loadToday, { refreshOnFocus: true });
+  // Late entry (17/12/2026): a team that joined a running round plays only the races
+  // starting after its own lock (teams.late_lock_at): today's earlier races are not its.
+  const [lateLock, setLateLock] = useState<number | null>(null);
+  useEffect(() => {
+    if (teamId === null) return;
+    let active = true;
+    void supabase
+      .from('teams')
+      .select('late_lock_at')
+      .eq('id', teamId)
+      .maybeSingle()
+      .then(({ data }) => active && setLateLock(data?.late_lock_at ? Date.parse(data.late_lock_at) : null));
+    return () => {
+      active = false;
+    };
+  }, [teamId, firstRound]);
+  const races = (raw?.races ?? []).filter((r) => {
+    const round = r.rounds?.number ?? 0;
+    if (firstRound === null || round < firstRound) return false;
+    if (round === firstRound && lateLock !== null) return (r.start_time ? Date.parse(r.start_time) : romeTenOClock(todayInItaly())) > lateLock;
+    return true;
+  });
+  // Only the start lists and results of the races the team plays (the big number counted
+  // every race of the day, also those before the team joined: seen on 18/12/2026).
+  const ids = new Set(races.map((r) => r.id));
+  const data = raw && { ...raw, bibs: raw.bibs.filter((b) => ids.has(b.race_id)), results: raw.results.filter((r) => ids.has(r.race_id)) };
   const live = races.some((r) => {
     const m = raceMoment(r, now);
     // From a little before the start until results are official.
@@ -151,7 +178,7 @@ export function TodayCard({ lineup, captainId, today }: Props) {
       {races.map((race, index) => {
         const moment = raceMoment(race, now);
         const discipline = strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
-        const gender = (strings.genders[race.gender] ?? race.gender).toLowerCase();
+        const gender = genderLabel(race.gender, strings.genders[race.gender]);
         const mine = lineup.filter((a) => a.gender === race.gender);
         const bibs = new Map(data.bibs.filter((b) => b.race_id === race.id).map((b) => [b.athlete_id, b.bib]));
         const raceResults = new Map(data.results.filter((r) => r.race_id === race.id).map((r) => [r.athlete_id, r]));

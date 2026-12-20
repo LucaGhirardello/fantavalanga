@@ -770,6 +770,7 @@ export const en: Translation<Strings> = {
     DNQ_RUN2: 'Did not qualify for the second run.',
   },
   resultStatus: { OK: '', DNF: 'Did not finish', DNS: 'Did not start', DSQ: 'Disqualified', DNQ_RUN2: 'Not in 2nd run' },
+  fallTags: { fall: 'CRASH', avalanche: 'AVALANCHE' },
   genders: { M: 'Men', F: 'Women' },
   points: {
     title: 'My points',
@@ -921,6 +922,7 @@ export const en: Translation<Strings> = {
     storesSoon: 'You play in the browser, on phone and computer. Soon on the App Store and Google Play too.',
     appStore: 'Download on the App Store',
     googlePlay: 'Get it on Google Play',
+    gameTab: 'The game',
     howTitle: 'How to play',
     steps: [
       { title: '6 skiers: 3 women and 3 men', text: 'They earn points with the real results: placings, comebacks, first World Cup points.' },

@@ -893,6 +893,8 @@ export const strings = {
     DSQ: 'Squalificato',
     DNQ_RUN2: 'Fuori dalla 2ª manche',
   } as Record<string, string>,
+  /** The two tags of the falling skier drawing (intro and /scopri). */
+  fallTags: { fall: 'CADUTA', avalanche: 'VALANGA' },
   genders: { M: 'Maschile', F: 'Femminile' } as Record<string, string>,
   points: {
     title: 'I miei punti',
@@ -1283,6 +1285,7 @@ export const strings = {
     storesSoon: 'Si gioca dal browser, su telefono e computer. Presto anche su App Store e Google Play.',
     appStore: 'Scarica su App Store',
     googlePlay: 'Disponibile su Google Play',
+    gameTab: 'Il gioco',
     howTitle: 'Come si gioca',
     steps: [
       { title: '6 sciatori: 3 donne e 3 uomini', text: 'Fanno punti con i risultati veri: piazzamenti, rimonte, prime volte a punti.' },

@@ -717,6 +717,7 @@ export const lld: Translation<Strings> = {
     DNQ_RUN2: 'Ne se à nia qualificà per la secunda manche.',
   },
   resultStatus: { OK: '', DNF: 'Nia rivà', DNS: 'Nia partì', DSQ: 'Squalificà', DNQ_RUN2: 'Ora dla 2a manche' },
+  fallTags: { fall: 'TOMEDA', avalanche: 'LAVINA' },
   genders: { M: 'Uemes', F: 'Fëmenes' },
   points: {
     title: 'Mi ponc',
@@ -868,6 +869,7 @@ export const lld: Translation<Strings> = {
     storesSoon: 'Se juia dal browser, sun telefonin y computer. Tosc nce sun App Store y Google Play.',
     appStore: 'Chëria ju dal App Store',
     googlePlay: 'A despusizion sun Google Play',
+    gameTab: 'L juech',
     howTitle: 'Coche se juia',
     steps: [
       { title: '6 skiadëures: 3 fëmenes y 3 uemes', text: 'I fej ponc cun i resultac dreç: posizions, remontedes, prims ponc.' },

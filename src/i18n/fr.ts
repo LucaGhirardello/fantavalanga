@@ -770,6 +770,7 @@ export const fr: Translation<Strings> = {
     DNQ_RUN2: 'Ne s’est pas qualifié pour la deuxième manche.',
   },
   resultStatus: { OK: '', DNF: 'Abandon', DNS: 'Non-partant', DSQ: 'Disqualifié', DNQ_RUN2: 'Hors 2e manche' },
+  fallTags: { fall: 'CHUTE', avalanche: 'AVALANCHE' },
   genders: { M: 'Messieurs', F: 'Dames' },
   points: {
     title: 'Mes points',
@@ -921,6 +922,7 @@ export const fr: Translation<Strings> = {
     storesSoon: 'On joue dans le navigateur, sur téléphone et ordinateur. Bientôt aussi sur l’App Store et Google Play.',
     appStore: 'Télécharger sur l’App Store',
     googlePlay: 'Disponible sur Google Play',
+    gameTab: 'Le jeu',
     howTitle: 'Comment on joue',
     steps: [
       { title: '6 skieurs : 3 femmes et 3 hommes', text: 'Ils marquent des points avec les vrais résultats : places, remontées, premiers points en Coupe du monde.' },

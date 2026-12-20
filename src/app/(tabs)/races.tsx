@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { WIDE_FLAGS } from '@/constants/flags.generated';
 import { SCENES } from '@/grafica/sfondi.generated';
 import { strings } from '@/constants/strings';
+import { genderLabel } from '@/i18n';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { loadCalendar, type CalendarRace } from '@/features/races/api';
 import { eventDates, groupEvents } from '@/features/races/events';
@@ -35,7 +36,7 @@ const CARD_GAP = Spacing.two;
 const DISCIPLINES = ['SL', 'GS', 'SG', 'DH'] as const;
 
 const disciplineOf = (race: CalendarRace) => strings.disciplines[race.discipline as keyof typeof strings.disciplines] ?? race.discipline;
-const genderOf = (race: CalendarRace) => strings.genders[race.gender as 'M' | 'F']?.toLowerCase() ?? race.gender;
+const genderOf = (race: CalendarRace) => genderLabel(race.gender, strings.genders[race.gender as 'M' | 'F']);
 const timeOf = (race: CalendarRace) =>
   race.start_time ? (race.run2_time ? t.twoRuns(isoToRomeTime(race.start_time), isoToRomeTime(race.run2_time)) : isoToRomeTime(race.start_time)) : null;
 

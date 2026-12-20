@@ -15,7 +15,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { STORE_LINKS } from '@/constants/site';
 import { CURRENCY, LEGAL, strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { Illustration } from '@/grafica/illustration';
 import { OnScene } from '@/grafica/on-scene';
 import { INTRO_SCENE, INTRO_SIX, introCaptain, introCredits, introFall, introSixBackground, introSixSkier } from '@/grafica/scenes';
@@ -33,7 +33,7 @@ const pictures = (): string[][] => [
   [introSixBackground(strings.athletes.women.toUpperCase(), strings.athletes.men.toUpperCase()), ...SIX],
   [introCredits(57, CURRENCY.many)],
   [introCaptain()],
-  [introFall(0.55)],
+  [introFall(0.55, strings.fallTags)],
 ];
 
 export default function DiscoverScreen() {
@@ -52,6 +52,7 @@ function Discover() {
   const PICTURES = useMemo(() => pictures(), []);
   const play = () => router.push('/login');
   const go = (href: Href) => () => router.push(href);
+  const [tab, setTab] = useState<Tab>('game');
 
   return (
     <SafeAreaView style={styles.fill}>
@@ -63,38 +64,43 @@ function Discover() {
               <LanguageButton />
             </View>
             <Wordmark size={32} />
-            {/* Smaller than the logo and in the system font, not the logo's (Luca, 17/12/2026). */}
-            <ThemedText style={[styles.center, styles.headline]} accessibilityRole="header">
-              {t.title}
-            </ThemedText>
-            <ThemedText style={styles.center}>{t.lead}</ThemedText>
-            <View style={styles.cta}>
-              <Button label={t.play} onPress={play} />
-            </View>
-            <View style={styles.links}>
-              <TextLink label={t.rules} icon="book-outline" onPress={go('/rules')} />
-              <TextLink label={t.standings} icon="podium-outline" onPress={go('/standings')} />
-            </View>
-            <Stores />
+            {/* "Come si gioca" in its own tab, not further down the page (Luca, 18/12/2026). */}
+            <Tabs tab={tab} onChange={setTab} />
           </View>
 
-          <ThemedText type="subtitle" accessibilityRole="header" style={styles.center}>
-            {t.howTitle}
-          </ThemedText>
-          <Steps pictures={PICTURES} />
-
-          <Card style={styles.block}>
-            <ThemedText type="subtitle" accessibilityRole="header">
-              {t.lateTitle}
-            </ThemedText>
-            <ThemedText type="small">{t.lateText}</ThemedText>
-          </Card>
-          <Card style={styles.block}>
-            <ThemedText type="subtitle" accessibilityRole="header">
-              {t.friendsTitle}
-            </ThemedText>
-            <ThemedText type="small">{t.friendsText}</ThemedText>
-          </Card>
+          {tab === 'game' ? (
+            <>
+              <View style={styles.hero}>
+                {/* Smaller than the logo and in the system font, not the logo's (Luca, 17/12/2026). */}
+                <ThemedText style={[styles.center, styles.headline]} accessibilityRole="header">
+                  {t.title}
+                </ThemedText>
+                <ThemedText style={styles.center}>{t.lead}</ThemedText>
+                <View style={styles.cta}>
+                  <Button label={t.play} onPress={play} />
+                </View>
+                <View style={styles.links}>
+                  <TextLink label={t.rules} icon="book-outline" onPress={go('/rules')} />
+                  <TextLink label={t.standings} icon="podium-outline" onPress={go('/standings')} />
+                </View>
+                <Stores />
+              </View>
+              <Card style={styles.block}>
+                <ThemedText type="subtitle" accessibilityRole="header">
+                  {t.lateTitle}
+                </ThemedText>
+                <ThemedText type="small">{t.lateText}</ThemedText>
+              </Card>
+              <Card style={styles.block}>
+                <ThemedText type="subtitle" accessibilityRole="header">
+                  {t.friendsTitle}
+                </ThemedText>
+                <ThemedText type="small">{t.friendsText}</ThemedText>
+              </Card>
+            </>
+          ) : (
+            <Steps pictures={PICTURES} />
+          )}
 
           {/* In a card: under it the scene has the forest, where small text cannot be read. */}
           <Card style={styles.footer}>
@@ -116,6 +122,34 @@ function Discover() {
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+type Tab = 'game' | 'how';
+
+/** The two tabs of the page: the game in short, and "Come si gioca". */
+function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+  const theme = useTheme();
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'game', label: t.gameTab },
+    { key: 'how', label: t.howTitle },
+  ];
+  return (
+    <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: theme.backgroundSelected }]}>
+      {tabs.map(({ key, label }) => {
+        const on = tab === key;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(key)}
+            style={[styles.tab, on && { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText type={on ? 'smallBold' : 'small'}>{label}</ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -221,6 +255,8 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 520, gap: Spacing.four },
   hero: { alignItems: 'center', gap: Spacing.three, paddingTop: Spacing.two },
   topBar: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'flex-end' },
+  tabs: { alignSelf: 'stretch', flexDirection: 'row', padding: Spacing.half, borderRadius: Radius.small },
+  tab: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.small - 2 },
   headline: { fontSize: 21, lineHeight: 28, fontWeight: 600 },
   steps: { gap: Spacing.three },
   stepCard: { flex: 1, marginHorizontal: Spacing.one },

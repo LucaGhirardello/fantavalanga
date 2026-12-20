@@ -770,6 +770,7 @@ export const de: Translation<Strings> = {
     DNQ_RUN2: 'Hat sich nicht für den zweiten Durchgang qualifiziert.',
   },
   resultStatus: { OK: '', DNF: 'Nicht im Ziel', DNS: 'Nicht gestartet', DSQ: 'Disqualifiziert', DNQ_RUN2: 'Nicht im 2. Durchgang' },
+  fallTags: { fall: 'STURZ', avalanche: 'LAWINE' },
   genders: { M: 'Herren', F: 'Damen' },
   points: {
     title: 'Meine Punkte',
@@ -921,6 +922,7 @@ export const de: Translation<Strings> = {
     storesSoon: 'Gespielt wird im Browser, auf Handy und Computer. Bald auch im App Store und bei Google Play.',
     appStore: 'Im App Store laden',
     googlePlay: 'Jetzt bei Google Play',
+    gameTab: 'Das Spiel',
     howTitle: 'So wird gespielt',
     steps: [
       { title: '6 Skirennläufer: 3 Frauen und 3 Männer', text: 'Sie holen Punkte mit den echten Ergebnissen: Platzierungen, Aufholjagden, erste Weltcuppunkte.' },

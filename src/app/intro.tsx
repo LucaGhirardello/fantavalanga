@@ -196,7 +196,7 @@ function Captain() {
 function Bonuses() {
   const size = useSceneSize();
   const phase = useLoop(5200, 0.92);
-  const xml = useMemo(() => introFall(phase), [phase]);
+  const xml = useMemo(() => introFall(phase, strings.fallTags), [phase]);
   return (
     <GlassCard size={size}>
       <Illustration xml={xml} style={StyleSheet.absoluteFill} />

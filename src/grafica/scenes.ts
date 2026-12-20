@@ -203,8 +203,11 @@ export function introCaptain(): string {
 }
 
 /** Page 4: the skier crosses the skis, falls and rolls into a snowball (phase 0–1). */
-export function introFall(phase: number): string {
-  return svgDoc('0 0 260 160', `${BG4_GLASS}${bonusFrame(phase)}`);
+export function introFall(phase: number, tags?: { fall: string; avalanche: string }): string {
+  // The drawing writes the Italian tags; in the other languages they are swapped (18/12/2026).
+  let frame: string = bonusFrame(phase);
+  if (tags) frame = frame.replace('>CADUTA<', `>${tags.fall}<`).replace('>VALANGA<', `>${tags.avalanche}<`);
+  return svgDoc('0 0 260 160', `${BG4_GLASS}${frame}`);
 }
 
 // ---------- A7: the team presented at sunset, 252 × 542 ----------

@@ -5,7 +5,7 @@ import { en } from './en';
 import { fr } from './fr';
 import { lld } from './lld';
 import { sl } from './sl';
-import { setCurrentLang, type Lang } from './locale';
+import { currentLang, setCurrentLang, type Lang } from './locale';
 
 export { currentLang, dateLocale, DATE_LOCALES, type Lang } from './locale';
 
@@ -107,4 +107,10 @@ export function detectLanguage(preferred: readonly string[]): Lang {
     if (isLang(base)) return base;
   }
   return 'it';
+}
+
+/** "maschile", "women"…: lowercase after the discipline, but German nouns keep their capital ("Super-G Damen"). */
+export function genderLabel(gender: string, label: string | undefined): string {
+  const word = label ?? gender;
+  return currentLang() === 'de' ? word : word.toLowerCase();
 }

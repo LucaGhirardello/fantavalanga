@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) crashes (crash reports sent by testers), beta-status / beta-setup (public TestFlight link), store-status (what the public App Store page still needs, changes nothing)'
+        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) crashes (crash reports sent by testers), beta-status / beta-setup (public TestFlight link), store-status (what the public App Store page still needs, changes nothing), store-fill (fills the App Store page and screenshots, never submits)'
         type: choice
-        options: [upload, check, builds, tester, crashes, beta-status, beta-setup, store-status]
+        options: [upload, check, builds, tester, crashes, beta-status, beta-setup, store-status, store-fill]
         default: upload
       tester_email:
         description: 'For tester: the email of their Apple ID'
@@ -137,6 +137,27 @@ jobs:
         run: |
           printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-store.mjs
+
+      # Fills the App Store page (scripts/asc-store-fill.mjs) with the iPhone screenshots of
+      # the "Store screenshots" workflow (branch store-screenshots-out). Never submits.
+      - name: Fill the App Store page
+        if: inputs.mode == 'store-fill'
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          BETA_CONTACT_FIRST: ${{ secrets.BETA_CONTACT_FIRST }}
+          BETA_CONTACT_LAST: ${{ secrets.BETA_CONTACT_LAST }}
+          BETA_CONTACT_PHONE: ${{ secrets.BETA_CONTACT_PHONE }}
+          BETA_CONTACT_EMAIL: ${{ secrets.BETA_CONTACT_EMAIL }}
+        run: |
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          git fetch --depth 1 origin store-screenshots-out
+          mkdir -p "$RUNNER_TEMP/shots"
+          git archive FETCH_HEAD store-screenshots/ios-captioned | tar -x -C "$RUNNER_TEMP/shots"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-store-fill.mjs "$RUNNER_TEMP/shots/store-screenshots/ios-captioned"
 
       - name: Builds on App Store Connect
         if: always()

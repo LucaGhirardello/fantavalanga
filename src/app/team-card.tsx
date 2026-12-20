@@ -11,9 +11,11 @@ import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { MinTouch, Spacing } from '@/constants/theme';
 import { Avatar, Price } from '@/features/team/team-builder';
+import { useTeam } from '@/features/team/team-context';
 import { loadTeamCard } from '@/features/team-card/api';
 import { openTeamPoints } from '@/features/team-card/open';
 import type { CardAthlete } from '@/features/team-card/team-card';
+import { ReportLink } from '@/features/report/report-link';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { Glass } from '@/grafica/glass';
 import { useAsync } from '@/hooks/use-async';
@@ -59,6 +61,7 @@ function TeamCardDetails() {
   const load = useCallback(() => loadTeamCard(teamId), [teamId]);
   const { data, error, reload } = useAsync(load);
   const [big, setBig] = useState(false);
+  const myTeamId = useTeam().state?.team?.id ?? null;
 
   if (error) {
     return (
@@ -106,6 +109,9 @@ function TeamCardDetails() {
       {data.roundNumber !== null && (
         <Button label={strings.points.openButton} variant="secondary" onPress={() => openTeamPoints(data.teamId, data.name)} />
       )}
+
+      {/* «Segnala» (20/12/2026): not on your own team. */}
+      {data.teamId !== myTeamId && <ReportLink teamId={data.teamId} />}
 
       <PhotoViewer visible={big} onClose={() => setBig(false)} url={data.fotoUrl} name={data.name} />
     </Screen>

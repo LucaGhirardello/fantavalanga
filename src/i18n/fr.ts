@@ -994,4 +994,14 @@ export const fr: Translation<Strings> = {
     open: (name: string) => `Ouvrir l’équipe ${name}`,
     position: (rank: number, points: number) => `${rank}${rank === 1 ? 'er' : 'e'} · ${points} points`,
   },
+  report: {
+    open: 'Signaler le nom ou la photo',
+    question: 'Que veux-tu signaler ?',
+    name: 'Nom offensant',
+    photo: 'Photo offensante',
+    cancel: 'Annuler',
+    sent: 'Merci, nous allons vérifier au plus vite.',
+    error: 'Impossible d’envoyer le signalement. Réessaie.',
+    loginNeeded: 'Connecte-toi pour signaler.',
+  },
 };

@@ -1053,6 +1053,21 @@ export const strings = {
     photosLink: 'Foto delle squadre',
     teamsLink: 'Squadre: bonus e fiocchi extra',
     feedbackLink: 'Feedback dei giocatori',
+    reportsLink: 'Segnalazioni di nomi e foto',
+    // Reports of names and photos (20/12/2026).
+    reports: {
+      intro: 'Nomi e foto segnalati dai giocatori. Togli la foto o rinomina con un nome neutro («Squadra 123»); «Va bene così» chiude la segnalazione.',
+      empty: 'Nessuna segnalazione aperta.',
+      loadError: 'Impossibile caricare le segnalazioni.',
+      team: 'Squadra',
+      league: 'Lega',
+      what: (name: boolean, photo: boolean) => [name ? 'nome' : '', photo ? 'foto' : ''].filter(Boolean).join(' e '),
+      reporters: (n: number) => (n === 1 ? 'segnalata da 1 giocatore' : `segnalata da ${n} giocatori`),
+      removePhoto: 'Togli la foto',
+      resetName: 'Nome neutro',
+      dismiss: 'Va bene così',
+      error: 'Operazione non riuscita. Riprova.',
+    },
     // Feedback sent from Profilo (17/12/2026).
     feedback: {
       empty: 'Nessun feedback per ora.',
@@ -1359,5 +1374,16 @@ export const strings = {
     closePhoto: 'Chiudi',
     open: (name: string) => `Apri la squadra ${name}`,
     position: (rank: number, points: number) => `${rank}º posto · ${points} punti`,
+  },
+  // «Segnala» on team card and league (Luca, 20/12/2026; App Store guideline 1.2).
+  report: {
+    open: 'Segnala nome o foto',
+    question: 'Cosa vuoi segnalare?',
+    name: 'Nome offensivo',
+    photo: 'Foto offensiva',
+    cancel: 'Annulla',
+    sent: 'Grazie, la controlleremo al più presto.',
+    error: 'Impossibile inviare la segnalazione. Riprova.',
+    loginNeeded: 'Accedi per segnalare.',
   },
 } as const;

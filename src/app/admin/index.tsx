@@ -20,6 +20,7 @@ const SECTIONS: { label: string; href: Href }[] = [
   { label: strings.admin.athletes, href: '/admin/athletes' },
   { label: strings.admin.runs, href: '/admin/runs' },
   { label: strings.admin.feedbackLink, href: '/admin/feedback' },
+  { label: strings.admin.reportsLink, href: '/admin/reports' },
 ];
 
 export default function AdminHome() {

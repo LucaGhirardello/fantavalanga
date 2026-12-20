@@ -994,6 +994,16 @@ export const en: Translation<Strings> = {
     open: (name: string) => `Open team ${name}`,
     position: (rank: number, points: number) => `${rank}${ord(rank)} place · ${points} points`,
   },
+  report: {
+    open: 'Report name or photo',
+    question: 'What do you want to report?',
+    name: 'Offensive name',
+    photo: 'Offensive photo',
+    cancel: 'Cancel',
+    sent: 'Thanks, we will check it as soon as possible.',
+    error: 'Could not send the report. Try again.',
+    loginNeeded: 'Log in to report.',
+  },
 };
 
 function ord(n: number): string {

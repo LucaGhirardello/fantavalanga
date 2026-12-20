@@ -1,5 +1,7 @@
 # Google Play: accesso alla produzione (domanda dal 16/12/2026)
 
+**20/12:** la dashboard mostra i 3 requisiti soddisfatti e il pulsante «Richiedi per la produzione» attivo. Build 13 caricata da Luca nel test chiuso il 20/12. Le risposte qui sotto sono aggiornate alla 13; le parti [da completare] le sceglie Luca.
+
 Preparato il 14/12/2026. Il test chiuso è partito con 12 tester. La Play Console (controllata con Claude for Chrome il 14/12) mostrava:
 - policy e contenuti dell'app a posto;
 - **una sola release** (1.0.0, build 4, del 25/11);
@@ -90,18 +92,18 @@ Scegli la fascia realistica. Per un gioco gratuito di nicchia, promosso con il p
 ### Parte 3 – Pronti per la produzione
 
 **Cosa avete cambiato in base a quello che avete imparato nel test chiuso?**
-> Abbiamo pubblicato più aggiornamenti; l'ultima versione nel test chiuso è la 1.0.0 (9). Abbiamo corretto:
+> Abbiamo pubblicato più aggiornamenti; l'ultima versione nel test chiuso è la 1.0.0 (13). Abbiamo corretto:
 > - il crash che chiudeva l'app chiudendo un pannello, un errore nelle animazioni (react-native-reanimated) che compariva anche nei report di crash;
 > - la scheda della squadra che non si apriva su Android;
 > - lo scorrimento a scatti del carosello delle gare;
 > - le bandiere disegnate a metà.
 >
-> Pannelli sempre a tutto schermo. Abbiamo rifatto la classifica della gara (podio, bandiere, i tuoi atleti in evidenza, spiegazione dei bonus) e la pagina dei punti, e aggiunto il dettaglio dei punti gara per gara di ogni squadra. Abbiamo aggiunto le foto delle leghe e semplificato l'accesso con Google.
+> Pannelli sempre a tutto schermo. Abbiamo rifatto la classifica della gara (podio, bandiere, i tuoi atleti in evidenza, spiegazione dei bonus) e la pagina dei punti, e aggiunto il dettaglio dei punti gara per gara di ogni squadra. Abbiamo aggiunto le foto delle leghe, semplificato l'accesso con Google, attivato le notifiche su Android, aggiunto le lingue tedesco, ladino, francese, sloveno e inglese e una sezione per mandarci un feedback dall'app.
 
 **Come avete deciso che l'app è pronta per la produzione?**
 > - Dopo le correzioni i tester non hanno più segnalato chiusure improvvise, e nei report di crash di App Store Connect non risultano più crash dalle build successive alla correzione.
 > - L'app ha funzionato durante le gare vere di Coppa del Mondo, con il calcolo automatico dei punti.
-> - Il calcolo dei punti è coperto da 229 test automatici.
+> - Il calcolo dei punti e le regole del gioco sono coperti da oltre 230 test automatici.
 > - Abbiamo fatto una prova di carico con 5.000 squadre e 1.000 utenti collegati, senza errori.
 > - La stessa versione è già usata su iPhone con TestFlight.
 > - Abbiamo completato le dichiarazioni sui contenuti, l'informativa privacy e la cancellazione dell'account dall'app.

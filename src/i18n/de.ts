@@ -994,4 +994,14 @@ export const de: Translation<Strings> = {
     open: (name: string) => `Team ${name} öffnen`,
     position: (rank: number, points: number) => `${rank}. Platz · ${points} Punkte`,
   },
+  report: {
+    open: 'Name oder Foto melden',
+    question: 'Was möchtest du melden?',
+    name: 'Beleidigender Name',
+    photo: 'Beleidigendes Foto',
+    cancel: 'Abbrechen',
+    sent: 'Danke, wir prüfen es so bald wie möglich.',
+    error: 'Meldung konnte nicht gesendet werden. Versuch es noch einmal.',
+    loginNeeded: 'Melde dich an, um etwas zu melden.',
+  },
 };

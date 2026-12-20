@@ -1008,4 +1008,14 @@ export const sl: Translation<Strings> = {
     open: (name: string) => `Odpri ekipo ${name}`,
     position: (rank: number, pts: number) => `${rank}. mesto · ${pts} ${points(pts)}`,
   },
+  report: {
+    open: 'Prijavi ime ali fotografijo',
+    question: 'Kaj želiš prijaviti?',
+    name: 'Žaljivo ime',
+    photo: 'Žaljiva fotografija',
+    cancel: 'Prekliči',
+    sent: 'Hvala, preverili bomo čim prej.',
+    error: 'Prijave ni bilo mogoče poslati. Poskusi znova.',
+    loginNeeded: 'Za prijavo se prijavi v račun.',
+  },
 };

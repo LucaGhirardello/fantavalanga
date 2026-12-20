@@ -941,4 +941,14 @@ export const lld: Translation<Strings> = {
     open: (name: string) => `Dauri la scuadra ${name}`,
     position: (rank: number, points: number) => `${rank}. post · ${points} ponc`,
   },
+  report: {
+    open: 'Segnalé inuem o foto',
+    question: 'Ci ues’l segnalé?',
+    name: 'Inuem ofensif',
+    photo: 'Foto ofensiva',
+    cancel: 'Lascé ster',
+    sent: 'Dilan, ve cialon do al plu debota.',
+    error: 'Ne n’é nia stat mesun mandé la segnalazion. Pruova mo n iede.',
+    loginNeeded: 'Va ite per segnalé.',
+  },
 };

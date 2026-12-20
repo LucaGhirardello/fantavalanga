@@ -27,6 +27,7 @@ import {
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { LeaguePhoto } from '@/features/league-photo/league-photo';
 import { LeaguePartials } from '@/features/leagues/partials';
+import { ReportLink } from '@/features/report/report-link';
 import { StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
 import { useAsync } from '@/hooks/use-async';
@@ -206,6 +207,8 @@ export default function LeagueScreen() {
               confirm === 'leave' ? void run(() => leaveLeague(league.id), () => router.replace('/leagues')) : setConfirm('leave')
             }
           />
+          {/* «Segnala» (20/12/2026): members who are not the admin report the league's name or photo. */}
+          <ReportLink leagueId={league.id} />
         </>
       )}
     </Screen>

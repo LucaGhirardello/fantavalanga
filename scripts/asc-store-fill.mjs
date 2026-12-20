@@ -46,7 +46,8 @@ SEMPRE AGGIORNATO
 FantaValanga è un gioco gratuito tra appassionati, senza premi e senza acquisti. Non è collegato alla FIS né agli organizzatori delle gare.`;
 const REVIEW_NOTES = `FantaValanga è un fantasy game gratuito sullo sci alpino, senza premi né acquisti. Si entra con un link via email oppure con Google o Apple. Per la revisione c'è un account demo con email e password (pagina di accesso → «Hai una password?»): ha già una squadra e una lega. Eliminare l'account: Profilo → Elimina account.`;
 // Age rating (Apple's 2025 questionnaire): nothing of the kind in the app. The two
-// questions that depend on Luca (user generated content) are left unanswered on purpose.
+// Team and league names and photos are seen by other players: user generated content
+// (Luca, 20/12: yes; the «Segnala» button comes in a later build).
 const AGE = {
   advertising: false, alcoholTobaccoOrDrugUseOrReferences: 'NONE', contests: 'NONE', gambling: false,
   gamblingSimulated: 'NONE', gunsOrOtherWeapons: 'NONE', healthOrWellnessTopics: false, lootBox: false,
@@ -55,6 +56,7 @@ const AGE = {
   sexualContentOrNudity: 'NONE', socialMedia: false, sharedLocation: false, datingAndRelationships: false,
   horrorOrFearThemes: 'NONE', matureOrSuggestiveThemes: 'NONE', unrestrictedWebAccess: false,
   violenceCartoonOrFantasy: 'NONE', violenceRealisticProlongedGraphicOrSadistic: 'NONE', violenceRealistic: 'NONE',
+  userGeneratedContent: true,
 };
 
 async function step(title, fn) {
@@ -84,7 +86,7 @@ await step('Category Sports', () =>
 await step('Age rating answers', async () => {
   const decl = (await asc('GET', `/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
   await asc('PATCH', `/v1/ageRatingDeclarations/${decl.id}`, { data: { type: 'ageRatingDeclarations', id: decl.id, attributes: AGE } });
-  return 'saved (user generated content left to Luca)';
+  return 'saved';
 });
 
 await step('Version: copyright and manual release', () =>
@@ -175,4 +177,4 @@ if (shotsDir && versionLoc) {
   });
 }
 
-console.log('\nNot submitted for review. Left to Luca on App Store Connect: App Privacy labels, EU trader status (DSA), and the age rating questions on user generated content.');
+console.log('\nNot submitted for review. Left to Luca on App Store Connect: App Privacy labels, EU trader status (DSA).');

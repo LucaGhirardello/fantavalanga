@@ -1386,4 +1386,16 @@ export const strings = {
     error: 'Impossibile inviare la segnalazione. Riprova.',
     loginNeeded: 'Accedi per segnalare.',
   },
+  block: {
+    open: 'Blocca questo giocatore',
+    question: 'Bloccarlo? Vedrai la sua squadra e le sue leghe con un nome neutro e senza foto. Lui non lo saprà.',
+    confirm: 'Blocca',
+    cancel: 'Annulla',
+    unblock: 'Sblocca',
+    blockedNote: 'Hai bloccato questo giocatore.',
+    hiddenTeam: 'Squadra nascosta',
+    hiddenLeague: 'Lega nascosta',
+    error: 'Non è stato possibile. Riprova.',
+    loginNeeded: 'Accedi per bloccare.',
+  },
 } as const;

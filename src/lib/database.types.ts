@@ -997,6 +997,9 @@ export type Database = {
         Args: { p_team_id: number | null; p_league_id: number | null; p_action: string }
         Returns: undefined
       }
+      block_team: { Args: { p_team_id: number }; Returns: undefined }
+      my_blocks: { Args: never; Returns: Json }
+      unblock_team: { Args: { p_team_id: number }; Returns: undefined }
       report_content: {
         Args: { p_team_id: number | null; p_league_id: number | null; p_reason: string }
         Returns: undefined

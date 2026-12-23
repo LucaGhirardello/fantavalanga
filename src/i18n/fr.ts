@@ -1004,4 +1004,16 @@ export const fr: Translation<Strings> = {
     error: 'Impossible d’envoyer le signalement. Réessaie.',
     loginNeeded: 'Connecte-toi pour signaler.',
   },
+  block: {
+    open: 'Bloquer ce joueur',
+    question: 'Le bloquer ? Tu verras son équipe et ses ligues avec un nom neutre et sans photo. Il ne sera pas prévenu.',
+    confirm: 'Bloquer',
+    cancel: 'Annuler',
+    unblock: 'Débloquer',
+    blockedNote: 'Tu as bloqué ce joueur.',
+    hiddenTeam: 'Équipe masquée',
+    hiddenLeague: 'Ligue masquée',
+    error: 'Ça n’a pas marché. Réessaie.',
+    loginNeeded: 'Connecte-toi pour bloquer.',
+  },
 };

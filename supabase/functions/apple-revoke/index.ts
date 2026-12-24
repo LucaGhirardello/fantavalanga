@@ -86,6 +86,10 @@ Deno.serve(async (req) => {
     const token = tokens.refresh_token ?? tokens.access_token;
     if (!tokenRes.ok || !token) return reply({ revoked: false, reason: 'apple_token', apple: tokens.error ?? tokenRes.status }, 502);
 
+    // The sheet uses the iPhone's Apple ID, which may not be this account's: then nothing
+    // is revoked (it could be another FantaValanga account) and the app shows the manual way.
+    if (idTokenSubject(tokens.id_token) !== appleId) return reply({ revoked: false, reason: 'other_apple_id' });
+
     // 2. Revoke them: Apple then removes FantaValanga from the person's apps.
     const revokeRes = await fetch(`${APPLE}/auth/revoke`, {
       method: 'POST',
@@ -98,10 +102,6 @@ Deno.serve(async (req) => {
       }),
     });
     if (!revokeRes.ok) return reply({ revoked: false, reason: 'apple_revoke', apple: revokeRes.status }, 502);
-
-    // The sheet may have used another Apple ID than this account's: that one has just been
-    // cleaned up, this account's has not, so the app shows the manual way.
-    if (idTokenSubject(tokens.id_token) !== appleId) return reply({ revoked: false, reason: 'other_apple_id' });
     return reply({ revoked: true });
   } catch {
     // No details: they could carry parts of a request.

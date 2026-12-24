@@ -1,7 +1,8 @@
 # Nightly backup of the database (the free Supabase plan makes none): roles, schema and
-# data are dumped with the Supabase CLI and kept as an artifact of this run for 14 days
-# (Actions → "DB backup" → the run → Artifacts). The repository is private and the files
-# stay only here. How to restore: docs/BACKUP.md. Also by hand: "Run workflow".
+# data are dumped with the Supabase CLI, encrypted with the secret BACKUP_PASSPHRASE and
+# kept as an artifact of this run for 14 days (Actions → "DB backup" → the run →
+# Artifacts). Only the encrypted file is uploaded; without the secret no dump is made.
+# How to open and restore it: docs/BACKUP.md. Also by hand: "Run workflow".
 name: DB backup
 
 on:
@@ -13,6 +14,9 @@ concurrency:
   group: db-backup
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -23,6 +27,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+
+      - name: The passphrase must be there before any data is read
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: scripts/encrypt-backup.sh --check-passphrase
 
       - id: cache
         uses: actions/cache@v5
@@ -40,19 +49,28 @@ jobs:
           mkdir -p backup
           npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
           npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
-          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only \
+            -x auth.sessions,auth.refresh_tokens,auth.mfa_amr_claims,auth.flow_state,auth.one_time_tokens
           ls -la backup
           # A short check: every file must exist and the data must hold the teams table.
           for f in roles schema data; do [ -s "backup/$f.sql" ] || { echo "EMPTY $f.sql"; exit 1; }; done
           grep -q 'COPY "public"."teams"' backup/data.sql && echo "OK teams in data.sql"
-          # data.sql holds public, auth (the accounts) and storage (photo metadata).
+          # data.sql holds public, auth (the accounts, without open sessions and login codes:
+          # after a restore people just sign in again) and storage (photo metadata).
+          if grep -qE '^COPY "auth"."(sessions|refresh_tokens|flow_state|one_time_tokens)"' backup/data.sql; then echo "Sessions in data.sql"; exit 1; fi
           echo "tables with data, by schema:"; grep '^COPY ' backup/data.sql | cut -d. -f1 | sort | uniq -c
           grep -q 'COPY "auth"."users"' backup/data.sql && echo "OK accounts in data.sql"
-          gzip -9 backup/*.sql
+
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          scripts/encrypt-backup.sh backup db-backup.tar.gz.gpg
+          rm -rf backup
 
       - uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
-          path: backup/
+          path: db-backup.tar.gz.gpg
           retention-days: 14
           if-no-files-found: error

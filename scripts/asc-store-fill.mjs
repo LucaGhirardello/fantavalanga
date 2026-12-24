@@ -47,7 +47,7 @@ FantaValanga è un gioco gratuito tra appassionati, senza premi e senza acquisti
 // Apple asked for these answers in the Notes too (Guideline 2.1, 21/12/2026): docs/APPLE-REVIEW-RISPOSTA.md.
 const REVIEW_NOTES = `Purpose and audience: FantaValanga is a free fantasy game about the Alpine Ski World Cup, for adult ski fans (mainly in Italy and the Alps). Players pick six real athletes (three men and three women) within a budget, choose a captain and score points automatically from the official race results; they can compete with friends in private leagues. There are no prizes, no betting, no ads and no purchases.
 
-Access: sign in with the demo account in the App Review Information (login page → "Hai una password?"); it already has a team and a league. Main features: Squadra (your team), Classifiche (standings; tap a team to open its card), Leghe (create or join with an invite code), Gare (race calendar and results), Profilo (account, language, notifications, account deletion).
+Access: sign in with the demo account in the App Review Information. On the login page tap "Have a password? Log in with email and password" ("Hai una password?" in Italian), then enter the demo email and password; the account already has a team and a league. The app follows the device language. Main tabs: Team, Standings (tap a team to open its card), Leagues (create or join with an invite code), Races (race calendar and results), Profile (account, language, notifications; account deletion under Profile → My account → Delete account).
 
 External services: Supabase (database, authentication, file storage for team/league photos), Sign in with Apple, Google Sign-In, Brevo (sign-in emails), Apple Push Notification service via Expo (optional race notifications), Sentry (crash reports). Race results are public data from the FIS (International Ski Federation) website, imported automatically.
 
@@ -57,7 +57,7 @@ Protected material / regulated industry: not applicable. The app shows athletes'
 
 In-App Purchase: none. The app is completely free.
 
-User-generated content (Guideline 1.2): the only user content is team and league names and photos. Any player can report a name or photo from the team card ("Segnala nome o foto"), and can block a player ("Blocca questo giocatore"), which immediately replaces that player's team name and photo, and those of the leagues they created, with neutral ones for the person who blocked; reporting stays available. Reports reach the developer in an admin panel, where offensive names are replaced with neutral ones and photos are removed. Contact: the support link on the App Store page and the in-app feedback form.`;
+User-generated content (Guideline 1.2): the only user content is team and league names and photos. Any player can report a name or photo from the team card ("Report name or photo"), and can block a player ("Block this player"), which immediately replaces that player's team name and photo, and those of the leagues they created, with neutral ones for the person who blocked; reporting stays available. Reports reach the developer in an admin panel, where offensive names are replaced with neutral ones and photos are removed. Contact: the support link on the App Store page and the in-app feedback form.`;
 // Age rating (Apple's 2025 questionnaire): nothing of the kind in the app. The two
 // Team and league names and photos are seen by other players: user generated content
 // (Luca, 20/12: yes; «Segnala» since build 14, «Blocca» since build 15).

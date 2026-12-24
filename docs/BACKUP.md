@@ -25,9 +25,9 @@ GitHub → Actions → «DB backup» → apri l'esecuzione della notte che ti se
 Con Git Bash su Windows (installato insieme a Git, contiene già `gpg`), nella cartella del file:
 ```bash
 mkdir backup
-gpg --decrypt db-backup.tar.gz.gpg | tar -xz -C backup
+gpg --pinentry-mode loopback --decrypt db-backup.tar.gz.gpg | tar -xz -C backup
 ```
-Chiede la password dei backup. I file aperti contengono dati personali: cancellarli appena non servono più.
+Chiede la password dei backup («Enter passphrase»; mentre si scrive non compare nulla). I file aperti contengono dati personali: cancellarli appena non servono più.
 
 ## Ripristinare (solo in caso di disastro: lo fa Claude Code o uno sviluppatore)
 Su un progetto Supabase **nuovo e vuoto** (mai sopra quello in uso, se funziona ancora):

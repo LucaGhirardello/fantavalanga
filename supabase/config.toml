@@ -397,6 +397,12 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Sign in with Apple, account deletion (supabase/functions/apple-revoke). The session token
+# is checked inside the function by Supabase Auth: the platform's own check understands
+# only the legacy JWT keys.
+[functions.apple-revoke]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

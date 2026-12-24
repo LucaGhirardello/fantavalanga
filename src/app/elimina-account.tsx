@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -8,6 +8,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { APPLE_MANUAL_URL, disconnectApple, usesApple } from '@/features/account/apple-disconnect';
 import { deleteMyAccount } from '@/features/account/delete-account';
 import { useTeam } from '@/features/team/team-context';
 import { useTheme } from '@/hooks/use-theme';
@@ -20,6 +21,9 @@ const t = strings.deleteAccount;
  * "Elimina account" (L3): what goes and the button, two taps with a confirmation.
  * Public page too (fantavalanga.com/elimina-account, the web address Google asks for):
  * without an account it explains how to do it.
+ * Signed in with Apple (Apple TN3194): on iPhone the app first disconnects FantaValanga
+ * from the person's Apple ID; where it can't, the account is deleted all the same and
+ * the last screen says how to remove it in the Apple ID settings.
  */
 export default function DeleteAccountScreen() {
   const theme = useTheme();
@@ -28,18 +32,44 @@ export default function DeleteAccountScreen() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [appleCancelled, setAppleCancelled] = useState(false);
+  const [appleManual, setAppleManual] = useState(false);
+  const apple = usesApple(session?.user);
 
-  async function run() {
+  async function run(withoutApple = false) {
     setBusy(true);
     setError(null);
+    setAppleCancelled(false);
     try {
+      const disconnect = apple && !withoutApple ? await disconnectApple() : 'manual';
+      if (disconnect === 'cancelled') {
+        // Closed Apple's sheet: nothing deleted, they choose again.
+        setAppleCancelled(true);
+        setBusy(false);
+        return;
+      }
       await deleteMyAccount(state?.team ? [state.team.id] : []);
-      router.replace('/login');
+      if (apple && disconnect === 'manual') setAppleManual(true);
+      else router.replace('/login');
     } catch {
       errorHaptic();
       setError(t.error);
       setBusy(false);
     }
+  }
+
+  // Deleted, but still linked to the Apple ID: how to finish in Apple's settings.
+  if (appleManual) {
+    return (
+      <Screen>
+        <Card style={styles.done}>
+          <ThemedText type="smallBold">{t.appleDoneTitle}</ThemedText>
+          <ThemedText type="small">{t.appleDoneText}</ThemedText>
+          <Button label={t.appleHelp} variant="secondary" onPress={() => void Linking.openURL(APPLE_MANUAL_URL)} />
+          <Button label={t.appleDoneButton} onPress={() => router.replace('/login')} />
+        </Card>
+      </Screen>
+    );
   }
 
   return (
@@ -65,7 +95,14 @@ export default function DeleteAccountScreen() {
               <ThemedText type="small" themeColor="textSecondary">
                 {t.confirmText(session.user.email ?? '')}
               </ThemedText>
-              <Button label={t.confirmButton} onPress={run} loading={busy} />
+              {apple && Platform.OS === 'ios' && (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t.appleConfirm}
+                </ThemedText>
+              )}
+              {appleCancelled && <ThemedText type="small">{t.appleCancelled}</ThemedText>}
+              <Button label={t.confirmButton} onPress={() => void run()} loading={busy} />
+              {appleCancelled && <Button label={t.appleSkip} variant="secondary" onPress={() => void run(true)} disabled={busy} />}
               <Button label={t.cancel} variant="secondary" onPress={() => setConfirm(false)} disabled={busy} />
             </Card>
           )}
@@ -89,5 +126,8 @@ const styles = StyleSheet.create({
   confirm: {
     gap: Spacing.two,
     borderWidth: 1.5,
+  },
+  done: {
+    gap: Spacing.two,
   },
 });

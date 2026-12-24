@@ -1,6 +1,12 @@
 # Stato del progetto
 
-Aggiornato: 18/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 24/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+
+## Promozione, contenuti social automatici e revisione di sicurezza (Luca, 24/12)
+- **Strategia di promozione a costo zero:** documento Claude «FantaValanga – strategia di promozione online a costo zero» (obiettivi, pubblico, canali, club e giornalisti, Google e store, calendario giornata per giornata fino alle finali, misure, piano operativo, rischi).
+- **Kit social automatici:** azione «Social kit» (`.github/workflows/social-kit.yml`, 7:23, 14:53 e 21:53). Prepara dal database l'anteprima di ogni giornata (da 42 ore prima della chiusura) e i risultati di ogni giorno di gare, disegnati con le scene delle località e gli sciatori dell'app (podio, bandiere). Ogni kit ha `post.png`, `storia.png` e `testi.md` (Instagram, Facebook, WhatsApp, alt), sta sul ramo `social-kit` e arriva come commento nella scheda GitHub «Contenuti social». Non pubblica niente sui social: pubblica Luca. Codice: `scripts/social-kit.ts`, `src/social/` (con test). Rifare un kit: Actions → Social kit → Run workflow con giornata o data.
+- **Correzioni dalla revisione esterna:** chiudere la finestra di Apple o Google non mostra più un errore; il pulsante Apple è sempre bianco sulla scena scura; titoli con il font giusto anche su Android (intro, intestazioni).
+- **Migrazione da applicare (DB migrate):** `20261224120000_photo_host.sql`. Le foto di squadre e leghe sono accettate solo dal nostro Supabase; prima andava bene qualsiasi sito. Controllato il 24/12: le 4 foto attuali sono tutte nostre.
 
 ## Lancio del sito nel weekend di Val Gardena e Alta Badia (17/12)
 - **Controllo completo del sito prima delle mail (18/12, Claude Code):** da nuovo visitatore, telefono e computer, con un account di prova poi cancellato. Funzionano: /scopri, accesso con codice via email (arriva in pochi secondi, non nello spam), benvenuto e giro delle sezioni, creazione squadra con «squadra casuale», capitano, iscrizione tardiva (blocco 1 ora prima della prossima gara), Gare e risultati, Classifiche, invito in lega dal link (anche senza account), feedback, tedesco e ladino, «Elimina account». Corretti in una PR: (1) chi si iscrive dopo una gara di oggi vedeva i «punti di oggi» di quella gara (+135 finti; il punteggio vero sul database era giusto); (2) «Super-G damen» → «Damen» in tedesco; (3) «CADUTA/VALANGA» nel disegno di /scopri e del benvenuto ora tradotti; (4) il pulsante di Google era sempre in italiano.
@@ -34,6 +40,9 @@ Aggiornato: 18/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 - Da fare: Luca crea la chiave «Sign in with Apple» e mette i 3 segreti in Supabase (passi in `docs/ACCESSO-GOOGLE-APPLE.md`), poi si pubblica la funzione e la si prova.
 
 ## Da fare per Luca
+- [ ] **Sicurezza (revisione del 24/12):** alcune decisioni di Luca, elencate in chat il 24/12 (non scritte qui perché il repository è pubblico).
+- [ ] **PR 17 (blocca giocatore):** sicura da unire. Apple però chiede anche che il blocco avvisi lo sviluppatore: va aggiunta una segnalazione automatica quando si blocca qualcuno.
+- [ ] **Aprire gli account social** (Instagram, TikTok, pagina Facebook, canale WhatsApp) e pubblicare il primo kit: l'anteprima di Bormio, giornata 8.
 Le voci con ➜ hanno i passaggi precisi nel file indicato.
 - [ ] **Google Play, accesso alla produzione (dal 16/12) ➜ `docs/PLAY-PRODUZIONE.md`:** dal controllo di Claude for Chrome del 14/12 le policy sono a posto. Il rischio è il test poco usato: una sola release (build 4 del 25/11), nessun feedback, vitals «Data unavailable», 1 crash `CppException` reanimated sulla build 4 (lo stesso tipo di crash corretto su iPhone dalla build 7). Da fare, Luca: (1) ~~caricare l'.aab della build 9 nella stessa traccia del test chiuso~~ caricato il 14/12, in attesa di approvazione di Google; (2) **solo dopo l'approvazione della build 9** chiedere ai 12 tester di aggiornare e lasciare un feedback dalla pagina del test (messaggio pronto nel file); (3) dal 16/12 fare domanda con le risposte già scritte nel file, completando le parti segnate.
 - [ ] **Tasto «Conferma il cambio» in alto (16/12, chiesto da Luca):** nel riepilogo della squadra, dopo aver cambiato un atleta, l'avviso con «Conferma il cambio» e «Torna alla squadra salvata» è ora in cima, sopra gli sciatori e la lista (prima era in fondo e si perdeva). Sul sito dopo il merge della PR; nelle app con la prossima build.

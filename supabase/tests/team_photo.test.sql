@@ -15,16 +15,21 @@ set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000e7", 
 do $$
 declare t t_photo := (select x from t_photo x);
 begin
-  update public.teams set foto_url = format('https://abc.supabase.co/storage/v1/object/public/foto-squadre/%s/a1.jpg', t.one) where id = t.one;
+  update public.teams set foto_url = format('https://atsmmdgetfklmmivgndk.supabase.co/storage/v1/object/public/foto-squadre/%s/a1.jpg', t.one) where id = t.one;
   if (select foto_url from public.teams where id = t.one) is null then raise exception 'check failed: own photo not saved'; end if;
   begin
-    update public.teams set foto_url = format('https://abc.supabase.co/storage/v1/object/public/foto-squadre/%s/a1.jpg', t.two) where id = t.one;
+    update public.teams set foto_url = format('https://atsmmdgetfklmmivgndk.supabase.co/storage/v1/object/public/foto-squadre/%s/a1.jpg', t.two) where id = t.one;
     raise exception 'check failed: photo from another team''s folder accepted';
   exception when check_violation then null;
   end;
   begin
     update public.teams set foto_url = 'https://example.com/x.jpg' where id = t.one;
     raise exception 'check failed: photo from another site accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.teams set foto_url = format('https://evil.example.com/storage/v1/object/public/foto-squadre/%s/a1.jpg', t.one) where id = t.one;
+    raise exception 'check failed: right path on another host accepted';
   exception when check_violation then null;
   end;
   -- Someone else's team: nothing changes (RLS).

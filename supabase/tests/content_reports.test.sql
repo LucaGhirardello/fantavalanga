@@ -24,7 +24,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000019c1", "role": "authenticated"}';
 insert into t_cr (team) select (public.create_team('Segnalata Uno')->'team'->>'id')::bigint;
 update t_cr set league = (v->>'id')::bigint, code = v->>'invite_code' from (select public.create_league('Lega Segnalata') as v) x;
-update public.teams set foto_url = format('https://abc.supabase.co/storage/v1/object/public/foto-squadre/%s/a.jpg', (select team from t_cr))
+update public.teams set foto_url = format('https://atsmmdgetfklmmivgndk.supabase.co/storage/v1/object/public/foto-squadre/%s/a.jpg', (select team from t_cr))
 where id = (select team from t_cr);
 
 -- Another player reports the team's name and photo; the league only after joining it.

@@ -1,0 +1,530 @@
+// Social content kits (promotion plan, 24/12/2026). Run by the "Social kit" GitHub workflow
+// three times a day: it asks src/social/plan.ts which kits are due (preview before a lineup
+// lock, results after a race day) and writes each one in its own folder:
+//   post.png   1080×1350 for Instagram and Facebook posts
+//   storia.png 1080×1920 for stories, Reels covers and WhatsApp status
+//   testi.md   captions (Instagram, Facebook, WhatsApp), alt text and when to post
+// Only public, aggregated data: races, results, athletes and counts. Never team or user names.
+//
+//   npm run social -- --out social              kits due now, skipping folders already in --out
+//   npm run social -- --round 11 --out social   the preview of round 11 again
+//   npm run social -- --date 2027-01-17         the results of that day again
+// Needs EXPO_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in the environment, or --fixture <file.json>.
+
+import { createClient } from '@supabase/supabase-js';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+// @ts-expect-error opentype.js ships no types
+import opentype from 'opentype.js';
+import sharp from 'sharp';
+
+import type { Database } from '@/lib/database.types';
+import { dueKits, previewId, resultsId, type Kit, type KitRace, type KitRound } from '@/social/plan';
+import {
+  dateRange, lockText, longDay, percent, previewTexts, raceLines, raceName, resultsTexts, SITE, winnerShareText,
+  type KitAthlete, type KitTexts, type PreviewData, type RaceSummary, type ResultsData,
+} from '@/social/texts';
+import { skierSvg } from '@/grafica/index';
+import { must, readAll } from '@/sync/recompute';
+
+import { logoSvg } from './logo/logo.mjs';
+import { wordmarkPaths } from './logo/wordmark.mjs';
+
+// ---------- command line ----------
+
+const args = process.argv.slice(2);
+const arg = (name: string) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const OUT = arg('out') ?? 'social';
+const FORCE_ROUND = arg('round') ? Number(arg('round')) : undefined;
+const FORCE_DATE = arg('date');
+const NOW = arg('now') ? new Date(arg('now')!) : new Date();
+
+const FIXTURE = arg('fixture'); // a JSON file with the same rows, to try the kits without the database
+
+// ---------- drawing ----------
+
+const NIGHT = '#0E2240', ICE = '#8FD3F4', WHITE = '#FFFFFF', SOFT = 'rgba(255,255,255,0.72)';
+const W = 1080;
+/** Text starts this far from the edge (inside the glass card, which starts at CARD_X). */
+const PAD = 92, CARD_X = 52;
+
+type Font = {
+  charToGlyphIndex(ch: string): number;
+  getAdvanceWidth(text: string, size: number): number;
+  getPath(text: string, x: number, y: number, size: number): { toPathData(decimals: number): string };
+};
+
+function loadFont(file: string): Font {
+  const buf = readFileSync(`node_modules/@expo-google-fonts/fredoka/${file}`);
+  return opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
+}
+const FONTS = { 500: loadFont('500Medium/Fredoka_500Medium.ttf'), 600: loadFont('600SemiBold/Fredoka_600SemiBold.ttf') };
+
+/** Letters the font lacks (Å, č…) lose their accent instead of showing a box. */
+function printable(font: Font, text: string): string {
+  return [...text].map((ch) => (font.charToGlyphIndex(ch) > 0 ? ch : ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).join('');
+}
+
+function measure(text: string, size: number, weight: 500 | 600): number {
+  const font = FONTS[weight];
+  return font.getAdvanceWidth(printable(font, text), size);
+}
+
+type Anchor = 'start' | 'middle' | 'end';
+/** Text as a path (no font needed to show the picture), shrunk then cut with "…" to fit maxWidth. */
+function text(t: string, x: number, y: number, size: number, opts: { weight?: 500 | 600; fill?: string; anchor?: Anchor; maxWidth?: number } = {}): string {
+  const weight = opts.weight ?? 500;
+  const max = opts.maxWidth ?? W - 2 * PAD;
+  let s = size;
+  while (measure(t, s, weight) > max && s > size * 0.72) s -= 1;
+  let str = t;
+  while (measure(str, s, weight) > max && str.length > 4) str = `${str.slice(0, -2).trimEnd()}…`;
+  const width = measure(str, s, weight);
+  const left = opts.anchor === 'middle' ? x - width / 2 : opts.anchor === 'end' ? x - width : x;
+  const font = FONTS[weight];
+  return `<path fill="${opts.fill ?? WHITE}" d="${font.getPath(printable(font, str), left, y, s).toPathData(1)}"/>`;
+}
+
+type Block =
+  | { type: 'kicker'; text: string }
+  | { type: 'title'; text: string }
+  | { type: 'heading'; text: string }
+  | { type: 'line'; text: string; soft?: boolean }
+  | { type: 'pill'; text: string }
+  | { type: 'gap'; size: number };
+
+const SIZES = { kicker: 38, title: 74, heading: 42, line: 36, pill: 36 };
+
+function blockHeight(b: Block, scale: number): number {
+  switch (b.type) {
+    case 'kicker': return 60 * scale;
+    case 'title': return 96 * scale;
+    case 'heading': return 66 * scale;
+    case 'line': return 52 * scale;
+    case 'pill': return 100 * scale;
+    case 'gap': return b.size * scale;
+  }
+}
+
+function drawBlocks(blocks: Block[], y0: number, scale: number): { svg: string; end: number } {
+  let y = y0, svg = '';
+  const x = PAD;
+  for (const b of blocks) {
+    const h = blockHeight(b, scale);
+    switch (b.type) {
+      case 'kicker': svg += text(b.text.toUpperCase(), x, y + 40 * scale, SIZES.kicker * scale, { weight: 600, fill: ICE }); break;
+      case 'title': svg += text(b.text, x, y + 72 * scale, SIZES.title * scale, { weight: 600 }); break;
+      case 'heading': svg += text(b.text, x, y + 50 * scale, SIZES.heading * scale, { weight: 600, fill: ICE }); break;
+      case 'line': svg += text(b.text, x, y + 38 * scale, SIZES.line * scale, { fill: b.soft ? SOFT : WHITE }); break;
+      case 'pill': {
+        const ph = 76 * scale;
+        svg += `<rect x="${x}" y="${y + 8 * scale}" width="${W - 2 * x}" height="${ph}" rx="${ph / 2}" fill="${ICE}"/>`;
+        svg += text(b.text, W / 2, y + 8 * scale + ph / 2 + 13 * scale, SIZES.pill * scale, { weight: 600, fill: NIGHT, anchor: 'middle', maxWidth: W - 2 * x - 48 });
+        break;
+      }
+      case 'gap': break;
+    }
+    y += h;
+  }
+  return { svg, end: y };
+}
+
+/** An athlete drawn under the card: on the snow (most chosen) or on the podium (results). */
+type Figure = { gender: 'M' | 'F'; nation: string; name: string; note?: string; rank?: number };
+
+const SCENES = 'assets/grafica/sfondi';
+const sceneFile = (scene: string) => {
+  const file = join(SCENES, `${scene}.svg`);
+  return existsSync(file) ? file : join(SCENES, 'normale.svg');
+};
+
+/** The venue scene of the app, filling the picture (the scenes are drawn 330×700). */
+async function scenePng(scene: string, height: number): Promise<Buffer> {
+  const density = Math.ceil(72 * Math.max(W / 330, height / 700));
+  return sharp(readFileSync(sceneFile(scene)), { density }).resize(W, height, { fit: 'cover', position: 'centre' }).png().toBuffer();
+}
+
+/** The app's skier (same drawing engine) with the suit of the nation, `h` pixels tall. */
+async function skierPng(f: Figure, h: number): Promise<Buffer> {
+  const svg = skierSvg({ gender: f.gender, nation: f.nation, pose: f.rank === 1 ? 'ready' : 'stand' });
+  return sharp(Buffer.from(svg), { density: Math.ceil((72 * h) / 57) }).resize({ height: h }).png().toBuffer();
+}
+
+function flagSvg(nation: string, x: number, y: number, w: number): string {
+  const file = `assets/grafica/bandiere/${nation.toUpperCase()}.svg`;
+  if (!existsSync(file)) return '';
+  const inner = readFileSync(file, 'utf8').replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const h = (w * 2) / 3;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice"><clipPath id="fc${x}${y}"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#fc${x}${y})">${inner}</g></svg>`;
+}
+
+const GLASS = 'rgba(14,34,64,0.66)', GLASS_EDGE = 'rgba(255,255,255,0.28)';
+
+/**
+ * A whole picture in the app's look: the venue scene, the name on a glass pill, the texts
+ * on a glass card, the athletes under it (on a podium for results), the link at the foot.
+ */
+async function picture(blocks: Block[], scene: string, figures: Figure[], height: number): Promise<Buffer> {
+  const story = height > 1500;
+  const scale = story ? 1.08 : 0.92;
+  const headTop = story ? 120 : 44;
+  const foot = height - (story ? 150 : 70);
+  const cardTop = headTop + 130;
+  const bodyHeight = blocks.reduce((h, b) => h + blockHeight(b, scale), 0);
+  const cardHeight = bodyHeight + 56;
+  const cardBottom = cardTop + cardHeight;
+  const body = drawBlocks(blocks, cardTop + 24, scale);
+
+  // Name on a glass pill, top left (logo composited on it).
+  const mark = wordmarkPaths(54, CARD_X + 124, headTop + 70);
+  let svg = `<rect x="${CARD_X}" y="${headTop}" width="${mark.width + 160}" height="104" rx="52" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+  svg += `<path fill="${ICE}" d="${mark.first}"/><path fill="${WHITE}" d="${mark.rest}"/>`;
+  svg += `<rect x="${CARD_X}" y="${cardTop}" width="${W - 2 * CARD_X}" height="${cardHeight}" rx="44" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+  svg += body.svg;
+
+  // Athletes between the card and the link.
+  const composites: sharp.OverlayOptions[] = [];
+  const zoneTop = cardBottom + 24, zoneBottom = foot - 96;
+  const podium = figures.some((f) => f.rank !== undefined);
+  const labelH = 92;
+  if (figures.length > 0 && zoneBottom - zoneTop > 220) {
+    const cols = [W * 0.2, W * 0.5, W * 0.8];
+    const order = podium ? [1, 0, 2] : [0, 1, 2]; // podium: 2nd left, 1st centre, 3rd right
+    const steps = podium ? [0.3, 0.2, 0.12] : [0, 0, 0];
+    const colW = 300;
+    const room = zoneBottom - zoneTop - labelH;
+    const skierH = Math.round(Math.min(room * (podium ? 0.72 : 0.92), story ? 460 : 300));
+    for (let i = 0; i < Math.min(figures.length, 3); i++) {
+      const f = figures[i];
+      const cx = cols[order[i]];
+      const block = podium ? Math.max(76, Math.round(room * steps[i])) : 0;
+      const base = zoneBottom - labelH; // top of the name label
+      const feet = base - block;
+      if (podium) {
+        svg += `<rect x="${cx - colW / 2 + 8}" y="${feet}" width="${colW - 16}" height="${block + 8}" rx="14" fill="${i === 0 ? ICE : 'rgba(255,255,255,0.86)'}"/>`;
+        svg += text(String(f.rank ?? i + 1), cx, feet + Math.min(block, 120) / 2 + 26, Math.min(76, block * 0.8), { weight: 600, fill: NIGHT, anchor: 'middle' });
+      }
+      // Name label with the flag.
+      const lw = colW - 16;
+      svg += `<rect x="${cx - lw / 2}" y="${base + 8}" width="${lw}" height="${labelH - 8}" rx="22" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+      svg += flagSvg(f.nation, cx - lw / 2 + 18, base + 24, 39);
+      svg += text(f.name, cx - lw / 2 + 68, base + 52, 31, { weight: 600, maxWidth: lw - 84 });
+      if (f.note) svg += text(f.note, cx - lw / 2 + 68, base + 84, 24, { fill: ICE, maxWidth: lw - 84 });
+      const png = await skierPng(f, skierH);
+      const meta = await sharp(png).metadata();
+      composites.push({ input: png, left: Math.round(cx - (meta.width ?? 0) / 2), top: Math.round(feet - skierH + skierH * 0.04) });
+    }
+  }
+
+  // Link at the foot.
+  svg += `<rect x="${W / 2 - 330}" y="${foot - 62}" width="660" height="92" rx="46" fill="${ICE}"/>`;
+  svg += text(`Gioca gratis su ${SITE}`, W / 2, foot + 0, 40, { weight: 600, fill: NIGHT, anchor: 'middle', maxWidth: 600 });
+
+  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}">${svg}</svg>`;
+  // The app icon, round, at the left of the name pill.
+  const round = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84"><circle cx="42" cy="42" r="42"/></svg>');
+  const logo = await sharp(Buffer.from(logoSvg({ size: 84 }))).composite([{ input: round, blend: 'dest-in' }]).png().toBuffer();
+  return sharp(await scenePng(scene, height))
+    .composite([{ input: Buffer.from(overlay) }, { input: logo, left: CARD_X + 18, top: headTop + 10 }, ...composites])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+// ---------- data ----------
+
+type Athlete = { id: number; first_name: string; last_name: string; nation: string; price: number; active: boolean; gender: string };
+
+const short = (a: Pick<Athlete, 'first_name' | 'last_name' | 'nation' | 'gender'>): KitAthlete => ({
+  name: `${a.first_name.trim().charAt(0)}. ${a.last_name}`,
+  nation: a.nation,
+  gender: a.gender === 'F' ? 'F' : 'M',
+});
+
+type Member = { team_id: number; athlete_id: number; from_round: number; to_round: number | null };
+type Score = { race_id: number; athlete_id: number; total: number };
+type Result = { race_id: number; athlete_id: number; rank: number | null; status: string };
+type Source = {
+  rounds: KitRound[];
+  races: KitRace[];
+  athletes: Athlete[];
+  members: Member[];
+  scores(raceIds: number[]): Promise<Score[]>;
+  podiums(raceIds: number[]): Promise<Result[]>;
+  roundPoints(roundId: number): Promise<number[]>;
+};
+
+type Fixture = Omit<Source, 'scores' | 'podiums' | 'roundPoints'> & { scores: Score[]; results: Result[]; teamRounds: { round_id: number; points: number }[] };
+
+function fixtureSource(file: string): Source {
+  const f = JSON.parse(readFileSync(file, 'utf8')) as Fixture;
+  return {
+    rounds: f.rounds, races: f.races, athletes: f.athletes, members: f.members,
+    scores: async (ids) => f.scores.filter((x) => ids.includes(x.race_id)),
+    podiums: async (ids) => f.results.filter((x) => ids.includes(x.race_id) && x.status === 'OK' && (x.rank ?? 99) <= 3),
+    roundPoints: async (id) => f.teamRounds.filter((x) => x.round_id === id).map((x) => x.points),
+  };
+}
+
+async function dbSource(): Promise<Source> {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY');
+  const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+  const latest = must(await db.from('rounds').select('season').order('start_date', { ascending: false }).limit(1), 'season');
+  const season = latest[0]?.season;
+  if (!season) throw new Error('No rounds');
+  const rounds = must(await db.from('rounds').select('id, number, start_date, end_date, lock_at').eq('season', season).order('number'), 'rounds') as KitRound[];
+  const races = must(
+    await db.from('races')
+      .select('id, round_id, race_date, start_time, location, discipline, gender, status, is_world_champs, is_finals, sfondo, country')
+      .in('round_id', rounds.map((r) => r.id)),
+    'races',
+  ) as KitRace[];
+  const athletes = await readAll<Athlete>((f, t) => db.from('athletes').select('id, first_name, last_name, nation, price, active, gender').range(f, t), 'athletes');
+  const teams = await readAll<{ id: number }>((f, t) => db.from('teams').select('id').eq('season', season).range(f, t), 'teams');
+  const teamIds = new Set(teams.map((t) => t.id));
+  const members = (await readAll<Member>(
+    (f, t) => db.from('team_members').select('team_id, athlete_id, from_round, to_round').range(f, t), 'team_members',
+  )).filter((m) => teamIds.has(m.team_id));
+  return {
+    rounds, races, athletes, members,
+    scores: (ids) => readAll<Score>((f, t) => db.from('athlete_race_scores').select('race_id, athlete_id, total').in('race_id', ids).range(f, t), 'scores'),
+    podiums: async (ids) => must(await db.from('race_results').select('race_id, athlete_id, rank, status').in('race_id', ids).lte('rank', 3).eq('status', 'OK'), 'results'),
+    roundPoints: async (id) => (await readAll<{ points: number }>((f, t) => db.from('team_rounds').select('points').eq('round_id', id).range(f, t), 'team_rounds')).map((r) => r.points),
+  };
+}
+
+async function load() {
+  const src = FIXTURE ? fixtureSource(FIXTURE) : await dbSource();
+  return { ...src, athletes: new Map(src.athletes.map((a) => [a.id, a])) };
+}
+type Data = Awaited<ReturnType<typeof load>>;
+
+/** team id → athlete ids of the lineup in a round (by round number). */
+function lineups(d: Data, roundNumber: number): Map<number, Set<number>> {
+  const num = new Map(d.rounds.map((r) => [r.id, r.number]));
+  const out = new Map<number, Set<number>>();
+  for (const m of d.members) {
+    const from = num.get(m.from_round);
+    const to = m.to_round === null ? null : num.get(m.to_round);
+    if (from === undefined || from > roundNumber || (to !== null && to !== undefined && to <= roundNumber)) continue;
+    out.set(m.team_id, (out.get(m.team_id) ?? new Set()).add(m.athlete_id));
+  }
+  return out;
+}
+
+async function previewData(d: Data, round: KitRound, races: KitRace[]): Promise<PreviewData> {
+  const locked = d.rounds.filter((r) => r.lock_at && Date.parse(r.lock_at) <= NOW.getTime() && r.number < round.number).at(-1);
+  let picks: PreviewData['picks'] = [];
+  let teams = 0;
+  if (locked) {
+    const ups = lineups(d, locked.number);
+    teams = ups.size;
+    const count = new Map<number, number>();
+    for (const set of ups.values()) for (const a of set) count.set(a, (count.get(a) ?? 0) + 1);
+    picks = [...count.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .flatMap(([id, n]) => {
+        const a = d.athletes.get(id);
+        return a && teams > 0 ? [{ ...short(a), share: n / teams }] : [];
+      });
+  }
+  const doneRaces = d.races.filter((r) => r.status === 'completed').map((r) => r.id);
+  const scores = doneRaces.length ? await d.scores(doneRaces) : [];
+  const points = new Map<number, number>();
+  for (const s of scores) points.set(s.athlete_id, (points.get(s.athlete_id) ?? 0) + s.total);
+  const bargains = [...points.entries()]
+    .flatMap(([id, p]) => {
+      const a = d.athletes.get(id);
+      return a && a.active && p > 0 && a.price <= 15 ? [{ ...short(a), price: a.price, points: p }] : [];
+    })
+    .sort((a, b) => b.points / b.price - a.points / a.price || a.price - b.price)
+    .slice(0, 3);
+  return { round, races, picks, bargains, teams };
+}
+
+async function resultsData(d: Data, date: string, round: KitRound, races: KitRace[], roundOver: boolean): Promise<ResultsData> {
+  const ids = races.map((r) => r.id);
+  const results = await d.podiums(ids);
+  const scores = await d.scores(ids);
+  const ups = lineups(d, round.number);
+  const summaries: RaceSummary[] = races.map((race) => {
+    const podium = results
+      .filter((r) => r.race_id === race.id)
+      .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
+      .flatMap((r) => {
+        const a = d.athletes.get(r.athlete_id);
+        return a ? [short(a)] : [];
+      });
+    const topScorers = scores
+      .filter((s) => s.race_id === race.id && s.total > 0)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 3)
+      .flatMap((s) => {
+        const a = d.athletes.get(s.athlete_id);
+        return a ? [{ ...short(a), points: s.total }] : [];
+      });
+    const winner = results.find((r) => r.race_id === race.id && r.rank === 1)?.athlete_id;
+    let winnerShare: number | null = null;
+    if (winner !== undefined && ups.size > 0) {
+      let n = 0;
+      for (const set of ups.values()) if (set.has(winner)) n++;
+      winnerShare = n / ups.size;
+    }
+    return { race, podium, topScorers, winnerShare };
+  });
+  let roundStats: ResultsData['roundStats'] = null;
+  if (roundOver) {
+    const played = (await d.roundPoints(round.id)).filter((p) => p !== 0);
+    if (played.length > 0) {
+      roundStats = {
+        teams: played.length,
+        best: Math.max(...played),
+        average: Math.round(played.reduce((s, p) => s + p, 0) / played.length),
+      };
+    }
+  }
+  return { date, round, races: summaries, roundStats };
+}
+
+// ---------- kits ----------
+
+type Art = { blocks: Block[]; scene: string; figures: Figure[] };
+
+/** The scene of a list of races: an Italian venue first (as in the app), else the first. */
+function sceneOf(races: KitRace[]): string {
+  const r = races.find((x) => x.country === 'ITA') ?? races[0];
+  return r?.sfondo || 'normale';
+}
+
+const figure = (a: KitAthlete, extra: Partial<Figure> = {}): Figure => ({ gender: a.gender ?? 'M', nation: a.nation, name: a.name, ...extra });
+
+function previewArt(p: PreviewData): Art {
+  const worlds = p.races.some((r) => r.is_world_champs);
+  const finals = p.races.some((r) => r.is_finals);
+  const blocks: Block[] = [
+    { type: 'kicker', text: `Giornata ${p.round.number} · ${dateRange(p.round.start_date, p.round.end_date)}` },
+    { type: 'title', text: worlds ? 'Si va ai Mondiali!' : finals ? 'Le finali di Coppa' : 'Si torna in pista!' },
+    { type: 'gap', size: 8 },
+    ...raceLines(p.races).slice(0, 6).map((l): Block => ({ type: 'line', text: l })),
+    { type: 'gap', size: 14 },
+    { type: 'pill', text: `Formazione entro ${p.round.lock_at ? lockText(p.round.lock_at) : longDay(p.round.start_date)}` },
+  ];
+  if (p.picks.length) blocks.push({ type: 'line', soft: true, text: 'I più scelti dalle squadre:' });
+  const figures = p.picks.slice(0, 3).map((a) => figure(a, { note: `${percent(a.share)} delle squadre` }));
+  return { blocks, scene: sceneOf(p.races), figures };
+}
+
+function resultsArt(r: ResultsData): Art {
+  // The podium drawn is the one of the Italian race of the day, or the first.
+  const main = r.races.find((s) => s.race.country === 'ITA') ?? r.races[0];
+  const blocks: Block[] = [
+    { type: 'kicker', text: `Giornata ${r.round.number} · ${longDay(r.date)}` },
+    { type: 'title', text: "Com'è andata" },
+  ];
+  const ordered = [main, ...r.races.filter((s) => s !== main)].slice(0, 3);
+  for (const s of ordered) {
+    blocks.push({ type: 'heading', text: `${raceName(s.race)} · ${s.race.location}` });
+    if (s !== main) s.podium.forEach((a, i) => blocks.push({ type: 'line', text: `${i + 1}. ${a.name} (${a.nation})` }));
+    if (s.topScorers[0]) blocks.push({ type: 'line', soft: true, text: `Top FantaValanga: ${s.topScorers[0].name}, ${s.topScorers[0].points} punti` });
+    if (s.winnerShare !== null) blocks.push({ type: 'line', soft: true, text: winnerShareText(s.winnerShare) });
+  }
+  if (r.roundStats) {
+    blocks.push({ type: 'gap', size: 10 });
+    blocks.push({ type: 'pill', text: `Record di giornata: ${r.roundStats.best} punti` });
+  }
+  const figures = main.podium.slice(0, 3).map((a, i) => figure(a, { rank: i + 1, note: i === 0 ? 'Vince' : `${i + 1}° posto` }));
+  return { blocks, scene: main.race.sfondo || 'normale', figures };
+}
+
+function markdown(kit: Kit, t: KitTexts): string {
+  return [
+    `# ${t.title}`,
+    '',
+    `Preparato in automatico il ${new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', dateStyle: 'long', timeStyle: 'short' }).format(NOW)}. Controlla i dati prima di pubblicare.`,
+    '',
+    `**Quando pubblicare:** ${t.when}`,
+    '',
+    '**Immagini:** `post.png` (post Instagram e Facebook), `storia.png` (storie, stato WhatsApp, copertina Reels).',
+    '',
+    '## Instagram',
+    '',
+    '```',
+    t.instagram,
+    '```',
+    '',
+    '## Facebook',
+    '',
+    '```',
+    t.facebook,
+    '```',
+    '',
+    '## WhatsApp (canale o gruppi)',
+    '',
+    '```',
+    t.whatsapp,
+    '```',
+    '',
+    '## Testo alternativo dell\'immagine',
+    '',
+    t.alt,
+    '',
+    kit.kind === 'anteprima' ? '## Idea per la storia\n\nSondaggio «Chi vince la prima gara?» con due nomi tra i più scelti, poi il link a fantavalanga.com.' : '## Idea per la storia\n\nDomanda «Quanti punti hai fatto?» con il box delle risposte, poi ricondividi le risposte migliori.',
+    '',
+  ].join('\n');
+}
+
+async function writeKit(kit: Kit, d: Data) {
+  let art: Art, texts: KitTexts;
+  if (kit.kind === 'anteprima') {
+    const p = await previewData(d, kit.round, kit.races);
+    art = previewArt(p);
+    texts = previewTexts(p);
+  } else {
+    const r = await resultsData(d, kit.date, kit.round, kit.races, kit.roundOver);
+    if (r.races.every((s) => s.podium.length === 0)) {
+      console.log(`${kit.id}: no podium yet, skipped`);
+      return;
+    }
+    art = resultsArt(r);
+    texts = resultsTexts(r);
+  }
+  const dir = join(OUT, kit.id);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'post.png'), await picture(art.blocks, art.scene, art.figures, 1350));
+  writeFileSync(join(dir, 'storia.png'), await picture(art.blocks, art.scene, art.figures, 1920));
+  writeFileSync(join(dir, 'testi.md'), markdown(kit, texts));
+  console.log(`${kit.id}: written to ${dir}`);
+}
+
+async function main() {
+  const d = await load();
+  const done = new Set(existsSync(OUT) ? readdirSync(OUT) : []);
+  let kits: Kit[];
+  if (FORCE_ROUND !== undefined) {
+    const round = d.rounds.find((r) => r.number === FORCE_ROUND);
+    if (!round) throw new Error(`No round ${FORCE_ROUND}`);
+    const races = d.races.filter((r) => r.round_id === round.id && r.status !== 'cancelled').sort((a, b) => a.race_date.localeCompare(b.race_date) || a.id - b.id);
+    kits = [{ kind: 'anteprima', id: previewId(round), round, races }];
+  } else if (FORCE_DATE) {
+    const races = d.races.filter((r) => r.race_date === FORCE_DATE && r.status === 'completed').sort((a, b) => a.id - b.id);
+    const round = d.rounds.find((r) => r.id === races[0]?.round_id);
+    if (!round) throw new Error(`No completed race on ${FORCE_DATE}`);
+    const rest = d.races.filter((r) => r.round_id === round.id && r.status !== 'cancelled');
+    const roundOver = rest.every((r) => r.status === 'completed') && !rest.some((r) => r.race_date > FORCE_DATE);
+    kits = [{ kind: 'risultati', id: resultsId(FORCE_DATE), date: FORCE_DATE, round, races, roundOver }];
+  } else {
+    kits = dueKits(NOW, d.rounds, d.races, done);
+  }
+  if (kits.length === 0) console.log('No kit due now.');
+  for (const kit of kits) await writeKit(kit, d);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

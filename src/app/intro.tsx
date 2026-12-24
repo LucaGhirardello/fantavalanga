@@ -225,7 +225,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     lineHeight: 38,
-    fontWeight: 800,
+    // The title font is Fredoka SemiBold: a heavier weight would make Android fall back to
+    // the system font (review of 24/12).
+    fontWeight: 'normal',
   },
   lead: {
     fontSize: 17,

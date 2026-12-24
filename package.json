@@ -71,6 +71,7 @@
     "db:types": "supabase gen types typescript --linked --schema public > src/lib/database.types.ts",
     "db:test": "node scripts/db-test.mjs",
     "sync": "tsx scripts/sync-fis.ts",
+    "social": "tsx scripts/social-kit.ts",
     "photos": "tsx scripts/sync-photos.ts",
     "bio": "tsx scripts/sync-bio.ts",
     "pwa": "tsx scripts/build-pwa.mjs"

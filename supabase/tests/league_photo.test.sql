@@ -19,19 +19,24 @@ declare
   r t_lp := (select x from t_lp x);
   v jsonb;
 begin
-  v := public.set_league_photo(r.one, format('https://abc.supabase.co/storage/v1/object/public/foto-leghe/%s/a1.jpg', r.one));
+  v := public.set_league_photo(r.one, format('https://atsmmdgetfklmmivgndk.supabase.co/storage/v1/object/public/foto-leghe/%s/a1.jpg', r.one));
   if v->>'foto_url' is null then raise exception 'check failed: own league photo not saved: %', v; end if;
   if (select l->>'foto_url' from jsonb_array_elements(public.my_leagues()) l where (l->>'id')::bigint = r.one) is null then
     raise exception 'check failed: my_leagues without the photo';
   end if;
   begin
-    perform public.set_league_photo(r.one, format('https://abc.supabase.co/storage/v1/object/public/foto-leghe/%s/a1.jpg', r.two));
+    perform public.set_league_photo(r.one, format('https://atsmmdgetfklmmivgndk.supabase.co/storage/v1/object/public/foto-leghe/%s/a1.jpg', r.two));
     raise exception 'check failed: photo from another league''s folder accepted';
   exception when check_violation then null;
   end;
   begin
     perform public.set_league_photo(r.one, 'https://example.com/x.jpg');
     raise exception 'check failed: photo from another site accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    perform public.set_league_photo(r.one, format('https://evil.example.com/storage/v1/object/public/foto-leghe/%s/a1.jpg', r.one));
+    raise exception 'check failed: right path on another host accepted';
   exception when check_violation then null;
   end;
   if public.set_league_photo(r.one, null)->>'foto_url' is not null then raise exception 'check failed: photo not removed'; end if;
@@ -48,7 +53,7 @@ do $$
 declare r t_lp := (select x from t_lp x);
 begin
   begin
-    perform public.set_league_photo(r.one, format('https://abc.supabase.co/storage/v1/object/public/foto-leghe/%s/b1.jpg', r.one));
+    perform public.set_league_photo(r.one, format('https://atsmmdgetfklmmivgndk.supabase.co/storage/v1/object/public/foto-leghe/%s/b1.jpg', r.one));
     raise exception 'check failed: a member who is not the admin changed the photo';
   exception when others then
     if sqlerrm <> 'not_league_owner' then raise; end if;

@@ -51,20 +51,25 @@ export async function completeSignIn(url: string): Promise<boolean> {
  * in a secure sheet, so Google shows fantavalanga.com and never "…supabase.co". The page
  * signs in with Google and comes back to fantavalanga://auth with the session.
  */
-async function signInWithGoogleInApp(): Promise<boolean> {
+async function signInWithGoogleInApp(): Promise<boolean | null> {
   const redirectTo = authRedirect();
   const result = await WebBrowser.openAuthSessionAsync(`${SITE_ORIGIN}/accedi-app?app=1`, redirectTo);
+  if (result.type === 'cancel' || result.type === 'dismiss') return null;
   if (result.type !== 'success') return false;
   return completeSignIn(result.url);
 }
 
-/** "Continua con Google/Apple" inside the app: Google through our site, Apple through Supabase's page. */
-export async function signInWithProviderInApp(provider: 'google' | 'apple'): Promise<boolean> {
+/**
+ * "Continua con Google/Apple" inside the app: Google through our site, Apple through Supabase's
+ * page. true = signed in, false = failed, null = closed by the user (no error to show).
+ */
+export async function signInWithProviderInApp(provider: 'google' | 'apple'): Promise<boolean | null> {
   if (provider === 'google') return signInWithGoogleInApp();
   const redirectTo = authRedirect();
   const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) return false;
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (result.type === 'cancel' || result.type === 'dismiss') return null;
   if (result.type !== 'success') return false;
   return completeSignIn(result.url);
 }
@@ -74,7 +79,8 @@ export async function appleAvailable(): Promise<boolean> {
   return Platform.OS === 'ios' && (await AppleAuthentication.isAvailableAsync().catch(() => false));
 }
 
-export async function signInWithAppleNative(): Promise<boolean> {
+/** true = signed in, false = failed, null = the user closed Apple's sheet. */
+export async function signInWithAppleNative(): Promise<boolean | null> {
   try {
     const credential = await AppleAuthentication.signInAsync({
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
@@ -82,8 +88,9 @@ export async function signInWithAppleNative(): Promise<boolean> {
     if (!credential.identityToken) return false;
     const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken });
     return !error;
-  } catch {
-    // Closed by the user, or not available.
+  } catch (e) {
+    // Closed by the user: no error message (review of 24/12); anything else is a failure.
+    if ((e as { code?: string } | null)?.code === 'ERR_REQUEST_CANCELED') return null;
     return false;
   }
 }

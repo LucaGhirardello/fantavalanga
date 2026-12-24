@@ -102,7 +102,7 @@ function Navigation() {
           // A light frosted glass, as iOS navigation bars, so the list does not run under the title.
           headerBackground: () => <View style={[StyleSheet.absoluteFill, webBlur, styles.headerGlass]} />,
           headerTintColor: '#FFFFFF',
-          headerTitleStyle: { color: '#FFFFFF', fontFamily: BrandFonts.semibold },
+          headerTitleStyle: { color: '#FFFFFF', fontFamily: BrandFonts.semibold, fontWeight: 'normal' },
         })}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: strings.appName }} />
         <Stack.Screen name="login" options={{ title: strings.login.title, headerShown: false, gestureEnabled: false }} />

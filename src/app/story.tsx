@@ -193,8 +193,9 @@ function SlideView({ slide, juryLabels, team }: { slide: Slide; juryLabels: Reco
       return (
         <View style={styles.block}>
           <Text style={styles.kicker}>{t.leaguesKicker}</Text>
-          {slide.leagues.map((l) => (
-            <View key={l.name} style={styles.leagueRow}>
+          {slide.leagues.map((l, i) => (
+            // Two leagues can show the same neutral name (blocked players), so not by name alone.
+            <View key={`${i}-${l.name}`} style={styles.leagueRow}>
               <Text style={styles.leagueName} numberOfLines={1}>
                 {l.name}
               </Text>

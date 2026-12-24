@@ -2,6 +2,11 @@
 
 Aggiornato: 18/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
 
+## App Store e Play: «Blocca» e risposta ad Apple (23–24/12)
+- 21/12: Google ha concesso l'accesso alla produzione su Play. Bozza della release in `docs/PLAY-RELEASE-PRODUZIONE.md` (da pubblicare solo con l'ok di Luca).
+- 21/12: Apple ha risposto «Guideline 2.1, Information Needed»: vuole un video da iPhone (registrazione, login, segnalazione, **blocco**, eliminazione account) e 6 risposte. Risposte e traccia del video in `docs/APPLE-REVIEW-RISPOSTA.md`; le stesse vanno nelle Notes per i revisori con «iOS upload → store-fill». La risposta ad Apple la manda Luca (o con il suo ok).
+- PR 17: «Blocca questo giocatore» sulla scheda squadra (tabella `user_blocks`, funzioni `block_team`, `unblock_team`, `my_blocks`). Solo per chi blocca: la squadra diventa «Squadra nascosta» senza foto (classifiche, podio, scheda, punti) e le leghe create da quel giocatore «Lega nascosta» (elenco leghe, pagina lega, Classifiche, Super Lega). Prossimo passo: migrazione, unione, build 15 iPhone e Android, poi il video di Luca.
+
 ## Lancio del sito nel weekend di Val Gardena e Alta Badia (17/12)
 - **Controllo completo del sito prima delle mail (18/12, Claude Code):** da nuovo visitatore, telefono e computer, con un account di prova poi cancellato. Funzionano: /scopri, accesso con codice via email (arriva in pochi secondi, non nello spam), benvenuto e giro delle sezioni, creazione squadra con «squadra casuale», capitano, iscrizione tardiva (blocco 1 ora prima della prossima gara), Gare e risultati, Classifiche, invito in lega dal link (anche senza account), feedback, tedesco e ladino, «Elimina account». Corretti in una PR: (1) chi si iscrive dopo una gara di oggi vedeva i «punti di oggi» di quella gara (+135 finti; il punteggio vero sul database era giusto); (2) «Super-G damen» → «Damen» in tedesco; (3) «CADUTA/VALANGA» nel disegno di /scopri e del benvenuto ora tradotti; (4) il pulsante di Google era sempre in italiano.
 - **Shiffrin di nuovo nel listino (18/12, Luca):** ha corso il SuperG di St. Moritz del 18/12 (e Beaver Creek il 13/12); l'import FIS riaccende da solo un'atleta spenta quando compare in una lista di partenza (`scripts/sync-fis.ts`, «back from retirement»). Luca ha deciso di lasciarla nel listino.

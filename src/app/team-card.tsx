@@ -118,7 +118,7 @@ function TeamCardDetails() {
       )}
 
       {/* «Segnala» (20/12/2026) and «Blocca» (23/12/2026): not on your own team. */}
-      {data.teamId !== myTeamId && !blocked && <ReportLink teamId={data.teamId} />}
+      {data.teamId !== myTeamId && <ReportLink teamId={data.teamId} />}
       {data.teamId !== myTeamId && <BlockLink teamId={data.teamId} blocked={blocked} />}
 
       <PhotoViewer visible={big} onClose={() => setBig(false)} url={fotoUrl} name={name} />

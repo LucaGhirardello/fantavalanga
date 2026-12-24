@@ -8,7 +8,7 @@ Le risposte vanno in App Store Connect → App Review (risposta al messaggio) **
 Registrazione schermo di iOS (Centro di Controllo → Registra schermo), circa 2–3 minuti, in quest'ordine:
 1. Apri l'app da zero (chiusa del tutto prima).
 2. Registrazione: «Entra» → accedi con un nuovo account (email o Apple).
-3. Crea la squadra: nome, 5 atleti, capitano, conferma.
+3. Crea la squadra: nome, 6 atleti (3 uomini e 3 donne), capitano, conferma.
 4. Classifiche: apri la scheda di un'altra squadra → in fondo «Segnala nome o foto» → scegli «Nome offensivo».
 5. Nella stessa scheda «Blocca questo giocatore» → «Blocca»: torna alla classifica e mostra la squadra diventata «Squadra nascosta». Poi «Sblocca».
 6. Leghe: crea una lega, mostra il codice invito.
@@ -20,7 +20,7 @@ Niente acquisti nell'app: non c'è nulla da mostrare per i contenuti a pagamento
 
 1. Screen recording: attached (iPhone, iOS latest). It starts from launch and shows sign-up, team creation, reporting a team name, blocking a player, leagues, login, and account deletion.
 
-2. Purpose and audience: FantaValanga is a free fantasy game about the Alpine Ski World Cup, for adult ski fans (mainly in Italy and the Alps). Players pick five real athletes within a budget, choose a captain and score points automatically from the official race results; they can compete with friends in private leagues. There are no prizes, no betting, no ads and no purchases.
+2. Purpose and audience: FantaValanga is a free fantasy game about the Alpine Ski World Cup, for adult ski fans (mainly in Italy and the Alps). Players pick six real athletes (three men and three women) within a budget, choose a captain and score points automatically from the official race results; they can compete with friends in private leagues. There are no prizes, no betting, no ads and no purchases.
 
 3. Access: sign in with the demo account in the App Review Information (login page → "Hai una password?"); it already has a team and a league. Main features: Squadra (your team), Classifiche (standings; tap a team to open its card), Leghe (create or join with an invite code), Gare (race calendar and results), Profilo (account, language, notifications, account deletion).
 
@@ -32,4 +32,4 @@ Niente acquisti nell'app: non c'è nulla da mostrare per i contenuti a pagamento
 
 7. In-App Purchase: none. The app is completely free.
 
-User-generated content (Guideline 1.2): the only user content is team and league names and photos. Any player can report a name or photo from the team card ("Segnala nome o foto"), and can block a player ("Blocca questo giocatore"), which hides that player's team and leagues for them immediately. Reports reach the developer in an admin panel, where offensive names are replaced with neutral ones and photos are removed. Contact: the support link on the App Store page and the in-app feedback form.
+User-generated content (Guideline 1.2): the only user content is team and league names and photos. Any player can report a name or photo from the team card ("Segnala nome o foto"), and can block a player ("Blocca questo giocatore"), which immediately replaces that player's team name and photo, and those of the leagues they created, with neutral ones for the person who blocked; reporting stays available. Reports reach the developer in an admin panel, where offensive names are replaced with neutral ones and photos are removed. Contact: the support link on the App Store page and the in-app feedback form.

@@ -7,6 +7,7 @@ import { strings } from '@/constants/strings';
 import { loadTeamPoints } from '@/features/points/load-points';
 import { PointsView } from '@/features/points/points-view';
 import { useTeam } from '@/features/team/team-context';
+import { useBlocks } from '@/features/block/blocks';
 import { useAsync } from '@/hooks/use-async';
 import { useAuth } from '@/lib/auth';
 
@@ -35,6 +36,7 @@ export default function TeamPointsScreen() {
 }
 
 function OtherTeamPoints({ teamId, name, mine }: { teamId: number; name?: string; mine: boolean }) {
+  const blocks = useBlocks();
   const load = useCallback(() => loadTeamPoints(teamId, !mine), [teamId, mine]);
   const { data, error, reload } = useAsync(load, { refreshOnFocus: true });
   const [open, setOpen] = useState<number | null>(null);
@@ -49,7 +51,7 @@ function OtherTeamPoints({ teamId, name, mine }: { teamId: number; name?: string
   if (!data) return <Message />;
   return (
     <>
-      <Stack.Screen options={{ title: data.name ?? name ?? t.otherTitle }} />
+      <Stack.Screen options={{ title: blocks.teams.has(teamId) ? strings.block.hiddenTeam : (data.name ?? name ?? t.otherTitle) }} />
       <PointsView data={data} open={open} setOpen={setOpen} other={!mine} />
     </>
   );

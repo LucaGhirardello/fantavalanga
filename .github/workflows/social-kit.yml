@@ -1,0 +1,116 @@
+# Social content kits (promotion plan, 24/12/2026). Three times a day it prepares, from the
+# database, the pictures and texts to post: the preview of a round (from 42 hours before the
+# lineup lock) and the results of a race day (when all its races are over). Each kit is a
+# folder on the branch `social-kit` (not main: the site is not published again) and a comment
+# with the picture and the captions on the issue «Contenuti social» (GitHub sends an email
+# and a phone notification). Nothing is ever posted on social networks: Luca posts by hand.
+# By hand: Actions → «Social kit» → Run workflow (a round number for its preview, or a date
+# for the results of that day, to make that kit again).
+name: Social kit
+
+on:
+  schedule:
+    - cron: '23 6 * * *' # 07:23 in Italy: results of late races (America), morning previews
+    - cron: '53 13 * * *' # 14:53: results of the morning races
+    - cron: '53 20 * * *' # 21:53: results of the day, previews for the day after tomorrow
+  workflow_dispatch:
+    inputs:
+      round:
+        description: 'Preview of this round again (number, e.g. 11). Empty = kits due now.'
+        required: false
+        type: string
+      date:
+        description: 'Results of this day again (YYYY-MM-DD). Empty = kits due now.'
+        required: false
+        type: string
+
+concurrency:
+  group: social-kit
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      # The kits already made live on the branch social-kit (created empty the first time).
+      - name: Open the social-kit branch
+        run: |
+          if git fetch --depth 1 origin social-kit; then
+            git worktree add kit FETCH_HEAD
+            git -C kit checkout -B social-kit
+          else
+            git worktree add --orphan -b social-kit kit
+          fi
+          mkdir -p kit/social
+
+      - name: Make the kits due
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          ROUND: ${{ inputs.round }}
+          DAY: ${{ inputs.date }}
+        run: |
+          args=(--out kit/social)
+          if [[ "$ROUND" =~ ^[0-9]+$ ]]; then args+=(--round "$ROUND"); fi
+          if [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then args+=(--date "$DAY"); fi
+          npx tsx scripts/social-kit.ts "${args[@]}"
+
+      - name: Save the kits and tell Luca
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd kit
+          git add -A social
+          if git diff --cached --quiet; then echo "No new kit."; exit 0; fi
+          new=$(git diff --cached --name-only | grep '/testi.md$' | xargs -n1 dirname | xargs -n1 basename | sort -u)
+          # Index of all kits, newest first.
+          {
+            echo "# Contenuti social di FantaValanga"
+            echo
+            echo "Preparati in automatico dall'azione «Social kit». Ogni cartella: post.png, storia.png, testi.md."
+            echo
+            for d in $(ls -r social); do
+              title=$(head -1 "social/$d/testi.md" | sed 's/^# //')
+              echo "- [$title](social/$d/testi.md)"
+            done
+          } > README.md
+          git add README.md
+          git -c user.name="FantaValanga bot" -c user.email="noreply@fantavalanga.com" commit -q -m "Social kits: $(echo $new | tr '\n' ' ')"
+          git push -q origin social-kit
+          # One issue collects every kit: each new kit is a comment with its picture and texts.
+          issue=$(gh issue list -R "$REPO" --state open --search 'in:title "Contenuti social"' --json number --jq '.[0].number // empty')
+          if [ -z "$issue" ]; then
+            issue=$(gh issue create -R "$REPO" --title "Contenuti social" --body "Qui arriva un commento per ogni kit preparato dall'azione «Social kit»: immagine, testi da copiare e quando pubblicare. Tutti i kit: https://github.com/$REPO/tree/social-kit" | grep -o '[0-9]*$')
+          fi
+          for d in $new; do
+            raw="https://raw.githubusercontent.com/$REPO/social-kit/social/$d"
+            {
+              echo "![post]($raw/post.png)"
+              echo
+              echo "Storia: [storia.png]($raw/storia.png) · Cartella: https://github.com/$REPO/tree/social-kit/social/$d"
+              echo
+              tail -n +2 "social/$d/testi.md"
+            } > /tmp/comment.md
+            gh issue comment "$issue" -R "$REPO" --body-file /tmp/comment.md
+          done

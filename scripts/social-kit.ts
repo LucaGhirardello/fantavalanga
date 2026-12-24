@@ -46,7 +46,7 @@ const FIXTURE = arg('fixture'); // a JSON file with the same rows, to try the ki
 
 // ---------- drawing ----------
 
-const NIGHT = '#0E2240', NIGHT2 = '#1C3A6B', ICE = '#8FD3F4', WHITE = '#FFFFFF', SOFT = 'rgba(255,255,255,0.72)';
+const NIGHT = '#0E2240', ICE = '#8FD3F4', WHITE = '#FFFFFF', SOFT = 'rgba(255,255,255,0.72)';
 const W = 1080;
 /** Text starts this far from the edge (inside the glass card, which starts at CARD_X). */
 const PAD = 92, CARD_X = 52;
@@ -179,7 +179,7 @@ async function picture(blocks: Block[], scene: string, figures: Figure[], height
   const body = drawBlocks(blocks, cardTop + 24, scale);
 
   // Name on a glass pill, top left (logo composited on it).
-  const mark = wordmarkPaths(54, CARD_X + 120, headTop + 70);
+  const mark = wordmarkPaths(54, CARD_X + 124, headTop + 70);
   let svg = `<rect x="${CARD_X}" y="${headTop}" width="${mark.width + 160}" height="104" rx="52" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
   svg += `<path fill="${ICE}" d="${mark.first}"/><path fill="${WHITE}" d="${mark.rest}"/>`;
   svg += `<rect x="${CARD_X}" y="${cardTop}" width="${W - 2 * CARD_X}" height="${cardHeight}" rx="44" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
@@ -200,7 +200,7 @@ async function picture(blocks: Block[], scene: string, figures: Figure[], height
     for (let i = 0; i < Math.min(figures.length, 3); i++) {
       const f = figures[i];
       const cx = cols[order[i]];
-      const block = Math.round(room * steps[i]);
+      const block = podium ? Math.max(76, Math.round(room * steps[i])) : 0;
       const base = zoneBottom - labelH; // top of the name label
       const feet = base - block;
       if (podium) {
@@ -224,7 +224,9 @@ async function picture(blocks: Block[], scene: string, figures: Figure[], height
   svg += text(`Gioca gratis su ${SITE}`, W / 2, foot + 0, 40, { weight: 600, fill: NIGHT, anchor: 'middle', maxWidth: 600 });
 
   const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}">${svg}</svg>`;
-  const logo = await sharp(Buffer.from(logoSvg({ size: 84, background: false }))).png().toBuffer();
+  // The app icon, round, at the left of the name pill.
+  const round = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84"><circle cx="42" cy="42" r="42"/></svg>');
+  const logo = await sharp(Buffer.from(logoSvg({ size: 84 }))).composite([{ input: round, blend: 'dest-in' }]).png().toBuffer();
   return sharp(await scenePng(scene, height))
     .composite([{ input: Buffer.from(overlay) }, { input: logo, left: CARD_X + 18, top: headTop + 10 }, ...composites])
     .png({ compressionLevel: 9 })

@@ -33,9 +33,9 @@ Aggiornato: 18/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 - **Ladino:** variante di Gherdëina, **bozza da far rileggere a una persona madrelingua** prima di promuoverla (nell’app è segnata «a la prova»). In tedesco è da rileggere solo se si vuole un tono diverso.
 - **Feedback:** Profilo → «Lasciaci un feedback»: messaggio libero salvato su Supabase (tabella `feedback`, funzione `send_feedback`, al massimo 10 al giorno per account, cancellato con l’account). Lo legge solo l’admin: Pannello admin → «Feedback dei giocatori». Senza account la pagina mostra info@fantavalanga.com. Informativa privacy aggiornata (17/12). **Serve «DB migrate» con «apply»** per la migrazione `20261217160000_feedback.sql`: finché non c’è, l’invio dà errore.
 
-## Scollegare Apple quando si elimina l'account (24/12, ramo a parte, non pubblicato)
+## Scollegare Apple quando si elimina l'account (24/12, PR 19 unita; nell'app dalla build 15)
 - Apple lo **consiglia** («should») e ammette la via manuale se l'app non ha i token: si elimina l'account e si spiega alla persona come togliere l'app dalle impostazioni dell'ID Apple (TN3194, 2025). Quindi la build 15 non deve aspettare la chiave.
-- Pronto nel codice: funzione `apple-revoke` (Supabase Edge Function, non ancora pubblicata) e schermata «Elimina account» che sull'iPhone chiede la conferma di Apple solo se il server è pronto; altrimenti elimina lo stesso e mostra i passi manuali con il link alla guida di Apple.
+- Nel codice (Luca ha scelto di includerlo nella build 15): funzione `apple-revoke` (Supabase Edge Function, non ancora pubblicata) e schermata «Elimina account» che sull'iPhone chiede la conferma di Apple solo se il server è pronto; altrimenti elimina lo stesso e mostra i passi manuali con il link alla guida di Apple.
 - Da fare: Luca crea la chiave «Sign in with Apple» e mette i 3 segreti in Supabase (passi in `docs/ACCESSO-GOOGLE-APPLE.md`), poi si pubblica la funzione e la si prova.
 
 ## Da fare per Luca

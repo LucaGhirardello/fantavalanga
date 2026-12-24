@@ -738,6 +738,13 @@ export const sl: Translation<Strings> = {
     confirmButton: 'Da, izbriši dokončno',
     cancel: 'Prekliči',
     error: 'Računa ni bilo mogoče izbrisati. Preveri povezavo in poskusi znova.',
+    appleConfirm: `Prijavil si se z Apple: Apple te bo morda prosil za potrditev, da ${APP_NAME} odklopimo od tvojega Apple ID-ja.`,
+    appleCancelled: `Zaprl si Applovo potrditev, zato nismo izbrisali ničesar. Poskusi znova ali izbriši račun brez odklopa od Apple in nato odstrani ${APP_NAME} v nastavitvah svojega Apple ID-ja.`,
+    appleSkip: 'Izbriši brez odklopa od Apple',
+    appleDoneTitle: 'Račun je izbrisan',
+    appleDoneText: `Prijavil si se z Apple. Da ${APP_NAME} povsem odstraniš s svojega Apple ID-ja, odpri nastavitve Apple ID-ja, pojdi na »Prijava z Apple«, izberi ${APP_NAME} in prenehaj z uporabo. Applov vodič pokaže korake.`,
+    appleHelp: 'Odpri Applov vodič',
+    appleDoneButton: 'Končano',
     howTo: [
       `Za izbris računa: odpri ${APP_NAME} (aplikacijo ali spletno stran fantavalanga.com), se prijavi in pojdi na Profil → Moj račun → Izbriši račun. Izbris je takojšen.`,
     ],

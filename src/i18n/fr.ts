@@ -727,6 +727,13 @@ export const fr: Translation<Strings> = {
     confirmButton: 'Oui, supprimer définitivement',
     cancel: 'Annuler',
     error: 'Impossible de supprimer le compte. Vérifie la connexion et réessaie.',
+    appleConfirm: `Tu t’es connecté avec Apple : Apple peut te demander une confirmation, pour déconnecter ${APP_NAME} de ton identifiant Apple.`,
+    appleCancelled: `Tu as fermé la confirmation d’Apple, donc rien n’a été supprimé. Réessaie, ou supprime le compte sans le déconnecter d’Apple, puis retire ${APP_NAME} dans les réglages de ton identifiant Apple.`,
+    appleSkip: 'Supprimer sans déconnecter Apple',
+    appleDoneTitle: 'Compte supprimé',
+    appleDoneText: `Tu t’étais connecté avec Apple. Pour retirer complètement ${APP_NAME} de ton identifiant Apple, ouvre les réglages de ton identifiant Apple, va dans « Se connecter avec Apple », choisis ${APP_NAME} et arrête de l’utiliser. Le guide d’Apple montre les étapes.`,
+    appleHelp: 'Ouvrir le guide d’Apple',
+    appleDoneButton: 'Terminé',
     howTo: [
       `Pour supprimer le compte : ouvre ${APP_NAME} (app ou site fantavalanga.com), connecte-toi et va dans Profil → Mon compte → Supprimer le compte. La suppression est immédiate.`,
     ],

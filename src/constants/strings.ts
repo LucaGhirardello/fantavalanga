@@ -842,6 +842,14 @@ export const strings = {
     confirmButton: 'Sì, elimina definitivamente',
     cancel: 'Annulla',
     error: 'Non è stato possibile eliminare l’account. Controlla la connessione e riprova.',
+    // Signed in with Apple (Apple TN3194): disconnect from Apple, or tell how to do it by hand.
+    appleConfirm: `Sei entrato con Apple: Apple potrebbe chiederti una conferma, che serve a scollegare ${APP_NAME} dal tuo ID Apple.`,
+    appleCancelled: `Hai chiuso la conferma di Apple, quindi non abbiamo eliminato niente. Riprova, oppure elimina l’account senza scollegarlo da Apple e poi togli ${APP_NAME} dalle impostazioni del tuo ID Apple.`,
+    appleSkip: 'Elimina senza scollegare Apple',
+    appleDoneTitle: 'Account eliminato',
+    appleDoneText: `Eri entrato con Apple. Per togliere del tutto ${APP_NAME} dal tuo ID Apple, apri le impostazioni del tuo ID Apple, vai su «Accedi con Apple», scegli ${APP_NAME} e interrompi l’uso. La guida di Apple spiega i passi.`,
+    appleHelp: 'Apri la guida di Apple',
+    appleDoneButton: 'Fine',
     howTo: [
       `Per eliminare l’account: apri ${APP_NAME} (app o sito fantavalanga.com), accedi e vai su Profilo → Il mio account → Elimina account. L’eliminazione è immediata.`,
     ],

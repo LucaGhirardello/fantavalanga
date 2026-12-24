@@ -727,6 +727,13 @@ export const en: Translation<Strings> = {
     confirmButton: 'Yes, delete permanently',
     cancel: 'Cancel',
     error: 'Couldn’t delete the account. Check your connection and try again.',
+    appleConfirm: `You signed in with Apple: Apple may ask you to confirm, so we can disconnect ${APP_NAME} from your Apple ID.`,
+    appleCancelled: `You closed Apple’s confirmation, so nothing was deleted. Try again, or delete the account without disconnecting it from Apple, then remove ${APP_NAME} in your Apple ID settings.`,
+    appleSkip: 'Delete without disconnecting Apple',
+    appleDoneTitle: 'Account deleted',
+    appleDoneText: `You signed in with Apple. To remove ${APP_NAME} from your Apple ID completely, open your Apple ID settings, go to “Sign in with Apple”, choose ${APP_NAME} and stop using it. Apple’s guide shows the steps.`,
+    appleHelp: 'Open Apple’s guide',
+    appleDoneButton: 'Done',
     howTo: [
       `To delete your account: open ${APP_NAME} (app or the fantavalanga.com website), log in and go to Profile → My account → Delete account. Deletion is immediate.`,
     ],

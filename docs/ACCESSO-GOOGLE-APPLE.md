@@ -43,6 +43,18 @@ Passi, quando si decide (Claude guida passo passo): su developer.apple.com si cr
 
 Prezzi e condizioni da ricontrollare sui siti ufficiali al momento dell'iscrizione.
 
+## Apple: scollegare l'app quando qualcuno elimina l'account (24/12/2026)
+
+Apple consiglia che, quando una persona entrata con Apple elimina l'account, l'app scolleghi FantaValanga dal suo ID Apple ([TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple), [Offering account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app)). Il codice è pronto (`supabase/functions/apple-revoke`, `src/features/account/apple-disconnect.ts`): sull'iPhone l'app chiede una conferma con Apple e il server scollega l'app. Finché la chiave non c'è, l'account si elimina lo stesso e l'ultima schermata spiega come togliere l'app dalle impostazioni dell'ID Apple (la via manuale che Apple descrive).
+
+Per attivarlo serve una chiave «Sign in with Apple» (diversa dalla chiave di App Store Connect già in uso):
+1. developer.apple.com → Account → «Certificates, Identifiers & Profiles» → «Keys» → «+».
+2. Nome «FantaValanga Sign in with Apple», spunta «Sign in with Apple» → «Configure» → Primary App ID: `com.fantavalanga.app` → «Save» → «Continue» → «Register».
+3. «Download»: il file `.p8` si scarica una sola volta. Tienilo al sicuro e non mandarlo a nessuno (né in chat né per email). Annota il «Key ID» (10 caratteri).
+4. Il «Team ID» (10 caratteri) è in Account → «Membership details».
+5. Supabase → progetto → «Edge Functions» → «Secrets»: aggiungi `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY` (tutto il testo del file `.p8`, aperto con Blocco note, comprese le righe BEGIN ed END).
+6. Poi si pubblica la funzione `apple-revoke` e la si prova con un account Apple di prova. L'app non va ricompilata: la funzione si accende appena c'è la chiave.
+
 ## Email
 
 L'accesso con l'email (qualsiasi indirizzo, non solo Gmail) resta sempre disponibile, sotto i pulsanti.

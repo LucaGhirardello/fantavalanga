@@ -727,6 +727,13 @@ export const de: Translation<Strings> = {
     confirmButton: 'Ja, endgültig löschen',
     cancel: 'Abbrechen',
     error: 'Das Konto konnte nicht gelöscht werden. Prüfe die Verbindung und versuch es noch einmal.',
+    appleConfirm: `Du hast dich mit Apple angemeldet: Apple fragt dich vielleicht nach einer Bestätigung, damit wir ${APP_NAME} von deiner Apple-ID trennen können.`,
+    appleCancelled: `Du hast die Bestätigung von Apple geschlossen, daher wurde nichts gelöscht. Versuch es noch einmal oder lösche das Konto, ohne es von Apple zu trennen, und entferne ${APP_NAME} dann in den Einstellungen deiner Apple-ID.`,
+    appleSkip: 'Löschen, ohne Apple zu trennen',
+    appleDoneTitle: 'Konto gelöscht',
+    appleDoneText: `Du hast dich mit Apple angemeldet. Um ${APP_NAME} ganz von deiner Apple-ID zu entfernen, öffne die Einstellungen deiner Apple-ID, geh zu „Mit Apple anmelden“, wähle ${APP_NAME} und beende die Nutzung. Die Anleitung von Apple zeigt die Schritte.`,
+    appleHelp: 'Anleitung von Apple öffnen',
+    appleDoneButton: 'Fertig',
     howTo: [
       `Um das Konto zu löschen: Öffne ${APP_NAME} (App oder Website fantavalanga.com), melde dich an und geh zu Profil → Mein Konto → Konto löschen. Die Löschung erfolgt sofort.`,
     ],

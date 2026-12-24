@@ -31,6 +31,13 @@ jobs:
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
+      # The log prints a step's variables before its first line runs, so the tester's email
+      # and name must be masked by an earlier step that reads them from the event file.
+      - name: Hide the tester's details in the log
+        if: inputs.mode == 'tester'
+        run: |
+          jq -r '.inputs.tester_email, .inputs.tester_name | select(. != null and . != "") | "::add-mask::" + .' "$GITHUB_EVENT_PATH"
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5

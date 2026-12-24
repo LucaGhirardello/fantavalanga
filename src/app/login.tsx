@@ -15,7 +15,6 @@ import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { peekPendingInvite, takePendingInvite } from '@/features/leagues/pending-invite';
 import { OnScene } from '@/grafica/on-scene';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { LanguageSwitch } from '@/i18n/language-switch';
 import { webBlur } from '@/lib/web-style';
@@ -73,7 +72,6 @@ export default function LoginScreen() {
 
 function LoginForm() {
   const theme = useTheme();
-  const scheme = useColorScheme();
   const { session } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -104,7 +102,7 @@ function LoginForm() {
     }
     // In the apps: Apple's own sheet on iPhone, the provider's page in a secure sheet otherwise.
     const ok = provider === 'apple' && Platform.OS === 'ios' ? await signInWithAppleNative() : await signInWithProviderInApp(provider);
-    if (!ok) setError(strings.login.oauthError);
+    if (ok === false) setError(strings.login.oauthError);
   }
 
   // Signing in through the email link (even in another browser tab) closes this screen.
@@ -176,9 +174,8 @@ function LoginForm() {
         key={provider}
         buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
         buttonStyle={
-          scheme === 'dark'
-            ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-            : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+          // The login screen always sits on the dark scene: the white button reads on it.
+          AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
         }
         cornerRadius={12}
         style={styles.appleButton}

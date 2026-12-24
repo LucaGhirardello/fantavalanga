@@ -40,7 +40,7 @@ async function main() {
   for (let i = 1; i <= count; i++) {
     // Also before the first one: the code asked above counts as a request for this address.
     await new Promise((resolve) => setTimeout(resolve, GAP_MS));
-    // Like the app's "Mandami il link", for an account that already exists.
+    // Like the app's "Mandami il codice", for an account that already exists.
     const { error } = await visitor.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     if (error) {
       failures++;

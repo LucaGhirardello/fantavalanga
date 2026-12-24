@@ -21,6 +21,7 @@ import { webBlur } from '@/lib/web-style';
 import { useAuth } from '@/lib/auth';
 import { enabledProviders, type OAuthProvider } from '@/lib/auth-providers';
 import { googleButtonAvailable } from '@/lib/google-web';
+import { suggestEmail } from '@/lib/email-typo';
 import { appleAvailable, authRedirect, signInWithAppleNative, signInWithProviderInApp } from '@/lib/native-auth';
 import { supabase } from '@/lib/supabase';
 
@@ -33,6 +34,8 @@ const EMAIL_CODE_ENABLED = true;
 // shortens it. The field takes both, so the setting can change without a new app version.
 const CODE_MIN_LENGTH = 6;
 const CODE_MAX_LENGTH = 8;
+// Supabase sends one address a new email only every 60 seconds.
+const RESEND_MS = 60_000;
 // Email link and password form. Off from 28/11 to 30/11, when Supabase's built-in email
 // service (about 2 emails an hour for the whole site) was the only one; false hides both.
 const EMAIL_LINK_ENABLED = true;
@@ -57,9 +60,8 @@ const leave = () =>
 
 /**
  * The first screen for anyone not signed in (as in FantaSanremo's app): Google or
- * Apple when switched on in Supabase (web for now), or passwordless email: Supabase
- * emails a link (and, once a custom email service lets us edit the template, a
- * 6-digit code that also works in Expo Go).
+ * Apple when switched on in Supabase (web for now), or passwordless email: a code to
+ * type here (since 24/12/2026 the first thing shown), or the button in the same email.
  */
 export default function LoginScreen() {
   // Over this week's scene, as the tabs (Luca, 16/11).
@@ -79,6 +81,12 @@ function LoginForm() {
   // Email + password (L3): only accounts made with a password, e.g. the reviewers' demo.
   const [withPassword, setWithPassword] = useState(false);
   const [password, setPassword] = useState('');
+  // "Intendevi …@gmail.com?" when the address looks mistyped (24/12/2026).
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  // The last email sent: "Rimanda l'email" waits until Supabase accepts another one.
+  const [sent, setSent] = useState<{ address: string; at: number } | null>(null);
+  const [resent, setResent] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [providers, setProviders] = useState<OAuthProvider[]>([]);
@@ -113,14 +121,44 @@ function LoginForm() {
   // Over the scene: frosted glass (blurred background) so the text stays readable.
   const inputStyle = [styles.input, webBlur, { backgroundColor: theme.backgroundElement, color: theme.text }];
 
+  const waitSeconds = sent ? Math.max(0, Math.ceil((sent.at + RESEND_MS - now) / 1000)) : 0;
+  const waiting = waitSeconds > 0;
+  useEffect(() => {
+    if (step !== 'code' || !waiting) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [step, waiting]);
+
+  /** Checks the address first: a likely typo is shown before anything is sent. */
   async function sendCode() {
     const address = email.trim().toLowerCase();
     if (!EMAIL_PATTERN.test(address)) {
+      setSuggestion(null);
       setError(strings.login.invalidEmail);
       return;
     }
-    setBusy(true);
+    const meant = suggestEmail(address);
+    if (meant) {
+      setError(null);
+      setSuggestion(meant);
+      return;
+    }
+    await sendTo(address);
+  }
+
+  async function sendTo(address: string) {
+    setSuggestion(null);
     setError(null);
+    setEmail(address);
+    // Back from "Usa un'altra email" with the same address: its code is still good.
+    if (sent?.address === address && Date.now() < sent.at + RESEND_MS) {
+      setNow(Date.now());
+      setStep('code');
+      return;
+    }
+    const again = step === 'code';
+    setResent(false);
+    setBusy(true);
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: address,
       // The link opens the app on the phone (fantavalanga://auth) or the site in the browser.
@@ -131,7 +169,11 @@ function LoginForm() {
       setError(strings.login.sendError);
       return;
     }
-    setEmail(address);
+    const at = Date.now();
+    setNow(at);
+    setSent({ address, at });
+    setResent(again);
+    setCode('');
     setStep('code');
   }
 
@@ -206,9 +248,10 @@ function LoginForm() {
         </View>
         {/* P1 (prova del 23/11): the rules can be read without an account, the price list
             only after signing in; then one «Registrati o accedi» as in the other apps. */}
-        <View style={styles.quickRow}>{quickLink('book-outline', strings.login.rules, '/rules')}</View>
-        <ThemedText type="subtitle" style={styles.center}>
-          {strings.login.title}
+        {/* While waiting for the code, only the code: the field stays above the keyboard. */}
+        {step === 'email' && <View style={styles.quickRow}>{quickLink('book-outline', strings.login.rules, '/rules')}</View>}
+        <ThemedText type="subtitle" style={styles.center} accessibilityRole="header">
+          {step === 'email' ? strings.login.title : strings.login.codeTitle}
         </ThemedText>
         {step === 'email' ? (
           <>
@@ -233,7 +276,10 @@ function LoginForm() {
             <ThemedText type="smallBold">{strings.login.emailLabel}</ThemedText>
             <TextInput
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                setSuggestion(null);
+              }}
               onSubmitEditing={withPassword ? undefined : sendCode}
               placeholder={strings.login.emailPlaceholder}
               placeholderTextColor={theme.textSecondary}
@@ -258,7 +304,16 @@ function LoginForm() {
                 <Button label={strings.login.passwordButton} onPress={signInWithPassword} loading={busy} disabled={!email.trim() || !password} />
               </>
             ) : (
-              <Button label={strings.login.sendCode} onPress={sendCode} loading={busy} />
+              <>
+                {suggestion && (
+                  <View style={styles.typo} accessibilityLiveRegion="polite">
+                    <ThemedText type="smallBold">{strings.login.typo(suggestion)}</ThemedText>
+                    <Button label={strings.login.typoYes} onPress={() => void sendTo(suggestion)} loading={busy} />
+                    <Button label={strings.login.typoNo} variant="secondary" onPress={() => void sendTo(email.trim().toLowerCase())} disabled={busy} />
+                  </View>
+                )}
+                {!suggestion && <Button label={strings.login.sendCode} onPress={sendCode} loading={busy} />}
+              </>
             )}
             </Card>
             )}
@@ -270,6 +325,7 @@ function LoginForm() {
               style={styles.center}
               onPress={() => {
                 setWithPassword((v) => !v);
+                setSuggestion(null);
                 setError(null);
               }}>
               {withPassword ? strings.login.backToLink : strings.login.withPassword}
@@ -277,17 +333,18 @@ function LoginForm() {
             )}
           </>
         ) : (
-          <>
-            <ThemedText>{strings.login.codeSent(email)}</ThemedText>
+          <Card style={styles.codeCard}>
+            <ThemedText style={styles.center}>{strings.login.codeSent(email)}</ThemedText>
             {EMAIL_CODE_ENABLED && (
               <>
-                <ThemedText type="smallBold">{strings.login.codeLabel}</ThemedText>
                 <TextInput
                   value={code}
                   onChangeText={setCode}
                   onSubmitEditing={verifyCode}
-                  placeholder="123456"
+                  placeholder="········"
                   placeholderTextColor={theme.textSecondary}
+                  accessibilityLabel={strings.login.codeLabel}
+                  autoFocus
                   autoComplete="one-time-code"
                   keyboardType="number-pad"
                   maxLength={CODE_MAX_LENGTH}
@@ -301,18 +358,37 @@ function LoginForm() {
                 />
               </>
             )}
+            {error && <ThemedText style={[styles.center, { color: theme.danger }]}>{error}</ThemedText>}
+            {resent && !error && (
+              <ThemedText type="smallBold" style={styles.center} accessibilityLiveRegion="polite">
+                {strings.login.resent}
+              </ThemedText>
+            )}
+            <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+              {strings.login.spam}
+            </ThemedText>
             <Button
-              label={strings.login.changeEmail}
+              label={waiting ? strings.login.resendIn(waitSeconds) : strings.login.resend}
               variant="secondary"
+              onPress={() => void sendTo(email)}
+              disabled={busy || waiting}
+            />
+            <ThemedText
+              type="small"
+              themeColor="accent"
+              accessibilityRole="button"
+              style={styles.center}
               onPress={() => {
                 setStep('email');
                 setCode('');
+                setResent(false);
                 setError(null);
-              }}
-            />
-          </>
+              }}>
+              {strings.login.changeEmail}
+            </ThemedText>
+          </Card>
         )}
-        {error && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
+        {error && step === 'email' && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
         <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
           <ThemedText type="small" themeColor="accent" onPress={() => router.push('/privacy')}>
             {strings.legal.privacyLink}
@@ -335,6 +411,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   emailCard: {
+    gap: Spacing.two,
+  },
+  codeCard: {
+    gap: Spacing.three,
+  },
+  typo: {
     gap: Spacing.two,
   },
   fill: {

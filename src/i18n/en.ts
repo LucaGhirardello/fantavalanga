@@ -1011,6 +1011,18 @@ export const en: Translation<Strings> = {
     error: 'Could not send the report. Try again.',
     loginNeeded: 'Log in to report.',
   },
+  block: {
+    open: 'Block this player',
+    question: 'Block them? You will see their team and leagues with a neutral name and no photo. They will not be told.',
+    confirm: 'Block',
+    cancel: 'Cancel',
+    unblock: 'Unblock',
+    blockedNote: 'You blocked this player.',
+    hiddenTeam: 'Hidden team',
+    hiddenLeague: 'Hidden league',
+    error: 'That did not work. Try again.',
+    loginNeeded: 'Log in to block.',
+  },
 };
 
 function ord(n: number): string {

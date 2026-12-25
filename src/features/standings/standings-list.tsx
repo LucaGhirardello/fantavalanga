@@ -12,6 +12,7 @@ import { openTeamCard, openTeamPoints } from '@/features/team-card/open';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { useTeamPhotos } from '@/features/team-photo/use-team-photos';
 import { useTheme } from '@/hooks/use-theme';
+import { shownTeamName, useBlocks, type Blocks } from '@/features/block/blocks';
 
 import type { StandingRow } from './api';
 
@@ -33,7 +34,8 @@ interface StandingsListProps {
 }
 
 /** The standings: your row highlighted, arrows with the change, rows sliding to their new place. */
-export function StandingsList({ rows, myTeamId, king, changes, action, onLongPress, below, plain }: StandingsListProps) {
+export function StandingsList({ rows: all, myTeamId, king, changes, action, onLongPress, below, plain }: StandingsListProps) {
+  const rows = masked(all, useBlocks());
   const panel = usePanelStyle();
   const reduceMotion = useReducedMotion();
   const photos = useTeamPhotos(rows.map((r) => r.team_id));
@@ -153,12 +155,18 @@ function Change({ value }: { value: number }) {
   );
 }
 
+/** Teams of players you blocked keep their place and points, with a neutral name. */
+function masked(rows: StandingRow[], blocks: Blocks): StandingRow[] {
+  if (blocks.teams.size === 0) return rows;
+  return rows.map((r) => (blocks.teams.has(r.team_id) ? { ...r, team_name: shownTeamName(blocks, r.team_id, r.team_name) } : r));
+}
+
 const PODIUM_HEIGHTS = [96, 70, 52];
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 /** The first three on a podium that rises when the standings open (D1). */
 export function Podium({ rows, myTeamId }: { rows: StandingRow[]; myTeamId: number | null }) {
-  const top = rows.slice(0, 3);
+  const top = masked(rows.slice(0, 3), useBlocks());
   const photos = useTeamPhotos(top.map((r) => r.team_id));
   if (top.length === 0) return null;
   // Second, first, third, like a real podium.

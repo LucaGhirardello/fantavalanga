@@ -30,6 +30,7 @@ import { LeaguePartials } from '@/features/leagues/partials';
 import { ReportLink } from '@/features/report/report-link';
 import { StandingsList } from '@/features/standings/standings-list';
 import { useTeam } from '@/features/team/team-context';
+import { shownLeague, useBlocks } from '@/features/block/blocks';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { pickHaptic } from '@/lib/haptics';
@@ -43,6 +44,7 @@ export default function LeagueScreen() {
   const { state } = useTeam();
   const load = useCallback(async () => ({ ...(await loadLeague(id)), lastRound: await lastRoundNumber(), starts: await loadRoundStarts() }), [id]);
   const { data, error, reload } = useAsync(load, { refreshOnFocus: true });
+  const blocks = useBlocks();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [confirm, setConfirm] = useState<number | 'leave' | null>(null);
@@ -55,7 +57,9 @@ export default function LeagueScreen() {
     );
   }
   if (!data) return <Message />;
-  const { league, standings, lastRound } = data;
+  const { standings, lastRound } = data;
+  // Created by a player you blocked (23/12/2026): neutral name and no photo.
+  const league = shownLeague(blocks, data.league);
   // Nobody has points yet: the teams only, no "1st" for everybody (Luca, 23/11).
   const started = standings.some((r) => r.points !== 0);
   const myTeamId = state?.team?.id ?? null;

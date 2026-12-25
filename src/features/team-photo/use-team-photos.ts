@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { useBlocks } from '@/features/block/blocks';
 import { supabase } from '@/lib/supabase';
 
 // Photos already read, shared by every list (standings, leagues): team id → URL or null,
@@ -55,8 +56,14 @@ export function useTeamPhotos(teamIds: number[]): Map<number, string | null> {
   }, [key]);
   // A new Map at every change: the React Compiler memoizes on identity, and the shared Map
   // is changed in place, so returning it would keep the initials on screen (23/11).
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- version is what tells that urls changed
-  return useMemo(() => new Map(urls), [version, key]);
+  // Teams of players you blocked show the initials of the neutral name, never their photo.
+  const blocks = useBlocks();
+  return useMemo(() => {
+    const out = new Map(urls);
+    blocks.teams.forEach((id) => out.set(id, null));
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version is what tells that urls changed
+  }, [version, key, blocks]);
 }
 
 /** After the user changes their own photo. */

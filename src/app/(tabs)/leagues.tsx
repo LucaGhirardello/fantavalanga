@@ -10,6 +10,7 @@ import { Message, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
+import { shownLeague, useBlocks } from '@/features/block/blocks';
 import { LeaguePhoto } from '@/features/league-photo/league-photo';
 import { loadMyLeagues, type League } from '@/features/leagues/api';
 import { takePendingInvite } from '@/features/leagues/pending-invite';
@@ -77,7 +78,9 @@ function NoTeam() {
 const openLeague = (league: League) => router.push({ pathname: '/league', params: { id: String(league.id) } });
 
 function MyLeagues() {
-  const { data, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
+  const { data: raw, error, reload } = useAsync(loadMyLeagues, { refreshOnFocus: true });
+  const blocks = useBlocks();
+  const data = raw ? raw.map((l) => shownLeague(blocks, l)) : raw;
   const refresh = usePullRefresh(reload);
   // "Crea una lega" and "Ho un codice" open their own page (Luca, 22/11): this one stays still.
   const openForm = (mode: 'create' | 'join') => router.push({ pathname: '/league-form', params: { mode } });

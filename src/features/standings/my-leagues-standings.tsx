@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
+import { shownLeague, useBlocks } from '@/features/block/blocks';
 import { LeaguePhoto } from '@/features/league-photo/league-photo';
 import { loadLeague, type League } from '@/features/leagues/api';
 import { useAsync } from '@/hooks/use-async';
@@ -21,7 +22,9 @@ const t = strings.standings;
  * Standings, "Le mie leghe" (Luca, 21/11): one league at a time, chosen with the chips
  * when you are in more than one; podium and list as in the general standings.
  */
-export function MyLeaguesStandings({ leagues, myTeamId }: { leagues: League[] | null; myTeamId: number | null }) {
+export function MyLeaguesStandings({ leagues: all, myTeamId }: { leagues: League[] | null; myTeamId: number | null }) {
+  const blocks = useBlocks();
+  const leagues = all ? all.map((l) => shownLeague(blocks, l)) : all;
   const [chosen, setChosen] = useState<number | null>(null);
   if (!leagues) {
     return (

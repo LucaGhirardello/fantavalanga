@@ -15,6 +15,8 @@ import { useTeam } from '@/features/team/team-context';
 import { loadTeamCard } from '@/features/team-card/api';
 import { openTeamPoints } from '@/features/team-card/open';
 import type { CardAthlete } from '@/features/team-card/team-card';
+import { BlockLink } from '@/features/block/block-link';
+import { shownTeamName, useBlocks } from '@/features/block/blocks';
 import { ReportLink } from '@/features/report/report-link';
 import { TeamPhoto } from '@/features/team-photo/team-photo';
 import { Glass } from '@/grafica/glass';
@@ -62,6 +64,7 @@ function TeamCardDetails() {
   const { data, error, reload } = useAsync(load);
   const [big, setBig] = useState(false);
   const myTeamId = useTeam().state?.team?.id ?? null;
+  const blocks = useBlocks();
 
   if (error) {
     return (
@@ -72,16 +75,20 @@ function TeamCardDetails() {
   }
   if (!data) return <Message />;
   const lineup = data.lineup;
+  // A player you blocked (23/12/2026): neutral name and no photo, only for you.
+  const blocked = blocks.teams.has(data.teamId);
+  const name = shownTeamName(blocks, data.teamId, data.name);
+  const fotoUrl = blocked ? null : data.fotoUrl;
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: data.name }} />
+      <Stack.Screen options={{ title: name }} />
       <View style={styles.head}>
         <Pressable accessibilityRole="button" accessibilityLabel={t.openPhoto} onPress={() => setBig(true)}>
-          <TeamPhoto url={data.fotoUrl} name={data.name} size={96} />
+          <TeamPhoto url={fotoUrl} name={name} size={96} />
         </Pressable>
         <ThemedText type="subtitle" style={styles.center}>
-          {data.name}
+          {name}
         </ThemedText>
         {rank && points ? (
           <ThemedText themeColor="textSecondary" style={styles.center}>
@@ -107,13 +114,14 @@ function TeamCardDetails() {
 
       {/* Points round by round and race by race (Luca, 14/12/2026). */}
       {data.roundNumber !== null && (
-        <Button label={strings.points.openButton} variant="secondary" onPress={() => openTeamPoints(data.teamId, data.name)} />
+        <Button label={strings.points.openButton} variant="secondary" onPress={() => openTeamPoints(data.teamId, name)} />
       )}
 
-      {/* «Segnala» (20/12/2026): not on your own team. */}
+      {/* «Segnala» (20/12/2026) and «Blocca» (23/12/2026): not on your own team. */}
       {data.teamId !== myTeamId && <ReportLink teamId={data.teamId} />}
+      {data.teamId !== myTeamId && <BlockLink teamId={data.teamId} blocked={blocked} />}
 
-      <PhotoViewer visible={big} onClose={() => setBig(false)} url={data.fotoUrl} name={data.name} />
+      <PhotoViewer visible={big} onClose={() => setBig(false)} url={fotoUrl} name={name} />
     </Screen>
   );
 }

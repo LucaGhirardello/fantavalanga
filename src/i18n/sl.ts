@@ -1025,4 +1025,16 @@ export const sl: Translation<Strings> = {
     error: 'Prijave ni bilo mogoče poslati. Poskusi znova.',
     loginNeeded: 'Za prijavo se prijavi v račun.',
   },
+  block: {
+    open: 'Blokiraj tega igralca',
+    question: 'Ga blokiraš? Njegovo ekipo in lige boš videl z nevtralnim imenom in brez fotografije. On ne bo obveščen.',
+    confirm: 'Blokiraj',
+    cancel: 'Prekliči',
+    unblock: 'Odblokiraj',
+    blockedNote: 'Tega igralca si blokiral.',
+    hiddenTeam: 'Skrita ekipa',
+    hiddenLeague: 'Skrita liga',
+    error: 'Ni uspelo. Poskusi znova.',
+    loginNeeded: 'Za blokiranje se prijavi.',
+  },
 };

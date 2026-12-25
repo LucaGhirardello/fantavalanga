@@ -1,6 +1,10 @@
 # Stato del progetto
 
-Aggiornato: 24/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 26/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+
+## Caratteri (regola di Luca, 26/12)
+- **Fredoka solo per logo, titoli e scritte grandi;** tutto il resto in un carattere semplice. Immagini social: Inter (`scripts/social-kit.ts`). App: carattere del telefono, anche per barra in basso e menu di Profilo e admin (cambia la scelta dell'11/12).
+- **Domanda aperta:** i punti e il codice della lega, scritti in grande ma non titoli, sono ancora in Fredoka.
 
 ## Promozione, contenuti social automatici e revisione di sicurezza (Luca, 24/12)
 - **Strategia di promozione a costo zero:** documento Claude «FantaValanga – strategia di promozione online a costo zero» (obiettivi, pubblico, canali, club e giornalisti, Google e store, calendario giornata per giornata fino alle finali, misure, piano operativo, rischi).

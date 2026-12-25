@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTimin
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { BrandFonts, MaxContentWidth } from '@/constants/theme';
+import { MaxContentWidth } from '@/constants/theme';
 import { useTourTarget, type TourStep } from '@/features/tour/tour-context';
 import { SCENE_BASE } from '@/grafica/scene-backdrop';
 
@@ -106,7 +106,7 @@ function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
       style={styles.tab}>
       <Ionicons name={icon} size={24} color={color} />
       {/* The label spans the whole tab and shrinks only if it really does not fit: on Android
-          its own measured width came out too narrow for the brand font, cutting even short
+          its own measured width came out too narrow, cutting even short
           names ("Leg...", "Ga...", Luca 16/12). */}
       <ThemedText
         type="caption"
@@ -114,7 +114,7 @@ function Tab({ label, icon, tour, focused, onPress, onLongPress }: TabProps) {
         adjustsFontSizeToFit
         minimumFontScale={0.8}
         maxFontSizeMultiplier={1.2}
-        style={[styles.label, { color, fontFamily: focused ? BrandFonts.semibold : BrandFonts.medium }]}>
+        style={[styles.label, { color, fontWeight: focused ? 600 : 500 }]}>
         {label}
       </ThemedText>
     </Pressable>

@@ -84,12 +84,11 @@ export const Fonts = Platform.select({
 
 /**
  * The brand's font, Fredoka (Luca, 11/12/2026), bundled with the app and loaded in the root
- * layout: only for the wordmark, screen titles and the labels of the tab bar and menus.
- * Body text, lists and numbers keep the phone's typeface. No fontWeight with these: the
+ * layout: only for the wordmark, titles and big lettering (Luca, 26/12/2026). Everything
+ * else (body, lists, labels, notes, menus, the tab bar) keeps the phone's typeface. No fontWeight with these: the
  * weight is in the font (a weight on top makes Android fall back to the system font).
  */
 export const BrandFonts = {
-  medium: 'Fredoka_500Medium',
   semibold: 'Fredoka_600SemiBold',
 } as const;
 

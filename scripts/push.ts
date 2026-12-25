@@ -136,6 +136,10 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
   // Before the migration the table does not exist: no notices.
   const noticeRows = await db.from('team_notices').select('id, team_id, kind, amount, total').gte('created_at', since);
   const noticesByTeam = group(noticeRows.error ? [] : noticeRows.data, (n) => n.team_id);
+  // Open reports and blocks for the admins (25/12/2026). Before the migration the function
+  // does not exist: no alert.
+  const alertRows = await db.rpc('moderation_alert');
+  const alertByUser = new Map((alertRows.error ? [] : (alertRows.data ?? [])).map((a) => [a.user_id, a]));
   // Members also outside race days: the day-before reminder needs the changes made.
   const members = await readAll(
     (from, to) =>
@@ -176,6 +180,7 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
   const users: PushUser[] = userIds.map((userId) => {
     const team = teamByUser.get(userId);
     const p = prefsByUser.get(userId);
+    const alert = alertByUser.get(userId);
     const mine = logByUser.get(userId) ?? [];
     const teamMembers = team ? (membersByTeam.get(team.id) ?? []) : [];
     const lineup =
@@ -204,6 +209,7 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
       sentToday: mine.filter((l) => l.kind !== 'start' && Date.parse(l.sent_at) >= startOfToday && romeDate(Date.parse(l.sent_at)) === today).length,
       sent: new Set(mine.map((l) => `${l.kind}:${l.ref}`)),
       notices: team ? (noticesByTeam.get(team.id) ?? []).map((n) => ({ id: n.id, amount: n.amount, total: n.total })) : [],
+      moderation: alert ? { latestId: alert.latest_report, open: alert.open_reports } : undefined,
     };
   });
 

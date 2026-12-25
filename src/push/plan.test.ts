@@ -162,3 +162,27 @@ describe('extra snowflakes from the admin (23/11/2026)', () => {
     expect(planPushes(quietDay({ now: at('2026-11-17T23:00:00Z'), users: [user({ notices: [{ id: 7, amount: 1, total: 101 }] })] }))).toEqual([]);
   });
 });
+
+describe('reports and blocks for the admin (25/12/2026)', () => {
+  const quietDay = (extra: Partial<PushData> = {}) => base({ now: at('2026-12-25T10:00:00Z'), races: [], startList: [], ...extra });
+  it('tells the admin once per new report, whatever the switches, opening the reports', () => {
+    const off = { lock: false, results: false, start: false };
+    expect(planPushes(quietDay({ users: [user({ moderation: { latestId: 12, open: 1 }, prefs: off })] }))).toEqual([
+      {
+        userId: 'u1',
+        kind: 'notice',
+        ref: 'moderation:12',
+        title: '🚩 1 segnalazione da controllare',
+        body: 'Un giocatore ha segnalato o bloccato una squadra. Apri Admin → Segnalazioni.',
+        url: '/admin/reports',
+      },
+    ]);
+    expect(planPushes(quietDay({ users: [user({ moderation: { latestId: 12, open: 1 }, sent: new Set(['notice:moderation:12']) })] }))).toEqual([]);
+    const next = planPushes(quietDay({ users: [user({ moderation: { latestId: 13, open: 2 }, sent: new Set(['notice:moderation:12']) })] }));
+    expect(next.map((m) => [m.ref, m.title])).toEqual([['moderation:13', '🚩 2 segnalazioni da controllare']]);
+  });
+  it('says nothing to players and waits for the morning at night', () => {
+    expect(planPushes(quietDay({ users: [user()] }))).toEqual([]);
+    expect(planPushes(quietDay({ now: at('2026-12-25T23:30:00Z'), users: [user({ moderation: { latestId: 12, open: 1 } })] }))).toEqual([]);
+  });
+});

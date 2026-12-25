@@ -38,6 +38,7 @@ select public.join_league((select code from t_cr));
 select public.report_content(null, (select league from t_cr), 'name');
 select pg_temp.cr_error($$select public.report_content((select team from t_cr), (select league from t_cr), 'name')$$, 'report one team or one league');
 select pg_temp.cr_error($$select public.report_content((select team from t_cr), null, 'other')$$, 'unknown reason');
+select pg_temp.cr_error($$select public.report_content((select team from t_cr), null, 'block')$$, 'unknown reason'); -- blocks come only from block_team()
 select pg_temp.cr_error($$select public.report_content(-1, null, 'name')$$, 'team not found');
 -- Players never read reports nor act on them.
 do $$ begin

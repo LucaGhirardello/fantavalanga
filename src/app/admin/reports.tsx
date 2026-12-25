@@ -22,13 +22,18 @@ interface Item {
   foto_url: string | null;
   name_reported: boolean;
   photo_reported: boolean;
+  /** Since 25/12/2026: a player blocked the team's owner. */
+  block_reported?: boolean;
   reporters: number;
   first_at: string;
 }
 
 type Action = 'remove_photo' | 'reset_name' | 'dismiss';
 
-/** Admin → Segnalazioni di nomi e foto (20/12/2026): open reports, oldest first, with the actions. */
+/**
+ * Admin → Segnalazioni di nomi e foto (20/12/2026): open reports, oldest first, with the
+ * actions. Since 25/12 a block is a report too (the team of the blocked player).
+ */
 export default function AdminReports() {
   const theme = useTheme();
   const [items, setItems] = useState<Item[] | null>(null);
@@ -73,7 +78,7 @@ export default function AdminReports() {
                 {r.team_id !== null ? t.team : t.league}: {r.name}
               </ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
-                {t.what(r.name_reported, r.photo_reported)} · {t.reporters(r.reporters)} · {formatDateTime(r.first_at)}
+                {t.what(r.name_reported, r.photo_reported, r.block_reported ?? false)} · {t.reporters(r.reporters)} · {formatDateTime(r.first_at)}
               </ThemedText>
             </View>
           </View>

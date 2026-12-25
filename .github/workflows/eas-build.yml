@@ -10,7 +10,12 @@
 #     with the App Store Connect key (EAS creates them only interactively, so it runs
 #     in a pseudo-terminal: scripts/eas-tty.py), then prints the app's Apple ID;
 #   - action "logs": prints where the latest build of the chosen platform stopped and
-#     the last lines of that phase (scripts/eas-logs.mjs).
+#     the last lines of that phase (scripts/eas-logs.mjs);
+#   - action "android-github": builds the Android app here, on GitHub's own machine
+#     (eas build --local, with the same Expo settings and signing key), so it does not
+#     use the free Expo builds. Takes 30-60 minutes. The file (.aab for production, .apk
+#     for preview) goes into a DRAFT release, which only people who can write to the
+#     repository see: Code → Releases.
 # Needs these repository secrets:
 #   EXPO_TOKEN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY  (already there)
 #   for iPhone only (docs/STORE.md): ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID
@@ -22,9 +27,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'build, status, submit-ios, ios-setup or logs'
+        description: 'build, status, submit-ios, ios-setup, logs or android-github (Android built here, not on Expo)'
         type: choice
-        options: [build, status, submit-ios, ios-setup, logs]
+        options: [build, status, submit-ios, ios-setup, logs, android-github]
         default: build
       platform:
         description: 'Platform (for build)'
@@ -37,12 +42,15 @@ on:
         options: [production, preview]
         default: production
 
+# The build on GitHub (up to an hour) has its own queue, so it does not hold up the
+# other actions.
 concurrency:
-  group: eas-build
+  group: eas-build-${{ inputs.action == 'android-github' && 'github' || 'expo' }}
   cancel-in-progress: false
 
 jobs:
   eas:
+    if: inputs.action != 'android-github'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -170,3 +178,102 @@ jobs:
       - name: Last iPhone submissions (TestFlight)
         if: inputs.action == 'status' || inputs.action == 'submit-ios'
         run: npx eas-cli@27 submit:view --platform ios --json
+
+  # Android built on this GitHub machine instead of Expo's (action "android-github").
+  android-github:
+    if: inputs.action == 'android-github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write # the draft release with the file
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
+      PROFILE: ${{ inputs.profile }}
+    steps:
+      # An Android build needs more disk than the machine has free: remove tools it
+      # does not use (the Android SDK stays).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift "$AGENT_TOOLSDIRECTORY/CodeQL" || true
+          df -h / | tail -1
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - run: npx eas-cli@27 init --non-interactive --force
+
+      - name: Tests
+        run: npm test
+
+      # Same public settings as an Expo build (see the "eas" job).
+      - name: Public settings for the build
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          if [ -n "$SENTRY_DSN" ]; then npx eas-cli@27 env:create "$PROFILE" --name EXPO_PUBLIC_SENTRY_DSN --value "$SENTRY_DSN" --visibility plaintext --force --non-interactive; fi
+          npx eas-cli@27 env:create "$PROFILE" --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --visibility plaintext --force --non-interactive
+          npx eas-cli@27 env:create "$PROFILE" --name EXPO_PUBLIC_SUPABASE_KEY --value "$KEY" --visibility plaintext --force --non-interactive
+
+      # app.config.ts reads the Firebase file from GOOGLE_SERVICES_JSON: here it is a file
+      # on this machine (on Expo's machines it comes from the EAS file variable).
+      - name: Firebase file for Android
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          [ -n "$GOOGLE_SERVICES_JSON" ] || { echo "Missing secret GOOGLE_SERVICES_JSON: see docs/STATO.md (Firebase). Without it Android notifications do not work."; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > "$RUNNER_TEMP/google-services.json"
+          node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!j.client?.some(c=>c.client_info?.android_client_info?.package_name==="com.fantavalanga.app")){console.error("google-services.json is not for com.fantavalanga.app");process.exit(1)}' "$RUNNER_TEMP/google-services.json"
+
+      # Gradle and R8 need more memory than the default 2 GB (the machine has 16 GB).
+      - name: Gradle memory
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
+
+      # The version code is raised on Expo's servers as for a normal build; the signing
+      # key also comes from there (remote credentials). The public settings are also
+      # given directly, in case the local build does not read them from Expo.
+      - name: Build Android here
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          EXT=aab; [ "$PROFILE" = preview ] && EXT=apk
+          echo "OUT=$RUNNER_TEMP/FantaValanga-android.$EXT" >> "$GITHUB_ENV"
+          GOOGLE_SERVICES_JSON="$RUNNER_TEMP/google-services.json" \
+            npx eas-cli@27 build --platform android --profile "$PROFILE" --local --non-interactive --output "$RUNNER_TEMP/FantaValanga-android.$EXT" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          test -s "$RUNNER_TEMP/FantaValanga-android.$EXT"
+          ls -l "$RUNNER_TEMP/FantaValanga-android.$EXT"
+
+      # A draft release is visible only to people who can write to the repository, so
+      # the file does not become public (the repository is).
+      - name: File in a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODE=$(grep -oE 'versionCode (from [0-9]+ )?to [0-9]+' "$RUNNER_TEMP/build.log" | grep -oE '[0-9]+$' | tail -1)
+          TAG="android-github-${{ github.run_number }}"
+          gh release create "$TAG" "$OUT" --draft --target "$GITHUB_SHA" \
+            --title "Android ${PROFILE} ${CODE:+(versionCode $CODE) }– build on GitHub #${{ github.run_number }}" \
+            --notes "Built on GitHub from $GITHUB_SHA. Draft: visible only to people who can write to the repository. Upload the file to Google Play by hand, then delete this draft."
+          echo "Draft release: $TAG (Code → Releases)"

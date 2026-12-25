@@ -7,6 +7,7 @@
 # when the secret INSTAGRAM_TOKEN exists and the repository variable INSTAGRAM_PUBLISH is "on";
 # otherwise the log only says what would be posted. Rules: src/social/publish.ts; setup:
 # docs/SOCIAL-AUTOMATICO.md.
+# Supabase starts it on time (dispatch_social_kit); the schedule below is a late backup.
 # By hand: Actions → «Social kit» → Run workflow (a round number for its preview, or a date
 # for the results of that day, to make that kit again).
 name: Social kit

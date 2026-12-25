@@ -46,9 +46,8 @@ async function prepare() {
   const due = kitsToPost(new Date(), kits, locks);
   for (const id of due) {
     const dir = join(KIT_DIR, id);
-    if (!existsSync(join(dir, 'post.jpg'))) {
-      await sharp(join(dir, 'post.png')).flatten({ background: '#0E2240' }).jpeg({ quality: 92 }).toFile(join(dir, 'post.jpg'));
-    }
+    // Always from the current picture: the kit may have been made again since the last run.
+    await sharp(join(dir, 'post.png')).flatten({ background: '#0E2240' }).jpeg({ quality: 92 }).toFile(join(dir, 'post.jpg'));
   }
   writeFileSync(LIST, due.join('\n'));
   console.log(due.length ? `Due now: ${due.join(', ')}` : 'No kit to post now.');

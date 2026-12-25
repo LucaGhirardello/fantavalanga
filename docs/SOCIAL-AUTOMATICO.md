@@ -2,7 +2,7 @@
 
 Dal 25/12/2026 l'azione «Social kit» può pubblicare da sola su Instagram i contenuti che prepara:
 
-- **Anteprima di una giornata**: pubblicata la sera prima della chiusura della formazione (dalle 36 ore prima; l'azione gira alle 7:23, 14:53 e 21:53).
+- **Anteprima di una giornata**: pubblicata la sera prima della chiusura della formazione (dalle 36 ore prima; l'azione gira alle 7:23, 14:53 e 21:10, avviata dal timer di Supabase; gli orari di GitHub arrivano anche ore dopo e restano di riserva).
 - **Risultati di un giorno di gare**: pubblicati appena pronti (entro 30 ore, mai per gare più vecchie di ieri).
 
 Ogni contenuto si pubblica una volta sola: dopo la pubblicazione nella sua cartella sul ramo `social-kit` compare `pubblicato.json`.

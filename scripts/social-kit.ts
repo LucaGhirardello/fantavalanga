@@ -540,7 +540,21 @@ async function writeKit(kit: Kit, d: Data) {
   console.log(`${kit.id}: written to ${dir}`);
 }
 
+/**
+ * --samples <file.json>: draws pictures from ready blocks, to show Luca new kinds of post
+ * before they are automated. Each item: { file, scene, height, blocks, figures }.
+ */
+async function samples(file: string) {
+  const items = JSON.parse(readFileSync(file, 'utf8')) as { file: string; scene: string; height: number; blocks: Block[]; figures: Figure[] }[];
+  mkdirSync(OUT, { recursive: true });
+  for (const it of items) {
+    writeFileSync(join(OUT, it.file), await picture(it.blocks, it.scene, it.figures, it.height));
+    console.log(`${it.file}: written`);
+  }
+}
+
 async function main() {
+  if (arg('samples')) return samples(arg('samples')!);
   const d = await load();
   const done = new Set(existsSync(OUT) ? readdirSync(OUT) : []);
   let kits: Kit[];

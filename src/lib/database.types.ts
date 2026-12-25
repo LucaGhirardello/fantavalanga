@@ -941,6 +941,7 @@ export type Database = {
       }
       push_public_key: { Args: never; Returns: string }
       push_keys: { Args: never; Returns: { public_key: string; private_key: string }[] }
+      moderation_alert: { Args: never; Returns: { user_id: string; latest_report: number; open_reports: number }[] }
       create_league: { Args: { p_name: string; p_start_round?: number }; Returns: Json }
       join_league: { Args: { p_code: string }; Returns: Json }
       league_standings: {

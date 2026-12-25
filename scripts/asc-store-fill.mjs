@@ -57,7 +57,7 @@ Protected material / regulated industry: not applicable. The app shows athletes'
 
 In-App Purchase: none. The app is completely free.
 
-User-generated content (Guideline 1.2): the only user content is team and league names and photos. Any player can report a name or photo from the team card ("Report name or photo"), and can block a player ("Block this player"), which immediately replaces that player's team name and photo, and those of the leagues they created, with neutral ones for the person who blocked; reporting stays available. Reports reach the developer in an admin panel, where offensive names are replaced with neutral ones and photos are removed. Contact: the support link on the App Store page and the in-app feedback form.`;
+User-generated content (Guideline 1.2): the only user content is team and league names and photos. Any player can report a name or photo from the team card ("Report name or photo"), and can block a player ("Block this player"), which immediately replaces that player's team name and photo, and those of the leagues they created, with neutral ones for the person who blocked; reporting stays available. Blocking also reports that team to the developer automatically. Reports and blocks reach the developer in an admin panel, with a push notification, where offensive names are replaced with neutral ones and photos are removed. Contact: the support link on the App Store page and the in-app feedback form.`;
 // Age rating (Apple's 2025 questionnaire): nothing of the kind in the app. The two
 // Team and league names and photos are seen by other players: user generated content
 // (Luca, 20/12: yes; «Segnala» since build 14, «Blocca» since build 15).

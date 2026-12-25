@@ -25,6 +25,8 @@ export const EVE_HOUR = 19;
 export type PushKind = 'lock' | 'results' | 'start' | 'notice';
 /** Opens the Team tab directly in the editor (src/app/(tabs)/index.tsx reads "cambia"). */
 export const EDIT_URL = '/?cambia=1';
+/** Admin → Segnalazioni (src/app/admin/reports.tsx). */
+export const REPORTS_URL = '/admin/reports';
 
 export interface PushPrefs {
   lock: boolean;
@@ -49,6 +51,8 @@ export interface PushUser {
   sent: Set<string>;
   /** Extra snowflakes from the admin not notified yet (23/11/2026); always sent, whatever the switches. */
   notices?: { id: number; amount: number; total: number }[];
+  /** Admins only (25/12/2026): open reports of names and photos, and blocks; the newest one's id. */
+  moderation?: { latestId: number; open: number };
 }
 
 export interface PushRound {
@@ -174,6 +178,12 @@ export function planPushes(data: PushData): PushMessage[] {
 
     // Extra snowflakes from the admin (Luca, 23/11): sent once, not at night.
     for (const n of user.notices ?? []) push('notice', `notice:${n.id}`, t.extraTitle(n.amount), t.extraBody(n.total), EDIT_URL);
+
+    // The admin: a new report or block to handle (App Store guideline 1.2), once per new
+    // report, whatever the switches, not at night.
+    if (user.moderation) {
+      push('notice', `moderation:${user.moderation.latestId}`, t.moderationTitle(user.moderation.open), t.moderationBody, REPORTS_URL);
+    }
 
     const playing = (round: number) => user.firstRound !== null && round >= user.firstRound && user.lineup.length > 0;
 

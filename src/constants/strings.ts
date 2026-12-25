@@ -418,6 +418,9 @@ export const strings = {
     // Extra snowflakes from the admin (Luca, 23/11/2026).
     extraTitle: (n: number) => `❄️ Hai ricevuto ${n} ${n === 1 ? 'fiocco extra' : 'fiocchi extra'}!`,
     extraBody: (total: number) => `Ora per la tua squadra puoi spendere fino a ${total} fiocchi: usali al prossimo cambio.`,
+    // To the admin only (25/12/2026).
+    moderationTitle: (n: number) => (n === 1 ? '🚩 1 segnalazione da controllare' : `🚩 ${n} segnalazioni da controllare`),
+    moderationBody: 'Un giocatore ha segnalato o bloccato una squadra. Apri Admin → Segnalazioni.',
     lockTitle: (_round: number, time: string) => `🔒 La tua squadra si chiude alle ${time}`,
     lockBody: 'Ultima occasione per controllare squadra e capitano.',
     eveWhen: (weekday: string, time: string) => `${weekday} alle ${time}`,
@@ -1064,12 +1067,16 @@ export const strings = {
     reportsLink: 'Segnalazioni di nomi e foto',
     // Reports of names and photos (20/12/2026).
     reports: {
-      intro: 'Nomi e foto segnalati dai giocatori. Togli la foto o rinomina con un nome neutro («Squadra 123»); «Va bene così» chiude la segnalazione.',
+      intro:
+        'Nomi e foto segnalati dai giocatori, e le squadre dei giocatori che qualcuno ha bloccato. Togli la foto o rinomina con un nome neutro («Squadra 123»); «Va bene così» chiude la segnalazione.',
       empty: 'Nessuna segnalazione aperta.',
       loadError: 'Impossibile caricare le segnalazioni.',
       team: 'Squadra',
       league: 'Lega',
-      what: (name: boolean, photo: boolean) => [name ? 'nome' : '', photo ? 'foto' : ''].filter(Boolean).join(' e '),
+      what: (name: boolean, photo: boolean, block: boolean) => {
+        const parts = [name ? 'nome' : '', photo ? 'foto' : '', block ? 'giocatore bloccato' : ''].filter(Boolean);
+        return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : (parts[0] ?? '');
+      },
       reporters: (n: number) => (n === 1 ? 'segnalata da 1 giocatore' : `segnalata da ${n} giocatori`),
       removePhoto: 'Togli la foto',
       resetName: 'Nome neutro',

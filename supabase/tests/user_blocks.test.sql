@@ -73,4 +73,65 @@ select pg_temp.ub_error($$select public.unblock_team(1)$$, 'permission denied fo
 select pg_temp.ub_error($$select public.my_blocks()$$, 'permission denied for function my_blocks');
 reset role;
 
+-- A new block also reports the team to the developer (25/12/2026): blocking again after
+-- unblocking adds no second report while the first is open; players never read reports;
+-- the admin sees it, the push sender is told, and the admin closes it.
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-4000-8000-0000000019d4', 'block-admin@example.test', 'authenticated', 'authenticated');
+update public.profiles set role = 'admin' where user_id = '00000000-0000-4000-8000-0000000019d4';
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000019d2", "role": "authenticated"}';
+select public.block_team((select team from t_ub));
+do $$ begin
+  if (select count(*) from public.content_reports) <> 0 then raise exception 'check failed: player reads reports'; end if;
+end $$;
+select pg_temp.ub_error($$select * from public.moderation_alert()$$, 'permission denied for function moderation_alert');
+reset role;
+do $$ begin
+  if (select count(*) from public.content_reports r
+      where r.reporter = '00000000-0000-4000-8000-0000000019d2' and r.reason = 'block' and r.resolved_at is null
+        and r.team_id = (select team from t_ub)) <> 1
+     or (select count(*) from public.content_reports r where r.reporter = '00000000-0000-4000-8000-0000000019d2') <> 1 then
+    raise exception 'check failed: one block report expected';
+  end if;
+end $$;
+create temp table t_ub_alert on commit drop as
+  select max(id) as latest from public.content_reports where resolved_at is null;
+grant select on t_ub_alert to service_role;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000019d4", "role": "authenticated"}';
+do $$
+declare
+  v_team bigint := (select team from t_ub);
+  v_row jsonb := (select e from jsonb_array_elements(public.admin_reports()) e where (e->>'team_id')::bigint = v_team);
+begin
+  if v_row is null or not (v_row->>'block_reported')::boolean or (v_row->>'name_reported')::boolean
+     or (v_row->>'photo_reported')::boolean or (v_row->>'reporters')::int <> 1 then
+    raise exception 'check failed: admin view of the block: %', v_row;
+  end if;
+end $$;
+reset role;
+
+set local role service_role;
+do $$ begin
+  if not exists (
+    select 1 from public.moderation_alert() a
+    where a.user_id = '00000000-0000-4000-8000-0000000019d4' and a.latest_report = (select latest from t_ub_alert) and a.open_reports >= 1
+  ) then
+    raise exception 'check failed: moderation alert';
+  end if;
+end $$;
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000019d4", "role": "authenticated"}';
+select public.admin_moderate((select team from t_ub), null, 'dismiss');
+do $$ begin
+  if exists (select 1 from jsonb_array_elements(public.admin_reports()) e where (e->>'team_id')::bigint = (select team from t_ub)) then
+    raise exception 'check failed: dismissed block report still open';
+  end if;
+end $$;
+reset role;
+
 select 'ALL USER BLOCK TESTS PASSED' as result;

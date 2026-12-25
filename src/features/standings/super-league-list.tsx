@@ -8,6 +8,7 @@ import { ThemedText } from "@/components/themed-text";
 import { strings } from "@/constants/strings";
 import { EmptyState, SnowcatScene } from '@/features/empty/empty-states';
 import { Radius, Spacing } from "@/constants/theme";
+import { shownLeagueName, useBlocks } from "@/features/block/blocks";
 import { LeaguePhoto } from "@/features/league-photo/league-photo";
 import { loadMyLeagues } from "@/features/leagues/api";
 import { useAsync } from "@/hooks/use-async";
@@ -23,6 +24,7 @@ export function SuperLeagueList() {
   const theme = useTheme();
   const panel = usePanelStyle();
   const { session } = useAuth();
+  const blocks = useBlocks();
   const load = useCallback(async () => {
     const [rows, mine] = await Promise.all([
       loadSuperLeague(),
@@ -61,6 +63,9 @@ export function SuperLeagueList() {
         <View style={[styles.panel, ...panel]}>
           {data.rows.map((row) => {
             const mine = data.mine.has(row.league_id);
+            // Leagues created by a player you blocked: neutral name, no photo (23/12/2026).
+            const hidden = blocks.leagues.has(row.league_id);
+            const name = shownLeagueName(blocks, row.league_id, row.league_name);
             return (
               <View
                 key={row.league_id}
@@ -74,13 +79,13 @@ export function SuperLeagueList() {
                   {row.rank <= 3 ? ["🥇", "🥈", "🥉"][row.rank - 1] : row.rank}
                 </ThemedText>
                 {/* The league's rounded square (Luca, 11/12): its photo or the initials on blue. */}
-                <LeaguePhoto url={row.foto_url ?? null} name={row.league_name} size={36} />
+                <LeaguePhoto url={hidden ? null : (row.foto_url ?? null)} name={name} size={36} />
                 <View style={styles.flex}>
                   <ThemedText
                     type={mine ? "smallBold" : "small"}
                     numberOfLines={1}
                   >
-                    {row.league_name}
+                    {name}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {[t.members(row.members), mine ? t.mine : null]

@@ -958,4 +958,16 @@ export const lld: Translation<Strings> = {
     error: 'Ne n’é nia stat mesun mandé la segnalazion. Pruova mo n iede.',
     loginNeeded: 'Va ite per segnalé.',
   },
+  block: {
+    open: 'Bloca chësc jeadëur',
+    question: 'Bloché? Te udarës si scuadra y si leghes cun n inom neutral y zënza foto. Ël ne l’uniarà nia a savëi.',
+    confirm: 'Bloca',
+    cancel: 'Lascia pa',
+    unblock: 'Desbloca',
+    blockedNote: 'Te es blocà chësc jeadëur.',
+    hiddenTeam: 'Scuadra scundeda',
+    hiddenLeague: 'Lega scundeda',
+    error: 'Ne n’ie nia jit. Prova mo n iede.',
+    loginNeeded: 'Va ite per bloché.',
+  },
 };

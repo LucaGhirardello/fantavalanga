@@ -1018,4 +1018,16 @@ export const de: Translation<Strings> = {
     error: 'Meldung konnte nicht gesendet werden. Versuch es noch einmal.',
     loginNeeded: 'Melde dich an, um etwas zu melden.',
   },
+  block: {
+    open: 'Diesen Spieler blockieren',
+    question: 'Blockieren? Du siehst sein Team und seine Ligen mit neutralem Namen und ohne Foto. Er erfährt es nicht.',
+    confirm: 'Blockieren',
+    cancel: 'Abbrechen',
+    unblock: 'Blockierung aufheben',
+    blockedNote: 'Du hast diesen Spieler blockiert.',
+    hiddenTeam: 'Verborgenes Team',
+    hiddenLeague: 'Verborgene Liga',
+    error: 'Das hat nicht geklappt. Versuch es noch einmal.',
+    loginNeeded: 'Melde dich an, um zu blockieren.',
+  },
 };

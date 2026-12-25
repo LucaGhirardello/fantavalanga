@@ -193,9 +193,14 @@ async function skierPng(f: Figure, h: number): Promise<Buffer> {
 function flagSvg(nation: string, x: number, y: number, w: number): string {
   const file = `assets/grafica/bandiere/${nation.toUpperCase()}.svg`;
   if (!existsSync(file)) return '';
-  const inner = readFileSync(file, 'utf8').replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const raw = readFileSync(file, 'utf8');
+  // Flags are drawn on their own viewBox (most are 30×20, a few 640×480 like Albania).
+  const vb = /viewBox="([^"]+)"/.exec(raw.match(/^<svg[^>]*>/)?.[0] ?? '')?.[1] ?? '0 0 30 20';
+  const [, , vw, vh] = vb.split(/\s+/).map(Number);
+  const inner = raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/xlink:href=/g, 'href=');
   const h = (w * 2) / 3;
-  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice"><clipPath id="fc${x}${y}"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#fc${x}${y})">${inner}</g></svg>`;
+  const id = `fc${Math.round(x)}${Math.round(y)}`;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><clipPath id="${id}"><rect width="${vw}" height="${vh}" rx="${vw / 10}"/></clipPath><g clip-path="url(#${id})">${inner}</g></svg>`;
 }
 
 const GLASS = 'rgba(14,34,64,0.66)', GLASS_EDGE = 'rgba(255,255,255,0.28)';
@@ -268,6 +273,160 @@ async function picture(blocks: Block[], scene: string, figures: Figure[], height
   const logo = await sharp(Buffer.from(logoSvg({ size: 84 }))).composite([{ input: round, blend: 'dest-in' }]).png().toBuffer();
   return sharp(await scenePng(scene, height))
     .composite([{ input: Buffer.from(overlay) }, { input: logo, left: CARD_X + 18, top: headTop + 10 }, ...composites])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+// ---------- poster layout (design A, 26/12/2026) ----------
+// One message per picture: date and big title on the calm sky, athletes large in the middle,
+// a compact glass card with at most a few short lines, the link and the name at the foot.
+
+type PosterRow = string | [string, string];
+type Poster = {
+  scene: string;
+  height: number;
+  kicker: string;
+  title: string;
+  subtitle?: string;
+  /** Small label above the athletes (e.g. "I più scelti"). */
+  label?: string;
+  figures: Figure[];
+  /** Podium blocks under the athletes (results); otherwise a round badge with `badges`. */
+  podium?: boolean;
+  badges?: boolean;
+  rows?: PosterRow[];
+  pill?: string;
+};
+
+async function poster(p: Poster): Promise<Buffer> {
+  const H = p.height;
+  const story = H > 1500;
+  // Instagram covers ~250 px at the top and bottom of a story.
+  const top = story ? 270 : 150;
+  const bottom = story ? H - 270 : H - 60;
+  let svg = '';
+  // Legibility: night shade on the sky behind the title and on the snow behind the card.
+  svg += `<defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${NIGHT}" stop-opacity="0.78"/>
+    <stop offset="${story ? 0.2 : 0.18}" stop-color="${NIGHT}" stop-opacity="0.5"/>
+    <stop offset="${story ? 0.34 : 0.36}" stop-color="${NIGHT}" stop-opacity="0"/>
+    <stop offset="${story ? 0.55 : 0.58}" stop-color="${NIGHT}" stop-opacity="0"/>
+    <stop offset="1" stop-color="${NIGHT}" stop-opacity="0.82"/></linearGradient></defs>`;
+  svg += `<rect width="${W}" height="${H}" fill="url(#sh)"/>`;
+
+  // Head: date (kicker), big title, optional subtitle, all centred.
+  let y = top;
+  svg += text(p.kicker.toUpperCase(), W / 2, y + 30, story ? 34 : 30, { face: 'semibold', fill: ICE, anchor: 'middle', maxWidth: W - 120 });
+  y += story ? 62 : 52;
+  const titleSize = story ? 108 : 96;
+  for (const line of p.title.split('\n')) {
+    svg += text(line, W / 2, y + titleSize * 0.82, titleSize, { face: 'title', anchor: 'middle', maxWidth: W - 100 });
+    y += titleSize * 1.08;
+  }
+  if (p.subtitle) {
+    svg += text(p.subtitle, W / 2, y + 30, story ? 38 : 34, { face: 'medium', anchor: 'middle', maxWidth: W - 120 });
+    y += story ? 60 : 52;
+  }
+
+  // Foot: link pill, and the card above it.
+  const linkH = story ? 96 : 86;
+  const linkTop = bottom - linkH;
+  svg += `<rect x="${W / 2 - 330}" y="${linkTop}" width="660" height="${linkH}" rx="${linkH / 2}" fill="${ICE}"/>`;
+  svg += text(`Gioca gratis su ${SITE}`, W / 2, linkTop + linkH / 2, story ? 38 : 35, { face: 'semibold', middle: true, fill: NIGHT, anchor: 'middle', maxWidth: 600 });
+
+  const rows = p.rows ?? [];
+  const rowH = story ? 56 : 50, rowSize = story ? 34 : 31;
+  const pillH = p.pill ? (story ? 84 : 76) : 0;
+  const cardPad = 30;
+  const cardH = rows.length || p.pill ? cardPad * 2 + rows.length * rowH + (p.pill ? pillH + (rows.length ? 18 : 0) : 0) : 0;
+  const cardTop = linkTop - 28 - cardH;
+  if (cardH) {
+    svg += `<rect x="${CARD_X}" y="${cardTop}" width="${W - 2 * CARD_X}" height="${cardH}" rx="40" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+    let ry = cardTop + cardPad;
+    // Two-column rows are centred as one block.
+    const dateW = story ? 230 : 210;
+    const pairW = Math.max(0, ...rows.filter((r): r is [string, string] => typeof r !== 'string').map((r) => dateW + measure(r[1], rowSize, 'medium')));
+    const pairX = Math.max(PAD, W / 2 - pairW / 2);
+    for (const r of rows) {
+      const mid = ry + rowH / 2;
+      if (typeof r === 'string') {
+        svg += text(r, W / 2, mid, rowSize, { face: 'medium', middle: true, anchor: 'middle', maxWidth: W - 2 * PAD });
+      } else {
+        svg += text(r[0], pairX, mid, rowSize, { face: 'semibold', middle: true, fill: ICE, maxWidth: dateW - 10 });
+        svg += text(r[1], pairX + dateW, mid, rowSize, { face: 'medium', middle: true, maxWidth: W - PAD - pairX - dateW });
+      }
+      ry += rowH;
+    }
+    if (p.pill) {
+      if (rows.length) ry += 18;
+      svg += `<rect x="${PAD - 12}" y="${ry}" width="${W - 2 * PAD + 24}" height="${pillH}" rx="${pillH / 2}" fill="${ICE}"/>`;
+      svg += text(p.pill, W / 2, ry + pillH / 2, story ? 34 : 31, { face: 'semibold', middle: true, fill: NIGHT, anchor: 'middle', maxWidth: W - 2 * PAD - 30 });
+    }
+  }
+
+  // Athletes: as large as the room between head and card allows.
+  const composites: sharp.OverlayOptions[] = [];
+  let zoneTop = y + (story ? 40 : 24);
+  if (p.label) {
+    svg += text(p.label.toUpperCase(), W / 2, zoneTop + 26, story ? 30 : 26, { face: 'semibold', fill: WHITE, anchor: 'middle' });
+    zoneTop += story ? 52 : 44;
+  }
+  const zoneBottom = (cardH ? cardTop : linkTop) - 22;
+  const labelH = story ? 104 : 90;
+  const n = Math.min(p.figures.length, 3);
+  if (n > 0) {
+    const cols = n === 1 ? [W / 2] : n === 2 ? [W * 0.3, W * 0.7] : [W * 0.18, W * 0.5, W * 0.82];
+    const order = p.podium && n === 3 ? [1, 0, 2] : [0, 1, 2];
+    const colW = n === 3 ? 330 : 380;
+    const room = zoneBottom - zoneTop - labelH;
+    const steps = p.podium ? [0.24, 0.15, 0.08] : [0, 0, 0];
+    const blockMax = p.podium ? Math.round(room * steps[0]) : 0;
+    const skierH = Math.round(Math.min(room - blockMax - 4, (story ? (p.podium ? 520 : 560) : 360)));
+    for (let i = 0; i < n; i++) {
+      const f = p.figures[i];
+      const cx = cols[order[i]];
+      const base = zoneBottom - labelH;
+      const block = p.podium ? Math.max(70, Math.round(room * steps[i])) : 0;
+      const feet = base - block;
+      if (p.podium) {
+        svg += `<rect x="${cx - colW / 2 + 14}" y="${feet}" width="${colW - 28}" height="${block + 6}" rx="16" fill="${i === 0 ? ICE : 'rgba(255,255,255,0.88)'}"/>`;
+        svg += text(String(f.rank ?? i + 1), cx, feet + block / 2, Math.min(story ? 80 : 68, block * 0.7), { face: 'title', middle: true, fill: NIGHT, anchor: 'middle' });
+      }
+      const lw = colW - 20;
+      const lx = cx - lw / 2;
+      svg += `<rect x="${lx}" y="${base + 8}" width="${lw}" height="${labelH - 8}" rx="24" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+      const nameY = f.note ? base + 8 + (labelH - 8) * 0.38 : base + 8 + (labelH - 8) / 2;
+      const flagW = story ? 42 : 38;
+      svg += flagSvg(f.nation, lx + 18, nameY - (flagW * 2) / 6, flagW);
+      svg += text(f.name, lx + 18 + flagW + 12, nameY, story ? 32 : 29, { face: 'semibold', middle: true, maxWidth: lw - flagW - 46 });
+      if (f.note) svg += text(f.note, lx + 18 + flagW + 12, base + 8 + (labelH - 8) * 0.74, story ? 27 : 24, { face: 'medium', middle: true, fill: ICE, maxWidth: lw - flagW - 46 });
+      if (p.badges && f.rank) {
+        const r = story ? 34 : 30;
+        svg += `<circle cx="${cx + colW / 2 - 40}" cy="${feet - skierH + r + 6}" r="${r}" fill="${ICE}"/>`;
+        svg += text(String(f.rank), cx + colW / 2 - 40, feet - skierH + r + 6, r * 1.2, { face: 'title', middle: true, fill: NIGHT, anchor: 'middle' });
+      }
+      const png = await skierPng(p.podium ? f : { ...f, rank: undefined }, skierH);
+      const meta = await sharp(png).metadata();
+      composites.push({ input: png, left: Math.round(cx - (meta.width ?? 0) / 2), top: Math.round(feet - skierH + skierH * 0.04) });
+    }
+  }
+
+  // The name: app icon + wordmark, small, centred at the very top of the safe area.
+  const markSize = story ? 46 : 40;
+  const mark = wordmarkPaths(markSize, 0, 0);
+  const iconS = story ? 64 : 56;
+  const totalW = iconS + 14 + mark.width;
+  const mx = W / 2 - totalW / 2;
+  const headY = top - (story ? 110 : 104);
+  const mk = wordmarkPaths(markSize, mx + iconS + 14, headY + iconS / 2 + markSize * 0.36);
+  void mark;
+  svg += `<path fill="${ICE}" d="${mk.first}"/><path fill="${WHITE}" d="${mk.rest}"/>`;
+
+  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  const round = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${iconS}" height="${iconS}"><circle cx="${iconS / 2}" cy="${iconS / 2}" r="${iconS / 2}"/></svg>`);
+  const logo = await sharp(Buffer.from(logoSvg({ size: iconS }))).composite([{ input: round, blend: 'dest-in' }]).png().toBuffer();
+  return sharp(await scenePng(p.scene, H))
+    .composite([{ input: Buffer.from(overlay) }, { input: logo, left: Math.round(mx), top: Math.round(headY) }, ...composites])
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
@@ -564,8 +723,10 @@ type BandItem = { gender: 'M' | 'F'; nation: string; name: string; big: string; 
 type Broadcast = {
   file: string; scene: string; height: number;
   date: string; title: string; subtitle?: string;
-  rows?: Row[]; pill?: string; stats?: { label: string; value: string }[];
+  rows?: Row[]; pill?: string; stats?: { label: string; value: string; name?: string }[];
   bandTitle?: string; band?: BandItem[];
+  /** Results: the athletes stand on a podium (1 in the middle), numbers on the blocks. */
+  podium?: boolean;
 };
 
 const PINK = '#F4A6C6', BLUE = '#6FA8FF';
@@ -578,9 +739,9 @@ async function broadcast(b: Broadcast): Promise<Buffer> {
   const bottom = H - (story ? 250 : 56);
   let svg = '';
   // Legibility: dark veil behind the head and the foot.
-  svg += `<defs><linearGradient id="vt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NIGHT}" stop-opacity="0.9"/><stop offset="1" stop-color="${NIGHT}" stop-opacity="0"/></linearGradient>`;
+  svg += `<defs><linearGradient id="vt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NIGHT}" stop-opacity="0.92"/><stop offset="0.55" stop-color="${NIGHT}" stop-opacity="0.6"/><stop offset="1" stop-color="${NIGHT}" stop-opacity="0"/></linearGradient>`;
   svg += `<linearGradient id="vb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NIGHT}" stop-opacity="0"/><stop offset="1" stop-color="${NIGHT}" stop-opacity="0.92"/></linearGradient></defs>`;
-  svg += `<rect width="${W}" height="${top + 420}" fill="url(#vt)"/>`;
+  svg += `<rect width="${W}" height="${top + 560}" fill="url(#vt)"/>`;
   svg += `<rect y="${H * 0.45}" width="${W}" height="${H * 0.55}" fill="url(#vb)"/>`;
 
   // Head: date chip and title.
@@ -600,30 +761,32 @@ async function broadcast(b: Broadcast): Promise<Buffer> {
 
   // Foot: logo + name on the left, link on the right.
   const footH = 84, footY = bottom - footH;
-  const mark = wordmarkPaths(40, M + 84, footY + footH / 2 + 14);
+  const mark = wordmarkPaths(34, M + 78, footY + footH / 2 + 12);
   svg += `<path fill="${ICE}" d="${mark.first}"/><path fill="${WHITE}" d="${mark.rest}"/>`;
-  const linkW = 420;
+  const linkW = 540;
   svg += `<rect x="${W - M - linkW}" y="${footY}" width="${linkW}" height="${footH}" rx="${footH / 2}" fill="${ICE}"/>`;
-  svg += text(`Gioca gratis su ${SITE}`, W - M - linkW / 2, footY + footH / 2, 28, { face: 'semibold', fill: NIGHT, middle: true, anchor: 'middle', maxWidth: linkW - 40 });
+  svg += text(`Gioca gratis su ${SITE}`, W - M - linkW / 2, footY + footH / 2, 34, { face: 'semibold', fill: NIGHT, middle: true, anchor: 'middle', maxWidth: linkW - 40 });
 
-  // Band of athletes above the foot.
+  // Card first, at its natural size; the athletes then take all the room left above the foot.
   const composites: sharp.OverlayOptions[] = [];
   const band = b.band ?? [];
-  const labelH = band.some((x) => x.small) ? (story ? 172 : 160) : (story ? 134 : 126);
-  const skierH = band.length ? (story ? 380 : 230) : 0;
-  const bandBottom = footY - 36;
-  const bandTop = band.length ? bandBottom - labelH - skierH - (b.bandTitle ? 52 : 0) : bandBottom;
-
-  // Card with rows, pill and stats between head and band.
+  const labelH = b.podium ? (story ? 100 : 84) : band.some((x) => x.small) ? (story ? 180 : 164) : (story ? 134 : 116);
+  const bandBottom = footY - 30;
   const rows = b.rows ?? [];
   const stats = b.stats ?? [];
-  const rowH0 = story ? 104 : 80;
+  const rowH0 = story ? 96 : 66;
   const pillH = b.pill ? 92 : 0;
-  const statH = stats.length ? 128 : 0;
-  const avail = bandTop - 28 - y;
+  const statH = stats.length ? (stats.some((st) => st.name) ? 168 : 128) : 0;
   const need = rows.length * rowH0 + pillH + statH + 40;
-  const k = Math.min(1, avail / Math.max(need, 1));
+  const minBand = band.length ? labelH + 200 + (b.bandTitle ? 52 : 0) : 0;
+  const k = Math.min(1, (bandBottom - minBand - 28 - y) / Math.max(need, 1));
   const rowH = rowH0 * k;
+  const cardBottom = rows.length || b.pill || stats.length ? y + need * k : y;
+  const blockMax = b.podium ? 110 : 0;
+  const room = bandBottom - cardBottom - 28 - labelH - (b.bandTitle ? 52 : 0) - blockMax;
+  const skierH = band.length ? Math.round(Math.max(180, Math.min(story ? 460 : 340, room))) : 0;
+  const bandTop = band.length ? bandBottom - labelH - skierH - blockMax - (b.bandTitle ? 52 : 0) : bandBottom;
+
   if (rows.length || b.pill || stats.length) {
     const cardH = rows.length * rowH + (pillH + statH) * k + 40 * k;
     svg += `<rect x="${M - 20}" y="${y}" width="${W - 2 * M + 40}" height="${cardH}" rx="36" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
@@ -649,8 +812,12 @@ async function broadcast(b: Broadcast): Promise<Buffer> {
       const sw = (W - 2 * M) / stats.length;
       stats.forEach((st, i) => {
         const cx = M + sw * i + sw / 2;
-        svg += text(st.value, cx, ry + 58 * k, 60 * k, { face: 'title', fill: WHITE, anchor: 'middle', maxWidth: sw - 20 });
-        svg += text(st.label, cx, ry + 100 * k, 26 * k, { face: 'medium', fill: ICE, anchor: 'middle', maxWidth: sw - 20 });
+        svg += text(st.value, cx, ry + 62 * k, 66 * k, { face: 'title', fill: WHITE, anchor: 'middle', maxWidth: sw - 20 });
+        let ly = ry + 106 * k;
+        if (st.name) svg += text(st.name, cx, ly, 32 * k, { face: 'semibold', fill: WHITE, anchor: 'middle', maxWidth: sw - 20 });
+        // Labels share one baseline, whether or not a name sits above them.
+        if (stats.some((x) => x.name)) ly += 40 * k;
+        svg += text(st.label, cx, ly, 27 * k, { face: 'medium', fill: ICE, anchor: 'middle', maxWidth: sw - 20 });
       });
       ry += statH * k;
     }
@@ -672,19 +839,28 @@ async function broadcast(b: Broadcast): Promise<Buffer> {
     const n = Math.min(band.length, 3);
     const gap = 20;
     const colW = (W - 2 * M - gap * (n - 1)) / n;
+    const order = b.podium && n === 3 ? [1, 0, 2] : [0, 1, 2];
+    const steps = [1, 0.72, 0.52];
     for (let i = 0; i < n; i++) {
       const it = band[i];
-      const x0 = M + i * (colW + gap);
+      const x0 = M + order[i] * (colW + gap);
       const cx = x0 + colW / 2;
-      const feet = by + skierH;
+      const block = b.podium ? Math.round(blockMax * steps[i]) : 0;
+      const feet = by + skierH + blockMax - block;
+      if (b.podium) {
+        svg += `<rect x="${x0 + 10}" y="${feet}" width="${colW - 20}" height="${block + 12}" rx="16" fill="${i === 0 ? ICE : 'rgba(255,255,255,0.88)'}"/>`;
+        svg += text(it.big, cx, feet + block / 2 + 2, Math.min(70, Math.max(44, block * 0.72)), { face: 'title', middle: true, fill: NIGHT, anchor: 'middle' });
+      }
       const png = await skierPng({ gender: it.gender, nation: it.nation, name: it.name, rank: it.rank }, Math.round(skierH * 0.96));
       const meta = await sharp(png).metadata();
       composites.push({ input: png, left: Math.round(cx - (meta.width ?? 0) / 2), top: Math.round(feet - (meta.height ?? 0) + 6) });
       // Label, centred: the big number (a badge for a rank), then flag + name, then the note.
-      const ly = feet;
+      const ly = by + skierH + blockMax + (b.podium ? 12 : 0);
       svg += `<rect x="${x0}" y="${ly}" width="${colW}" height="${labelH}" rx="24" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
       const bigY = ly + 40;
-      if (it.rank !== undefined) {
+      if (b.podium) {
+        // The number is on the block: the label holds only flag and name.
+      } else if (it.rank !== undefined) {
         svg += `<rect x="${cx - 32}" y="${bigY - 30}" width="64" height="60" rx="14" fill="${it.rank === 1 ? ICE : 'rgba(255,255,255,0.88)'}"/>`;
         svg += text(it.big, cx, bigY, 46, { face: 'title', fill: NIGHT, middle: true, anchor: 'middle' });
       } else {
@@ -694,7 +870,7 @@ async function broadcast(b: Broadcast): Promise<Buffer> {
       const nameMax = colW - 24 - 46;
       const nw = Math.min(measure(it.name, ns, 'semibold'), nameMax);
       const nx = cx - (nw + 46) / 2;
-      const nameY = ly + 100;
+      const nameY = b.podium ? ly + labelH / 2 - (it.small ? 18 : 0) : ly + 100;
       svg += flagSvg(it.nation, nx, nameY - 12, 36);
       svg += text(it.name, nx + 46, nameY, ns, { face: 'semibold', middle: true, maxWidth: nameMax });
       if (it.small) svg += text(it.small, cx, nameY + 40, 23, { face: 'medium', fill: ICE, middle: true, anchor: 'middle', maxWidth: colW - 24 });
@@ -719,7 +895,18 @@ async function broadcastSamples(file: string) {
   }
 }
 
+/** --final <json>: posts in the broadcast layout, stories ("poster": true) in the poster layout. */
+async function finalSamples(file: string) {
+  const items = JSON.parse(readFileSync(file, 'utf8')) as ((Broadcast & { poster?: false }) | (Poster & { file: string; poster: true }))[];
+  mkdirSync(OUT, { recursive: true });
+  for (const it of items) {
+    writeFileSync(join(OUT, it.file), it.poster ? await poster(it) : await broadcast(it));
+    console.log(`${it.file}: written`);
+  }
+}
+
 async function main() {
+  if (arg('final')) return finalSamples(arg('final')!);
   if (arg('broadcast')) return broadcastSamples(arg('broadcast')!);
   if (arg('samples')) return samples(arg('samples')!);
   const d = await load();

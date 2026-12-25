@@ -1,0 +1,343 @@
+[
+ {
+  "file": "anteprima-post.png",
+  "scene": "bormio",
+  "height": 1350,
+  "date": "28–29 dicembre",
+  "title": "Si torna in pista!",
+  "rows": [
+   {
+    "left": "Lun 28/12",
+    "main": "Gosau · Gigante femminile"
+   },
+   {
+    "left": "Lun 28/12",
+    "main": "Bormio · Discesa maschile"
+   },
+   {
+    "left": "Mar 29/12",
+    "main": "Gosau · Slalom femminile"
+   },
+   {
+    "left": "Mar 29/12",
+    "main": "Bormio · SuperG maschile"
+   }
+  ],
+  "pill": "Formazione entro lunedì 28/12, ore 9:00",
+  "bandTitle": "I più scelti",
+  "band": [
+   {
+    "gender": "F",
+    "nation": "ITA",
+    "name": "S. Goggia",
+    "big": "46%",
+    "small": "delle squadre"
+   },
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "big": "27%",
+    "small": "delle squadre"
+   },
+   {
+    "gender": "M",
+    "nation": "ITA",
+    "name": "A. Vinatzer",
+    "big": "27%",
+    "small": "delle squadre"
+   }
+  ]
+ },
+ {
+  "file": "risultati-post.png",
+  "scene": "campiglio",
+  "height": 1350,
+  "date": "Mercoledì 23 dicembre",
+  "title": "Com'è andata",
+  "subtitle": "Madonna di Campiglio · Slalom maschile",
+  "stats": [
+   {
+    "value": "100",
+    "name": "P. Rassat",
+    "label": "Top FantaValanga"
+   },
+   {
+    "value": "702",
+    "label": "Record di giornata"
+   }
+  ],
+  "band": [
+   {
+    "gender": "M",
+    "nation": "FRA",
+    "name": "P. Rassat",
+    "big": "1",
+    "rank": 1
+   },
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "big": "2",
+    "rank": 2
+   },
+   {
+    "gender": "M",
+    "nation": "SUI",
+    "name": "T. Nef",
+    "big": "3",
+    "rank": 3
+   }
+  ],
+  "podium": true
+ },
+ {
+  "file": "squadra-perfetta-post.png",
+  "scene": "campiglio",
+  "height": 1350,
+  "date": "17–23 dicembre",
+  "title": "La squadra perfetta",
+  "subtitle": "1.002 punti con 99 crediti · il record vero: 702",
+  "rows": [
+   {
+    "left": "Capitano",
+    "main": "L. Braathen",
+    "right": "216 × 2"
+   },
+   {
+    "left": "",
+    "main": "L. Meillard",
+    "right": "170"
+   },
+   {
+    "left": "",
+    "main": "P. Rassat",
+    "right": "145"
+   },
+   {
+    "left": "",
+    "main": "L. Colturi",
+    "right": "110"
+   },
+   {
+    "left": "",
+    "main": "L. Macuga",
+    "right": "100"
+   },
+   {
+    "left": "",
+    "main": "A. Swenn-Larsson",
+    "right": "45"
+   }
+  ],
+  "band": [
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "big": "432",
+    "small": "capitano"
+   },
+   {
+    "gender": "F",
+    "nation": "ALB",
+    "name": "L. Colturi",
+    "big": "110",
+    "small": "15 crediti"
+   },
+   {
+    "gender": "F",
+    "nation": "USA",
+    "name": "L. Macuga",
+    "big": "100",
+    "small": "15 crediti"
+   }
+  ]
+ },
+ {
+  "file": "sorpresa-post.png",
+  "scene": "campiglio",
+  "height": 1350,
+  "date": "17–23 dicembre",
+  "title": "Le sorprese",
+  "subtitle": "Tanti punti, nessuna squadra li aveva",
+  "pill": "Il più scelto, S. Goggia (46%), ha fatto 60 punti",
+  "bandTitle": "Punti fatti",
+  "band": [
+   {
+    "gender": "M",
+    "nation": "FRA",
+    "name": "P. Rassat",
+    "big": "145",
+    "small": "12 crediti"
+   },
+   {
+    "gender": "M",
+    "nation": "FRA",
+    "name": "C. Noël",
+    "big": "130",
+    "small": "14 crediti"
+   },
+   {
+    "gender": "M",
+    "nation": "NOR",
+    "name": "A. Lie McGrath",
+    "big": "130",
+    "small": "22 crediti"
+   }
+  ]
+ },
+ {
+  "poster": true,
+  "file": "anteprima-storia.png",
+  "scene": "bormio",
+  "height": 1920,
+  "kicker": "28–29 dicembre · Gosau e Bormio",
+  "title": "Si torna\nin pista!",
+  "label": "I più scelti",
+  "figures": [
+   {
+    "gender": "F",
+    "nation": "ITA",
+    "name": "S. Goggia",
+    "note": "46% delle squadre"
+   },
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "note": "27% delle squadre"
+   },
+   {
+    "gender": "M",
+    "nation": "ITA",
+    "name": "A. Vinatzer",
+    "note": "27% delle squadre"
+   }
+  ],
+  "rows": [
+   [
+    "Lun 28/12",
+    "Gosau · Gigante F"
+   ],
+   [
+    "Lun 28/12",
+    "Bormio · Discesa M"
+   ],
+   [
+    "Mar 29/12",
+    "Gosau · Slalom F"
+   ],
+   [
+    "Mar 29/12",
+    "Bormio · SuperG M"
+   ]
+  ],
+  "pill": "Formazione entro lunedì 28/12, ore 9:00"
+ },
+ {
+  "poster": true,
+  "file": "manche1-storia.png",
+  "scene": "altabadia",
+  "height": 1920,
+  "kicker": "Alta Badia · Gigante maschile",
+  "title": "Fine 1ª manche",
+  "badges": true,
+  "figures": [
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "rank": 1
+   },
+   {
+    "gender": "M",
+    "nation": "SUI",
+    "name": "L. Meillard",
+    "rank": 2
+   },
+   {
+    "gender": "M",
+    "nation": "NOR",
+    "name": "A. Lie McGrath",
+    "rank": 3
+   }
+  ],
+  "pill": "L. Braathen, il più scelto in gara, è 1°"
+ },
+ {
+  "poster": true,
+  "file": "finale-storia.png",
+  "scene": "altabadia",
+  "height": 1920,
+  "kicker": "Alta Badia · Gigante maschile",
+  "title": "Risultato finale",
+  "podium": true,
+  "figures": [
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "rank": 1
+   },
+   {
+    "gender": "M",
+    "nation": "SUI",
+    "name": "L. Meillard",
+    "note": "+0,17",
+    "rank": 2
+   },
+   {
+    "gender": "M",
+    "nation": "AUT",
+    "name": "S. Brennsteiner",
+    "note": "+0,29",
+    "rank": 3
+   }
+  ],
+  "rows": [
+   "S. Brennsteiner rimonta dal 6° al 3° posto"
+  ]
+ },
+ {
+  "poster": true,
+  "file": "ultima-chiamata-storia.png",
+  "scene": "gosau",
+  "height": 1920,
+  "kicker": "Lunedì 28 dicembre · ultima chiamata",
+  "title": "Si chiude\nalle 9:00!",
+  "label": "I più scelti",
+  "figures": [
+   {
+    "gender": "F",
+    "nation": "ITA",
+    "name": "S. Goggia",
+    "note": "46% delle squadre"
+   },
+   {
+    "gender": "M",
+    "nation": "BRA",
+    "name": "L. Braathen",
+    "note": "27% delle squadre"
+   },
+   {
+    "gender": "M",
+    "nation": "ITA",
+    "name": "A. Vinatzer",
+    "note": "27% delle squadre"
+   }
+  ],
+  "rows": [
+   [
+    "10:00",
+    "Gosau · Gigante F"
+   ],
+   [
+    "11:30",
+    "Bormio · Discesa M"
+   ]
+  ],
+  "pill": "Hai scelto il capitano?"
+ }
+]

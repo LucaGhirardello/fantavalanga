@@ -553,7 +553,174 @@ async function samples(file: string) {
   }
 }
 
+
+// ---------- broadcast layout (design B, 26/12/2026) ----------
+// Like a TV results graphic or the app's cards: date and title at the top, a glass card
+// with aligned rows, the athletes as a band with flags and big numbers, logo and link at
+// the foot. Stories keep 250 px free at the top and bottom (Instagram covers them).
+
+type Row = { left: string; main: string; right?: string; marker?: 'F' | 'M' };
+type BandItem = { gender: 'M' | 'F'; nation: string; name: string; big: string; small?: string; rank?: number };
+type Broadcast = {
+  file: string; scene: string; height: number;
+  date: string; title: string; subtitle?: string;
+  rows?: Row[]; pill?: string; stats?: { label: string; value: string }[];
+  bandTitle?: string; band?: BandItem[];
+};
+
+const PINK = '#F4A6C6', BLUE = '#6FA8FF';
+const M = 72; // outer margin
+
+async function broadcast(b: Broadcast): Promise<Buffer> {
+  const H = b.height;
+  const story = H > 1500;
+  const top = story ? 250 : 64;
+  const bottom = H - (story ? 250 : 56);
+  let svg = '';
+  // Legibility: dark veil behind the head and the foot.
+  svg += `<defs><linearGradient id="vt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NIGHT}" stop-opacity="0.9"/><stop offset="1" stop-color="${NIGHT}" stop-opacity="0"/></linearGradient>`;
+  svg += `<linearGradient id="vb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NIGHT}" stop-opacity="0"/><stop offset="1" stop-color="${NIGHT}" stop-opacity="0.92"/></linearGradient></defs>`;
+  svg += `<rect width="${W}" height="${top + 420}" fill="url(#vt)"/>`;
+  svg += `<rect y="${H * 0.45}" width="${W}" height="${H * 0.55}" fill="url(#vb)"/>`;
+
+  // Head: date chip and title.
+  let y = top;
+  const dateW = measure(b.date.toUpperCase(), 30, 'semibold') + 48;
+  svg += `<rect x="${M}" y="${y}" width="${dateW}" height="56" rx="28" fill="${ICE}"/>`;
+  svg += text(b.date.toUpperCase(), M + 24, y + 28, 30, { face: 'semibold', fill: NIGHT, middle: true });
+  y += 56 + 22;
+  const titleSize = story ? 96 : 84;
+  svg += text(b.title, M, y + titleSize * 0.8, titleSize, { face: 'title', maxWidth: W - 2 * M });
+  y += titleSize + 6;
+  if (b.subtitle) {
+    svg += text(b.subtitle, M, y + 34, 36, { face: 'medium', fill: ICE, maxWidth: W - 2 * M });
+    y += 56;
+  }
+  y += 22;
+
+  // Foot: logo + name on the left, link on the right.
+  const footH = 84, footY = bottom - footH;
+  const mark = wordmarkPaths(40, M + 84, footY + footH / 2 + 14);
+  svg += `<path fill="${ICE}" d="${mark.first}"/><path fill="${WHITE}" d="${mark.rest}"/>`;
+  const linkW = 420;
+  svg += `<rect x="${W - M - linkW}" y="${footY}" width="${linkW}" height="${footH}" rx="${footH / 2}" fill="${ICE}"/>`;
+  svg += text(`Gioca gratis su ${SITE}`, W - M - linkW / 2, footY + footH / 2, 28, { face: 'semibold', fill: NIGHT, middle: true, anchor: 'middle', maxWidth: linkW - 40 });
+
+  // Band of athletes above the foot.
+  const composites: sharp.OverlayOptions[] = [];
+  const band = b.band ?? [];
+  const labelH = band.some((x) => x.small) ? (story ? 172 : 160) : (story ? 134 : 126);
+  const skierH = band.length ? (story ? 380 : 230) : 0;
+  const bandBottom = footY - 36;
+  const bandTop = band.length ? bandBottom - labelH - skierH - (b.bandTitle ? 52 : 0) : bandBottom;
+
+  // Card with rows, pill and stats between head and band.
+  const rows = b.rows ?? [];
+  const stats = b.stats ?? [];
+  const rowH0 = story ? 104 : 80;
+  const pillH = b.pill ? 92 : 0;
+  const statH = stats.length ? 128 : 0;
+  const avail = bandTop - 28 - y;
+  const need = rows.length * rowH0 + pillH + statH + 40;
+  const k = Math.min(1, avail / Math.max(need, 1));
+  const rowH = rowH0 * k;
+  if (rows.length || b.pill || stats.length) {
+    const cardH = rows.length * rowH + (pillH + statH) * k + 40 * k;
+    svg += `<rect x="${M - 20}" y="${y}" width="${W - 2 * M + 40}" height="${cardH}" rx="36" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+    let ry = y + 20 * k;
+    const fs = (story ? 40 : 34) * Math.max(k, 0.8);
+    const leftW = Math.max(150, ...rows.map((r) => measure(r.left.toUpperCase(), fs * 0.82, 'semibold'))) + 36;
+    rows.forEach((r, i) => {
+      const cy = ry + rowH / 2;
+      if (i > 0) svg += `<rect x="${M + 8}" y="${ry}" width="${W - 2 * M - 16}" height="2" fill="rgba(255,255,255,0.14)"/>`;
+      svg += text(r.left.toUpperCase(), M + 12, cy, fs * 0.82, { face: 'semibold', fill: ICE, middle: true, maxWidth: 200 });
+      let x = M + 12 + (rows.every((r) => !r.left) ? 0 : leftW);
+      if (r.marker) {
+        svg += `<circle cx="${x + 18}" cy="${cy}" r="18" fill="${r.marker === 'F' ? PINK : BLUE}"/>`;
+        svg += text(r.marker === 'F' ? 'D' : 'U', x + 18, cy, 20, { face: 'semibold', fill: NIGHT, middle: true, anchor: 'middle' });
+        x += 52;
+      }
+      const rightW = r.right ? measure(r.right, fs, 'medium') + 16 : 0;
+      svg += text(r.main, x, cy, fs, { face: 'medium', middle: true, maxWidth: W - M - 12 - x - rightW });
+      if (r.right) svg += text(r.right, W - M - 12, cy, fs, { face: 'regular', fill: SOFT, middle: true, anchor: 'end' });
+      ry += rowH;
+    });
+    if (stats.length) {
+      const sw = (W - 2 * M) / stats.length;
+      stats.forEach((st, i) => {
+        const cx = M + sw * i + sw / 2;
+        svg += text(st.value, cx, ry + 58 * k, 60 * k, { face: 'title', fill: WHITE, anchor: 'middle', maxWidth: sw - 20 });
+        svg += text(st.label, cx, ry + 100 * k, 26 * k, { face: 'medium', fill: ICE, anchor: 'middle', maxWidth: sw - 20 });
+      });
+      ry += statH * k;
+    }
+    if (b.pill) {
+      const ph = 72 * k;
+      svg += `<rect x="${M + 8}" y="${ry + 4}" width="${W - 2 * M - 16}" height="${ph}" rx="${ph / 2}" fill="${ICE}"/>`;
+      svg += text(b.pill, W / 2, ry + 4 + ph / 2, 31 * Math.max(k, 0.85), { face: 'semibold', fill: NIGHT, middle: true, anchor: 'middle', maxWidth: W - 2 * M - 60 });
+    }
+  }
+
+  if (band.length) {
+    let by = bandTop;
+    if (b.bandTitle) {
+      const tw = measure(b.bandTitle.toUpperCase(), 26, 'semibold') + 36;
+      svg += `<rect x="${M}" y="${by}" width="${tw}" height="44" rx="22" fill="${GLASS}"/>`;
+      svg += text(b.bandTitle.toUpperCase(), M + 18, by + 22, 26, { face: 'semibold', fill: ICE, middle: true });
+      by += 52;
+    }
+    const n = Math.min(band.length, 3);
+    const gap = 20;
+    const colW = (W - 2 * M - gap * (n - 1)) / n;
+    for (let i = 0; i < n; i++) {
+      const it = band[i];
+      const x0 = M + i * (colW + gap);
+      const cx = x0 + colW / 2;
+      const feet = by + skierH;
+      const png = await skierPng({ gender: it.gender, nation: it.nation, name: it.name, rank: it.rank }, Math.round(skierH * 0.96));
+      const meta = await sharp(png).metadata();
+      composites.push({ input: png, left: Math.round(cx - (meta.width ?? 0) / 2), top: Math.round(feet - (meta.height ?? 0) + 6) });
+      // Label, centred: the big number (a badge for a rank), then flag + name, then the note.
+      const ly = feet;
+      svg += `<rect x="${x0}" y="${ly}" width="${colW}" height="${labelH}" rx="24" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
+      const bigY = ly + 40;
+      if (it.rank !== undefined) {
+        svg += `<rect x="${cx - 32}" y="${bigY - 30}" width="64" height="60" rx="14" fill="${it.rank === 1 ? ICE : 'rgba(255,255,255,0.88)'}"/>`;
+        svg += text(it.big, cx, bigY, 46, { face: 'title', fill: NIGHT, middle: true, anchor: 'middle' });
+      } else {
+        svg += text(it.big, cx, bigY, 50, { face: 'title', fill: ICE, middle: true, anchor: 'middle' });
+      }
+      const ns = story ? 30 : 27;
+      const nameMax = colW - 24 - 46;
+      const nw = Math.min(measure(it.name, ns, 'semibold'), nameMax);
+      const nx = cx - (nw + 46) / 2;
+      const nameY = ly + 100;
+      svg += flagSvg(it.nation, nx, nameY - 12, 36);
+      svg += text(it.name, nx + 46, nameY, ns, { face: 'semibold', middle: true, maxWidth: nameMax });
+      if (it.small) svg += text(it.small, cx, nameY + 40, 23, { face: 'medium', fill: ICE, middle: true, anchor: 'middle', maxWidth: colW - 24 });
+    }
+  }
+
+  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  const round = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32"/></svg>');
+  const logo = await sharp(Buffer.from(logoSvg({ size: 64 }))).composite([{ input: round, blend: 'dest-in' }]).png().toBuffer();
+  return sharp(await scenePng(b.scene, H))
+    .composite([{ input: Buffer.from(overlay) }, ...composites, { input: logo, left: M, top: Math.round(footY + (footH - 64) / 2) }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+async function broadcastSamples(file: string) {
+  const items = JSON.parse(readFileSync(file, 'utf8')) as Broadcast[];
+  mkdirSync(OUT, { recursive: true });
+  for (const it of items) {
+    writeFileSync(join(OUT, it.file), await broadcast(it));
+    console.log(`${it.file}: written`);
+  }
+}
+
 async function main() {
+  if (arg('broadcast')) return broadcastSamples(arg('broadcast')!);
   if (arg('samples')) return samples(arg('samples')!);
   const d = await load();
   const done = new Set(existsSync(OUT) ? readdirSync(OUT) : []);

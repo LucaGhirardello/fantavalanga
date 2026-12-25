@@ -17,7 +17,7 @@ export const CURRENCY = { one: 'fiocco', many: 'fiocchi' } as const;
 export const LEGAL = {
   controller: 'Luca Ghirardello',
   contact: 'info@fantavalanga.com',
-  updated: '17 dicembre 2026',
+  updated: '25 dicembre 2026',
 } as const;
 
 export const strings = {
@@ -126,12 +126,15 @@ export const strings = {
       {
         title: 'Dove sono i dati',
         text: [
-          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito e statistiche del sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso: Brevo. Rapporti sugli errori: Sentry. Accesso con Google o Apple: secondo le regole di quei servizi.',
+          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito e statistiche del sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso: Brevo. Rapporti sugli errori: Sentry. Copie di sicurezza cifrate: GitHub, che può conservarle anche negli Stati Uniti. Accesso con Google o Apple: secondo le regole di quei servizi.',
         ],
       },
       {
         title: 'Per quanto tempo',
-        text: ['Finché il tuo account esiste. Quando lo elimini (Profilo → Il mio account → Elimina account) cancelliamo subito account e dati di gioco.'],
+        text: [
+          'Finché il tuo account esiste. Quando lo elimini (Profilo → Il mio account → Elimina account) cancelliamo subito account e dati di gioco.',
+          'Ogni notte salviamo una copia di sicurezza cifrata del database, per recuperare i dati se qualcosa si rompe. I dati che cancelli restano in queste copie ancora per 14 giorni al massimo, poi le copie vengono eliminate in automatico.',
+        ],
       },
       {
         title: 'I tuoi diritti',
@@ -146,6 +149,8 @@ export const strings = {
       `Per eliminare il tuo account e tutti i tuoi dati di gioco (squadra, formazioni, punti, partecipazione alle leghe): apri ${APP_NAME}, accedi e vai su Profilo → Il mio account → Elimina account.`,
       'L’eliminazione è immediata e automatica. Le leghe che hai creato vengono eliminate insieme alla tua squadra.',
     ],
+    // Shown on both deletion pages. The days are retention-days in .github/workflows/db-backup.yml.
+    backups: 'Nelle copie di sicurezza cifrate i tuoi dati restano ancora per 14 giorni al massimo, poi cancelliamo anche quelle.',
   },
   header: {
     standings: 'Classifiche',

@@ -51,7 +51,7 @@ export const fr: Translation<Strings> = {
     deletionTitle: 'Suppression des données',
     privacyLink: 'Confidentialité',
     deletionLink: 'Supprimer le compte',
-    updated: 'Mise à jour le 17 décembre 2026 (la version italienne fait foi)',
+    updated: 'Mise à jour le 25 décembre 2026 (la version italienne fait foi)',
     privacy: [
       {
         title: 'Qui traite les données',
@@ -86,12 +86,15 @@ export const fr: Translation<Strings> = {
       {
         title: 'Où sont les données',
         text: [
-          'Base de données et connexion : Supabase, avec des serveurs en Europe (Zurich). Site web et statistiques du site : Cloudflare. App pour téléphone et notifications dans les apps : Expo. E-mails de connexion : Brevo. Rapports d’erreur : Sentry. Connexion avec Google ou Apple : selon les règles de ces services.',
+          'Base de données et connexion : Supabase, avec des serveurs en Europe (Zurich). Site web et statistiques du site : Cloudflare. App pour téléphone et notifications dans les apps : Expo. E-mails de connexion : Brevo. Rapports d’erreur : Sentry. Copies de sauvegarde chiffrées : GitHub, qui peut aussi les conserver aux États-Unis. Connexion avec Google ou Apple : selon les règles de ces services.',
         ],
       },
       {
         title: 'Combien de temps',
-        text: ['Tant que ton compte existe. Si tu le supprimes (Profil → Mon compte → Supprimer le compte), nous supprimons immédiatement le compte et les données de jeu.'],
+        text: [
+          'Tant que ton compte existe. Si tu le supprimes (Profil → Mon compte → Supprimer le compte), nous supprimons immédiatement le compte et les données de jeu.',
+          'Chaque nuit, nous enregistrons une copie de sauvegarde chiffrée de la base de données, pour récupérer les données en cas de panne. Les données que tu supprimes restent dans ces copies encore 14 jours au maximum, puis les copies sont supprimées automatiquement.',
+        ],
       },
       {
         title: 'Tes droits',
@@ -105,6 +108,7 @@ export const fr: Translation<Strings> = {
       `Pour supprimer ton compte et toutes tes données de jeu (équipe, compositions, points, participation aux ligues) : ouvre ${APP_NAME}, connecte-toi et va dans Profil → Mon compte → Supprimer le compte.`,
       'La suppression est immédiate et automatique. Les ligues que tu as créées sont supprimées avec ton équipe.',
     ],
+    backups: 'Dans les copies de sauvegarde chiffrées, tes données restent encore 14 jours au maximum, puis nous supprimons aussi ces copies.',
   },
   header: { standings: 'Classements', menu: 'Menu' },
   menu: {

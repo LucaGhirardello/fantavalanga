@@ -83,6 +83,9 @@ export default function DeleteAccountScreen() {
         ))}
       </Card>
       <ThemedText type="small" themeColor="textSecondary">
+        {strings.legal.backups}
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
         {t.final}
       </ThemedText>
       {session ? (

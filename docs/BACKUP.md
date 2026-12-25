@@ -1,6 +1,6 @@
 # Backup del database
 
-Il piano gratuito di Supabase non fa backup. Ogni notte (l'orario previsto è le 3:17 in Italia, ma GitHub spesso parte ore dopo) il workflow **«DB backup»** salva una copia del database come allegato della sua esecuzione su GitHub, conservato **14 giorni**. Si può lanciare anche a mano: Actions → «DB backup» → Run workflow.
+Il piano gratuito di Supabase non fa backup. Ogni notte (l'orario previsto è le 3:17 in Italia, ma GitHub spesso parte ore dopo) il workflow **«DB backup»** salva una copia del database come allegato della sua esecuzione su GitHub, conservato **14 giorni** (se cambia, va aggiornata anche l'informativa privacy, in tutte le lingue). Si può lanciare anche a mano: Actions → «DB backup» → Run workflow.
 
 La copia è **cifrata** (gpg, AES-256): chi la scarica senza la password vede solo dati illeggibili. Va trattata comunque come riservata.
 

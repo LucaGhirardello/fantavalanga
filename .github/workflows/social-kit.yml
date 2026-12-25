@@ -139,20 +139,3 @@ jobs:
           npx tsx scripts/social-publish.ts --publish || status=$?
           commit "Social kits: posted on Instagram"
           exit ${status:-0}
-
-      # An Instagram token lasts 60 days: on Mondays it is renewed and saved back into the
-      # secret, with the token GH_SECRETS_TOKEN (fine-grained, this repository, Secrets: write).
-      - name: Renew the Instagram token
-        if: github.event.schedule == '23 6 * * *'
-        env:
-          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
-          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          if [ -z "$INSTAGRAM_TOKEN" ] || [ "$(TZ=Europe/Rome date +%u)" != 1 ]; then exit 0; fi
-          new=$(curl -sf "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$INSTAGRAM_TOKEN" | jq -r '.access_token // empty') || true
-          if [ -z "$new" ]; then echo "::warning::Instagram token not renewed: it may expire. See docs/SOCIAL-AUTOMATICO.md"; exit 0; fi
-          echo "::add-mask::$new"
-          if [ -z "$GH_TOKEN" ]; then echo "::warning::No GH_SECRETS_TOKEN: the renewed token could not be saved"; exit 0; fi
-          printf '%s' "$new" | gh secret set INSTAGRAM_TOKEN -R "$REPO"
-          echo "Instagram token renewed for 60 more days."

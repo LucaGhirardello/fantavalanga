@@ -51,41 +51,78 @@ const W = 1080;
 /** Text starts this far from the edge (inside the glass card, which starts at CARD_X). */
 const PAD = 92, CARD_X = 52;
 
+type Glyph = { advanceWidth: number; getPath(x: number, y: number, size: number): { toPathData(decimals: number): string } };
 type Font = {
   charToGlyphIndex(ch: string): number;
-  getAdvanceWidth(text: string, size: number): number;
-  getPath(text: string, x: number, y: number, size: number): { toPathData(decimals: number): string };
+  charToGlyph(ch: string): Glyph;
+  unitsPerEm: number;
+  tables: { os2: { sCapHeight: number } };
 };
 
 function loadFont(file: string): Font {
-  const buf = readFileSync(`node_modules/@expo-google-fonts/fredoka/${file}`);
+  const buf = readFileSync(`node_modules/@expo-google-fonts/${file}`);
   return opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
 }
-const FONTS = { 500: loadFont('500Medium/Fredoka_500Medium.ttf'), 600: loadFont('600SemiBold/Fredoka_600SemiBold.ttf') };
+// Fredoka only for the title (and the wordmark, drawn apart); every other text in Inter,
+// plain and easy to read when small (Luca, 26/12/2026).
+const FONTS = {
+  title: loadFont('fredoka/600SemiBold/Fredoka_600SemiBold.ttf'),
+  regular: loadFont('inter/400Regular/Inter_400Regular.ttf'),
+  medium: loadFont('inter/500Medium/Inter_500Medium.ttf'),
+  semibold: loadFont('inter/600SemiBold/Inter_600SemiBold.ttf'),
+};
+type Face = keyof typeof FONTS;
 
-/** Letters the font lacks (Å, č…) lose their accent instead of showing a box. */
+/** Letters the font lacks (Fredoka has no č…) lose their accent instead of showing a box. */
 function printable(font: Font, text: string): string {
   return [...text].map((ch) => (font.charToGlyphIndex(ch) > 0 ? ch : ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).join('');
 }
 
-function measure(text: string, size: number, weight: 500 | 600): number {
-  const font = FONTS[weight];
-  return font.getAdvanceWidth(printable(font, text), size);
+/**
+ * The letters of a line one by one, and its width. Not opentype.js's own
+ * getPath: it stops on Inter's contextual substitutions, which it does not support.
+ */
+function layout(text: string, size: number, face: Face): { glyphs: { glyph: Glyph; x: number }[]; width: number } {
+  const font = FONTS[face];
+  const k = size / font.unitsPerEm;
+  const glyphs: { glyph: Glyph; x: number }[] = [];
+  let x = 0;
+  for (const ch of printable(font, text.normalize('NFC'))) {
+    const glyph = font.charToGlyph(ch);
+    glyphs.push({ glyph, x });
+    x += glyph.advanceWidth * k;
+  }
+  return { glyphs, width: x };
+}
+
+function measure(text: string, size: number, face: Face): number {
+  return layout(text, size, face).width;
+}
+
+/** From the middle of a line of capitals or digits down to its baseline, at `size`. */
+function halfCap(size: number, face: Face): number {
+  const font = FONTS[face];
+  return (font.tables.os2.sCapHeight / font.unitsPerEm) * size / 2;
 }
 
 type Anchor = 'start' | 'middle' | 'end';
-/** Text as a path (no font needed to show the picture), shrunk then cut with "…" to fit maxWidth. */
-function text(t: string, x: number, y: number, size: number, opts: { weight?: 500 | 600; fill?: string; anchor?: Anchor; maxWidth?: number } = {}): string {
-  const weight = opts.weight ?? 500;
+type TextOptions = { face?: Face; fill?: string; anchor?: Anchor; maxWidth?: number; middle?: boolean };
+/**
+ * Text as a path (no font needed to show the picture), shrunk then cut with "…" to fit maxWidth.
+ * `y` is the baseline or, with `middle`, the height the capitals are centred on.
+ */
+function text(t: string, x: number, y: number, size: number, opts: TextOptions = {}): string {
+  const face = opts.face ?? 'medium';
   const max = opts.maxWidth ?? W - 2 * PAD;
   let s = size;
-  while (measure(t, s, weight) > max && s > size * 0.72) s -= 1;
+  while (measure(t, s, face) > max && s > size * 0.72) s -= 1;
   let str = t;
-  while (measure(str, s, weight) > max && str.length > 4) str = `${str.slice(0, -2).trimEnd()}…`;
-  const width = measure(str, s, weight);
+  while (measure(str, s, face) > max && str.length > 4) str = `${str.slice(0, -2).trimEnd()}…`;
+  const { glyphs, width } = layout(str, s, face);
   const left = opts.anchor === 'middle' ? x - width / 2 : opts.anchor === 'end' ? x - width : x;
-  const font = FONTS[weight];
-  return `<path fill="${opts.fill ?? WHITE}" d="${font.getPath(printable(font, str), left, y, s).toPathData(1)}"/>`;
+  const base = opts.middle ? y + halfCap(s, face) : y;
+  const d = glyphs.map(({ glyph, x: dx }) => glyph.getPath(left + dx, base, s).toPathData(1)).join('');
+  return `<path fill="${opts.fill ?? WHITE}" d="${d}"/>`;
 }
 
 type Block =
@@ -96,7 +133,7 @@ type Block =
   | { type: 'pill'; text: string }
   | { type: 'gap'; size: number };
 
-const SIZES = { kicker: 38, title: 74, heading: 42, line: 36, pill: 36 };
+const SIZES = { kicker: 34, title: 74, heading: 38, line: 33, pill: 32 };
 
 function blockHeight(b: Block, scale: number): number {
   switch (b.type) {
@@ -115,14 +152,14 @@ function drawBlocks(blocks: Block[], y0: number, scale: number): { svg: string; 
   for (const b of blocks) {
     const h = blockHeight(b, scale);
     switch (b.type) {
-      case 'kicker': svg += text(b.text.toUpperCase(), x, y + 40 * scale, SIZES.kicker * scale, { weight: 600, fill: ICE }); break;
-      case 'title': svg += text(b.text, x, y + 72 * scale, SIZES.title * scale, { weight: 600 }); break;
-      case 'heading': svg += text(b.text, x, y + 50 * scale, SIZES.heading * scale, { weight: 600, fill: ICE }); break;
-      case 'line': svg += text(b.text, x, y + 38 * scale, SIZES.line * scale, { fill: b.soft ? SOFT : WHITE }); break;
+      case 'kicker': svg += text(b.text.toUpperCase(), x, y + 40 * scale, SIZES.kicker * scale, { face: 'semibold', fill: ICE }); break;
+      case 'title': svg += text(b.text, x, y + 72 * scale, SIZES.title * scale, { face: 'title' }); break;
+      case 'heading': svg += text(b.text, x, y + 50 * scale, SIZES.heading * scale, { face: 'semibold', fill: ICE }); break;
+      case 'line': svg += text(b.text, x, y + 38 * scale, SIZES.line * scale, { face: b.soft ? 'regular' : 'medium', fill: b.soft ? SOFT : WHITE }); break;
       case 'pill': {
         const ph = 76 * scale;
         svg += `<rect x="${x}" y="${y + 8 * scale}" width="${W - 2 * x}" height="${ph}" rx="${ph / 2}" fill="${ICE}"/>`;
-        svg += text(b.text, W / 2, y + 8 * scale + ph / 2 + 13 * scale, SIZES.pill * scale, { weight: 600, fill: NIGHT, anchor: 'middle', maxWidth: W - 2 * x - 48 });
+        svg += text(b.text, W / 2, y + 8 * scale + ph / 2, SIZES.pill * scale, { face: 'semibold', middle: true, fill: NIGHT, anchor: 'middle', maxWidth: W - 2 * x - 48 });
         break;
       }
       case 'gap': break;
@@ -169,10 +206,12 @@ const GLASS = 'rgba(14,34,64,0.66)', GLASS_EDGE = 'rgba(255,255,255,0.28)';
  */
 async function picture(blocks: Block[], scene: string, figures: Figure[], height: number): Promise<Buffer> {
   const story = height > 1500;
-  const scale = story ? 1.08 : 0.92;
   const headTop = story ? 120 : 44;
   const foot = height - (story ? 150 : 70);
   const cardTop = headTop + 130;
+  // A day with many races is drawn smaller, so that the card never covers the link.
+  const fullHeight = blocks.reduce((h, b) => h + blockHeight(b, 1), 0);
+  const scale = Math.min(story ? 1.08 : 0.92, (foot - 62 - 24 - 56 - cardTop) / fullHeight);
   const bodyHeight = blocks.reduce((h, b) => h + blockHeight(b, scale), 0);
   const cardHeight = bodyHeight + 56;
   const cardBottom = cardTop + cardHeight;
@@ -205,14 +244,14 @@ async function picture(blocks: Block[], scene: string, figures: Figure[], height
       const feet = base - block;
       if (podium) {
         svg += `<rect x="${cx - colW / 2 + 8}" y="${feet}" width="${colW - 16}" height="${block + 8}" rx="14" fill="${i === 0 ? ICE : 'rgba(255,255,255,0.86)'}"/>`;
-        svg += text(String(f.rank ?? i + 1), cx, feet + Math.min(block, 120) / 2 + 26, Math.min(76, block * 0.8), { weight: 600, fill: NIGHT, anchor: 'middle' });
+        svg += text(String(f.rank ?? i + 1), cx, feet + block / 2, Math.min(70, block * 0.74), { face: 'semibold', middle: true, fill: NIGHT, anchor: 'middle' });
       }
       // Name label with the flag.
       const lw = colW - 16;
       svg += `<rect x="${cx - lw / 2}" y="${base + 8}" width="${lw}" height="${labelH - 8}" rx="22" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="2"/>`;
       svg += flagSvg(f.nation, cx - lw / 2 + 18, base + 24, 39);
-      svg += text(f.name, cx - lw / 2 + 68, base + 52, 31, { weight: 600, maxWidth: lw - 84 });
-      if (f.note) svg += text(f.note, cx - lw / 2 + 68, base + 84, 24, { fill: ICE, maxWidth: lw - 84 });
+      svg += text(f.name, cx - lw / 2 + 68, base + 50, 29, { face: 'semibold', maxWidth: lw - 84 });
+      if (f.note) svg += text(f.note, cx - lw / 2 + 68, base + 80, 22, { fill: ICE, maxWidth: lw - 84 });
       const png = await skierPng(f, skierH);
       const meta = await sharp(png).metadata();
       composites.push({ input: png, left: Math.round(cx - (meta.width ?? 0) / 2), top: Math.round(feet - skierH + skierH * 0.04) });
@@ -221,7 +260,7 @@ async function picture(blocks: Block[], scene: string, figures: Figure[], height
 
   // Link at the foot.
   svg += `<rect x="${W / 2 - 330}" y="${foot - 62}" width="660" height="92" rx="46" fill="${ICE}"/>`;
-  svg += text(`Gioca gratis su ${SITE}`, W / 2, foot + 0, 40, { weight: 600, fill: NIGHT, anchor: 'middle', maxWidth: 600 });
+  svg += text(`Gioca gratis su ${SITE}`, W / 2, foot - 16, 37, { face: 'semibold', middle: true, fill: NIGHT, anchor: 'middle', maxWidth: 600 });
 
   const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}">${svg}</svg>`;
   // The app icon, round, at the left of the name pill.

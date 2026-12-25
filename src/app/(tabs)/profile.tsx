@@ -10,7 +10,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { strings } from '@/constants/strings';
-import { BrandFonts, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useIsAdmin } from '@/features/admin/use-is-admin';
 import { PushSettings } from '@/features/push/push-settings';
 import { canAddToHome } from '@/features/home-screen/add-to-home';
@@ -220,9 +220,8 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  // Menu labels in the brand's font (11/12).
   itemLabel: {
-    fontFamily: BrandFonts.medium,
+    fontWeight: 500,
   },
   // Two columns of languages, each with its flag (17/12/2026).
   langGrid: {

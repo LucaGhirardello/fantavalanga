@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { instagramCaption, kitsToPost, previewRound } from './publish';
+import { instagramAccountId, instagramCaption, kitsToPost, previewRound } from './publish';
 
 const lock8 = '2026-12-28T08:00:00Z'; // 09:00 in Italy
 const locks = new Map<number, string | null>([[8, lock8]]);
@@ -39,5 +39,14 @@ describe('instagramCaption', () => {
   it('refuses a missing or too long caption', () => {
     expect(instagramCaption('# Solo titolo')).toBeNull();
     expect(instagramCaption(`## Instagram\n\n\`\`\`\n${'a'.repeat(2201)}\n\`\`\`\n`)).toBeNull();
+  });
+});
+
+describe('instagramAccountId', () => {
+  it('picks only the wanted account', () => {
+    const data = [{ id: '1', username: 'altro' }, { id: '2', username: 'fantavalanga' }];
+    expect(instagramAccountId(data, 'fantavalanga')).toBe('2');
+    expect(instagramAccountId([data[0]], 'fantavalanga')).toBeNull();
+    expect(instagramAccountId(undefined, 'fantavalanga')).toBeNull();
   });
 });

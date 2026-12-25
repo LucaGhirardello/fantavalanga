@@ -1,6 +1,6 @@
 // Posts the due social kits on Instagram by itself (Luca, 25/12/2026), through Meta's
-// official API (Instagram API with Instagram Login, content publishing):
-// https://developers.facebook.com/docs/instagram-platform/content-publishing/
+// official API (Instagram API with Unified Login, the only one new apps get; content publishing):
+// https://developers.facebook.com/documentation/instagram-platform/content-publishing
 //
 //   tsx scripts/social-publish.ts --prepare   picks the kits due now (src/social/publish.ts),
 //                                             makes post.jpg for each (Instagram takes JPEG
@@ -9,19 +9,21 @@
 //                                             post.jpg (Instagram fetches the picture by URL)
 //
 // Env: KIT_DIR (folder of the kits, a checkout of the social-kit branch), RAW_BASE (public URL
-// of that folder), SUPABASE url + secret key (round locks), INSTAGRAM_TOKEN, and
-// INSTAGRAM_PUBLISH=on to really post: otherwise it only says what it would post.
+// of that folder), SUPABASE url + secret key (round locks), INSTAGRAM_TOKEN (system user token,
+// never expires), and INSTAGRAM_PUBLISH=on to really post: otherwise it only checks the token
+// and says what it would post.
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 
-import { instagramCaption, kitsToPost, type KitFolder } from '../src/social/publish';
+import { instagramAccountId, instagramCaption, kitsToPost, type KitFolder } from '../src/social/publish';
 
 const KIT_DIR = process.env.KIT_DIR ?? 'kit/social';
 const LIST = join(dirname(KIT_DIR), 'da-pubblicare.txt');
-const API = 'https://graph.instagram.com/v23.0';
+const API = 'https://graph.facebook.com/v25.0';
+const ACCOUNT = 'fantavalanga'; // never post on another account the token may reach
 const LIVE = process.env.INSTAGRAM_PUBLISH === 'on';
 
 function madeAt(id: string): Date {
@@ -62,10 +64,15 @@ async function call(path: string, params: Record<string, string>, method: 'GET' 
 
 async function publish() {
   const due = existsSync(LIST) ? readFileSync(LIST, 'utf8').split('\n').filter(Boolean) : [];
+  if (!process.env.INSTAGRAM_TOKEN) return console.log(`No INSTAGRAM_TOKEN secret: would post ${due.join(', ') || 'nothing'}.`);
+  // Checked at every run, also with nothing to post: a broken token shows before it is needed.
+  const { data } = await call('/me/assigned_instagram_accounts', { fields: 'id,username' }, 'GET');
+  const account = instagramAccountId(data, ACCOUNT);
+  if (!account) throw new Error(`The token does not reach the Instagram account @${ACCOUNT}`);
+  console.log(`Instagram token fine: @${ACCOUNT}.`);
   if (due.length === 0) return console.log('Nothing to post.');
   const base = process.env.RAW_BASE;
   if (!base) throw new Error('RAW_BASE is needed');
-  if (!process.env.INSTAGRAM_TOKEN) return console.log(`No INSTAGRAM_TOKEN secret: would post ${due.join(', ')}.`);
   let failed = 0;
   for (const id of due) {
     const caption = instagramCaption(readFileSync(join(KIT_DIR, id, 'testi.md'), 'utf8'));
@@ -79,7 +86,7 @@ async function publish() {
       continue;
     }
     try {
-      const container = (await call('/me/media', { image_url: image, caption })).id as string;
+      const container = (await call(`/${account}/media`, { image_url: image, caption })).id as string;
       // Meta advises checking the container about once a minute, for at most 5 minutes.
       for (let i = 0; i < 10; i++) {
         const { status_code } = await call(`/${container}`, { fields: 'status_code' }, 'GET');
@@ -87,7 +94,7 @@ async function publish() {
         if (status_code === 'ERROR' || status_code === 'EXPIRED') throw new Error(`container ${status_code}`);
         await new Promise((r) => setTimeout(r, 30_000));
       }
-      const media = (await call('/me/media_publish', { creation_id: container })).id as string;
+      const media = (await call(`/${account}/media_publish`, { creation_id: container })).id as string;
       writeFileSync(join(KIT_DIR, id, 'pubblicato.json'), JSON.stringify({ instagram: media, at: new Date().toISOString() }, null, 2));
       console.log(`${id}: posted on Instagram (${media})`);
     } catch (e) {

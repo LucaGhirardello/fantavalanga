@@ -54,3 +54,10 @@ export function instagramCaption(md: string): string | null {
   if (!text || text.length > 2200 || (text.match(/#/g) ?? []).length > 30) return null;
   return text;
 }
+
+/** The id of an account in Meta's answer to /me/assigned_instagram_accounts, or null. */
+export function instagramAccountId(data: unknown, username: string): string | null {
+  if (!Array.isArray(data)) return null;
+  const found = (data as { id?: unknown; username?: unknown }[]).find((a) => a?.username === username);
+  return typeof found?.id === 'string' ? found.id : null;
+}

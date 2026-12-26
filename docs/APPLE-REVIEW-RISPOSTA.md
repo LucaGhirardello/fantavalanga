@@ -18,9 +18,9 @@ Niente acquisti nell'app: non c'è nulla da mostrare per i contenuti a pagamento
 
 ## Testo da incollare (in inglese, per i revisori)
 
-Video girato da Chiara il 26/12 sulla build 15 (4:33, via WhatsApp): controllato fotogramma per fotogramma, c'è tutto. I tempi qui sotto sono quelli del video. Le Notes per i revisori le scrive «iOS upload → review-notes» (`scripts/asc-review-text.mjs`).
+Video girato da Chiara il 26/12 sulla build 15 (4:33, via WhatsApp): controllato fotogramma per fotogramma, c'è tutto. I tempi qui sotto sono quelli del video. Le Notes per i revisori le scrive «iOS upload → review-notes» (`scripts/asc-review-text.mjs`). Il video lo allega su App Store Connect (App Review Information → Allegato) «iOS upload → review-video», che lo riceve solo cifrato con una chiave usa e getta: nel repository, che è pubblico, non c'è mai in chiaro. «iOS upload → review-resubmit» rimanda la versione in revisione dopo aver controllato build, note e video.
 
-1. Screen recording: attached. It was captured on a physical iPhone with TestFlight build 1.0.0 (15), the build under review. The app follows the device language, so the recording is in Italian. It starts by launching the app and shows:
+1. Screen recording: attached to the App Review Information (FantaValanga-screen-recording-build-15.mp4). It was captured on a physical iPhone with TestFlight build 1.0.0 (15), the build under review. The app follows the device language, so the recording is in Italian. It starts by launching the app and shows:
 - 0:05 account registration and login. They are the same screen: the user enters their email and the one-time code we send (or uses Sign in with Apple or Google). A new email creates the account, an existing one signs in.
 - 0:48 creating a team (name, six athletes, captain)
 - 1:50 standings and another player's team card

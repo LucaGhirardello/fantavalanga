@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) crashes (crash reports sent by testers), beta-status / beta-setup (public TestFlight link), store-status (what the public App Store page still needs, changes nothing), store-fill (fills the App Store page and screenshots, never submits), review-login (is the demo account on App Store Connect the one the app accepts? prints yes/no only), review-notes (only the notes for App Review, plus where the review submissions stand)'
+        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) crashes (crash reports sent by testers), beta-status / beta-setup (public TestFlight link), store-status (what the public App Store page still needs, changes nothing), store-fill (fills the App Store page and screenshots, never submits), review-login (is the demo account on App Store Connect the one the app accepts? prints yes/no only), review-notes (only the notes for App Review, plus where the review submissions stand), review-video (attaches the screen recording for App Review: the run waits for it encrypted on a branch, see scripts/asc-review-video.mjs), review-resubmit (sends the version back to App Review after checking build, notes and recording)'
         type: choice
-        options: [upload, check, builds, tester, crashes, beta-status, beta-setup, store-status, store-fill, review-login, review-notes]
+        options: [upload, check, builds, tester, crashes, beta-status, beta-setup, store-status, store-fill, review-login, review-notes, review-video, review-resubmit]
         default: upload
       tester_email:
         description: 'For tester: the email of their Apple ID'
@@ -26,6 +26,7 @@ on:
 
 jobs:
   upload:
+    if: inputs.mode != 'review-video'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -174,6 +175,16 @@ jobs:
           printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-review-notes.mjs
 
+      - name: Send back to App Review
+        if: inputs.mode == 'review-resubmit'
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-review-resubmit.mjs
+
       # Fills the App Store page (scripts/asc-store-fill.mjs) with the iPhone screenshots of
       # the "Store screenshots" workflow (branch store-screenshots-out). Never submits.
       - name: Fill the App Store page
@@ -204,3 +215,31 @@ jobs:
         run: |
           printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-builds.mjs
+
+  # The screen recording for App Review. The repository is public, so the recording arrives
+  # only encrypted to a one-time key that this job makes and keeps in memory: see
+  # scripts/asc-review-video.mjs. The job's own token may write commit statuses, to publish
+  # the public half of that key.
+  review-video:
+    if: inputs.mode == 'review-video'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Screen recording for App Review
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-review-video.mjs

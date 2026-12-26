@@ -1,0 +1,30 @@
+# Posts the presentation reel on TikTok and YouTube through Buffer, once: asked for by Luca
+# on 26/12/2026. Runs only when this file changes on its own branch.
+name: Buffer reel
+
+on:
+  push:
+    branches: [claude/project-thread-ppbt6u]
+    paths: ['.github/workflows/buffer-reel.yml']
+
+concurrency:
+  group: buffer-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Post the reel
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          REEL_DIR: social/reel-presentazione
+        run: node scripts/buffer-reel.mjs

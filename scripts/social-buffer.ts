@@ -5,7 +5,7 @@
 //
 //   tsx scripts/social-buffer.ts               posts the kits due now; only with BUFFER_PUBLISH=on,
 //                                              otherwise it checks the channels and says what it would post
-//   tsx scripts/social-buffer.ts --proof <id>  makes Buffer drafts of one kit for Luca to look at:
+//   tsx scripts/social-buffer.ts --proof <id> [service]  makes Buffer drafts of one kit for Luca to look at:
 //                                              never published, marks nothing
 //
 // Env: KIT_DIR (checkout of the social-kit branch's social folder), BUFFER_API_KEY, SUPABASE url +
@@ -106,7 +106,8 @@ async function main() {
   const proof = process.argv.indexOf('--proof');
   if (proof >= 0) {
     const id = process.argv[proof + 1];
-    for (const s of ['tiktok', 'youtube'] as const) {
+    const only = process.argv[proof + 2] as BufferService | undefined;
+    for (const s of only ? [only] : (['tiktok', 'youtube'] as const)) {
       const p = await send(ctx, id, s, true);
       console.log(`${id}: ${s} draft ${p.id} (${p.status})`);
     }

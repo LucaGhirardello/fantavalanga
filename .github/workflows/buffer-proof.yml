@@ -24,8 +24,10 @@ jobs:
       - run: npm ci
       - name: Get the kits
         run: git clone -q --depth 1 -b social-kit "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kit
-      - name: Drafts of the Bormio preview (run 2)
+      - name: Install ffmpeg (the YouTube Short is made from the story picture)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Drafts of the Bormio preview (run 3, YouTube only)
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           KIT_DIR: kit/social
-        run: npx tsx scripts/social-buffer.ts --proof 2026-12-28-anteprima-giornata-8
+        run: npx tsx scripts/social-buffer.ts --proof 2026-12-28-anteprima-giornata-8 youtube

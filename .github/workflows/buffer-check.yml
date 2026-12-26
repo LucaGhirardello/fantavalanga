@@ -1,0 +1,21 @@
+# Lists the channels connected to Buffer (TikTok, YouTube). Reads only, posts nothing.
+name: Buffer check
+
+on:
+  push:
+    branches: [claude/project-thread-ppbt6u]
+    paths: ['.github/workflows/buffer-check.yml', 'scripts/buffer-check.mjs']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Channels and post fields
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: node scripts/buffer-check.mjs

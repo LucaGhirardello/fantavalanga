@@ -1,5 +1,6 @@
-# Read-only check of Buffer's API fields, and drafts for Luca's proof. Runs only when this file
-# changes on its own branch. Never publishes: drafts are scheduled a year ahead and kept as drafts.
+# Proof for Luca (26/12/2026): Buffer drafts of one kit on TikTok and YouTube, scheduled a year
+# ahead and saved as drafts, so nothing is published. Runs only when this file changes on its
+# own branch; to be removed before merging.
 name: Buffer proof
 
 on:
@@ -13,13 +14,18 @@ permissions:
 jobs:
   proof:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Check the API fields (run 1)
+          cache: npm
+      - run: npm ci
+      - name: Get the kits
+        run: git clone -q --depth 1 -b social-kit "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kit
+      - name: Drafts of the Bormio preview (run 2)
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-        run: node scripts/buffer-introspect.mjs
+          KIT_DIR: kit/social
+        run: npx tsx scripts/social-buffer.ts --proof 2026-12-28-anteprima-giornata-8

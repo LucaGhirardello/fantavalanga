@@ -140,3 +140,21 @@ jobs:
           npx tsx scripts/social-publish.ts --publish || status=$?
           commit "Social kits: posted on Instagram"
           exit ${status:-0}
+      - name: Post the due kits on TikTok and YouTube (Buffer)
+        if: ${{ !cancelled() }}
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          # Off until Luca approves the proof (26/12/2026): it only checks the channels and says what it would post.
+          BUFFER_PUBLISH: 'off'
+          KIT_DIR: kit/social
+        run: |
+          npx tsx scripts/social-buffer.ts || status=$?
+          git -C kit add -A social
+          git -C kit reset -q -- 'social/*/short.mp4' || true
+          if ! git -C kit diff --cached --quiet; then
+            git -C kit -c user.name="FantaValanga bot" -c user.email="noreply@fantavalanga.com" commit -q -m "Social kits: sent to TikTok and YouTube"
+            git -C kit push -q origin social-kit
+          fi
+          exit ${status:-0}

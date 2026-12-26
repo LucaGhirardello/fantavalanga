@@ -1,0 +1,25 @@
+# Read-only check of Buffer's API fields, and drafts for Luca's proof. Runs only when this file
+# changes on its own branch. Never publishes: drafts are scheduled a year ahead and kept as drafts.
+name: Buffer proof
+
+on:
+  push:
+    branches: [claude/project-thread-ouwj2s]
+    paths: ['.github/workflows/buffer-proof.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check the API fields (run 1)
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: node scripts/buffer-introspect.mjs

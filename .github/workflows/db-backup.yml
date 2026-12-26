@@ -72,5 +72,5 @@ jobs:
         with:
           name: db-backup-${{ github.run_id }}
           path: db-backup.tar.gz.gpg
-          retention-days: 14
+          retention-days: 14 # also stated in the privacy notice (src/constants/strings.ts, src/i18n)
           if-no-files-found: error

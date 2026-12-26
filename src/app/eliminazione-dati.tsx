@@ -14,6 +14,7 @@ export default function DataDeletionScreen() {
           {line}
         </ThemedText>
       ))}
+      <ThemedText type="small">{t.backups}</ThemedText>
     </Screen>
   );
 }

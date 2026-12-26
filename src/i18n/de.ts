@@ -51,7 +51,7 @@ export const de: Translation<Strings> = {
     deletionTitle: 'Löschung der Daten',
     privacyLink: 'Datenschutz',
     deletionLink: 'Konto löschen',
-    updated: 'Aktualisiert am 17. Dezember 2026 (maßgeblich ist die italienische Fassung)',
+    updated: 'Aktualisiert am 25. Dezember 2026 (maßgeblich ist die italienische Fassung)',
     privacy: [
       {
         title: 'Wer die Daten verarbeitet',
@@ -86,12 +86,15 @@ export const de: Translation<Strings> = {
       {
         title: 'Wo die Daten liegen',
         text: [
-          'Datenbank und Anmeldung: Supabase, mit Servern in Europa (Zürich). Website und Statistiken der Website: Cloudflare. App fürs Handy und Benachrichtigungen in den Apps: Expo. Anmelde-E-Mails: Brevo. Fehlerberichte: Sentry. Anmeldung mit Google oder Apple: nach den Regeln dieser Dienste.',
+          'Datenbank und Anmeldung: Supabase, mit Servern in Europa (Zürich). Website und Statistiken der Website: Cloudflare. App fürs Handy und Benachrichtigungen in den Apps: Expo. Anmelde-E-Mails: Brevo. Fehlerberichte: Sentry. Verschlüsselte Sicherungskopien: GitHub, das sie auch in den USA speichern kann. Anmeldung mit Google oder Apple: nach den Regeln dieser Dienste.',
         ],
       },
       {
         title: 'Wie lange',
-        text: ['Solange dein Konto besteht. Wenn du es löschst (Profil → Mein Konto → Konto löschen), löschen wir Konto und Spieldaten sofort.'],
+        text: [
+          'Solange dein Konto besteht. Wenn du es löschst (Profil → Mein Konto → Konto löschen), löschen wir Konto und Spieldaten sofort.',
+          'Jede Nacht speichern wir eine verschlüsselte Sicherungskopie der Datenbank, um die Daten nach einer Störung wiederherstellen zu können. Daten, die du löschst, bleiben in diesen Kopien noch höchstens 14 Tage, dann werden die Kopien automatisch gelöscht.',
+        ],
       },
       {
         title: 'Deine Rechte',
@@ -105,6 +108,7 @@ export const de: Translation<Strings> = {
       `Um dein Konto und alle deine Spieldaten (Team, Aufstellungen, Punkte, Teilnahme an Ligen) zu löschen: Öffne ${APP_NAME}, melde dich an und geh zu Profil → Mein Konto → Konto löschen.`,
       'Die Löschung erfolgt sofort und automatisch. Die Ligen, die du gegründet hast, werden zusammen mit deinem Team gelöscht.',
     ],
+    backups: 'In den verschlüsselten Sicherungskopien bleiben deine Daten noch höchstens 14 Tage, dann löschen wir auch diese.',
   },
   header: { standings: 'Ranglisten', menu: 'Menü' },
   menu: {

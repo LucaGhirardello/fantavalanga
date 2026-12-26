@@ -61,7 +61,7 @@ export const sl: Translation<Strings> = {
     deletionTitle: 'Izbris podatkov',
     privacyLink: 'Zasebnost',
     deletionLink: 'Izbriši račun',
-    updated: 'Posodobljeno 17. decembra 2026 (velja italijanska različica)',
+    updated: 'Posodobljeno 25. decembra 2026 (velja italijanska različica)',
     privacy: [
       {
         title: 'Kdo obdeluje podatke',
@@ -96,12 +96,15 @@ export const sl: Translation<Strings> = {
       {
         title: 'Kje so podatki',
         text: [
-          'Zbirka podatkov in prijava: Supabase, s strežniki v Evropi (Zürich). Spletna stran in njena statistika: Cloudflare. Aplikacija za telefon in obvestila v aplikacijah: Expo. E-pošta za prijavo: Brevo. Poročila o napakah: Sentry. Prijava z Googlom ali Applom: po pravilih teh storitev.',
+          'Zbirka podatkov in prijava: Supabase, s strežniki v Evropi (Zürich). Spletna stran in njena statistika: Cloudflare. Aplikacija za telefon in obvestila v aplikacijah: Expo. E-pošta za prijavo: Brevo. Poročila o napakah: Sentry. Šifrirane varnostne kopije: GitHub, ki jih lahko hrani tudi v ZDA. Prijava z Googlom ali Applom: po pravilih teh storitev.',
         ],
       },
       {
         title: 'Kako dolgo',
-        text: ['Dokler obstaja tvoj račun. Ko ga izbrišeš (Profil → Moj račun → Izbriši račun), račun in podatke o igri izbrišemo takoj.'],
+        text: [
+          'Dokler obstaja tvoj račun. Ko ga izbrišeš (Profil → Moj račun → Izbriši račun), račun in podatke o igri izbrišemo takoj.',
+          'Vsako noč shranimo šifrirano varnostno kopijo zbirke podatkov, da lahko podatke obnovimo, če gre kaj narobe. Podatki, ki jih izbrišeš, ostanejo v teh kopijah še največ 14 dni, nato se kopije samodejno izbrišejo.',
+        ],
       },
       {
         title: 'Tvoje pravice',
@@ -115,6 +118,7 @@ export const sl: Translation<Strings> = {
       `Če želiš izbrisati račun in vse podatke o igri (ekipo, postave, točke, članstvo v ligah): odpri ${APP_NAME}, se prijavi in pojdi na Profil → Moj račun → Izbriši račun.`,
       'Izbris je takojšen in samodejen. Lige, ki si jih ustanovil, se izbrišejo skupaj z tvojo ekipo.',
     ],
+    backups: 'V šifriranih varnostnih kopijah tvoji podatki ostanejo še največ 14 dni, nato izbrišemo tudi te.',
   },
   header: { standings: 'Lestvice', menu: 'Meni' },
   menu: {

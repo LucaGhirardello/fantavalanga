@@ -51,7 +51,7 @@ export const en: Translation<Strings> = {
     deletionTitle: 'Data deletion',
     privacyLink: 'Privacy',
     deletionLink: 'Delete account',
-    updated: 'Updated on 17 December 2026 (the Italian version prevails)',
+    updated: 'Updated on 25 December 2026 (the Italian version prevails)',
     privacy: [
       {
         title: 'Who processes the data',
@@ -86,12 +86,15 @@ export const en: Translation<Strings> = {
       {
         title: 'Where the data is stored',
         text: [
-          'Database and login: Supabase, with servers in Europe (Zurich). Website and website statistics: Cloudflare. Mobile app and in-app notifications: Expo. Login emails: Brevo. Error reports: Sentry. Login with Google or Apple: under the rules of those services.',
+          'Database and login: Supabase, with servers in Europe (Zurich). Website and website statistics: Cloudflare. Mobile app and in-app notifications: Expo. Login emails: Brevo. Error reports: Sentry. Encrypted backups: GitHub, which may also store them in the United States. Login with Google or Apple: under the rules of those services.',
         ],
       },
       {
         title: 'For how long',
-        text: ['As long as your account exists. If you delete it (Profile → My account → Delete account), we delete your account and game data immediately.'],
+        text: [
+          'As long as your account exists. If you delete it (Profile → My account → Delete account), we delete your account and game data immediately.',
+          'Every night we save an encrypted backup of the database, so we can restore the data if something breaks. Data you delete stays in these backups for 14 more days at most, then the backups are deleted automatically.',
+        ],
       },
       {
         title: 'Your rights',
@@ -105,6 +108,7 @@ export const en: Translation<Strings> = {
       `To delete your account and all your game data (team, lineups, points, league memberships): open ${APP_NAME}, log in and go to Profile → My account → Delete account.`,
       'Deletion is immediate and automatic. The leagues you created are deleted together with your team.',
     ],
+    backups: 'Your data stays in the encrypted backups for 14 more days at most, then we delete those too.',
   },
   header: { standings: 'Standings', menu: 'Menu' },
   menu: {

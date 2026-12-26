@@ -3,7 +3,11 @@
 # lineup lock) and the results of a race day (when all its races are over). Each kit is a
 # folder on the branch `social-kit` (not main: the site is not published again) and a comment
 # with the picture and the captions on the issue «Contenuti social» (GitHub sends an email
-# and a phone notification). Nothing is ever posted on social networks: Luca posts by hand.
+# and a phone notification). Instagram: the kits due are posted by themselves (Luca, 25/12/2026)
+# when the secret INSTAGRAM_TOKEN exists and the repository variable INSTAGRAM_PUBLISH is "on";
+# otherwise the log only says what would be posted. Rules: src/social/publish.ts; setup:
+# docs/SOCIAL-AUTOMATICO.md.
+# Supabase starts it on time (dispatch_social_kit); the schedule below is a late backup.
 # By hand: Actions → «Social kit» → Run workflow (a round number for its preview, or a date
 # for the results of that day, to make that kit again).
 name: Social kit
@@ -55,7 +59,7 @@ jobs:
       # The kits already made live on the branch social-kit (created empty the first time).
       - name: Open the social-kit branch
         run: |
-          if git fetch --depth 1 origin social-kit; then
+          if git fetch origin social-kit; then # whole history: posting needs when each kit was made
             git worktree add kit FETCH_HEAD
             git -C kit checkout -B social-kit
           else
@@ -114,3 +118,25 @@ jobs:
             } > /tmp/comment.md
             gh issue comment "$issue" -R "$REPO" --body-file /tmp/comment.md
           done
+
+      # Instagram takes the picture from a public URL: post.jpg is pushed first, then posted.
+      - name: Post the due kits on Instagram
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_PUBLISH: ${{ vars.INSTAGRAM_PUBLISH }}
+          KIT_DIR: kit/social
+          RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/social-kit/social
+        run: |
+          npx tsx scripts/social-publish.ts --prepare
+          commit() {
+            git -C kit add -A social
+            if git -C kit diff --cached --quiet; then return; fi
+            git -C kit -c user.name="FantaValanga bot" -c user.email="noreply@fantavalanga.com" commit -q -m "$1"
+            git -C kit push -q origin social-kit
+          }
+          commit "Social kits: pictures for Instagram"
+          npx tsx scripts/social-publish.ts --publish || status=$?
+          commit "Social kits: posted on Instagram"
+          exit ${status:-0}

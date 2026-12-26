@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 24/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 25/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
 
 ## Promozione, contenuti social automatici e revisione di sicurezza (Luca, 24/12)
 - **Strategia di promozione a costo zero:** documento Claude «FantaValanga – strategia di promozione online a costo zero» (obiettivi, pubblico, canali, club e giornalisti, Google e store, calendario giornata per giornata fino alle finali, misure, piano operativo, rischi).
@@ -10,6 +10,8 @@ Aggiornato: 24/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 - **Migrazione applicata (25/12, DB migrate):** `20261224120000_photo_host.sql`. Le foto di squadre e leghe sono accettate solo dal nostro Supabase; prima andava bene qualsiasi sito. Controllato il 24/12: le 4 foto attuali sono tutte nostre.
 
 ## App Store e Play: «Blocca» e risposta ad Apple (23–24/12)
+- **25/12, Google Play:** in produzione c'è la versione 14 dal 23/12 (a tutti, 177 paesi, 12 installazioni attive). La **16** (costruita sui server di GitHub: «Blocca», accesso con il codice via email migliorato, scollegamento da Apple) è stata inviata alla revisione di Google il 25/12 alle 14:17, con l'ok di Luca, ed è **pubblica per tutti dal 25/12 alle 14:38** (Google l'ha approvata in 20 minuti): al 100%, 177 paesi, note in italiano e inglese. Nel test chiuso la 16 è rimasta in bozza (non serve: i tester ricevono la versione più alta, cioè quella di produzione). La bozza di release su GitHub con il file .aab (`untagged-94f519f94d5c9b942c8d`, visibile solo a chi ha accesso in scrittura) si può cancellare.
+- **25/12, iPhone:** la build 15 (con «Blocca») è **approvata su TestFlight**. L'account demo scritto su App Store Connect (pagina App Store 1.0 e TestFlight) è uguale ai segreti `DEMO_*` e l'accesso funziona (Actions → «iOS upload» → `review-login`, PR 24: stampa solo sì/no). Il tentativo di accesso fallito di Apple delle 02:13 non dipendeva da quei dati. Prossimo passo: Luca gira il video sulla build 15, poi la risposta ad Apple e il nuovo invio, solo con il suo ok.
 - 21/12: Google ha concesso l'accesso alla produzione su Play. Bozza della release in `docs/PLAY-RELEASE-PRODUZIONE.md` (da pubblicare solo con l'ok di Luca).
 - 21/12: Apple ha risposto «Guideline 2.1, Information Needed»: vuole un video da iPhone (registrazione, login, segnalazione, **blocco**, eliminazione account) e 6 risposte. Risposte e traccia del video in `docs/APPLE-REVIEW-RISPOSTA.md`; le stesse vanno nelle Notes per i revisori con «iOS upload → store-fill». La risposta ad Apple la manda Luca (o con il suo ok).
 - PR 17: «Blocca questo giocatore» sulla scheda squadra (tabella `user_blocks`, funzioni `block_team`, `unblock_team`, `my_blocks`). Solo per chi blocca: la squadra diventa «Squadra nascosta» senza foto (classifiche, podio, scheda, punti) e le leghe create da quel giocatore «Lega nascosta» (elenco leghe, pagina lega, Classifiche, Super Lega). Prossimo passo: migrazione, unione, build 15 iPhone e Android, poi il video di Luca. La migrazione è `20261224190000_user_blocks.sql`: va applicata **dopo** `20261224120000_photo_host.sql` («DB migrate» usa `supabase db push`, che rifiuta una migrazione più vecchia dell'ultima già applicata).

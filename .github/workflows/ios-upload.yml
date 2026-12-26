@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) crashes (crash reports sent by testers), beta-status / beta-setup (public TestFlight link), store-status (what the public App Store page still needs, changes nothing), store-fill (fills the App Store page and screenshots, never submits)'
+        description: 'upload (latest EAS build), check (only check the latest build), builds (list what Apple has, changes nothing) tester (add an internal TestFlight tester) crashes (crash reports sent by testers), beta-status / beta-setup (public TestFlight link), store-status (what the public App Store page still needs, changes nothing), store-fill (fills the App Store page and screenshots, never submits), review-login (is the demo account on App Store Connect the one the app accepts? prints yes/no only)'
         type: choice
-        options: [upload, check, builds, tester, crashes, beta-status, beta-setup, store-status, store-fill]
+        options: [upload, check, builds, tester, crashes, beta-status, beta-setup, store-status, store-fill, review-login]
         default: upload
       tester_email:
         description: 'For tester: the email of their Apple ID'
@@ -144,6 +144,23 @@ jobs:
         run: |
           printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-store.mjs
+
+      # Compares the demo account written for Apple's reviewers (App Store page and
+      # TestFlight) with the DEMO_* secrets and tries it on the app's sign-in. Prints only
+      # yes/no and HTTP codes (scripts/asc-review-login.mjs); changes nothing on Apple's side.
+      - name: Demo account on App Store Connect
+        if: inputs.mode == 'review-login'
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc.p8" node scripts/asc-review-login.mjs
 
       # Fills the App Store page (scripts/asc-store-fill.mjs) with the iPhone screenshots of
       # the "Store screenshots" workflow (branch store-screenshots-out). Never submits.

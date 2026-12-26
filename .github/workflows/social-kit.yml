@@ -39,7 +39,11 @@ permissions:
 jobs:
   kit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      # TikTok and YouTube through Buffer: off until Luca approves (26/12/2026). Off, it only
+      # checks the channels and says what it would post.
+      BUFFER_PUBLISH: 'off'
     steps:
       - uses: actions/checkout@v5
 
@@ -141,6 +145,8 @@ jobs:
           commit "Social kits: posted on Instagram"
           exit ${status:-0}
       - name: Install ffmpeg (the YouTube Short is made from the story picture)
+        # A few minutes, so only when posting is on.
+        if: ${{ !cancelled() && env.BUFFER_PUBLISH == 'on' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Post the due kits on TikTok and YouTube (Buffer)
         if: ${{ !cancelled() }}
@@ -148,8 +154,6 @@ jobs:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          # Off until Luca approves the proof (26/12/2026): it only checks the channels and says what it would post.
-          BUFFER_PUBLISH: 'off'
           KIT_DIR: kit/social
         run: |
           npx tsx scripts/social-buffer.ts || status=$?

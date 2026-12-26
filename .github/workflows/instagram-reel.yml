@@ -1,0 +1,33 @@
+# Posts the presentation reel (social/reel-presentazione/) on Instagram, once: approved by
+# Luca on 26/12/2026. Separate from «Social kit», which stays as it is. Runs only when this
+# file changes on its own branch; scripts/instagram-reel.mjs never posts the same reel twice.
+name: Instagram reel
+
+on:
+  push:
+    branches: [claude/project-thread-ppbt6u]
+    paths: ['.github/workflows/instagram-reel.yml']
+
+concurrency:
+  group: instagram-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Post the reel
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_PUBLISH: ${{ vars.INSTAGRAM_PUBLISH }}
+          REEL_DIR: social/reel-presentazione
+          RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/social/reel-presentazione
+        run: node scripts/instagram-reel.mjs

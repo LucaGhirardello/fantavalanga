@@ -76,3 +76,9 @@ select pg_temp.pm_check(not has_function_privilege('anon', 'public.due_player_ma
 select pg_temp.pm_check(not has_table_privilege('anon', 'public.player_mail_settings', 'select')
   and not has_table_privilege('authenticated', 'public.player_mail_settings', 'select')
   and not has_table_privilege('authenticated', 'public.player_mails', 'select'), 'server-only tables');
+
+-- All tests share one transaction: this made-up season must not stay the "current" one.
+delete from public.leagues where invite_code = 'MAILPR';
+delete from public.teams where season = '2099/00';
+delete from public.rounds where season = '2099/00';
+delete from auth.users where id::text like '00000000-0000-4000-8000-0000000027a%';

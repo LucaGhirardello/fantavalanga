@@ -42,3 +42,13 @@ Durata dell'accesso: sul piano gratuito chi entra **resta collegato finché non 
 
 ### 4. Avvisa Claude
 Claude attiva nell'app il campo per il codice a 6 cifre, che è già pronto. Poi si prova l'accesso con l'indirizzo di un amico, dal sito e dal telefono.
+
+## Mail automatiche ai nuovi giocatori (27/12/2026)
+
+Testi, privacy e invio approvati da Luca il 27/12. Partono 24 ore dopo l'iscrizione, tra le 9 e le 20, con la notifica a chi ha gli avvisi accesi:
+- **«Il cancelletto ti aspetta»** a chi non ha una squadra, o l'ha lasciata senza atleti;
+- **«Da solo in seggiovia?»** a chi ha la squadra ma nessuna lega (24 ore dopo la squadra, e mai nello stesso giorno dell'altra).
+
+Ognuna una volta sola a testa, al massimo 100 al giorno (Brevo ne manda 300, codici di accesso compresi). In fondo c'è il link «Non voglio più ricevere queste mail» (pagina `/stop-mail`).
+
+Le manda `scripts/player-mails.ts`, dopo ogni «FIS sync», con il segreto GitHub `BREVO_MAIL_KEY` (una chiave **API** di Brevo, diversa da quella SMTP di Supabase). Senza il segreto non parte niente. Prova: Actions → «Email check» → spunta «the two automatic emails», arrivano solo all'indirizzo dell'account demo. Testi in `strings.ts` (`playerMails`), immagini in `public/mail`.

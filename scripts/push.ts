@@ -7,7 +7,7 @@ import webpush from 'web-push';
 
 import { SITE_ORIGIN } from '@/constants/site';
 import type { Database } from '@/lib/database.types';
-import { planPushes, romeDate, type PushPrefs, type PushUser } from '@/push/plan';
+import { planPushes, romeDate, type PushMessage, type PushPrefs, type PushUser } from '@/push/plan';
 import { must, readAll } from '@/sync/recompute';
 
 type Db = SupabaseClient<Database>;
@@ -71,10 +71,13 @@ async function sendExpo(messages: { to: string; title: string; body: string; dat
   return { ok, gone, failed };
 }
 
-export async function sendPushes(db: Db, season: string, note: (line: string) => void) {
+export type Subscription = Awaited<ReturnType<typeof readSubscriptions>>[number];
+
+/** Every device that allowed notifications. */
+export async function readSubscriptions(db: Db) {
   // Page by page: Supabase gives at most 1000 rows per request.
   // The expo_token column arrives with a migration: until it is applied, browsers only.
-  const subs = await readAll(
+  return readAll(
     (from, to) => db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, expo_token').order('id').range(from, to),
     'read subscriptions',
   ).catch(async () =>
@@ -85,15 +88,11 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
       )
     ).map((s) => ({ ...s, expo_token: null as string | null })),
   );
+}
+
+export async function sendPushes(db: Db, season: string, note: (line: string) => void) {
+  const subs = await readSubscriptions(db);
   if (subs.length === 0) return;
-  const hasWeb = subs.some((s) => s.endpoint);
-  if (hasWeb) {
-    const keys = await db.rpc('push_keys');
-    const key = keys.data?.[0];
-    if (keys.error || !key?.public_key || !key.private_key) {
-      note(`  ! push: web keys not available (${keys.error?.message ?? 'run the Push setup workflow'})`);
-    } else webpush.setVapidDetails(SITE_ORIGIN, key.public_key, key.private_key);
-  }
 
   const now = Date.now();
   const today = romeDate(now);
@@ -222,7 +221,19 @@ export async function sendPushes(db: Db, season: string, note: (line: string) =>
     athletes: new Map(athletes.map((a) => [a.id, a])),
     users: users.filter((u) => u.teamName !== ''),
   });
+  await deliver(db, messages, subs, note);
+}
+
+/** Records and sends the messages, each one once (user, kind and ref), to all the user's devices. */
+export async function deliver(db: Db, messages: PushMessage[], subs: Subscription[], note: (line: string) => void) {
   if (messages.length === 0) return;
+  if (subs.some((s) => s.endpoint)) {
+    const keys = await db.rpc('push_keys');
+    const key = keys.data?.[0];
+    if (keys.error || !key?.public_key || !key.private_key) {
+      note(`  ! push: web keys not available (${keys.error?.message ?? 'run the Push setup workflow'})`);
+    } else webpush.setVapidDetails(SITE_ORIGIN, key.public_key, key.private_key);
+  }
 
   // Recorded first, 500 at a time: a message already in the log (an overlapping import
   // sent it) comes back as not inserted and is not sent twice.

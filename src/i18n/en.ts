@@ -51,7 +51,8 @@ export const en: Translation<Strings> = {
     deletionTitle: 'Data deletion',
     privacyLink: 'Privacy',
     deletionLink: 'Delete account',
-    updated: 'Updated on 25 December 2026 (the Italian version prevails)',
+    mailNote: 'After you sign up we may send you at most two emails to help you get started. You can say no at any time, from each email or by writing to us.',
+    updated: 'Updated on 27 December 2026 (the Italian version prevails)',
     privacy: [
       {
         title: 'Who processes the data',
@@ -74,6 +75,7 @@ export const en: Translation<Strings> = {
         text: [
           `Only so that you can play ${APP_NAME}: login, team, points, standings and leagues. Legal basis: providing the service you request (Art. 6.1.b GDPR).`,
           'The anonymous website statistics are used only to understand how many people visit it and to improve it (our legitimate interest, Art. 6.1.f GDPR).',
+          `After you sign up we may send you at most two emails (and the same notification, if you turned notifications on) inviting you to create your team and a league with friends: it is our legitimate interest to help you get to know the game (Art. 6.1.f GDPR). You can say no at any time, free of charge, with the link at the bottom of each email or by writing to ${LEGAL.contact}.`,
           'No advertising, no profiling, no selling or sharing of data.',
         ],
       },
@@ -86,7 +88,7 @@ export const en: Translation<Strings> = {
       {
         title: 'Where the data is stored',
         text: [
-          'Database and login: Supabase, with servers in Europe (Zurich). Website and website statistics: Cloudflare. Mobile app and in-app notifications: Expo. Login emails: Brevo. Error reports: Sentry. Encrypted backups: GitHub, which may also store them in the United States. Login with Google or Apple: under the rules of those services.',
+          'Database and login: Supabase, with servers in Europe (Zurich). Website and website statistics: Cloudflare. Mobile app and in-app notifications: Expo. Login emails and emails inviting you to play: Brevo. Error reports: Sentry. Encrypted backups: GitHub, which may also store them in the United States. Login with Google or Apple: under the rules of those services.',
         ],
       },
       {
@@ -406,6 +408,16 @@ export const en: Translation<Strings> = {
     noPointsText: 'The first tracks arrive with the points of the first race.',
     chairliftLabel: 'A six-seater chairlift seen from the side: a single skier on the front seat, looking around, and five empty seats behind. The pylons with the wheels go by.',
     snowcatLabel: 'A red snowcat grooming the slope.',
+  },
+  stopMail: {
+    title: `Emails from ${APP_NAME}`,
+    ask: 'No more of these emails?',
+    text: 'We won’t send you any more invitations to create a team or a league. Login codes will still arrive when you ask for them.',
+    button: 'Stop sending them',
+    done: 'Done',
+    doneText: 'You won’t receive these emails any more. Your account and your team stay as they are.',
+    bad: (contact: string) => `This link is not valid. Write to us at ${contact} and we’ll take care of it.`,
+    error: 'We couldn’t save your choice. Try again.',
   },
   addToHome: {
     title: 'Add to Home Screen',

@@ -461,6 +461,9 @@ F2 Live Activity e Dynamic Island, F3 widget, F4 vibrazioni, icona d'oro per il 
 - Dati FIS: nessuna API ufficiale, si leggono le pagine del sito (fragile; caricamento CSV come riserva).
 - Email di accesso: il servizio email incluso in Supabase manda poche email l'ora, solo agli indirizzi del team del progetto, e non permette di modificare il testo delle email (quindi niente codice a 6 cifre, serve per Expo Go sul telefono). Prima della lega pilota serve un servizio email esterno (es. Resend, gratuito per piccoli volumi): chiave e password le inserisce Luca. Guida e scelta da fare in `docs/EMAIL.md`.
 
+## Mail automatiche ai nuovi giocatori (27/12)
+Approvate da Luca (testi, privacy e invio). 24 ore dopo l'iscrizione: «fai la squadra» a chi non l'ha, «crea una lega» a chi ha la squadra ma nessuna lega; una volta sola a testa, solo di giorno, con link per non riceverne più. Dettagli in `docs/EMAIL.md`. Serve il segreto `BREVO_MAIL_KEY` e la migrazione `20261227090000_player_mails`.
+
 ## Prossimo passo
 1. **Luca:** provare l'app online, in particolare: foto della squadra (Profilo › Foto della squadra, o tocca il cerchio in alto nella Squadra), la presentazione dopo un salvataggio e "Condividi", il benvenuto (Profilo › Rivedi il benvenuto), lo sfondo di Gurgl in tutte le schede, nell’accesso e in /prova (tutta la settimana 16–22/11). 
 2. Minuti GitHub (repository privato, 2000 gratis al mese): ogni tanto controllare Settings › Billing › Usage. Se finiscono, gli import si fermano fino al mese dopo (nessun costo, salvo che Luca abbia impostato un budget di spesa). Alternativa: rendere pubblico il repository (minuti illimitati): decide Luca.

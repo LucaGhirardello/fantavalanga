@@ -17,7 +17,7 @@ export const CURRENCY = { one: 'fiocco', many: 'fiocchi' } as const;
 export const LEGAL = {
   controller: 'Luca Ghirardello',
   contact: 'info@fantavalanga.com',
-  updated: '25 dicembre 2026',
+  updated: '27 dicembre 2026',
 } as const;
 
 export const strings = {
@@ -91,6 +91,8 @@ export const strings = {
     deletionTitle: 'Cancellazione dei dati',
     privacyLink: 'Privacy',
     deletionLink: 'Elimina account',
+    // On the sign-in page (27/12/2026): required to send the two automatic emails.
+    mailNote: 'Dopo l’iscrizione possiamo mandarti al massimo due mail per aiutarti a iniziare. Puoi dire di no quando vuoi, da ogni mail o scrivendoci.',
     updated: `Aggiornata il ${LEGAL.updated}`,
     privacy: [
       {
@@ -114,6 +116,7 @@ export const strings = {
         text: [
           `Solo per farti giocare a ${APP_NAME}: accesso, squadra, punteggi, classifiche e leghe. Base giuridica: l’esecuzione del servizio che ci chiedi (art. 6.1.b GDPR).`,
           'Le statistiche anonime del sito servono solo a capire quante persone lo visitano e a migliorarlo (nostro legittimo interesse, art. 6.1.f GDPR).',
+          `Dopo l’iscrizione possiamo mandarti al massimo due mail (e lo stesso avviso, se hai attivato gli avvisi) per invitarti a creare la squadra e una lega con gli amici: è nostro legittimo interesse farti conoscere il gioco (art. 6.1.f GDPR). Puoi dire di no quando vuoi, gratis, con il link in fondo a ogni mail o scrivendo a ${LEGAL.contact}.`,
           'Niente pubblicità, niente profilazione, nessuna vendita o cessione dei dati.',
         ],
       },
@@ -126,7 +129,7 @@ export const strings = {
       {
         title: 'Dove sono i dati',
         text: [
-          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito e statistiche del sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso: Brevo. Rapporti sugli errori: Sentry. Copie di sicurezza cifrate: GitHub, che può conservarle anche negli Stati Uniti. Accesso con Google o Apple: secondo le regole di quei servizi.',
+          'Database e accesso: Supabase, con server in Europa (Zurigo). Sito e statistiche del sito: Cloudflare. App per telefono e avvisi sulle app: Expo. Email di accesso e mail di invito a giocare: Brevo. Rapporti sugli errori: Sentry. Copie di sicurezza cifrate: GitHub, che può conservarle anche negli Stati Uniti. Accesso con Google o Apple: secondo le regole di quei servizi.',
         ],
       },
       {
@@ -499,6 +502,44 @@ export const strings = {
     noPointsText: 'Le prime tracce arriveranno con i punti della prima gara.',
     chairliftLabel: 'Una seggiovia a sei posti vista di lato: un solo sciatore sul posto più vicino, che si guarda intorno, e cinque posti vuoti dietro di lui. Passano i piloni con le rulliere.',
     snowcatLabel: 'Un gatto delle nevi rosso batte la pista.',
+  },
+  // The two automatic emails 24 hours after signing up, approved by Luca on 27/12/2026
+  // (src/mail/player-mails.ts). The titles are also pictures in public/mail. Italian only:
+  // the player's language is not saved.
+  playerMails: {
+    team: {
+      subject: 'Il cancelletto ti aspetta',
+      preview: 'Manca solo la tua squadra: bastano due minuti.',
+      pictureAlt: 'Un cancelletto di partenza vuoto in cima alla pista, con la neve che scende',
+      body: ['Ciao, il tuo account è pronto: manca solo la squadra.', 'Scegli 3 donne e 3 uomini della Coppa del Mondo con 100 fiocchi e nomina un capitano. A ogni gara fanno punti per te.'],
+      button: 'Crea la tua squadra',
+      note: 'Bastano due minuti ed è tutto gratis.',
+      pushTitle: '⛷️ Il cancelletto ti aspetta',
+      pushBody: 'Manca solo la tua squadra: 6 sciatori, 100 fiocchi e un capitano.',
+    },
+    league: {
+      subject: 'Da solo in seggiovia?',
+      preview: 'Crea la tua lega e porta in quota anche i tuoi amici.',
+      pictureAlt: 'Uno sciatore da solo su una seggiovia a sei posti, con cinque posti vuoti accanto',
+      body: ['Ciao, la tua squadra è in pista, ma accanto a te ci sono ancora cinque posti vuoti.', 'Crea la tua lega, manda il link agli amici e scoprite chi ne sa di più di sci.'],
+      button: 'Crea una lega',
+      note: 'Basta darle un nome: il link da mandare su WhatsApp è subito pronto.',
+      pushTitle: '🚡 Da solo in seggiovia?',
+      pushBody: 'Crea la tua lega e porta in quota anche i tuoi amici.',
+    },
+    why: `Ricevi questa mail perché hai un account su ${APP_NAME}. Te la mandiamo una volta sola.`,
+    stop: 'Non voglio più ricevere queste mail',
+  },
+  // The page behind that link (/stop-mail).
+  stopMail: {
+    title: `Mail da ${APP_NAME}`,
+    ask: 'Non vuoi più queste mail?',
+    text: 'Non ti manderemo più inviti a creare la squadra o una lega. I codici per entrare continueranno ad arrivare quando li chiedi.',
+    button: 'Non mandatemele più',
+    done: 'Fatto',
+    doneText: 'Non riceverai più queste mail. Il tuo account e la tua squadra restano come sono.',
+    bad: (contact: string) => `Questo link non è valido. Scrivici a ${contact} e ci pensiamo noi.`,
+    error: 'Non siamo riusciti a salvare la scelta. Riprova.',
   },
   addToHome: {
     title: 'Aggiungi alla schermata Home',

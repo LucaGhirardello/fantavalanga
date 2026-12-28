@@ -98,4 +98,12 @@ await step('Review submissions', async () => {
   for (const s of subs) console.log(`  ${s.id}: ${s.attributes.state} (${s.attributes.submittedDate ?? 'not submitted'})`);
 });
 
+// Whether the public App Store already shows the app (Apple's public lookup, no key needed):
+// after the release it can take up to 24 hours.
+await step('Public App Store (Italy)', async () => {
+  const res = await fetch(`https://itunes.apple.com/lookup?id=${app.id}&country=it`);
+  const found = (await res.json()).results?.[0];
+  console.log(found ? `  Visible: "${found.trackName}" ${found.version}, ${found.trackViewUrl?.split('?')[0]}` : '  Not visible yet');
+});
+
 console.log('\nCheck by hand on App Store Connect (not in the API): App Privacy labels (docs/STORE-TESTI.md section 5) and, for the EU, the trader status (Business → DSA).');

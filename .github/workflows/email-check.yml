@@ -11,6 +11,10 @@ on:
       count:
         description: 'How many emails to send (0-5), 65 seconds apart'
         default: '3'
+      player_mails:
+        description: 'Instead: the two automatic emails to new players, to the demo address'
+        type: boolean
+        default: false
 
 jobs:
   check:
@@ -32,7 +36,16 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         run: npm ci
 
-      - run: npx tsx scripts/email-check.ts
+      - if: inputs.player_mails
+        run: npx tsx scripts/player-mails.ts --test
+        env:
+          BREVO_MAIL_KEY: ${{ secrets.BREVO_MAIL_KEY }}
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          # The pictures of this branch, also before they are on the site.
+          MAIL_IMAGES: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/public/mail
+
+      - if: ${{ !inputs.player_mails }}
+        run: npx tsx scripts/email-check.ts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

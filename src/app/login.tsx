@@ -390,6 +390,9 @@ function LoginForm() {
         )}
         {error && step === 'email' && <ThemedText style={{ color: theme.danger }}>{error}</ThemedText>}
         <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+          {strings.legal.mailNote}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
           <ThemedText type="small" themeColor="accent" onPress={() => router.push('/privacy')}>
             {strings.legal.privacyLink}
           </ThemedText>

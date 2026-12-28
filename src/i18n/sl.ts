@@ -61,7 +61,8 @@ export const sl: Translation<Strings> = {
     deletionTitle: 'Izbris podatkov',
     privacyLink: 'Zasebnost',
     deletionLink: 'Izbriši račun',
-    updated: 'Posodobljeno 25. decembra 2026 (velja italijanska različica)',
+    mailNote: 'Po registraciji ti lahko pošljemo največ dve e-pošti za lažji začetek. Kadar koli lahko rečeš ne, v vsakem sporočilu ali tako, da nam pišeš.',
+    updated: 'Posodobljeno 27. decembra 2026 (velja italijanska različica)',
     privacy: [
       {
         title: 'Kdo obdeluje podatke',
@@ -84,6 +85,7 @@ export const sl: Translation<Strings> = {
         text: [
           `Samo zato, da lahko igraš ${APP_NAME}: prijava, ekipa, točke, lestvice in lige. Pravna podlaga: izvajanje storitve, ki jo zahtevaš (člen 6(1)(b) Splošne uredbe o varstvu podatkov, GDPR).`,
           'Anonimna statistika spletne strani služi samo za razumevanje, koliko ljudi jo obišče, in za njeno izboljšanje (naš zakoniti interes, člen 6(1)(f) GDPR).',
+          `Po registraciji ti lahko pošljemo največ dve e-pošti (in enako obvestilo, če imaš vklopljena obvestila) s povabilom, da ustvariš ekipo in ligo s prijatelji: naš zakoniti interes je, da ti predstavimo igro (člen 6(1)(f) GDPR). Kadar koli lahko brezplačno rečeš ne, s povezavo na dnu vsakega sporočila ali tako, da pišeš na ${LEGAL.contact}.`,
           'Brez oglasov, brez profiliranja, brez prodaje in brez posredovanja podatkov.',
         ],
       },
@@ -96,7 +98,7 @@ export const sl: Translation<Strings> = {
       {
         title: 'Kje so podatki',
         text: [
-          'Zbirka podatkov in prijava: Supabase, s strežniki v Evropi (Zürich). Spletna stran in njena statistika: Cloudflare. Aplikacija za telefon in obvestila v aplikacijah: Expo. E-pošta za prijavo: Brevo. Poročila o napakah: Sentry. Šifrirane varnostne kopije: GitHub, ki jih lahko hrani tudi v ZDA. Prijava z Googlom ali Applom: po pravilih teh storitev.',
+          'Zbirka podatkov in prijava: Supabase, s strežniki v Evropi (Zürich). Spletna stran in njena statistika: Cloudflare. Aplikacija za telefon in obvestila v aplikacijah: Expo. E-pošta za prijavo in e-pošta s povabili k igri: Brevo. Poročila o napakah: Sentry. Šifrirane varnostne kopije: GitHub, ki jih lahko hrani tudi v ZDA. Prijava z Googlom ali Applom: po pravilih teh storitev.',
         ],
       },
       {
@@ -416,6 +418,16 @@ export const sl: Translation<Strings> = {
     noPointsText: 'Prve sledi pridejo s točkami prve tekme.',
     chairliftLabel: 'Šestsedežnica s strani: en sam smučar na prvem sedežu, ki se ozira naokoli, in pet praznih sedežev za njim. Mimo plujejo stebri s kolesi.',
     snowcatLabel: 'Rdeč utrjevalnik snega pripravlja progo.',
+  },
+  stopMail: {
+    title: `E-pošta od ${APP_NAME}`,
+    ask: 'Ne želiš več teh sporočil?',
+    text: 'Ne bomo ti več pošiljali povabil k ustvarjanju ekipe ali lige. Kode za prijavo bodo še naprej prihajale, ko jih zahtevaš.',
+    button: 'Ne pošiljajte jih več',
+    done: 'Urejeno',
+    doneText: 'Teh sporočil ne boš več prejemal/a. Tvoj račun in ekipa ostaneta, kot sta.',
+    bad: (contact: string) => `Ta povezava ni veljavna. Piši nam na ${contact} in bomo uredili.`,
+    error: 'Izbire ni bilo mogoče shraniti. Poskusi znova.',
   },
   addToHome: {
     title: 'Dodaj na začetni zaslon',

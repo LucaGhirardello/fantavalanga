@@ -431,6 +431,12 @@ export type Database = {
           },
         ]
       }
+      player_mails: {
+        Row: { kind: string; sent_at: string; user_id: string }
+        Insert: { kind: string; sent_at?: string; user_id: string }
+        Update: { kind?: string; sent_at?: string; user_id?: string }
+        Relationships: []
+      }
       push_log: {
         Row: { kind: string; ref: string; sent_at: string; user_id: string }
         Insert: { kind: string; ref: string; sent_at?: string; user_id: string }
@@ -940,6 +946,9 @@ export type Database = {
         }[]
       }
       push_public_key: { Args: never; Returns: string }
+      due_player_mails: { Args: { p_season: string }; Returns: { user_id: string; email: string; kind: string }[] }
+      claim_player_mail: { Args: { p_user: string; p_kind: string }; Returns: string | null }
+      stop_player_mails: { Args: { p_token: string }; Returns: boolean }
       push_keys: { Args: never; Returns: { public_key: string; private_key: string }[] }
       moderation_alert: { Args: never; Returns: { user_id: string; latest_report: number; open_reports: number }[] }
       create_league: { Args: { p_name: string; p_start_round?: number }; Returns: Json }

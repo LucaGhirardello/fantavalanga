@@ -48,3 +48,13 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+
+      # The two automatic emails to new players, 24 hours after signing up (docs/EMAIL.md).
+      # Never stops or fails the import. To switch them off, delete this step or the secret.
+      - if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npx tsx scripts/player-mails.ts
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BREVO_MAIL_KEY: ${{ secrets.BREVO_MAIL_KEY }}

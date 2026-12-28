@@ -51,7 +51,8 @@ export const fr: Translation<Strings> = {
     deletionTitle: 'Suppression des données',
     privacyLink: 'Confidentialité',
     deletionLink: 'Supprimer le compte',
-    updated: 'Mise à jour le 25 décembre 2026 (la version italienne fait foi)',
+    mailNote: 'Après l’inscription, nous pouvons t’envoyer au maximum deux e-mails pour t’aider à commencer. Tu peux refuser quand tu veux, depuis chaque e-mail ou en nous écrivant.',
+    updated: 'Mise à jour le 27 décembre 2026 (la version italienne fait foi)',
     privacy: [
       {
         title: 'Qui traite les données',
@@ -74,6 +75,7 @@ export const fr: Translation<Strings> = {
         text: [
           `Uniquement pour te permettre de jouer à ${APP_NAME} : connexion, équipe, points, classements et ligues. Base juridique : l’exécution du service que tu demandes (art. 6.1.b RGPD).`,
           'Les statistiques anonymes du site servent uniquement à comprendre combien de personnes le visitent et à l’améliorer (notre intérêt légitime, art. 6.1.f RGPD).',
+          `Après l’inscription, nous pouvons t’envoyer au maximum deux e-mails (et la même notification, si tu as activé les notifications) pour t’inviter à créer ton équipe et une ligue avec tes amis : c’est notre intérêt légitime de te faire découvrir le jeu (art. 6.1.f RGPD). Tu peux refuser quand tu veux, gratuitement, avec le lien en bas de chaque e-mail ou en écrivant à ${LEGAL.contact}.`,
           'Aucune publicité, aucun profilage, aucune vente ni cession des données.',
         ],
       },
@@ -86,7 +88,7 @@ export const fr: Translation<Strings> = {
       {
         title: 'Où sont les données',
         text: [
-          'Base de données et connexion : Supabase, avec des serveurs en Europe (Zurich). Site web et statistiques du site : Cloudflare. App pour téléphone et notifications dans les apps : Expo. E-mails de connexion : Brevo. Rapports d’erreur : Sentry. Copies de sauvegarde chiffrées : GitHub, qui peut aussi les conserver aux États-Unis. Connexion avec Google ou Apple : selon les règles de ces services.',
+          'Base de données et connexion : Supabase, avec des serveurs en Europe (Zurich). Site web et statistiques du site : Cloudflare. App pour téléphone et notifications dans les apps : Expo. E-mails de connexion et e-mails d’invitation à jouer : Brevo. Rapports d’erreur : Sentry. Copies de sauvegarde chiffrées : GitHub, qui peut aussi les conserver aux États-Unis. Connexion avec Google ou Apple : selon les règles de ces services.',
         ],
       },
       {
@@ -406,6 +408,16 @@ export const fr: Translation<Strings> = {
     noPointsText: 'Les premières traces arriveront avec les points de la première course.',
     chairliftLabel: 'Un télésiège à six places vu de côté : un seul skieur à la place de devant, qui regarde autour de lui, et cinq places vides derrière. Les pylônes avec leurs poulies défilent.',
     snowcatLabel: 'Une dameuse rouge prépare la piste.',
+  },
+  stopMail: {
+    title: `E-mails de ${APP_NAME}`,
+    ask: 'Tu ne veux plus ces e-mails ?',
+    text: 'Nous ne t’enverrons plus d’invitations à créer une équipe ou une ligue. Les codes de connexion continueront d’arriver quand tu les demandes.',
+    button: 'Ne plus m’en envoyer',
+    done: 'C’est fait',
+    doneText: 'Tu ne recevras plus ces e-mails. Ton compte et ton équipe restent comme ils sont.',
+    bad: (contact: string) => `Ce lien n’est pas valide. Écris-nous à ${contact} et on s’en occupe.`,
+    error: 'Impossible d’enregistrer ton choix. Réessaie.',
   },
   addToHome: {
     title: 'Ajouter à l’écran d’accueil',

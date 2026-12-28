@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 26/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
+Aggiornato: 28/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre** (vedi «Lancio di dicembre»).
 
 ## Promozione, contenuti social automatici e revisione di sicurezza (Luca, 24/12)
 - **Strategia di promozione a costo zero:** documento Claude «FantaValanga – strategia di promozione online a costo zero» (obiettivi, pubblico, canali, club e giornalisti, Google e store, calendario giornata per giornata fino alle finali, misure, piano operativo, rischi).
@@ -8,6 +8,10 @@ Aggiornato: 26/12/2026. **Priorità: lancio pubblico entro venerdì 11 dicembre*
 - **Pubblicazione automatica su Instagram (25/12, scelta di Luca, già da Bormio):** l'azione può pubblicare da sola i kit; spenta finché mancano il secret `INSTAGRAM_TOKEN` e la variabile `INSTAGRAM_PUBLISH=on`. Le app Meta nuove hanno solo l'accesso «Unified login»: script adattato, il token non scade. Fatti: account Creator e app Meta. Fatti anche portfolio business e permessi. Timer di Supabase per partire in orario: migrazione `20261225210000_social_kit_timer.sql`, da applicare con DB migrate. Mancano: token e prova. Passi in `docs/SOCIAL-AUTOMATICO.md`.
 - **Correzioni dalla revisione esterna:** chiudere la finestra di Apple o Google non mostra più un errore; il pulsante Apple è sempre bianco sulla scena scura; titoli con il font giusto anche su Android (intro, intestazioni).
 - **Migrazione applicata (25/12, DB migrate):** `20261224120000_photo_host.sql`. Le foto di squadre e leghe sono accettate solo dal nostro Supabase; prima andava bene qualsiasi sito. Controllato il 24/12: le 4 foto attuali sono tutte nostre.
+
+## Lancio sugli store (26–28/12)
+- **28/12, iPhone pubblicato:** Apple ha approvato la versione 1.0 (build 15) il 28/12 alle 18:00. Con l'ok di Luca («Si pubblica») è stata pubblicata il 28/12 alle 21:03 con Actions → «iOS upload» → `release` (`scripts/asc-release.mjs`: agisce solo se c'è una sola versione «in attesa di pubblicazione» con la build 15; run #60). Stato: «Pronta per la distribuzione»; Apple può metterci fino a 24 ore a mostrarla. Link: https://apps.apple.com/app/id6840581669
+- **26/12, pagina di Google Play rifatta:** 8 schermate 9:16 (prima le tre della mail ai club: «chi siamo», squadra, gare; poi 6 sciatori, capitano, gare e punti, lega, presenta la squadra), icona e immagine in alto con il logo nuovo. Scelta di Luca (scheda del 26/12) e ordine chiesto da lui; online dalle 23:12 del 26/12. Immagini sul ramo `store-screenshots-out` (`store-screenshots/play/`) e nei file del progetto (`store/google-play/`). Alla domanda di Google sulle immagini fatte con l'AI: nessuna etichetta (schermate vere e disegni dell'app).
 
 ## App Store e Play: «Blocca» e risposta ad Apple (23–24/12)
 - **25/12, Google Play:** in produzione c'è la versione 14 dal 23/12 (a tutti, 177 paesi, 12 installazioni attive). La **16** (costruita sui server di GitHub: «Blocca», accesso con il codice via email migliorato, scollegamento da Apple) è stata inviata alla revisione di Google il 25/12 alle 14:17, con l'ok di Luca, ed è **pubblica per tutti dal 25/12 alle 14:38** (Google l'ha approvata in 20 minuti): al 100%, 177 paesi, note in italiano e inglese. Nel test chiuso la 16 è rimasta in bozza (non serve: i tester ricevono la versione più alta, cioè quella di produzione). La bozza di release su GitHub con il file .aab (`untagged-94f519f94d5c9b942c8d`, visibile solo a chi ha accesso in scrittura) si può cancellare.

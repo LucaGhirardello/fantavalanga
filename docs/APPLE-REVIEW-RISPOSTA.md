@@ -18,7 +18,18 @@ Niente acquisti nell'app: non c'è nulla da mostrare per i contenuti a pagamento
 
 ## Testo da incollare (in inglese, per i revisori)
 
-1. Screen recording: attached (iPhone, iOS latest). It starts from launch and shows sign-up, team creation, reporting a team name, blocking a player, leagues, login, and account deletion.
+Video girato da Chiara il 26/12 sulla build 15 (4:33, via WhatsApp): controllato fotogramma per fotogramma, c'è tutto. I tempi qui sotto sono quelli del video. Le Notes per i revisori le scrive «iOS upload → review-notes» (`scripts/asc-review-text.mjs`). Il video lo allega su App Store Connect (App Review Information → Allegato) «iOS upload → review-video», che lo riceve solo cifrato con una chiave usa e getta: nel repository, che è pubblico, non c'è mai in chiaro. «iOS upload → review-resubmit» rimanda la versione in revisione dopo aver controllato build, note e video.
+
+1. Screen recording: attached to the App Review Information (FantaValanga-screen-recording-build-15.mp4). It was captured on a physical iPhone with TestFlight build 1.0.0 (15), the build under review. The app follows the device language, so the recording is in Italian. It starts by launching the app and shows:
+- 0:05 account registration and login. They are the same screen: the user enters their email and the one-time code we send (or uses Sign in with Apple or Google). A new email creates the account, an existing one signs in.
+- 0:48 creating a team (name, six athletes, captain)
+- 1:50 standings and another player's team card
+- 2:24 reporting that team's name ("Segnala nome o foto")
+- 2:45 blocking that player ("Blocca questo giocatore"): their team immediately becomes "Squadra nascosta" (hidden team), without name or photo, also in the standings
+- 3:12 unblocking
+- 3:39 creating a league with its invite code
+- 4:03 account deletion (Profile > Elimina account > confirmation), back to the sign-in screen
+There is no paid content.
 
 2. Purpose and audience: FantaValanga is a free fantasy game about the Alpine Ski World Cup, for adult ski fans (mainly in Italy and the Alps). Players pick six real athletes (three men and three women) within a budget, choose a captain and score points automatically from the official race results; they can compete with friends in private leagues. There are no prizes, no betting, no ads and no purchases.
 

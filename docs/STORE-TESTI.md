@@ -77,7 +77,7 @@ L'account demo (L3) lo preparo prima dell'invio. Le credenziali le scrive Luca s
 ## 7. Screenshot (fatti il 02/12)
 Fatti da Claude Code con il browser automatico sul sito vero, account demo «Squadra Demo» (GitHub → Actions → «Store screenshots» → Run workflow per rifarli; script `scripts/store-screenshots.mjs`). I PNG finiscono nel branch `store-screenshots-out` (cartella `store-screenshots/`) e, per 7 giorni, tra gli artifact della run.
 - `ios/` e `ios-captioned/`: iPhone 6,9", 1320×2868 (va bene anche per 6,5": App Store Connect li ridimensiona).
-- `android/` e `android-captioned/`: telefono Android, 1200×2400 (2:1, il massimo che Google Play accetta).
+- `android/`: telefono Android, 1200×2400. `android-captioned/`: 1350×2400 (9:16), perché ora Google Play accetta solo schermate 16:9 o 9:16 (dal 26/12; prima erano 1200×2400 e Play non le prendeva). Per essere promossa da Google l'app deve avere almeno 4 schermate con almeno 1080 px per lato.
 - `play-feature-graphic.png` (1024×500) e `play-icon-512.png` (512×512) per Google Play.
 Le versioni `-captioned` hanno il titolo sopra (da caricare negli store); le altre sono le schermate nude.
 Ordine e titoli: 1 «6 sciatori: 3 donne e 3 uomini» · 2 «Componi la squadra con 100 fiocchi» · 3 «Il capitano vale doppio» · 4 «Segui le gare e i tuoi punti» · 5 «Sfida gli amici nella tua lega» · 6 «Calendario con gli orari italiani» · 7 «Presenta la tua squadra».

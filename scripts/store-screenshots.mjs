@@ -24,7 +24,8 @@ const DEVICES = [
   },
   {
     dir: 'android',
-    viewport: { width: 400, height: 800 }, // 2:1, the tallest Google Play accepts: more of each screen fits
+    viewport: { width: 400, height: 800 }, // 2:1: more of each screen fits
+    frameWidth: 1350, // the framed version is 9:16 (1350x2400): Google Play now accepts only 16:9 or 9:16
     deviceScaleFactor: 3,
     userAgent:
       'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
@@ -169,9 +170,11 @@ async function captureDevice(browser, d) {
 async function captioned(browser, d) {
   const W = d.viewport.width * d.deviceScaleFactor;
   const H = d.viewport.height * d.deviceScaleFactor;
+  const FW = d.frameWidth ?? W; // frame width; the shot and the headline keep their size, centred
+  const side = (FW - W) / 2;
   const dir = `${OUT}/${d.dir}-captioned`;
   mkdirSync(dir, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: FW, height: H }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const imgH = Math.round(H * 0.8);
   const imgW = Math.round((imgH * W) / H);
@@ -179,9 +182,9 @@ async function captioned(browser, d) {
     const src = `${OUT}/${d.dir}/${name}.png`;
     let data;
     try { data = readFileSync(src).toString('base64'); } catch { continue; }
-    await page.setContent(`<html><body style="margin:0;width:${W}px;height:${H}px;background:#0E2240;position:relative;overflow:hidden;font-family:'Helvetica Neue',Arial,'Liberation Sans',sans-serif">
-      <div style="position:absolute;left:${W * 0.06}px;right:${W * 0.06}px;top:${H * 0.03}px;height:${H * 0.11}px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:800;font-size:${Math.round(W * 0.07)}px;line-height:1.12">${text}</div>
-      <img src="data:image/png;base64,${data}" style="position:absolute;left:${(W - imgW) / 2}px;top:${H * 0.16}px;width:${imgW}px;height:${imgH}px;border-radius:${Math.round(imgW * 0.04)}px;box-shadow:0 ${Math.round(H * 0.01)}px ${Math.round(H * 0.03)}px rgba(0,0,0,0.5)"></body></html>`);
+    await page.setContent(`<html><body style="margin:0;width:${FW}px;height:${H}px;background:#0E2240;position:relative;overflow:hidden;font-family:'Helvetica Neue',Arial,'Liberation Sans',sans-serif">
+      <div style="position:absolute;left:${side + W * 0.06}px;right:${side + W * 0.06}px;top:${H * 0.03}px;height:${H * 0.11}px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:800;font-size:${Math.round(W * 0.07)}px;line-height:1.12">${text}</div>
+      <img src="data:image/png;base64,${data}" style="position:absolute;left:${(FW - imgW) / 2}px;top:${H * 0.16}px;width:${imgW}px;height:${imgH}px;border-radius:${Math.round(imgW * 0.04)}px;box-shadow:0 ${Math.round(H * 0.01)}px ${Math.round(H * 0.03)}px rgba(0,0,0,0.5)"></body></html>`);
     await sleep(400);
     await page.screenshot({ path: `${dir}/${name}.png` });
     written.push(`${dir}/${name}.png`);

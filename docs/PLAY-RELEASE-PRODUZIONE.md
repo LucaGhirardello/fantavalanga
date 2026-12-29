@@ -2,6 +2,8 @@
 
 Accesso alla produzione concesso da Google il 21/12/2026. **Non pubblicare senza l'ok di Luca.**
 
+> **Superata (25/12/2026):** la prima versione in produzione è stata la 14 (23/12). La **16** è stata inviata alla revisione di Google il 25/12 come aggiornamento, al 100%, con note brevi in italiano e inglese (stato in `docs/STATO.md`). Il resto di questo file è la bozza di allora.
+
 ## Cosa caricare
 - Build **15** (Android, .aab) con «Segnala» e «Blocca», la stessa versione dell'iPhone.
 - Prima nel test chiuso (Alpha), poi «Promuovi la release» → Produzione, così i tester la provano qualche ora prima.

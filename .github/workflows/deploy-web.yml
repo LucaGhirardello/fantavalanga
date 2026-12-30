@@ -115,6 +115,9 @@ jobs:
             echo "$(curl -s -o /dev/null -w '%{http_code}' "https://fantavalanga.pages.dev$path") $path"
           done
           curl -s "https://fantavalanga.pages.dev/join?code=TEST00" | grep -o '<meta property="og:title"[^>]*>' || echo "no og:title on /join"
+          for ua in "iPhone" "Android" "Windows NT"; do
+            echo "/app on $ua -> $(curl -s -o /dev/null -w '%{redirect_url}' -A "$ua" "https://fantavalanga.pages.dev/app")"
+          done
           js=$(ls dist/_expo/static/js/web | head -1)
           curl -sI "https://fantavalanga.pages.dev/_expo/static/js/web/$js" | grep -i '^cache-control' || true
           curl -sI "https://www.fantavalanga.com/rules" 2>/dev/null | grep -i '^location' || echo "www.fantavalanga.com not connected yet"
